@@ -537,7 +537,14 @@ export default function App() {
     // kept running under the old type, and flipped the row back when it landed (Fable, 2026-11-23).
     for (const unitId of unitIds) if (resolvedPurposes.get(unitId) !== profile) autoGen.cancelIfRunning(unitId);
     for (const unit of changing) if (unit.denture) denture.supports.leave(unit.id);
-    const commands = changing.flatMap((unit) => exitCommands(unit));
+    const commands: SceneCommand[] = changing.flatMap((unit) => exitCommands(unit));
+    // A hand-chosen print angle belongs to the type it was chosen for, worked file or not (Codex R10, D6): a Step 1 file
+    // holds no typed work, so `exitCommands` never reached it and the new type kept the old one's pose and its block.
+    for (const unit of sceneRef.current.units) {
+      if (unitIds.includes(unit.id) && unit.orientChosen && !changing.includes(unit) && resolvedPurposes.get(unit.id) !== profile) {
+        commands.push({ type: 'unit/orientChosen', unitId: unit.id, hand: false });
+      }
+    }
     if (commands.length > 0) {
       dispatch({ type: 'batch', commands });
       // The deck has no Ctrl+Z (the keyboard handler stands down on a start screen), so the undo is OFFERED here - the

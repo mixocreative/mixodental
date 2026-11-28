@@ -137,6 +137,22 @@ export function useDentalFlow({ analysis, dispatch, send, sceneRef, sessionRef, 
     }, () => { if (!stale()) setTilt({ status: 'failed', unitId: unit.id, reason: 'failed' }); });
   }, [analysis, handChosen, sceneRef, setTilt, turnTo]);
 
+  /*
+   * THE DIAL FOLLOWS THE POSE WHEN SOMETHING ELSE MOVES IT (Codex R9, D6). Restore step and Undo put the pose and
+   * `orientChosen` back, but this hook's dial kept saying "hand" on the old row - so Next skipped the angle check
+   * on a pose the dial did not show. A pose on a scanned row sets the dial to that row; a Free transform pose (no
+   * row) is left alone, since the dial cannot show it. Runs every render; it only writes when the two disagree.
+   */
+  useEffect(() => {
+    const current = tiltRef.current;
+    if (current?.status !== 'ready' || current.confirming) return;
+    const unit = sceneRef.current.units.find((candidate) => candidate.id === current.unitId);
+    const row = unit ? rowOfPose(current.scan, unit.transform.rotation) : undefined;
+    if (row === undefined) return;
+    const hand = row !== current.scan.order[0];
+    if (row !== current.index || hand !== current.hand) keepTilt({ ...current, index: row, hand });
+  });
+
   /** The Step 1 slider: the row at `index`, chosen by hand; the preview turns to its pose. */
   const chooseTilt = useCallback((index: number) => {
     const current = tiltRef.current;
