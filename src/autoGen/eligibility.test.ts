@@ -1,7 +1,7 @@
 // Copyright (c) Mixo Creative.
 
 import { describe, expect, it } from 'vitest';
-import { autoGenEligibility } from './eligibility';
+import { autoGenEligibility, failedRunAreaToUndo } from './eligibility';
 import { detectStateOf } from '../items/detectState';
 import type { DentalOrientation } from '@mixo-geocore/host/dental/dentalOrient';
 
@@ -26,7 +26,7 @@ const answer = (over: Partial<Extract<DentalOrientation, { kind: 'oriented' }>> 
 });
 
 /** A card nobody has worked on: no build, no painted area. The state the key is FOR. */
-const FRESH = { answered: true, built: false, ownArea: false, atCap: false };
+const FRESH = { answered: true, built: false, ownArea: false, inProgress: false, atCap: false };
 
 const verdict = (over: Partial<Extract<DentalOrientation, { kind: 'oriented' }>> = {}, atCap = false) =>
   autoGenEligibility({ ...FRESH, detect: detectStateOf(answer(over)), atCap });
@@ -107,5 +107,28 @@ describe('a card the operator has already worked on', () => {
   it('is never auto-generated over an area they painted themselves', () => {
     expect(autoGenEligibility({ ...FRESH, ownArea: true, detect: detectStateOf(answer()) }))
       .toEqual({ ready: false, because: 'own-area' });
+  });
+});
+
+describe('Step 2 work the operator left (UX sweep D5)', () => {
+  it('is never auto-generated over it, even with a clean detection', () => {
+    expect(autoGenEligibility({ ...FRESH, inProgress: true, detect: detectStateOf(answer()) }))
+      .toEqual({ ready: false, because: 'in-progress' });
+  });
+
+  const same = (a: { id: number }, b: { id: number }) => a.id === b.id;
+  const failed = { cancelled: false, before: undefined, wrote: { id: 1 }, now: { id: 1 }, built: false };
+
+  it('a run that stopped after writing its area takes it back off, so Retry stays open', () => {
+    expect(failedRunAreaToUndo(failed, same)).toBe(true);
+  });
+
+  it('but never touches an area it did not write, or one changed since, or after a cancel', () => {
+    expect(failedRunAreaToUndo({ ...failed, cancelled: true }, same)).toBe(false);
+    expect(failedRunAreaToUndo({ ...failed, before: { id: 0 } }, same)).toBe(false);
+    expect(failedRunAreaToUndo({ ...failed, now: { id: 2 } }, same)).toBe(false);
+    expect(failedRunAreaToUndo({ ...failed, built: true }, same)).toBe(false);
+    expect(failedRunAreaToUndo({ ...failed, wrote: undefined }, same)).toBe(false);
+    expect(failedRunAreaToUndo({ ...failed, now: undefined }, same)).toBe(false);
   });
 });

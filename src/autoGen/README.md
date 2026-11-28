@@ -19,7 +19,7 @@ them shape every file here:
 
 | file | job |
 |---|---|
-| `eligibility.ts` | **May** this card be generated unattended, and if not, why. Five facts in, one verdict out. |
+| `eligibility.ts` | **May** this card be generated unattended, and if not, why. Six facts in, one verdict out; also `failedRunAreaToUndo`, the rule that lets a stopped run take its own area back off (UX sweep D5). |
 | `pipeline.ts` | One aligner through Steps 1–3: five engine calls, every decision taken by `src/dental/stages.ts`. No React. |
 | `pipeline.real.test.ts` | The pipeline on a real scan under Node: it finishes, it lands Step 3's state, it is deterministic. Skipped when `samples` is absent. |
 | `useAutoGen.ts` | The queue: one job at a time, per-card state, Auto-gen all, Stop. React. |

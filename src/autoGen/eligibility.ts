@@ -66,7 +66,14 @@ export type AutoGenBlock =
    * policy, which is exactly what `isManualArea` answers true for. See `src/dental/flow.ts` for why
    * the note outlived its bug.
    */
-  | 'own-area';
+  | 'own-area'
+  /**
+   * STEP 2 WORK THE OPERATOR LEFT (UX sweep D5, 2026-11-29; Fable and Codex agreed): a detected area and no supports,
+   * the state D3 reopens at Step 2 (`opensAtArea`). A run would re-turn the model to the automatic angle and detect the
+   * area again over it. Only the operator leaves this state: a FAILED run takes its own area back off
+   * (`failedRunAreaToUndo`), which is what keeps Retry open. A project saved before that reads as in progress - safe.
+   */
+  | 'in-progress';
 
 export type AutoGenEligibility = { readonly ready: true } | { readonly ready: false; readonly because: AutoGenBlock };
 
@@ -87,6 +94,8 @@ export function autoGenEligibility(card: {
   built: boolean;
   /** This unit's support area is the operator's own painting (`keepsManualArea`). */
   ownArea: boolean;
+  /** This unit holds Step 2 work and no supports (`opensAtArea`). */
+  inProgress: boolean;
 }): AutoGenEligibility {
   if (!card.answered) return { ready: false, because: 'unanswered' };
   /*
@@ -96,6 +105,7 @@ export function autoGenEligibility(card: {
    */
   if (card.built) return { ready: false, because: 'built' };
   if (card.ownArea) return { ready: false, because: 'own-area' };
+  if (card.inProgress) return { ready: false, because: 'in-progress' };
   if (card.detect === undefined) return { ready: false, because: 'checking' };
   switch (card.detect.kind) {
     case 'waiting':
@@ -111,4 +121,22 @@ export function autoGenEligibility(card: {
      */
     case 'oriented': return card.atCap ? { ready: false, because: 'full' } : READY;
   }
+}
+
+/**
+ * WHETHER A STOPPED RUN TAKES ITS OWN AREA BACK OFF (UX sweep D5). The pipeline commits the area before the
+ * supports, so a run that stops after that point would leave exactly the state 'in-progress' blocks - and Retry
+ * would be gone. It undoes ONLY what it wrote and only while nobody else has touched it:
+ * - not after a cancel (opening the card cancels its run, so the operator may be working on it now);
+ * - not when the card held an area before the run (eligibility never lets that happen; belt and braces);
+ * - not when supports landed;
+ * - not when the area on the card is no longer, in content, the one the run wrote (a recipe switch, say).
+ * `same` is the content comparison, handed in so this stays free of the scene's types.
+ */
+export function failedRunAreaToUndo<T>(run: {
+  cancelled: boolean; before: T | undefined; wrote: T | undefined; now: T | undefined; built: boolean;
+}, same: (a: T, b: T) => boolean): boolean {
+  if (run.cancelled || run.built || run.before !== undefined) return false;
+  if (run.wrote === undefined || run.now === undefined) return false;
+  return same(run.wrote, run.now);
 }
