@@ -6,6 +6,7 @@ import { plural, t } from '../../../i18n';
 import { CommandButton } from '../../../components/CommandButton';
 import { Panel } from '../../../components/Panel';
 import { RestoreStepButton, type StepRestore } from '../../../components/RestoreStepButton';
+import { EditEnds } from '../../../components/EditEnds';
 import { reviewWayOn } from '../../../dental/editingMode';
 import { BackAskBlock, CheckKey, EditSupportsBlock, IdLabelBlock, ProblemsBlock, SupportSettingsBlock, reviewNotes, type DentalReview } from '../../../components/DentalReviewBlocks';
 import type { DentureMesh } from '../../engine/dentureCore';
@@ -44,7 +45,8 @@ export function DentureReviewPanel({ gesture, ui, review, ready, send, run, rest
   denture: DentureReviewInput;
 }) {
   const [adjusting, setAdjusting] = useState(false);
-  const [adjustOpen, setAdjustOpen] = useState(() => adjustRemembered('denture'));
+  // Edit opens on its tools: they are what the operator came to use (docs/EDIT-WORKFLOW-PLAN.md section 7).
+  const [adjustOpen, setAdjustOpen] = useState(() => ui.dentalEditing === true || adjustRemembered('denture'));
   const [detailsOpen, setDetailsOpen] = useState(false);
   const { mesh } = denture;
   const { resolvable, refused } = unresolvedCounts(mesh);
@@ -82,7 +84,7 @@ export function DentureReviewPanel({ gesture, ui, review, ready, send, run, rest
       </Panel>
     </div>
     <div className="dental-footer denture-review-footer" data-ui="denture-review-footer">
-      {review.backAsk ? <BackAskBlock review={review} /> : <>
+      {ui.dentalEditing ? <EditEnds ui={ui} run={run} /> : review.backAsk ? <BackAskBlock review={review} /> : <>
         {review.finishedCount > 0 ? <p className="help" data-ui="denture-finished-count">{t(kindText('Aligners finished so far: {n}', 'denture'), { n: review.finishedCount })}</p> : null}
         <div className="orient-row denture-review-more">
           {restore ? <RestoreStepButton restore={restore} unique="restore-step-2" /> : null}

@@ -202,3 +202,13 @@ Everything in this section is agreed by both reviewers (round 1 where both agree
 5. **Deck**: the header Exit leaves both screens and becomes **Remove supports** on the deck card (with its
    confirm); Prepare's x says "Progress kept in this session"; a per-file chip "Not saved in a project" (against the
    last Save project) with "STL exported" shown apart and never clearing it.
+
+## 8. Build log
+
+| part | state | where |
+|---|---|---|
+| 1 Edit session | **built** 2026-11-28: `dentalEditing` set only by `openDentalSupports`; badge `Editing`, no Back / Add another / Export / OK; `EditEnds` (Discard changes, Done) in both supports panels; the floor holds across Edit's detours; Discard restores the floor directly after a question; Done, Discard and the x leave a line on the deck (`leaveFor` in App.tsx); Esc stops at Select; Adjust opens by default | `editingMode.ts`, `EditEnds.tsx`, `App.tsx`, `editSession.test.ts`, walk m12b / m12c |
+| 2 Edit rim | not yet | |
+| 3 per-support settings | not yet | |
+| 4 Earlier choices | not yet | |
+| 5 deck: Remove supports, chip | not yet (Prepare's x line is in, with part 1) | |

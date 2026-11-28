@@ -13,6 +13,7 @@ import { BackAskBlock, CheckKey, EditSupportsBlock, IdLabelBlock, ProblemsBlock,
 import { Panel } from './Panel';
 import { ReviewSummary } from './ReviewSummary';
 import { RestoreStepButton, type StepRestore } from './RestoreStepButton';
+import { EditEnds } from './EditEnds';
 
 export type { DentalReview, RimGap } from './DentalReviewBlocks';
 
@@ -36,7 +37,8 @@ export function DentalSupportsStep({ gesture, ui, review, ready, send, run, rest
   restore?: StepRestore | undefined;
 }) {
   const [adjusting, setAdjusting] = useState(false);
-  const [adjustOpen, setAdjustOpen] = useState(() => adjustRemembered('aligner'));
+  // Edit opens on its tools: they are what the operator came to use (docs/EDIT-WORKFLOW-PLAN.md section 7).
+  const [adjustOpen, setAdjustOpen] = useState(() => ui.dentalEditing === true || adjustRemembered('aligner'));
   const [detailsOpen, setDetailsOpen] = useState(false);
   /*
    * A verdict already on screen STAYS on screen while its replacement is on the way, dimmed. `ready` goes
@@ -80,7 +82,8 @@ export function DentalSupportsStep({ gesture, ui, review, ready, send, run, rest
     </Panel>
     </div>
     <div className="dental-footer">
-    {review.backAsk ? <BackAskBlock review={review} /> : <section className="dental-block dental-finish">
+    {ui.dentalEditing ? <section className="dental-block dental-finish"><EditEnds ui={ui} run={run} /></section>
+      : review.backAsk ? <BackAskBlock review={review} /> : <section className="dental-block dental-finish">
       {review.finishedCount > 0 && <p className="help">{t(kindText('Aligners finished so far: {n}', 'aligner'), { n: review.finishedCount })}</p>}
       {restore ? <RestoreStepButton restore={restore} unique="restore-step-2" /> : null}
       <div className="edit-row">

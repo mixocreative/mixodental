@@ -176,7 +176,7 @@ export type DentalGesture =
   /** Rim define mode. The drawn path itself is scene state, so it reaches the panel as a prop, not through here. */
   | { kind: 'dental-rim'; selected: number | undefined; notices: readonly DentalNotice[] }
   /** Step 3 always has a tool in hand: it rests on Select, which changes nothing until asked. */
-  | { kind: 'dental-review'; edit: EditGesture | undefined };
+  | { kind: 'dental-review'; edit: EditGesture | undefined; editing: boolean };
 
 declare module '@mixo-geocore/editing/types' {
   interface ExtraEditModes { dental: true }
@@ -207,6 +207,13 @@ declare module '@mixo-geocore/editing/session' {
      * Undo would step back through anchors the operator merely looked at.
      */
     dentalRimSelected: number | undefined;
+    /**
+     * EDIT, NOT PREPARE (docs/EDIT-WORKFLOW-PLAN.md section 7): this visit opened a file that already had its supports,
+     * through `openDentalSupports` - the one door a built file comes through. It is one screen with no step number, no
+     * Back and no Next; it ends with Done (keep) or Discard changes. `startDental` clears it, so the guided sequence
+     * (Prepare) never inherits it.
+     */
+    dentalEditing: boolean;
   }
   interface ExtraSessionEvents { dental: DentalEvent }
 }
@@ -222,6 +229,7 @@ declare module '@mixo-geocore/editing/commands' {
     'dental.tool.paint': true; 'dental.tool.erase': true; 'dental.tool.add': true; 'dental.tool.select': true;
     'dental.denture.flipFront': true; 'dental.denture.flipTeeth': true;
     'dental.rim.enter': true; 'dental.rim.close': true; 'dental.rim.clear': true; 'dental.rim.deletePoint': true; 'dental.rim.done': true;
+    'dental.editDone': true; 'dental.editDiscard': true;
   }
   interface UiState {
     /** The reviewed dental contact placement matches the current model and paint. */
@@ -238,6 +246,8 @@ declare module '@mixo-geocore/editing/commands' {
     dentalNoSides?: boolean;
     /** The dental step: Back is offered from Step 1 on. */
     dentalStage?: DentalStage;
+    /** Edit, not Prepare: a built file opened from the deck (session `dentalEditing`). No Back, no Next; Done or Discard changes. */
+    dentalEditing?: boolean;
     /** Dental Step 3: the supports are built for the current model and settings, so the aligner can be finished. */
     dentalReviewReady?: boolean;
     /** Dental Step 3: the last build of the current model and settings failed or was cancelled; no build is coming until a change. */
@@ -269,7 +279,7 @@ function reduceDental(state: EditSession, event: DentalEvent, { withMode, set, e
     case 'startDental':
       return state.mode === 'off'
         // The finished list belongs to the CASE, not to this visit: `resume` keeps it (see the event).
-        ? { ...withMode(state, 'dental'), dentalStage: 'aligner', dentalProfile: event.profile, dentalAligner: 'prompt', dentalNotices: [], dentalProposal: undefined, dentalFinished: event.resume ? state.dentalFinished : [], dentalUnitId: undefined }
+        ? { ...withMode(state, 'dental'), dentalStage: 'aligner', dentalProfile: event.profile, dentalAligner: 'prompt', dentalNotices: [], dentalProposal: undefined, dentalFinished: event.resume ? state.dentalFinished : [], dentalUnitId: undefined, dentalEditing: false }
         : state;
     case 'switchDentalProfile':
       return state.mode === 'dental' && state.dentalStage === 'aligner'
@@ -283,7 +293,7 @@ function reduceDental(state: EditSession, event: DentalEvent, { withMode, set, e
       // Step 3 rests on Select, as it does on every other way in: a step opens on the tool that changes nothing.
       return state.mode === 'dental' && state.dentalStage === 'aligner'
         ? { ...state, dentalStage: 'review', dentalUnitId: event.unitId, dentalAligner: 'ready', dentalProposal: undefined,
-          dentalNotices: event.notices ?? [], tool: 'select', selectStyle: 'click', addAction: 'add', selection: NO_SELECTION }
+          dentalNotices: event.notices ?? [], tool: 'select', selectStyle: 'click', addAction: 'add', selection: NO_SELECTION, dentalEditing: true }
         : state;
     case 'dentalOriented':
       return state.mode === 'dental' && state.dentalStage === 'aligner' && state.dentalAligner === 'loading'
@@ -444,7 +454,7 @@ function dentalGesture(session: EditSession): Gesture {
     case 'aligner': return { kind: 'dental-aligner', phase: session.dentalAligner, proposal: session.dentalProposal, notices: session.dentalNotices, profile: session.dentalProfile };
     case 'rim': return { kind: 'dental-rim', selected: session.dentalRimSelected, notices: session.dentalNotices };
     case 'area': return areaGesture(session);
-    case 'review': return { kind: 'dental-review', edit: editGesture(session) };
+    case 'review': return { kind: 'dental-review', edit: editGesture(session), editing: session.dentalEditing };
   }
 }
 
@@ -454,6 +464,8 @@ const reviewing = (s: Pick<UiState, 'mode' | 'dentalStage'>) => s.mode === 'dent
 const area = (s: Pick<UiState, 'mode' | 'dentalStage'>) => s.mode === 'dental' && s.dentalStage === 'area';
 /** Rim define mode: Step 1's detour where the operator draws the rim detection could not find. */
 const rim = (s: Pick<UiState, 'mode' | 'dentalStage'>) => s.mode === 'dental' && s.dentalStage === 'rim';
+/** Edit's own screen: a built file opened from the deck, on its supports. No step navigation lives here. */
+const editing = (s: Pick<UiState, 'mode' | 'dentalStage' | 'dentalEditing'>) => reviewing(s) && s.dentalEditing === true;
 
 /**
  * Why a denture's Flip buttons are greyed on Step 1, or undefined when they work (also undefined off Step 1, where
@@ -468,7 +480,7 @@ const flipBlocked = (s: UiState): { key: string } | undefined => {
 
 registerEditMode({
   id: 'dental',
-  initial: { dentalStage: 'aligner', dentalProfile: undefined, dentalAligner: 'prompt', dentalNotices: [], dentalProposal: undefined, dentalRadius: 2, dentalFinished: [], dentalUnitId: undefined, dentalRimSelected: undefined },
+  initial: { dentalStage: 'aligner', dentalProfile: undefined, dentalAligner: 'prompt', dentalNotices: [], dentalProposal: undefined, dentalRadius: 2, dentalFinished: [], dentalUnitId: undefined, dentalRimSelected: undefined, dentalEditing: false },
   // Paint and Erase are Step 2's own tools: no other mode starts on one.
   tools: ['paint', 'erase'],
   reduce: (state, event, kit) => (isDentalEvent(event) ? reduceDental(state, event, kit) : undefined),
@@ -499,7 +511,10 @@ registerEditMode({
      * was found by a probe looking for something else entirely, because no walk check reads it.
      * The house rule it breaks: a line that names a control must name one the operator can see.
      */
-    'dental-review': 'Review the supports: change the settings, add or delete supports, fix the problems, then press Export STL.',
+    // In Edit the keys are Done and Discard changes, so the line names those: Export STL is not on that screen.
+    'dental-review': (press) => (press.kind === 'dental-review' && press.editing
+      ? 'Move, add or remove supports and change their settings. Press Done to keep your changes, or Discard changes.'
+      : 'Review the supports: change the settings, add or delete supports, fix the problems, then press Export STL.'),
   },
   exitStatus: { key: 'Left the aligner on the plate without supports.' },
   // A new dental step starts with its own line: an error or result of the last step does not follow.
@@ -542,6 +557,8 @@ registerEditMode({
      * Exit, never a keystroke.
      */
     if ((inArea || inReview) && key === 'Escape' && ui.tool !== 'select') return runKey('dental.tool.select');
+    // In Edit the ladder stops at Select: Esc never means Done or Discard changes (docs/EDIT-WORKFLOW-PLAN.md section 7).
+    if (key === 'Escape' && editing(ui)) return undefined;
     if (key === 'Escape') return runKey('dental.back');
     return undefined;
   },
@@ -622,9 +639,24 @@ registerCommands({
     hint: (s) => (rim(s)
       ? 'Leave rim define mode. Your drawing is kept, and Step 1 offers Draw the rim to come back to it'
       : 'Return to the previous step and keep your edits'),
-    // Shown in EVERY dental step. This used to read `dentalStage !== 'type'`, which with the type
-    // step gone is simply "in dental mode" - Step 1's Back is a real way out, handled in `App.tsx`.
-    visible: (s) => s.mode === 'dental', enabled: always, disabledReason: never,
+    // Shown in every dental step of PREPARE. Edit has no steps to go back through: it ends with Done or Discard
+    // changes (docs/EDIT-WORKFLOW-PLAN.md section 7), so the arrow is not drawn there at all.
+    visible: (s) => s.mode === 'dental' && !editing(s), enabled: always, disabledReason: never,
+  },
+  /*
+   * THE TWO WAYS OUT OF EDIT, and each says what it did to the work (owner, 2026-11-28: "user may accidently just exit
+   * without know if edits were saved or discarded"). Done keeps the changes in this session - the step card's x does
+   * the same - and its status line says Save project is what puts them on disk. Discard changes puts the file back
+   * exactly as it was when Edit opened, after a question when there is something to lose.
+   */
+  'dental.editDone': {
+    role: 'primary', label: () => 'Done', hint: () => 'Keep your changes and go back to your files',
+    visible: editing, enabled: (s) => !s.generating,
+    disabledReason: (s) => (s.generating ? generatingReason : undefined),
+  },
+  'dental.editDiscard': {
+    role: 'secondary', label: () => 'Discard changes', hint: () => 'Put this file back the way it was when you opened it, and go back to your files',
+    visible: editing, enabled: always, disabledReason: never,
   },
   /*
    * EXIT AGAIN, AND HONEST NOW (owner's call, 2026-11-21, reversing their own of 2026-11-17).
@@ -655,7 +687,7 @@ registerCommands({
    */
   'dental.finish': {
     role: 'primary', label: () => 'OK', hint: (s) => kindText('Finish this aligner. It stays on the plate with its supports', s.dentalKind),
-    visible: (s) => !flowEndsAtExport() && s.mode === 'dental' && s.dentalStage === 'review',
+    visible: (s) => !flowEndsAtExport() && reviewing(s) && !editing(s),
     enabled: (s) => Boolean(s.dentalReviewReady) && !s.generating,
     disabledReason: reviewReason,
   },
@@ -672,14 +704,14 @@ registerCommands({
   'dental.export': {
     role: 'primary', label: () => 'Export STL',
     hint: (s) => kindText('Write this aligner and its supports to one STL file. The aligner stays on this step', s.dentalKind),
-    visible: (s) => flowEndsAtExport() && s.mode === 'dental' && s.dentalStage === 'review',
+    visible: (s) => flowEndsAtExport() && reviewing(s) && !editing(s),
     enabled: (s) => Boolean(s.dentalReviewReady) && !s.generating && !s.exporting,
     disabledReason: reviewReason,
   },
   'dental.addAnother': {
     role: 'secondary', label: (s) => kindText('Add another aligner', s.dentalKind),
     hint: (s) => kindText('Finish this aligner and add the next one of the same type', s.dentalKind),
-    visible: (s) => s.mode === 'dental' && s.dentalStage === 'review', enabled: (s) => Boolean(s.dentalReviewReady) && !s.generating,
+    visible: (s) => reviewing(s) && !editing(s), enabled: (s) => Boolean(s.dentalReviewReady) && !s.generating,
     disabledReason: reviewReason,
   },
   /*

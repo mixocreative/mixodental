@@ -153,8 +153,10 @@ export function DentalBar({ gesture, unitName, ui, tipCount = 0, previewStatus =
     <div className="edit-badge">
       <CloseStep onClose={onClose} />
       <div className="edit-badge-text" role="status">
-        <strong>{kind === 'denture' ? stepTitle('Supports', 2, 2) : stepTitle('Supports', 3, 3)}</strong><span>{unitName}</span>
-        <b>{t(kindText('Review the supports, adjust the settings, then press Export STL.', kind))}</b>
+        {/* EDIT HAS NO STEP NUMBER: it is not a place in a sequence (docs/EDIT-WORKFLOW-PLAN.md section 7). */}
+        <strong>{ui.dentalEditing ? t('Editing') : kind === 'denture' ? stepTitle('Supports', 2, 2) : stepTitle('Supports', 3, 3)}</strong><span>{unitName}</span>
+        <b>{ui.dentalEditing ? t('Move, add or remove supports and change their settings. Press Done to keep your changes, or Discard changes.')
+          : t(kindText('Review the supports, adjust the settings, then press Export STL.', kind))}</b>
       </div>
     </div>
     {review && kind === 'denture' && dentureReview

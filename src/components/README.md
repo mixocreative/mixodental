@@ -57,14 +57,19 @@ rules, so the next screen can be named without reopening this.
    a denture), not steps, so the rail and the badge cannot contradict each other.
 5. **A step may be named after what it produces** — Supports, Support area. The meshes themselves
    are that word in lower case in running text.
+6. **Steps exist only in Prepare** (2026-11-28, [`docs/EDIT-WORKFLOW-PLAN.md`](../../docs/EDIT-WORKFLOW-PLAN.md),
+   agreed by Fable and Codex). A file that already has its supports opens in **Edit**: one screen titled `Editing`,
+   no number, no Back, no Next, ending with `Discard changes` or `Done` (`EditEnds.tsx`, session `dentalEditing`).
+   Every way out says what happened to the work, on the deck's status line.
 
 | Thing | Name |
 |---|---|
 | orientation stage, badge | `Print angle · 1 / 3` (aligner) / `Print angle · 1 / 2` (denture) |
 | rim mode, badge | `Define the rim` — no number, by rule 3 |
 | area step, badge | `Support area · 2 / 3` |
-| supports step, badge | `Supports · 3 / 3` (aligner) / `Supports · 2 / 2` (denture) |
-| the way to the files from any step | the card's `×`, top right (`data-ui="step-close"`, named "Your files") |
+| supports step, badge | `Supports · 3 / 3` (aligner) / `Supports · 2 / 2` (denture) — in Prepare only |
+| a built file opened from the deck, badge | `Editing` — no number, by rule 6; keys `Discard changes` / `Done` |
+| the way to the files from any step | the card's `×`, top right (`data-ui="step-close"`, named "Your files"); in Edit it is Done, in Prepare it says "Progress kept in this session." |
 | rail tools | `Orient`, `Rim`, `Area`, `Supports` (aligner) / `Orient`, `Supports` (denture) |
 | the generated meshes | "supports", lower case |
 
