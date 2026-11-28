@@ -5180,7 +5180,12 @@ async function walkLocale(url, scratch, lang, dentalFixture) {
   page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errors.push(`${m.type()}: ${m.text()}`); });
   page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
   const button = (key) => page.getByRole('button', { name: tr(key), exact: true }).first();
-  const badgeHas = (key, ms = 20000) => page.waitForFunction((word) => (document.querySelector('.edit-badge')?.textContent ?? '').toLowerCase().includes(word.toLowerCase()), tr(key), { timeout: ms });
+  /*
+   * PARTS, EACH TRANSLATED. The step badge is built from a translated name and an untranslated count, so
+   * tr('Print angle · 1 / 3') found no dictionary entry and waited for English on a Japanese screen - the locale pass
+   * died at Step 1 for every language but en, unseen because it is outside the gate (2026-11-29).
+   */
+  const badgeHas = (keys, ms = 20000) => page.waitForFunction((words) => words.every((word) => (document.querySelector('.edit-badge')?.textContent ?? '').toLowerCase().includes(word.toLowerCase())), [keys].flat().map(tr), { timeout: ms });
   const quiet = () => page.waitForFunction(() => !!document.querySelector('.job-activity')?.hidden, null, { timeout: 300000 });
   const idle = (ms) => page.evaluate((span) => new Promise((resolve) => setTimeout(resolve, span)), ms);
   try {
@@ -5198,7 +5203,8 @@ async function walkLocale(url, scratch, lang, dentalFixture) {
      * Nothing caught it because `walkLocale` runs only under WALK_LOCALES and `npm run walk` does
      * not set it: the locale pass is outside the gate. Worth remembering before trusting it.
      */
-    const KEYS = ['Aligner', 'Retainer', 'Denture', 'Any model', 'Open a saved project'];
+    // 'Choose STL files' leads since the drop zone got its own key; the locale pass missed it for the same reason as above.
+    const KEYS = ['Choose STL files', 'Aligner', 'Retainer', 'Denture', 'Any model', 'Open a saved project'];
     const wanted = KEYS.map(tr);
     check(tag('t1 the Drop page is in the language'), labels.join('|') === wanted.join('|') && (lang === 'en' || !labels.some((label) => wanted.indexOf(label) >= 0 && KEYS.includes(label))),
       `drawn ${labels.join('|')} :: wanted ${wanted.join('|')}`);
@@ -5264,10 +5270,10 @@ async function walkLocale(url, scratch, lang, dentalFixture) {
     await button('Any model').click();
     await page.waitForSelector('.workspace');
     await button('Aligner Support Production').click();
-    await badgeHas('Print angle · 1 / 3');
+    await badgeHas(['Print angle', '1 / 3']);
     await shot(page, 'dental-step1');
     await page.setInputFiles(`input[aria-label="${tr('Choose aligner file')}"]`, reference);
-    await badgeHas('Review the orientation. Turn the aligner with the gizmo if needed.', 180000);
+    await badgeHas('Review the orientation. Turn the aligner with Free transform if needed.', 180000);
     await page.waitForSelector('.print-angle [data-ui="tilt-dial"]', { timeout: 120000 });
     const angle = await page.locator('.print-angle [data-ui="tilt-dial-value"]').textContent();
     const range = await page.locator('.print-angle .orient-range').textContent();
@@ -5276,7 +5282,7 @@ async function walkLocale(url, scratch, lang, dentalFixture) {
       angle.includes('44.5') && range.startsWith(rangeLead) && (lang === 'en' || !range.includes('Stable')), `"${angle}" / "${range}"`);
     await shot(page, 'dental-step1-print-angle');
     await button('Next').click();
-    await badgeHas('Support area · 2 / 3', 180000);
+    await badgeHas(['Support area', '2 / 3'], 180000);
     /*
      * `previewReady` WAITS ON THE NAMED TIP COUNT. This line was the unfixed copy of the mistake that
      * function already documents: it waited for any digit inside an `.edit-note`, which worked only
@@ -5309,7 +5315,7 @@ async function walkLocale(url, scratch, lang, dentalFixture) {
       await previewReady(page);
     }
     await button('Next').click();
-    await badgeHas('Supports · 3 / 3', 240000);
+    await badgeHas(['Supports', '3 / 3'], 240000);
     await page.waitForFunction((ok) => { const b = [...document.querySelectorAll('button')].find((x) => (x.textContent ?? '').trim().toLowerCase() === ok.toLowerCase()); return b && !b.disabled; }, tr(WAY_ON), { timeout: 300000 });
     await quiet();
     await idle(800);
