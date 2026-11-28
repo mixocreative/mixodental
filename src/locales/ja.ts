@@ -940,7 +940,7 @@ export const ja: Dictionary = {
   'This rim was detected: its edge is drawn on the model. Press Draw the rim by hand to replace it, or Cancel.': 'この縁が検出されました。モデル上に輪郭が表示されています。「縁を手で描く」を押して置き換えるか、「キャンセル」を押します。',
   'Drag a point to move the rim; click the line to add one. Press Done when the rim fits.': '点をドラッグして縁を移動し、線をクリックして点を追加します。縁が合ったら「完了」を押します。',
   'Leave Edit rim. Your drawing is discarded; the rim in force stays as it was': '「縁を編集」を終了します。描画は破棄され、現在の縁がそのまま維持されます。',
-  'Edit the denture rim: drag its points, detect it again, or draw it by hand. The supports follow the rim you keep.': '義歯の縁を編集します。点をドラッグする、再検出する、または手で描きます。サポートは保持した縁に従います。',
+  'Edit the denture rim: drag its points, detect it again, or draw it by hand. The supports follow the rim you keep.': '義歯の縁を編集します。点をドラッグする、再検出する、または手で描きます。サポートは保持した縁に沿って付きます。',
   'See the detected rim, or draw the rim by hand instead.': '検出された縁を確認するか、代わりに手で縁を描きます。',
   'Edit the rim: drag its points, detect it again, or draw it by hand.': '縁を編集します。点をドラッグする、再検出する、または手で描きます。',
   'Draw the rim by hand': '縁を手で描く',

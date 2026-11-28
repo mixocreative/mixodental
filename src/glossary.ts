@@ -67,4 +67,9 @@ export const SURFACE_TOOL_TEXTS: readonly string[] = [
   // area onto its surface, which is the surface-tool sense exactly - the card just has no panel
   // around it to say "dental", so the key cannot name its context the way the note above does.
   'No support area was found. Open it and paint one.',
+  // Edit rim's cost on a DETECTED aligner (docs/EDIT-WORKFLOW-PLAN.md R5): a hand-drawn rim leaves an area that is
+  // only what is painted, so these lines name the next act - painting the support area on the model's surface.
+  'This replaces the detected support area; you then paint where supports may go',
+  'Drawing by hand replaces the detected support area; you then paint where supports may go.',
+  'Rim saved. It replaces the detected support area: paint where supports may go in the next step.',
 ];
