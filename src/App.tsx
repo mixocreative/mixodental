@@ -319,6 +319,14 @@ export default function App() {
   const [discardAsk, setDiscardAsk] = useState(false);
   /** What the way out of a dental screen said happened to the work, for the deck to show first (`leaveFor`). */
   const leftStatus = useRef<Message | undefined>(undefined);
+  /**
+   * The file as it was when a detour of Edit began (Edit support area, Edit rim): the detour's Cancel restores it, and
+   * its Done rebuilds only when the scene moved away from it. A snapshot, like the undo floor, so the history cap
+   * cannot outrun it.
+   */
+  const detourStart = useRef<PrintScene | undefined>(undefined);
+  /** Change print angle (Edit) is waiting for the answer: it removes the supports. */
+  const [angleAsk, setAngleAsk] = useState(false);
   /** After OK: how many aligners were finished, until the hint is dismissed. */
   const [doneHint, setDoneHint] = useState<number>();
   const toastSeq = useRef(0);
@@ -1163,6 +1171,17 @@ export default function App() {
       case 'dental.generate': {
         const unit = sceneRef.current.units.find((candidate) => candidate.id === sceneRef.current.activeUnitId);
         if (!unit || sessionRef.current.mode !== 'dental' || sessionRef.current.dentalStage !== 'area') return;
+        /*
+         * EDIT'S AREA DETOUR: Done rebuilds ONLY WHEN SOMETHING CHANGED (Fable and Codex, round 1 Q3). Unchanged, it
+         * goes back to Edit with the supports and hand edits exactly as they were; changed, the placement below
+         * replaces the supports in one step, and only when the reviewed area has tips to place.
+         */
+        if (sessionRef.current.dentalEditing && detourStart.current && sameData(historyRef.current.present, detourStart.current)) {
+          detourStart.current = undefined;
+          send({ type: 'acceptDentalArea' });
+          return setStatus('The support area is unchanged. The supports stay as they were.');
+        }
+        detourStart.current = undefined;
         const reviewed = currentDentalPreview(unit, dentalPreview);
         if (!reviewed || reviewed.result.points.length === 0) return setStatus('No safe dental tips are ready. Review the marked area.');
         if (!generateDental(reviewed)) return setStatus('The model changed while dental tips were reviewed. Wait for the new preview.');
@@ -1178,6 +1197,18 @@ export default function App() {
          * reaches the orient step - which an aligner's does not (`backEntersOrient`). Ask first.
          */
         const unit = sceneRef.current.units.find((candidate) => candidate.id === sceneRef.current.activeUnitId);
+        /*
+         * CANCEL IN A DETOUR OF EDIT (its area, its rim) puts the file back as it was when the detour began - one
+         * restore, not a walk through Undo - and returns to the Edit screen (the reducer sends it there). It must come
+         * before the branches below, which would re-run detection for a Step 1 this detour never left.
+         */
+        if (sessionRef.current.dentalEditing && (sessionRef.current.dentalStage === 'area' || sessionRef.current.dentalStage === 'rim')) {
+          const start = detourStart.current;
+          detourStart.current = undefined;
+          if (start && !sameData(historyRef.current.present, start)) dispatchHistory({ type: 'restore', scene: start });
+          send({ type: 'backDental' });
+          return setStatus('Back to Edit. Nothing changed.');
+        }
         if (sessionRef.current.dentalStage === 'review' && backLosesWork(unit, sessionRef.current.dentalProfile)) return setBackAsk(true);
         /*
          * BACK OUT OF STEP 2 NEEDS A STEP 1 TO GO BACK TO, and a card opened straight at Step 3
@@ -1245,6 +1276,10 @@ export default function App() {
         if (exitNeedsConfirm(current)) return setExitAsk(true);
         return leaveDentalFlow();
       }
+      case 'dental.edit.area':
+        detourStart.current = historyRef.current.present;
+        return send({ type: 'editDentalArea' });
+      case 'dental.edit.angle': return setAngleAsk(true);
       case 'dental.editDone': return keepEdit();
       // Asks only when there is something to lose; with nothing changed it is the same as Done.
       case 'dental.editDiscard': return editChanged() ? setDiscardAsk(true) : keepEdit();
@@ -1311,6 +1346,8 @@ export default function App() {
         return setStatus('Sides turned for this scan. Checking the print angles again…');
       }
       case 'dental.rim.enter': {
+        // From the Edit screen this is a detour: remember the file as it is, for the detour's Cancel.
+        if (sessionRef.current.dentalEditing && sessionRef.current.dentalStage === 'review') detourStart.current = historyRef.current.present;
         // A denture seeds from the engine's detected rim, which is not on the unit (step 10).
         if (isDentureJob(sessionRef.current.dentalProfile)) return denture.rim.enter();
         const unit = sceneRef.current.units.find((candidate) => candidate.id === sessionRef.current.dentalUnitId);
@@ -1520,6 +1557,21 @@ export default function App() {
       return requestView('bottom', stepPanelInset({ mode: 'dental', dentalStage: 'review' }));
     }
     return rimPressed ? dentalFlow.startRimDrawing(unit) : startDentalAligner(unit);
+  };
+  /**
+   * EDIT'S "CHANGE PRINT ANGLE", once confirmed: the supports, hand edits and dental settings go (one step, the same
+   * commands Exit runs) and the file opens again through the ordinary door - which, with no supports left, is
+   * Prepare at Step 1. A new angle changes every support, so there is nothing to keep (docs/EDIT-WORKFLOW-PLAN.md, Q3).
+   */
+  const changeAngle = () => {
+    setAngleAsk(false);
+    const unit = sceneRef.current.units.find((candidate) => candidate.id === sessionRef.current.dentalUnitId);
+    if (!unit) return;
+    dispatch({ type: 'batch', commands: exitCommands(unit) });
+    // `sceneRef` catches up only on render, so the door is handed the unit as the batch leaves it - no supports, no
+    // policy - or `opensAtSupports` would read the old supports and reopen Edit.
+    const { supports: _removed, dental: _cleared, ...unbuilt } = unit;
+    startItem(unbuilt);
   };
   /*
    * A RAIL PRESS, from the deck: it opens the MODEL, at the start of its flow.
@@ -1731,8 +1783,21 @@ export default function App() {
     if (floor) dispatchHistory({ type: 'restore', scene: floor });
     leaveFor({ key: 'Changes discarded on {name}. It is back the way it was when you opened it.', vars: { name } });
   };
-  /** The step card's x: in Edit it is Done; in Prepare it keeps the progress, and says where it is kept. */
-  const closeStep = () => (sessionRef.current.dentalEditing ? keepEdit() : leaveFor({ key: 'Progress kept in this session.' }));
+  /**
+   * The step card's x: in Edit it is Done; in Prepare it keeps the progress, and says where it is kept. INSIDE A DETOUR
+   * of Edit it first cancels the detour: a painted-but-not-rebuilt area, or a rim drawn by hand over a detected area,
+   * is half a change, and keeping it would leave supports that no longer match their area (UX sweep 2026-11-29).
+   */
+  const closeStep = () => {
+    const { dentalEditing, dentalStage } = sessionRef.current;
+    if (!dentalEditing) return leaveFor({ key: 'Progress kept in this session.' });
+    if (dentalStage === 'area' || dentalStage === 'rim') {
+      const start = detourStart.current;
+      detourStart.current = undefined;
+      if (start && !sameData(historyRef.current.present, start)) dispatchHistory({ type: 'restore', scene: start });
+    }
+    return keepEdit();
+  };
   // Denture Step 2 checks each finished build by itself: its status line counts the problems.
   const dentureBuild = denture.active && session.mode === 'dental' && session.dentalStage === 'review' && activeUnit?.denture && ui.dentalReviewReady ? currentBuild(activeUnit, built.get(activeUnit.id)) : undefined;
   useAutoCheck({ build: dentureBuild, checked: Boolean(dentureBuild && verdictEntry?.unit === activeUnit && verdictEntry?.mesh === dentureBuild), canRun: command('check.run').enabled && !generating, run: () => runCommand('check.run') });
@@ -1858,6 +1923,13 @@ export default function App() {
         <button type="button" data-ui="type-ask-cancel" title={t('Cancel')} onClick={() => setTypeAsk(null)}>{t('Cancel')}</button>
         <button type="button" className="danger" data-ui="type-ask-confirm" title={t('Change type')}
           onClick={() => applyPurpose(typeAsk.unitIds, typeAsk.profile)}>{t('Change type')}</button>
+      </div>
+    </ConfirmModal> : null}
+    {angleAsk ? <ConfirmModal label={t('Change print angle')} onCancel={() => setAngleAsk(false)}>
+      <p className="confirm-modal-question" data-ui="angle-ask-question">{t('Change the print angle of {name}? Its supports, hand edits, support area and any rim you drew are removed, and it starts again from the print angle.', { name: editedName() })}</p>
+      <div className="confirm-modal-row">
+        <button type="button" data-ui="angle-ask-cancel" title={t('Keep editing')} onClick={() => setAngleAsk(false)}>{t('Keep editing')}</button>
+        <button type="button" className="danger" data-ui="angle-ask-confirm" title={t('Change print angle')} onClick={changeAngle}>{t('Change print angle')}</button>
       </div>
     </ConfirmModal> : null}
     {discardAsk ? <ConfirmModal label={t('Discard changes')} onCancel={() => setDiscardAsk(false)}>
@@ -2210,7 +2282,7 @@ export default function App() {
           <div className="viewport-note">{t('Millimetres. Build plate at zero.')}</div>
         </> : press.kind === 'zones'
           ? <ZonesBar brush={press.brush} unitName={activeUnit?.name} belowPlate={tips.below} hidden={zonesHidden} ui={ui} send={send} run={runCommand} />
-          : press.kind === 'dental-aligner' || press.kind === 'dental-rim' || press.kind === 'dental-area' || press.kind === 'dental-review' ? <DentalBar gesture={press} lang={lang} onClose={closeStep} selectedName={activeUnit && !session.dentalFinished.includes(activeUnit.id) ? activeUnit.name : undefined} onFiles={(files) => void importFiles(files)} onUseSelected={useSelectedAligner} unitName={activeUnit?.name} ui={ui} tipCount={dentalPreview ? areaContacts.length : 0} risks={areaRisks} onShowRisk={(risk) => activeUnit && showProblem({ unitId: activeUnit.id, position: risk.position, area: 0 })} previewStatus={dentalPreviewState.kind} reviewReady={ui.dentalReviewReady ?? false} review={dentalReview} clickReach={{ value: activeSettings.eraseRadius, onChange: (value, edit) => onSettingChange('eraseRadius', value, edit) }} tuning={dentalTuning.tuning} tuningLimits={dentalTuning.limits} tuningBusy={dentalTuning.busy} tuningError={dentalTuning.error} tuningFixed={!dentalTuning.tunable} onTuningChange={dentalTuning.change} tilt={orientFlow.tilt?.unitId === activeUnit?.id ? orientFlow.tilt : undefined} onTilt={orientFlow.chooseTilt} free={dentalFree} restore={{ can: stepRestorable, run: restoreStep }} orientExtra={denture.active ? <LiveTipSummary counts={denture.orient.counts} /> : undefined} areaExtra={denture.active ? undefined : <PartsList kind="aligner" parts={placementParts(dentalPreview?.result)} />} dentureReview={denture.active && activeUnit?.denture ? { mesh: currentBuild(activeUnit, heldBuilds.get(activeUnit.id)), options: activeUnit.denture.options, onOptions: (options) => denture.supports.setOptions(activeUnit.id, options) } : undefined} send={send} run={runCommand} />
+          : press.kind === 'dental-aligner' || press.kind === 'dental-rim' || press.kind === 'dental-area' || press.kind === 'dental-review' ? <DentalBar gesture={press} lang={lang} onClose={closeStep} selectedName={activeUnit && !session.dentalFinished.includes(activeUnit.id) ? activeUnit.name : undefined} onFiles={(files) => void importFiles(files)} onUseSelected={useSelectedAligner} unitName={activeUnit?.name} ui={ui} tipCount={dentalPreview ? areaContacts.length : 0} risks={areaRisks} onShowRisk={(risk) => activeUnit && showProblem({ unitId: activeUnit.id, position: risk.position, area: 0 })} previewStatus={dentalPreviewState.kind} reviewReady={ui.dentalReviewReady ?? false} review={dentalReview} clickReach={{ value: activeSettings.eraseRadius, onChange: (value, edit) => onSettingChange('eraseRadius', value, edit) }} tuning={dentalTuning.tuning} tuningLimits={dentalTuning.limits} tuningBusy={dentalTuning.busy} tuningError={dentalTuning.error} tuningFixed={!dentalTuning.tunable} onTuningChange={dentalTuning.change} tilt={orientFlow.tilt?.unitId === activeUnit?.id ? orientFlow.tilt : undefined} onTilt={orientFlow.chooseTilt} free={dentalFree} {...(session.dentalEditing ? {} : { restore: { can: stepRestorable, run: restoreStep } })} orientExtra={denture.active ? <LiveTipSummary counts={denture.orient.counts} /> : undefined} areaExtra={denture.active ? undefined : <PartsList kind="aligner" parts={placementParts(dentalPreview?.result)} />} dentureReview={denture.active && activeUnit?.denture ? { mesh: currentBuild(activeUnit, heldBuilds.get(activeUnit.id)), options: activeUnit.denture.options, onOptions: (options) => denture.supports.setOptions(activeUnit.id, options) } : undefined} send={send} run={runCommand} />
           : <EditBar gesture={press} unitName={activeUnit?.name} ui={ui} clickReach={{ value: activeSettings.eraseRadius, onChange: (value, edit) => onSettingChange('eraseRadius', value, edit) }} send={send} run={runCommand} />}
       </section>
       {editMode !== 'dental' ? <aside className="panel right" onClick={blockedClick('right')}>

@@ -72,4 +72,6 @@ export const SURFACE_TOOL_TEXTS: readonly string[] = [
   'This replaces the detected support area; you then paint where supports may go',
   'Drawing by hand replaces the detected support area; you then paint where supports may go.',
   'Rim saved. It replaces the detected support area: paint where supports may go in the next step.',
+  // Edit's support-area detour badge (docs/EDIT-WORKFLOW-PLAN.md part 4): the area tools on the model's surface.
+  'Paint or erase where supports may grow. Done builds the supports again; Cancel leaves the area as it was.',
 ];

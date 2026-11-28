@@ -169,8 +169,10 @@ export function DentalBar({ gesture, unitName, ui, tipCount = 0, previewStatus =
     <div className="edit-badge">
       <CloseStep onClose={onClose} />
       <div className="edit-badge-text" role="status">
-        <strong>{stepTitle('Support area', 2, 3)}</strong><span>{unitName}</span>
-        <b>{gesture.notices.some((notice) => notice.kind === 'no-area') ? t('No support area was detected. Mark it, then press Next.') : t('Support area is marked. Press Next, or paint to adjust.')}</b>
+        {/* In Edit this is a DETOUR, not Step 2: no number, and its keys are Cancel and Done (docs/EDIT-WORKFLOW-PLAN.md part 4). */}
+        <strong>{ui.dentalEditing ? t('Edit support area') : stepTitle('Support area', 2, 3)}</strong><span>{unitName}</span>
+        <b>{ui.dentalEditing ? t('Paint or erase where supports may grow. Done builds the supports again; Cancel leaves the area as it was.')
+          : gesture.notices.some((notice) => notice.kind === 'no-area') ? t('No support area was detected. Mark it, then press Next.') : t('Support area is marked. Press Next, or paint to adjust.')}</b>
       </div>
     </div>
     <div className="edit-bar dental-brush">
@@ -268,10 +270,14 @@ export function DentalBar({ gesture, unitName, ui, tipCount = 0, previewStatus =
         the one with no area at all.
       */}
       {restore ? <div className="edit-row restore-row"><RestoreStepButton restore={restore} unique="restore-step-area" round /></div> : null}
-      <div className="edit-row step-nav">
+      {/* A detour of Edit wears words, like Edit rim: Cancel and Done, never the step arrows. */}
+      {ui.dentalEditing ? <div className="edit-row mode-nav">
+        <CommandButton command={resolve('dental.back', ui)} run={run} uiName="area-cancel" />
+        <CommandButton command={resolve('dental.generate', tuningBusy ? { ...ui, dentalPreviewReady: false } : ui)} run={run} uiName="area-done" />
+      </div> : <div className="edit-row step-nav">
         <CommandButton command={resolve('dental.back', ui)} run={run} className="back-key back-key--arrow" labelHidden><Icon name="back" /></CommandButton>
         <CommandButton command={resolve('dental.generate', tuningBusy ? { ...ui, dentalPreviewReady: false } : ui)} run={run} className="next-key"><Icon name="next" /></CommandButton>
-      </div>
+      </div>}
     </div>
   </>;
 }

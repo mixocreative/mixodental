@@ -7,6 +7,7 @@ import { CommandButton } from '../../../components/CommandButton';
 import { Panel } from '../../../components/Panel';
 import { RestoreStepButton, type StepRestore } from '../../../components/RestoreStepButton';
 import { EditEnds } from '../../../components/EditEnds';
+import { EarlierChoices } from '../../../components/EarlierChoices';
 import { reviewWayOn } from '../../../dental/editingMode';
 import { BackAskBlock, CheckKey, EditSupportsBlock, IdLabelBlock, ProblemsBlock, SelectedSupportsBlock, SupportSettingsBlock, reviewNotes, type DentalReview } from '../../../components/DentalReviewBlocks';
 import type { DentureMesh } from '../../engine/dentureCore';
@@ -83,6 +84,7 @@ export function DentureReviewPanel({ gesture, ui, review, ready, send, run, rest
         <SupportSettingsBlock review={review} kind="denture" onAdjust={setAdjusting} />
         <DentureSettingsSection options={denture.options ?? DEFAULT_DENTURE_OPTIONS} onChange={denture.onOptions} />
       </Panel>
+      <EarlierChoices ui={ui} run={run} />
     </div>
     <div className="dental-footer denture-review-footer" data-ui="denture-review-footer">
       {ui.dentalEditing ? <EditEnds ui={ui} run={run} /> : review.backAsk ? <BackAskBlock review={review} /> : <>

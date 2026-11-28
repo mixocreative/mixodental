@@ -53,6 +53,39 @@ describe('the Edit session', () => {
    * ESC NEVER MEANS DONE OR DISCARD. The ladder still clears a selection and puts the tool back to Select, and then
    * stops: with no Back in Edit, the old last rung (`dental.back`) would have left the screen on a keystroke.
    */
+  /*
+   * EDIT'S EARLIER CHOICES ARE DETOURS (docs/EDIT-WORKFLOW-PLAN.md part 4): the area and the rim open from the Edit
+   * screen and every way out of them lands on Edit again - never on Step 1 or Step 2 of a sequence the operator never
+   * entered. Change print angle is the one that leaves, after a question (App.tsx).
+   */
+  it('opens the support area and the rim as detours that come back to Edit', () => {
+    const area = run(editing, { type: 'editDentalArea' });
+    expect(area.dentalStage).toBe('area');
+    expect(area.dentalEditing).toBe(true);
+    expect(run(area, { type: 'backDental' }).dentalStage).toBe('review');
+    expect(run(area, { type: 'acceptDentalArea' }).dentalStage).toBe('review');
+    const rim = run(editing, { type: 'dentalRimReopen', rimCase: 'detected' });
+    expect(rim.dentalStage).toBe('rim');
+    expect(run(rim, { type: 'backDental' }).dentalStage).toBe('review');
+    // Done on a rim inside Edit goes on to the area, where the supports are rebuilt - not to Step 1.
+    expect(run(rim, { type: 'dentalRimDefined' }).dentalStage).toBe('area');
+    // Prepare never takes the detour: there is no Edit to come back to.
+    expect(run(entered, { type: 'editDentalArea' })).toBe(entered);
+  });
+
+  it('lists the earlier choices in Edit only, with words for the detour keys', () => {
+    for (const id of ['dental.edit.area', 'dental.rim.enter', 'dental.edit.angle'] as const) {
+      expect(resolve(id, editUi()).visible, id).toBe(true);
+      expect(resolve(id, prepareUi()).visible, id).toBe(false);
+    }
+    expect(resolve('dental.edit.area', editUi({ dentalKind: 'denture' })).visible).toBe(false);
+    expect(resolve('dental.edit.angle', editUi({ dentalKind: 'denture' })).visible).toBe(true);
+    const detour = editUi({ dentalStage: 'area' });
+    expect(resolve('dental.back', detour).label).toBe('Cancel');
+    expect(resolve('dental.generate', detour).label).toBe('Done');
+    expect(resolve('dental.generate', prepareUi({ dentalStage: 'area' })).label).toBe('Next');
+  });
+
   it('lets Esc clear the selection and return to Select, then do nothing', () => {
     const key = (ui: UiState) => keyAction({ key: 'Escape', ctrl: false, shift: false, target: null, ui }).command;
     expect(key(editUi({ selection: 2 }))).toBe('edit.clearSelection');

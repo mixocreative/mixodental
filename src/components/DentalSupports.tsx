@@ -14,6 +14,7 @@ import { Panel } from './Panel';
 import { ReviewSummary } from './ReviewSummary';
 import { RestoreStepButton, type StepRestore } from './RestoreStepButton';
 import { EditEnds } from './EditEnds';
+import { EarlierChoices } from './EarlierChoices';
 
 export type { DentalReview, RimGap } from './DentalReviewBlocks';
 
@@ -81,6 +82,7 @@ export function DentalSupportsStep({ gesture, ui, review, ready, send, run, rest
       <SelectedSupportsBlock review={review} kind="aligner" onAdjust={setAdjusting} />
       <SupportSettingsBlock review={review} kind="aligner" onAdjust={setAdjusting} />
     </Panel>
+    <EarlierChoices ui={ui} run={run} />
     </div>
     <div className="dental-footer">
     {ui.dentalEditing ? <section className="dental-block dental-finish"><EditEnds ui={ui} run={run} /></section>
