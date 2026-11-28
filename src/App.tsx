@@ -474,6 +474,17 @@ export default function App() {
    * rule is `src/items/rowPurpose.ts`, so the deck and the detector read ONE answer.
    */
   const resolvedPurposes = useMemo(() => purposesOf(scene.units, unitPurposes), [scene.units, unitPurposes]);
+  /*
+   * A FILE IN A DENTAL FLOW HAS THAT FLOW'S TYPE ON THE DECK (UX sweep A12). The bench's Aligner Support Production
+   * prepares a file as an aligner, yet the deck showed it as "Choose..." with no Start - "1 file still needs a
+   * category" about a file that was being prepared a moment ago. Entering the flow IS the answer, unlike a plain deck
+   * drop, which the owner ruled must stay unanswered. Only an unanswered file is given it; an answer is never replaced.
+   */
+  useEffect(() => {
+    const { dentalUnitId: unitId, dentalProfile: profile } = session;
+    if (session.mode !== 'dental' || !unitId || !profile || resolvedPurposes.has(unitId)) return;
+    setUnitPurposes((current) => (current.has(unitId) ? current : new Map(current).set(unitId, profile)));
+  }, [session, resolvedPurposes]);
   const { states: batchDetected, retry: retryDetect } = useBatchDetect({
     units: startScreen === 'items' ? scene.units : NO_UNITS,
     purposes: resolvedPurposes,
