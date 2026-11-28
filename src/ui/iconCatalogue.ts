@@ -89,13 +89,11 @@ export const ICON_CATALOGUE: IconEntry[] = [
    */
   { name: 'dental-model', slot: 'key', source: 'traced', unwired: true, where: 'A study model on a solid base - the only one of the four with a plinth. No screen offers it yet' },
   /*
-   * DRAWN AND WAITING ON THE ENGINE. `DentalKind` is `'aligner' | 'denture'` in the vendored engine and
-   * the profiles behind each kind are generated from Rust JSON that is not in this repo, so a new item
-   * type cannot be added from here at all - see `docs/handoff-records.md#geocore-item-kinds` for what each of
-   * these needs. The art exists so that when the kinds land they do not also need drawing, and the
-   * style book marks all three unused so nobody draws a second one.
+   * THE RETAINER IS WIRED (owner, 2026-11-28): its own category on the aligner pipeline, so it needed no engine kind
+   * (`src/components/purposes.ts` CATEGORY_TABLE). The night guard below is still DRAWN AND WAITING: a thick solid
+   * shell is not an aligner print, so it does need its kind - see `docs/handoff-records.md#geocore-item-kinds`.
    */
-  { name: 'retainer', slot: 'key', source: 'drawn', unwired: true, where: 'A thin shell with a WIRE across the opening - the feature that tells it from an aligner. Hand-drawn; no screen offers it yet' },
+  { name: 'retainer', slot: 'key', source: 'drawn', where: 'The Retainer category: a thin shell with a WIRE across the opening - the feature that tells it from an aligner. Hand-drawn' },
   { name: 'night-guard', slot: 'key', source: 'drawn', unwired: true, where: 'A thick unbroken shell, smooth where the aligner is segmented. Hand-drawn after the traced one came out indistinguishable from the aligner; no screen offers it yet' },
 
   // The deck rail: the four tools, each a word with its picture. All Rule A, all smooth line icons.

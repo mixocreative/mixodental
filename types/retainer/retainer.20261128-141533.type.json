@@ -1,7 +1,7 @@
 {
-  "badge": "R",
+  "badge": "G",
   "basedOn": "reference-aligner",
-  "category": "aligner",
+  "category": "retainer",
   "id": "retainer",
   "profile": {
     "card": [
@@ -31,16 +31,16 @@
       "tipMoveMaxMm": 1
     },
     "description": {
-      "en": "U-shaped aligner with a central opening, supported along its lower rim.",
-      "ja": "中央に開口のあるU字型アライナー。下縁にサポートを付けます。",
-      "zh-Hant": "中央有開口的 U 形牙套，支撐加在下緣。"
+      "en": "U-shaped retainer with a central opening, supported along its lower rim.",
+      "ja": "中央に開口のあるU字型リテーナー。下縁にサポートを付けます。",
+      "zh-Hant": "中央有開口的 U 形維持器，支撐加在下緣。"
     },
     "fixture": "docs/dental-reference/reference-aligner.stl",
     "id": "retainer",
     "name": {
-      "en": "Retainer",
-      "ja": "リテーナー",
-      "zh-Hant": "維持器"
+      "en": "Generic retainer",
+      "ja": "汎用リテーナー",
+      "zh-Hant": "通用維持器"
     },
     "opening": "yes",
     "pose": {
@@ -100,30 +100,6 @@
   },
   "rules": {},
   "typeFile": 1,
-  "validation": {
-    "at": "2026-11-26T23:55:33.577Z",
-    "engineVersion": 71,
-    "profileDigest": "be0f95f83a2ccb96",
-    "scans": [
-      "006a279ebb7db92e",
-      "0fd9b474e74e889e",
-      "10f40a069c2fd8aa",
-      "37978abed8a1a404",
-      "479d20d1a73d15be",
-      "4d3c901b6ff11b3d",
-      "538308737e233e56",
-      "6969105a32eae967",
-      "76ec63fbbedb47e7",
-      "78dabb0775e24f11",
-      "92442c71053ed0a1",
-      "b65c27bb2572c245",
-      "c41699153ab81d80",
-      "c69dfade9be3119f",
-      "dae3a95d5698b77f",
-      "e73af178b9b0ebeb",
-      "ff7c3fb64a9b59c7"
-    ],
-    "zoneGraphDigest": "default"
-  },
+  "validation": null,
   "zoneGraph": null
 }

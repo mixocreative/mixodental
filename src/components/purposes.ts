@@ -1,7 +1,8 @@
 // Copyright (c) Mixo Creative.
 
-import { DENTAL_KINDS, defaultProfileId, kindOfProfile, profileIdsOf, type DentalKind } from '@mixo-geocore/host/dental/dentalKind';
-import { shippedBadge } from '../dentalTypes/typesReady';
+import { defaultProfileId, kindOfProfile, profileIdsOf, type DentalKind } from '@mixo-geocore/host/dental/dentalKind';
+import { shippedBadge, shippedCategory } from '../dentalTypes/typesReady';
+import type { TypeCategory } from '../dentalTypes/typeFile';
 
 /**
  * THE ANSWERS TO "WHAT ARE YOU MAKING?" — in one list, and this is the only one.
@@ -10,8 +11,9 @@ import { shippedBadge } from '../dentalTypes/typesReady';
  * dropdown, then each types"*). The structure is already in `@mixo-geocore/host/dental/dentalKind`
  * and this only names it for the UI:
  *
- * - **CATEGORY** is `DentalKind` — aligner or denture. Separate engine pipelines, separate profile
- *   families, separate tool chains. This is what the operator answers.
+ * - **CATEGORY** is what the operator answers — aligner, retainer or denture (`TypeCategory`). Each runs on an
+ *   engine pipeline (`DentalKind`, aligner or denture), and the two are NOT the same list: a retainer is its own
+ *   category on the aligner pipeline (owner, 2026-11-28). `CATEGORY_TABLE` says which pipeline each one runs.
  * - **TYPE** is a profile id WITHIN a category (`profileIdsOf`): the actual numbers the engine runs
  *   with. Today each family ships exactly one, and the deck briefly showed no type control at all
  *   for that reason — which the owner caught on 2026-11-18: *"deck fail to show type, only show
@@ -25,8 +27,8 @@ import { shippedBadge } from '../dentalTypes/typesReady';
  * action on the cards rather than a question about the case. Three renderings of one question must
  * not be three copies of its answers.
  *
- * AND BECAUSE THE ANSWERS ARE THE OPEN QUESTION. A night guard and a retainer are neither of these —
- * the commonest chairside object has no true answer here, and the axis may be wrong altogether
+ * AND BECAUSE THE ANSWERS ARE THE OPEN QUESTION. A night guard is none of these — the commonest
+ * chairside object has no true answer here, and the axis may be wrong altogether
  * (shell-with-a-trim-line vs solid body, rather than product). That is open question 4 in
  * `docs/design.md#2026-11-17-flow-map`, and when it settles THIS is what changes.
  *
@@ -34,6 +36,9 @@ import { shippedBadge } from '../dentalTypes/typesReady';
  * `src/ui/assets/art/`.
  */
 export interface PurposeCategory {
+  /** What the operator answers: the category a type is filed under (`types/<category>/`). */
+  readonly category: TypeCategory;
+  /** The engine pipeline it runs on - a retainer is printed exactly as an aligner is. */
   readonly kind: DentalKind;
   /** The profile a case of this category starts on: the family's reference profile. */
   readonly id: string;
@@ -56,17 +61,45 @@ export interface PurposeCategory {
  * there, this file does not compile until the kind has a row here. The step-by-step is in `src/components/README.md`,
  * "Adding a category". Types inside a category are data, not code: see `types/README.md`.
  */
-export const CATEGORY_TABLE: Record<DentalKind, { label: string; icon: string }> = {
-  aligner: { label: 'Aligner', icon: 'aligner' },
-  denture: { label: 'Denture', icon: 'denture' },
+export const CATEGORY_TABLE: Record<TypeCategory, { kind: DentalKind; label: string; icon: string }> = {
+  aligner: { kind: 'aligner', label: 'Aligner', icon: 'aligner' },
+  /*
+   * A RETAINER IS ITS OWN CATEGORY ON THE ALIGNER PIPELINE (owner, 2026-11-28: "retainer should be a new category and
+   * now only hv generic type. not a type of aligner"). The engine has no retainer kind and needs none: the shell is
+   * printed exactly as an aligner is. So the category is the app's, its types are files in `types/retainer/`, and it
+   * is listed only while one of them loaded - a key with no profile behind it would throw at the first job.
+   */
+  retainer: { kind: 'aligner', label: 'Retainer', icon: 'retainer' },
+  denture: { kind: 'denture', label: 'Denture', icon: 'denture' },
 };
 
-/** Every dental category, in the engine's own menu order. */
-export const PURPOSE_CATEGORIES: readonly PurposeCategory[] = DENTAL_KINDS.map((kind) => ({
-  kind,
-  id: defaultProfileId(kind),
-  ...CATEGORY_TABLE[kind],
-}));
+/** The category a profile is filed under: a saved type's own category, else its engine kind (a built-in). */
+const filedUnder = (profileId: string): TypeCategory | undefined => {
+  if (!profileId) return undefined;
+  const saved = shippedCategory(profileId);
+  if (saved) return saved;
+  try { return kindOfProfile(profileId); } catch { return undefined; }
+};
+
+/**
+ * The types within a category, in card order: the engine's profiles of its kind that are filed under it. An aligner no
+ * longer lists the retainer types, which run on its pipeline but are not its types.
+ */
+export const typesOf = (category: TypeCategory): readonly string[] =>
+  profileIdsOf(CATEGORY_TABLE[category].kind).filter((id) => filedUnder(id) === category);
+
+/**
+ * Every dental category, in menu order (aligner, retainer, denture). A FUNCTION, not a constant: a category made of
+ * saved types exists only once `typesReady()` registered them, and a module constant is built at import, before that.
+ * A built-in category starts on its family's reference profile; one with no built-in on the first of its types.
+ */
+export const purposeCategories = (): readonly PurposeCategory[] =>
+  (Object.keys(CATEGORY_TABLE) as TypeCategory[]).flatMap((category) => {
+    const { kind, label, icon } = CATEGORY_TABLE[category];
+    const builtIn = category === kind ? defaultProfileId(kind) : undefined;
+    const id = builtIn ?? typesOf(category)[0];
+    return id ? [{ category, kind, id, label, icon }] : [];
+  });
 
 /**
  * "Any model" — the answer that means NO DENTAL FLOW at all.
@@ -79,8 +112,10 @@ export const PURPOSE_CATEGORIES: readonly PurposeCategory[] = DENTAL_KINDS.map((
 export const ANY_MODEL = { value: 'any', label: 'Any model', icon: 'generic' } as const;
 
 /** The category a profile id belongs to, for a control that has to show what is already chosen. */
-export const categoryOf = (profileId: string | undefined): PurposeCategory | undefined =>
-  PURPOSE_CATEGORIES.find((category) => category.kind === kindOfProfile(profileId));
+export const categoryOf = (profileId: string | undefined): PurposeCategory | undefined => {
+  const category = profileId === undefined ? undefined : filedUnder(profileId);
+  return purposeCategories().find((entry) => entry.category === category);
+};
 
 /**
  * What picking category `next` (a category's default profile id) answers, given the profile in force: that default,
@@ -89,12 +124,6 @@ export const categoryOf = (profileId: string | undefined): PurposeCategory | und
  */
 export const categoryAnswer = (next: string, value: string | undefined): string | undefined =>
   value !== undefined && categoryOf(value)?.id === next ? undefined : next;
-
-/**
- * The types within a category, in card order. One entry today for both families — see the header:
- * the caller draws it anyway, because a single option still names which profile the engine will run.
- */
-export const typesOf = (kind: DentalKind): readonly string[] => profileIdsOf(kind);
 
 /**
  * THE BADGE FOR A TYPE: one letter in a rounded box, not a drawing.

@@ -1639,14 +1639,16 @@ dialog.terms .terms-item > span { flex: none; }
   display: grid;
   /* A key never grows past 220px, so a row that holds fewer of them does not stretch them out of shape, and
      `justify-content: center` keeps a part-filled last row under the middle of the others instead of hanging
-     off the left. Four fit across before they wrap. */
+     off the left. Four fit across before they wrap: `auto-fit` counts columns at the MAXIMUM track (220px), so the
+     width is 4 x 220 + 3 x 16 = 928. It was 760, which the comment called four and the browser called three - unseen
+     until the Retainer made a fourth key (2026-11-28) and Any model dropped to a row of its own. */
   grid-template-columns: repeat(auto-fit, minmax(168px, 220px));
   grid-auto-rows: 1fr;
   justify-content: center;
   gap: 16px;
   justify-self: stretch;
   width: 100%;
-  max-width: 760px;
+  max-width: 928px;
   margin: 0 auto;
 }
 /* ONE key (src/ui/ChoiceKey.tsx): the same art box over the same word, with or without a line under it.

@@ -26,7 +26,22 @@ import { graphText as graphTextJs, profileText as profileTextJs, proofOf as proo
 /** The type-file format this code reads. A file with any other number is refused, never guessed at. */
 export const TYPE_FILE_FORMAT = 1;
 
-export type TypeCategory = 'denture' | 'aligner';
+/**
+ * THE CATEGORY A TYPE IS FILED UNDER - what the operator answers to "What are you making?". It is NOT always the
+ * engine's kind: a retainer is its own category (owner, 2026-11-28: "retainer should be a new category") and is printed
+ * by the ALIGNER pipeline, because it is the same thin shell. `engineKindOf` is the one place that says so; everything
+ * that asks the engine anything goes through it.
+ */
+export type TypeCategory = 'denture' | 'aligner' | 'retainer';
+
+/** The engine pipelines (`DentalKind`): what a category runs on. */
+export type EngineKind = 'denture' | 'aligner';
+
+/** The engine pipeline a category runs on. */
+export const engineKindOf = (category: TypeCategory): EngineKind => (category === 'denture' ? 'denture' : 'aligner');
+
+/** Every category a type file may name. */
+export const TYPE_CATEGORIES: readonly TypeCategory[] = ['aligner', 'retainer', 'denture'];
 
 export interface TypeValidation {
   engineVersion: number;
@@ -76,12 +91,12 @@ export function badgeProblem(badge: unknown): string | null {
 
 /** What reading a type file needs from outside this module. */
 export interface TypeFileDeps {
-  /** The category's strict profile parser (the vendored host's `parseDentureProfile` / `parseAlignerProfile`); throws naming the key. */
-  parseProfile(category: TypeCategory, value: unknown): unknown;
+  /** The engine kind's strict profile parser (the vendored host's `parseDentureProfile` / `parseAlignerProfile`); throws naming the key. */
+  parseProfile(kind: EngineKind, value: unknown): unknown;
   /** Every rule name the engine reads (`RULE_NAMES`). */
   ruleNames: readonly string[];
   /** The names in `rules` this category does NOT read (typelab `unreadBy`): pinning one would look like a setting and change nothing. */
-  unreadBy(category: TypeCategory, rules: Record<string, unknown>): string[];
+  unreadBy(kind: EngineKind, rules: Record<string, unknown>): string[];
   /** Problems with a zone graph together with the rules it runs beside (nodeGraph `validate` + `steepAngleProblem`); empty when runnable. */
   graphProblems(graph: Record<string, unknown>, rules: Record<string, unknown>): string[];
   /** Problems with an Orient graph (orientGraph `validate`); empty when runnable. */
@@ -154,15 +169,16 @@ export function readTypeFile(text: string, deps: TypeFileDeps): ReadType {
     if (!(REQUIRED_KEYS as readonly string[]).includes(key) && !(OPTIONAL_KEYS as readonly string[]).includes(key)) throw new TypeError(`type file: unknown key "${key}"`);
   }
   if (raw.typeFile !== TYPE_FILE_FORMAT) throw new TypeError(`type file: format ${String(raw.typeFile)} - this app reads ${TYPE_FILE_FORMAT}`);
-  const category = raw.category;
-  if (category !== 'denture' && category !== 'aligner') throw new TypeError(`type file: category "${String(category)}" - must be denture or aligner`);
+  if (!(TYPE_CATEGORIES as readonly unknown[]).includes(raw.category)) throw new TypeError(`type file: category "${String(raw.category)}" - must be ${TYPE_CATEGORIES.join(', ')}`);
+  const category = raw.category as TypeCategory;
+  const kind = engineKindOf(category);
   const id = raw.id;
   if (typeof id !== 'string' || !/^[a-z0-9][a-z0-9.-]*$/.test(id)) throw new TypeError('type file: id must be lower-case letters, digits, dots and dashes');
   // A save is named <id>.<stamp>.type.json (typeSaves.mjs), so an id ending like a stamp would make a name mean two things.
   if (idLooksDated(id)) throw new TypeError(`type file: id "${id}" ends like a save stamp (YYYYMMDD-HHMMSS) - choose another`);
   if (typeof raw.basedOn !== 'string') throw new TypeError(`type file ${id}: basedOn must name the profile it was copied from`);
   if (!isRecord(raw.profile)) throw new TypeError(`type file ${id}: profile must be the whole profile`);
-  deps.parseProfile(category, raw.profile); // throws, naming the key, exactly as for a built-in
+  deps.parseProfile(kind, raw.profile); // throws, naming the key, exactly as for a built-in
   if (raw.profile.id !== id) throw new TypeError(`type file ${id}: its profile's id is "${String(raw.profile.id)}" - they must be the same`);
   if (raw.proved !== undefined && typeof raw.proved !== 'boolean') throw new TypeError(`type file ${id}: proved must be true or false`);
   const badgeWhy = raw.badge === undefined ? null : badgeProblem(raw.badge);
@@ -174,15 +190,15 @@ export function readTypeFile(text: string, deps: TypeFileDeps): ReadType {
     if (!deps.ruleNames.includes(name)) throw new TypeError(`type file ${id}: the engine has no rule "${name}"`);
     if (typeof value !== 'number' && typeof value !== 'boolean') throw new TypeError(`type file ${id}: rule ${name} must be a number or true/false`);
   }
-  const unread = deps.unreadBy(category, rules);
-  if (unread.length > 0) throw new TypeError(`type file ${id}: ${category === 'aligner' ? 'an' : 'a'} ${category} does not read ${unread.join(', ')} - pinning it would change nothing`);
+  const unread = deps.unreadBy(kind, rules);
+  if (unread.length > 0) throw new TypeError(`type file ${id}: ${kind === 'aligner' ? 'an' : 'a'} ${kind} does not read ${unread.join(', ')} - pinning it would change nothing`);
   const zoneGraph = raw.zoneGraph;
   if (zoneGraph !== null && !isRecord(zoneGraph)) throw new TypeError(`type file ${id}: zoneGraph must be a graph or null`);
   // A graph must be its type's kind. An aligner type may carry only the aligner's LOCKED graph (step 4.4b,
   // docs/ORIENT-NODES.md section 10), which says `kind: 'aligner'`; the aligner chain still reads none, so any edit
   // to it is refused by graphProblems rather than looking like a setting.
-  if (zoneGraph && category === 'aligner' && zoneGraph.kind !== 'aligner') throw new TypeError(`type file ${id}: an aligner type's zone graph must be the aligner graph (kind "aligner")`);
-  if (zoneGraph && category === 'denture' && zoneGraph.kind === 'aligner') throw new TypeError(`type file ${id}: a denture type cannot carry the aligner graph`);
+  if (zoneGraph && kind === 'aligner' && zoneGraph.kind !== 'aligner') throw new TypeError(`type file ${id}: an aligner type's zone graph must be the aligner graph (kind "aligner")`);
+  if (zoneGraph && kind === 'denture' && zoneGraph.kind === 'aligner') throw new TypeError(`type file ${id}: a denture type cannot carry the aligner graph`);
   if (zoneGraph) {
     const problems = deps.graphProblems(zoneGraph, rules);
     if (problems.length > 0) throw new TypeError(`type file ${id}: its zone graph cannot run - ${problems[0]}`);
@@ -191,7 +207,7 @@ export function readTypeFile(text: string, deps: TypeFileDeps): ReadType {
   const orientGraph = raw.orientGraph;
   if (orientGraph !== undefined) {
     if (!isRecord(orientGraph)) throw new TypeError(`type file ${id}: orientGraph must be a graph`);
-    if (category !== 'denture') throw new TypeError(`type file ${id}: only a denture reads an Orient graph in this version`);
+    if (kind !== 'denture') throw new TypeError(`type file ${id}: only a denture reads an Orient graph in this version`);
     const problems = deps.orientProblems(orientGraph);
     if (problems.length > 0) throw new TypeError(`type file ${id}: its Orient graph cannot run - ${problems[0]}`);
   }

@@ -720,6 +720,7 @@ export const zhHant: Dictionary = {
   'One file or a whole case. They stay on this device.': '單一檔案或整組病例皆可。檔案會保留在此裝置上。',
   'Or tell us what you are making': '或者告訴我們您想要製作什麼',
   'Aligner': '牙套',
+  'Retainer': '維持器',
   'Any model': '任意模型',
   'Drag to turn this model.': '拖曳以旋轉此模型。',
   'Nothing to arrange: no model has been added yet.': '無法排列：尚未新增模型。',

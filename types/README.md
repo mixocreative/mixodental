@@ -1,7 +1,7 @@
 # types/ - the dental types the workbench saved
 
 **One file per SAVE, append-only** (owner, 2026-11-25): `types/<category>/<id>.<YYYYMMDD-HHMMSS>.type.json`
-(category `denture` or `aligner`, the stamp in UTC so the names sort in time order). Committed on purpose - a type is
+(category `aligner`, `retainer` or `denture`, the stamp in UTC so the names sort in time order). Committed on purpose - a type is
 a clinical recipe, so it is reviewed, gated and identical on every machine (owner ruling 2, `docs/TYPE-PIPELINE.md`
 section 7).
 
@@ -62,5 +62,11 @@ replaced by Generic. Today it refuses, with that reason:
 
 **The badge.** Up to 5 characters, no spaces, typed on the New-type strip (`"badge": "SOFT"` in the file). Absent = `G`. It is not part of the profile, so it changes no fingerprint.
 
-**The category** is chosen from the app's list (today denture or aligner), never typed: a new category is a
+**The category** is chosen from the app's list (today aligner, retainer or denture; a retainer runs on the aligner pipeline), never typed: a new category is a
 code change - see `src/components/README.md`, "Adding a category".
+
+**Known gap - the workbench and retainers (2026-11-28).** The workbench lists, loads and runs a retainer type (on
+`--kind aligner`), but its category picker (`typelab/viewer.html` `TYPE_CATEGORIES`) still offers only denture and
+aligner, so a NEW retainer type cannot be saved from it yet. `types/retainer/retainer.20261128-141533.type.json` was
+re-filed from `types/aligner/` by script with its name, badge and category changed and `validation: null`, because no
+scan was re-run on the new text. Its id stayed `retainer`, so projects saved with it still open.

@@ -1,6 +1,6 @@
 // Copyright (c) Mixo Creative.
 
-import { ANY_MODEL, PURPOSE_CATEGORIES, categoryAnswer, categoryOf, typeBadge, typesOf } from './purposes';
+import { ANY_MODEL, categoryAnswer, categoryOf, purposeCategories, typeBadge, typesOf } from './purposes';
 import { PurposeMenu, type PurposeOption } from './PurposeMenu';
 import { t } from '../i18n';
 import { profileData } from '@mixo-geocore/host/dental/alignerProfiles';
@@ -67,7 +67,7 @@ export function PurposeSelect({ value, lang, ui, onChange, onCategory, onAnyMode
   onAnyModel?: () => void;
 }) {
   const category = categoryOf(value);
-  const typeList = category ? typesOf(category.kind) : [];
+  const typeList = category ? typesOf(category.category) : [];
   /** A profile's own name, in the reader's language, for the type list. */
   const typeName = (id: string): string => {
     const names = category?.kind === 'denture' ? dentureProfileData(id).name : profileData(id).name;
@@ -76,7 +76,7 @@ export function PurposeSelect({ value, lang, ui, onChange, onCategory, onAnyMode
 
   /** The categories, plus "Any model" where that is an answer this control may give. */
   const categories: readonly PurposeOption[] = [
-    ...PURPOSE_CATEGORIES.map((entry) => ({ value: entry.id, label: t(entry.label), icon: entry.icon })),
+    ...purposeCategories().map((entry) => ({ value: entry.id, label: t(entry.label), icon: entry.icon })),
     ...(onAnyModel ? [{ value: ANY_MODEL.value, label: t(ANY_MODEL.label), icon: ANY_MODEL.icon }] : []),
   ];
   const choose = (next: string) => {

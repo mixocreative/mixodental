@@ -20,7 +20,7 @@ import { RULE_NAMES } from '@mixo-geocore/host/supports/generateRules';
 import { discoverTypes, type DiscoveredTypes, type KnownProfile, type RefusedType } from './shippedTypes';
 import { orientGraphProblems, rememberTypeGraphs, zoneGraphProblems } from './typeGraphs';
 import { rememberTypeRules } from './typeRules';
-import { profileText, type TypeFileDeps } from './typeFile';
+import { engineKindOf, profileText, type TypeCategory, type TypeFileDeps } from './typeFile';
 
 /*
  * EVERY SAVE IS BUNDLED, and `discoverTypes` offers the newest of each type with one fallback (typeSaves.mjs).
@@ -52,6 +52,7 @@ const knownProfiles = (): KnownProfile[] => [...allDentureProfiles(), ...allAlig
 
 let found: DiscoveredTypes = { loaded: [], refused: [], inForce: {} };
 const badges = new Map<string, string>();
+const categories = new Map<string, TypeCategory>();
 
 /**
  * Discover the types in `files` and register each one with this realm's engine and host. A type the engine refuses
@@ -64,7 +65,9 @@ export function registerTypes(files: Readonly<Record<string, string>>): Discover
   const loaded = discovered.loaded.filter((type) => {
     try {
       const text = profileText(type.profile);
-      if (type.category === 'aligner') registerAlignerProfile(text);
+      // By ENGINE kind: a retainer registers as an aligner profile (typeFile.ts `engineKindOf`). Branching on the
+      // category here sent anything not 'aligner' down the denture branch.
+      if (engineKindOf(type.category) === 'aligner') registerAlignerProfile(text);
       else {
         registerDentureProfile(text);
         // Only a denture job sets the graph slots: an aligner's zone graph is the locked default (typeFile.ts refuses
@@ -73,6 +76,7 @@ export function registerTypes(files: Readonly<Record<string, string>>): Discover
         rememberTypeRules(type.id, type.rules);
       }
       if (type.badge) badges.set(type.id, type.badge);
+      categories.set(type.id, type.category);
       return true;
     } catch (error) {
       // shortcut: a save the ENGINE refuses here does not fall back to the save before it (discoverTypes did the reader's
@@ -99,6 +103,12 @@ export function typesReady(): Promise<GeometryEngine> {
 
 /** The badge a shipped type set (1-5 characters), or undefined. */
 export const shippedBadge = (id: string): string | undefined => badges.get(id);
+
+/**
+ * The category a shipped type was filed under, or undefined for a built-in. This - not the engine's `kindOfProfile` -
+ * is what tells a retainer from an aligner: both run the aligner pipeline.
+ */
+export const shippedCategory = (id: string): TypeCategory | undefined => categories.get(id);
 
 /** The shipped type files this realm could not load, with why - shown in the app, never dropped. */
 export const refusedTypes = (): readonly RefusedType[] => found.refused;

@@ -716,6 +716,7 @@ export const ja: Dictionary = {
   'One file or a whole case. They stay on this device.': '1 ファイルでも症例全体でも構いません。ファイルはこの端末に残ります。',
   'Or tell us what you are making': 'または、何を作るか教えてください',
   'Aligner': 'アライナー',
+  'Retainer': 'リテーナー',
   'Any model': '任意のモデル',
   'Drag to turn this model.': 'ドラッグしてこのモデルを回転',
   'Nothing to arrange: no model has been added yet.': '配置できません：モデルがまだ追加されていません。',

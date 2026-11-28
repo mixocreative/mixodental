@@ -10,7 +10,7 @@
  * returns a value to (owner, 2026-11-25: "restore value goes to what saved previous setup were").
  */
 import type { DiscoveredTypes, RefusedType } from '../src/dentalTypes/shippedTypes';
-import type { TypeCategory, TypeFile } from '../src/dentalTypes/typeFile';
+import { TYPE_CATEGORIES, type TypeCategory, type TypeFile } from '../src/dentalTypes/typeFile';
 
 export interface CatalogEntry {
   category: TypeCategory;
@@ -42,10 +42,12 @@ const BUILT_IN_BADGE = 'G';
 const repoPath = (path: string) => path.replace(/^[\\/]+/, '');
 
 /** The catalog: built-ins first in each category, then saved types by id. */
-export function catalogOf(discovered: DiscoveredTypes, builtIns: Readonly<Record<TypeCategory, readonly Record<string, unknown>[]>>): Catalog {
+export function catalogOf(discovered: DiscoveredTypes, builtIns: Readonly<Partial<Record<TypeCategory, readonly Record<string, unknown>[]>>>): Catalog {
   const types: CatalogEntry[] = [];
-  for (const category of Object.keys(builtIns).sort() as TypeCategory[]) {
-    for (const profile of builtIns[category]) {
+  // EVERY category, not only those with a built-in: looping the built-ins' keys dropped a retainer type (a category with
+  // no built-in) from the list without a word.
+  for (const category of [...TYPE_CATEGORIES].sort()) {
+    for (const profile of builtIns[category] ?? []) {
       const id = String(profile.id);
       types.push({
         category, id, name: (profile.name as Record<string, string>).en ?? id, badge: BUILT_IN_BADGE, builtIn: true, path: null, stamp: '', saves: [],

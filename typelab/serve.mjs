@@ -378,7 +378,7 @@ function clearCache(response) {
 function saveDraft(request, response) {
   readBody(request, async (ask) => {
     const draft = ask?.draft;
-    if (!draft || typeof draft !== 'object' || !/^(denture|aligner)$/.test(draft.category ?? '') || !/^[a-z0-9][a-z0-9.-]*$/.test(draft.id ?? '') || idLooksDated(draft.id)) {
+    if (!draft || typeof draft !== 'object' || !/^(denture|aligner|retainer)$/.test(draft.category ?? '') || !/^[a-z0-9][a-z0-9.-]*$/.test(draft.id ?? '') || idLooksDated(draft.id)) {
       sendJson(response, 400, { error: 'the draft must be a whole type file with a category and an id (lower-case letters, digits, dots, dashes; not ending like a date stamp)' });
       return;
     }
@@ -474,7 +474,7 @@ function stopFit(response) {
  * { key, draft } writes one (draft null removes it); GET /drafts answers them all. A key is `<category>-<id>`.
  */
 const DRAFTS = join(here, 'output', 'review-drafts');
-const DRAFT_KEY = /^(denture|aligner)-[a-z0-9][a-z0-9.-]*$/;
+const DRAFT_KEY = /^(denture|aligner|retainer)-[a-z0-9][a-z0-9.-]*$/;
 function keepDraft(request, response) {
   readBody(request, (ask) => {
     const key = String(ask?.key ?? '');

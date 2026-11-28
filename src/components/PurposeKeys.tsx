@@ -1,6 +1,6 @@
 // Copyright (c) Mixo Creative.
 
-import { ANY_MODEL, PURPOSE_CATEGORIES } from './purposes';
+import { ANY_MODEL, purposeCategories } from './purposes';
 import { ChoiceKey } from '../ui/ChoiceKey';
 import { t } from '../i18n';
 
@@ -33,7 +33,7 @@ export function PurposeKeys({ onDental, onAnyModel }: {
   onAnyModel: () => void;
 }) {
   return <div className="choice-keys">
-    {PURPOSE_CATEGORIES.map((category) => <ChoiceKey key={category.id} icon={category.icon} label={t(category.label)}
+    {purposeCategories().map((category) => <ChoiceKey key={category.id} icon={category.icon} label={t(category.label)}
       ui={`start-${category.icon}`} onChoose={() => onDental(category.id)} />)}
     {/* There is deliberately no `pressed` on any of these: a filled key among plain ones reads as a
         recommendation, and the operator is answering about an object they are holding. */}

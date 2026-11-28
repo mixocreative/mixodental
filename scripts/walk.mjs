@@ -4693,12 +4693,12 @@ async function walk(url, scratch, dentalFixture) {
        * primary - dropping is the ordinary way in (owner's ruling: *one destination*), so the screen
        * does have a main action now.
        *
-       * What the original assertion was protecting still holds and is still asserted: the three
+       * What the original assertion was protecting still holds and is still asserted: the
        * CHOICES are drawn alike, none of them recommended over the others. `.choice-key` is excluded
        * from the primary count for exactly that reason.
        */
-      check('s1 the app opens on the drop screen: a drop target, the three choices drawn alike, Open a saved project, and no workspace',
-        names.join('|') === 'Aligner|Denture|Any model|Choose STL files|Open a saved project'
+      check('s1 the app opens on the drop screen: a drop target, the four choices drawn alike, Open a saved project, and no workspace',
+        names.join('|') === 'Aligner|Retainer|Denture|Any model|Choose STL files|Open a saved project'
         && (await page.locator('.start-task .choice-key.primary').count()) === 0
         && (await page.locator('[data-ui="start-drop"]').count()) === 1
         && (await page.locator('.workspace').count()) === 0, names.join('|'));
@@ -4763,7 +4763,7 @@ async function walk(url, scratch, dentalFixture) {
       await page.keyboard.press('Escape');
       await onScreen('drop');
       /*
-       * NOT a `.choice-key` count: the Drop page has three of its own (Aligner, Denture, Any model).
+       * NOT a `.choice-key` count: the Drop page has four of its own (Aligner, Retainer, Denture, Any model).
        * And NOT `.dental-drop` either, which is what this used to read - the Drop page now reuses that
        * class for its OWN drop target (one dashed panel style, drawn once), so the selector stopped
        * distinguishing the two screens and this check failed on a page that was perfectly correct.
@@ -5046,7 +5046,7 @@ async function walkLocale(url, scratch, lang, dentalFixture) {
      * Nothing caught it because `walkLocale` runs only under WALK_LOCALES and `npm run walk` does
      * not set it: the locale pass is outside the gate. Worth remembering before trusting it.
      */
-    const KEYS = ['Aligner', 'Denture', 'Any model', 'Open a saved project'];
+    const KEYS = ['Aligner', 'Retainer', 'Denture', 'Any model', 'Open a saved project'];
     const wanted = KEYS.map(tr);
     check(tag('t1 the Drop page is in the language'), labels.join('|') === wanted.join('|') && (lang === 'en' || !labels.some((label) => wanted.indexOf(label) >= 0 && KEYS.includes(label))),
       `drawn ${labels.join('|')} :: wanted ${wanted.join('|')}`);

@@ -12,14 +12,19 @@ Two kinds of file live here, and the distinction is worth keeping straight:
 
 ## Adding a category, or a type
 
-**A category** (aligner, denture: what the operator answers to "What are you making?") is code, because each
-one is its own engine pipeline. To add one, in this order:
+**A category** (aligner, retainer, denture: what the operator answers to "What are you making?") is code. It
+runs on an engine pipeline (`DentalKind`: aligner or denture), and **a category is not always a pipeline of its
+own**: the retainer is the app's category on the aligner pipeline, because it prints as the same thin shell (owner,
+2026-11-28). To add one, in this order:
 
-1. **The engine** (`mixo-geocore`): the new kind in `DentalKind` / `DENTAL_KINDS` (`host/dental/dentalKind.ts`),
-   its profile family and its pipeline. Vendor it (`npm run vendor:geometry`).
-2. **The table** - one row in `CATEGORY_TABLE` in [`purposes.ts`](purposes.ts):
-   `nightGuard: { label: 'Night guard', icon: 'night-guard' }`. The app does not compile until every engine kind
-   has a row, so this step cannot be forgotten.
+1. **The pipeline.** If an existing one prints it, skip this step. Otherwise the engine (`mixo-geocore`) needs the
+   new kind in `DentalKind` / `DENTAL_KINDS` (`host/dental/dentalKind.ts`), its profile family and its pipeline,
+   vendored with `npm run vendor:geometry` - a geocore request, never an edit here.
+2. **The category name** in `TypeCategory` / `TYPE_CATEGORIES` and its pipeline in `engineKindOf`
+   ([`../dentalTypes/typeFile.ts`](../dentalTypes/typeFile.ts)), then one row in `CATEGORY_TABLE` in
+   [`purposes.ts`](purposes.ts): `retainer: { kind: 'aligner', label: 'Retainer', icon: 'retainer' }`. The app does
+   not compile until every category has a row. A category with no built-in profile is listed only while one of its
+   type files (`types/<category>/`) loaded - its first type is the one a case starts on.
 3. **The icon** - the file `src/ui/assets/art/<icon>.svg` (48 x 48 pixel art on a 480 artboard, keeps its own
    colours; see [`../ui/assets/art/README.md`](../ui/assets/art/README.md)). Dropping it in the folder is enough:
    `src/ui/Art.tsx` loads every SVG there.

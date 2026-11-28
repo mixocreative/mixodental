@@ -27,7 +27,7 @@ import { HOST_GEOMETRY_VERSION } from '@mixo-geocore/host/geometryVersion.js';
 import { RULE_NAMES } from '@mixo-geocore/host/supports/generateRules';
 import { unreadBy } from './rules.mjs';
 import { discoverTypes } from '../src/dentalTypes/shippedTypes';
-import { draftOf, graphText, profileText, proofOf, readTypeFile, typeFileText, type TypeFile, type TypeFileDeps } from '../src/dentalTypes/typeFile';
+import { draftOf, engineKindOf, graphText, profileText, proofOf, readTypeFile, typeFileText, type TypeFile, type TypeFileDeps } from '../src/dentalTypes/typeFile';
 import { placementProblem, steepAngleProblem, upgradeGraph, validate } from './nodeGraph.mjs';
 import { validate as validateOrient } from './orientGraph.mjs';
 import { setOrientGraph } from '@mixo-geocore/host/dental/orientGraph';
@@ -60,7 +60,8 @@ function builtInProfile(kind: DentalKind): Record<string, unknown> {
 export function typeOfRun(kind: DentalKind, env: Env): TypeFile | null {
   if (env.MIXO_TYPE_FILE) {
     const { type } = readTypeFile(readFileSync(env.MIXO_TYPE_FILE, 'utf8'), TYPE_DEPS);
-    if (type.category !== kind) throw new TypeError(`type ${type.id} is a ${type.category} type - this run is --kind ${kind}`);
+    // By engine kind: a retainer type runs on --kind aligner (typeFile.ts engineKindOf).
+    if (engineKindOf(type.category) !== kind) throw new TypeError(`type ${type.id} is a ${type.category} type - this run is --kind ${kind}`);
     return type;
   }
   if (!env.MIXO_TYPE_ID) return null;
@@ -111,12 +112,12 @@ export function typeNameOf(typed: string | undefined, id: string): string {
 export function putInForce(type: TypeFile, env: Record<string, string | undefined>): string {
   const text = profileText(type.profile);
   const id = type.category === 'denture' ? registerDentureProfile(text).id : registerAlignerProfile(text).id;
-  useTypeProfile(type.category, id);
+  useTypeProfile(engineKindOf(type.category), id);
   env.MIXO_RULES = JSON.stringify({ ...(env.MIXO_RULES ? JSON.parse(env.MIXO_RULES) as object : {}), ...type.rules });
   // An aligner type carries at most the aligner's locked default (the type file refuses anything else) and the
   // aligner chain reads no graph, so it leaves the zone graph alone: sending null here cleared the DENTURE's graph
   // (Fable's step 4 trap, docs/ORIENT-NODES.md section 10).
-  if (type.category === 'aligner') return 'default';
+  if (engineKindOf(type.category) === 'aligner') return 'default';
   // Its Step 1 (U6): its own Orient graph, or today's when it has none - never one a previous run left in force.
   setOrientGraph(type.orientGraph ? JSON.parse(graphText(type.orientGraph)) : null);
   return setZoneGraph(type.zoneGraph === null ? null : JSON.parse(graphText(type.zoneGraph)));
