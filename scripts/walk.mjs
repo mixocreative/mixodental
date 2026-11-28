@@ -1815,6 +1815,62 @@ async function walk(url, scratch, dentalFixture) {
         JSON.stringify(geom));
 
       /*
+       * THE LIVE PICTURE IS ON SCREEN, on the card and in the enlarge view - owner, 2026-11-28: "the preview
+       * thumbnail fail to drag and rotate. enlarge also fail to show 3d model". Both were one CSS defect: the
+       * still is `visibility: hidden` while live and KEEPS ITS BOX, so the canvas in normal flow sat one picture
+       * lower, clipped by `.shot`'s overflow. The renderer drew, the drag turned it, and nobody could see either.
+       * No check had ever looked at a live card, which is how ten days went by.
+       *
+       * So this reads what is visible: the canvas's box lies on the picture's box, the canvas holds the model
+       * (centre unlike corner, as m4c reads the still), and a turn changes the pixels. Keyboard focus is the
+       * way in because it goes live at once and a scripted pointer dwell is not what is under test.
+       */
+      const liveRead = (scope) => page.evaluate((root) => {
+        const host = root ? document.querySelector(root) : document;
+        const shot = host?.querySelector('.shot--live');
+        const canvas = shot?.querySelector('canvas');
+        if (!shot || !canvas || !canvas.width) return null;
+        const a = shot.getBoundingClientRect();
+        const b = canvas.getBoundingClientRect();
+        // Read a COPY: the app's canvas already has its own context, so asking it for `willReadFrequently`
+        // is ignored and Chrome warns on the readbacks - a warning check `h` reports as the app's.
+        const n = canvas.width;
+        const copy = document.createElement('canvas');
+        copy.width = copy.height = n;
+        const context = copy.getContext('2d', { willReadFrequently: true });
+        context.drawImage(canvas, 0, 0);
+        const at = (x, y) => [...context.getImageData(Math.floor(x), Math.floor(y), 1, 1).data].slice(0, 3).join(',');
+        // A coarse signature over a grid, so a turn that moves the model shows as a changed string.
+        let sig = '';
+        for (let i = 1; i < 8; i++) for (let j = 1; j < 8; j++) sig += at(n * i / 8, n * j / 8) + ';';
+        return {
+          offTop: Math.round(b.top - a.top), offLeft: Math.round(b.left - a.left),
+          sizeMatch: Math.abs(b.width - a.width) < 3 && Math.abs(b.height - a.height) < 3,
+          drawn: at(n / 2, n / 2) !== at(2, 2), sig,
+        };
+      }, scope);
+      const firstShot = page.locator('.items-row .shot').first();
+      await firstShot.focus();
+      await page.waitForFunction(() => document.querySelector('.items-row .shot--live canvas')?.width > 0, null, { timeout: 20000 }).catch(() => {});
+      await d.idle(300);
+      const cardBefore = await liveRead('.items-row');
+      await page.keyboard.press('ArrowRight');
+      await d.idle(300);
+      const cardAfter = await liveRead('.items-row');
+      await firstShot.blur();
+      await page.locator('[data-ui^="items-enlarge-"]').first().click();
+      await page.waitForFunction(() => document.querySelector('[data-ui="card-enlarge"] .shot--live canvas')?.width > 0, null, { timeout: 20000 }).catch(() => {});
+      await d.idle(300);
+      const enlarged = await liveRead('[data-ui="card-enlarge"]');
+      await page.locator('[data-ui="card-enlarge-close"]').click();
+      await d.idle(200);
+      // Within 2px: `.shot` has a 1px border and the canvas fills its padding box. The defect was a whole picture off.
+      const onPicture = (read) => read && Math.abs(read.offTop) <= 2 && Math.abs(read.offLeft) <= 2 && read.sizeMatch && read.drawn;
+      check('m4l the live picture is on screen: a card turns where it is seen, and Enlarge shows the model',
+        onPicture(cardBefore) && onPicture(cardAfter) && cardBefore.sig !== cardAfter.sig && onPicture(enlarged),
+        JSON.stringify({ cardBefore: cardBefore && { ...cardBefore, sig: undefined }, turned: cardBefore && cardAfter ? cardBefore.sig !== cardAfter.sig : null, cardAfter: cardAfter && { ...cardAfter, sig: undefined }, enlarged: enlarged && { ...enlarged, sig: undefined } }));
+
+      /*
        * START SAYS WHICH ROW IT WILL OPEN, and opens that one. It used to open the first UNFINISHED
        * row whatever was highlighted, with a label that said "the first item" (now "file") either way - and with
        * the rail's buttons inert, that made rows reachable only in list order: a flagged row in the
@@ -5263,7 +5319,7 @@ if (unknownProbes.length) {
  * It applies only to a COMPLETE run. `--only`, `--probes`, `--locales` and a crash resume each walk
  * less by design, and each already says so in the verdict line.
  */
-const EXPECTED_CHECKS = 201;   // 188 until 2026-11-14, when g and g-pre retired to mixo-geocore editing/strokeQueue.test.ts; 187 on 2026-11-17 with u5m, the bench's way back to the case; 190 on 2026-11-18 with m11b, the deck's purpose question; 191 with s9a, the preselect; 188 when the deck's tool rail left and m4d became one measured check in place of m4d/m4e/m9/m10; 190 on 2026-11-18 with m12 and m12b, the deck's auto-gen queue end to end; 191 on 2026-11-19 with x0p, the editor-versus-auto-gen parity comparison; 195 on 2026-11-19 with u5p and u5q, an area made BY HAND carried through to Step 3 - the one dental path no walk had ever reached - plus the two-check hole in u8's own skip, which `note` printed and nothing counted; 197 with a4m and a4n, the support-tip drag (build-order item 7), which no unit test and no preview pane can see; 199 with u5r and u5s, Escape abandoning an anchor drag - the shared `viewport/dragSession.ts` rule, whose failure is that the key reaches App.tsx instead and steps the operator out of the mode mid-drag; 200 on 2026-11-21 with u5t, the step card's close - the only way to the files inside a dental step once the header key went; 201 on 2026-11-21 with h0, the outside-request detector shown to catch before its silence is believed (cia MD-04)
+const EXPECTED_CHECKS = 202;   // 188 until 2026-11-14, when g and g-pre retired to mixo-geocore editing/strokeQueue.test.ts; 187 on 2026-11-17 with u5m, the bench's way back to the case; 190 on 2026-11-18 with m11b, the deck's purpose question; 191 with s9a, the preselect; 188 when the deck's tool rail left and m4d became one measured check in place of m4d/m4e/m9/m10; 190 on 2026-11-18 with m12 and m12b, the deck's auto-gen queue end to end; 191 on 2026-11-19 with x0p, the editor-versus-auto-gen parity comparison; 195 on 2026-11-19 with u5p and u5q, an area made BY HAND carried through to Step 3 - the one dental path no walk had ever reached - plus the two-check hole in u8's own skip, which `note` printed and nothing counted; 197 with a4m and a4n, the support-tip drag (build-order item 7), which no unit test and no preview pane can see; 199 with u5r and u5s, Escape abandoning an anchor drag - the shared `viewport/dragSession.ts` rule, whose failure is that the key reaches App.tsx instead and steps the operator out of the mode mid-drag; 200 on 2026-11-21 with u5t, the step card's close - the only way to the files inside a dental step once the header key went; 201 on 2026-11-21 with h0, the outside-request detector shown to catch before its silence is believed (cia MD-04); 202 on 2026-11-28 with m4l (m4e is a retired id), the live card and the enlarge view actually on screen - a canvas clipped below its hidden still had hidden both for ten days
 const complete = ONLY.size === 0 && PROBES.size === 0 && !LOCALES && resumed.length === 0;
 if (complete && results.length + skippedByDesign !== EXPECTED_CHECKS) {
   check('walk check count', false,

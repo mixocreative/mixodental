@@ -2251,7 +2251,13 @@ dialog.terms .terms-item > span { flex: none; }
  */
 .shot { position: relative; cursor: grab; touch-action: none; }
 .shot:focus-visible { outline: 2px solid var(--accent, var(--ink)); outline-offset: 2px; }
-.shot > canvas { display: none; width: 100%; height: 100%; }
+/*
+ * THE CANVAS LIES OVER THE STILL, never after it. The still is `visibility: hidden` while live, which keeps its
+ * box, so a canvas in normal flow landed one full picture BELOW it - inside `.shot`'s `overflow: hidden`, i.e.
+ * off screen. Every drag then turned a model nobody could see, on the card and in the enlarge view alike
+ * (owner, 2026-11-28: "the preview thumbnail fail to drag and rotate. enlarge also fail to show 3d model").
+ */
+.shot > canvas { display: none; position: absolute; inset: 0; width: 100%; height: 100%; }
 .shot--live { cursor: grabbing; }
 .shot--live > img { visibility: hidden; }
 .shot--live > canvas { display: block; }
