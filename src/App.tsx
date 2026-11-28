@@ -2045,6 +2045,7 @@ export default function App() {
        */
       autoGen={autoGen.cards}
       autoGenReady={(unitId) => autoGen.eligible(unitId).ready}
+      inProgress={(unitId) => { const said = autoGen.eligible(unitId); return !said.ready && said.because === 'in-progress'; }}
       onAutoGen={autoGen.start}
       onAutoGenAll={autoGen.startAll}
       autoGenBusy={autoGen.busy}
@@ -2078,6 +2079,9 @@ export default function App() {
             ...applyRecipeCommands(unit, profile, picked),
             ...(policy ? [{ type: 'dental/set' as const, unitId, policy, settingsOnly: true as const }] : []),
           ] });
+          // A BUILT CARD IS REBUILT TO THE NEW NUMBERS (UX sweep C7): the settings changed and its supports did not, so the
+          // card named one recipe and carried another's supports. The same queue a settings change on the bench uses.
+          if (unit.supports) scheduleRegenerate([unitId]);
         },
         /*
          * "EDITED" MEANS THIS MODEL DOES NOT MATCH WHAT ITS CARD NAMES - whatever put it that way.

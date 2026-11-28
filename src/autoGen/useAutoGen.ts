@@ -1,8 +1,9 @@
 // Copyright (c) Mixo Creative.
 
 import { useCallback, useRef, useState, type MutableRefObject } from 'react';
-import { autoGenEligibility } from './eligibility';
-import { keepsManualArea } from '../dental/flow';
+import { autoGenEligibility, failedRunAreaToUndo } from './eligibility';
+import { keepsManualArea, opensAtArea } from '../dental/flow';
+import { sameData } from '../state/history';
 import { runAutoGen, type AutoGenResult, type AutoGenStop } from './pipeline';
 import type { DetectState } from '../items/detectState';
 import type { AnalysisClient } from '../workers/analysisClient';
@@ -148,6 +149,12 @@ export function useAutoGen({ analysis, dispatch, sceneRef, purposes, detected, a
       const unit = sceneRef.current.units.find((candidate) => candidate.id === unitId);
       if (!unit || !profile) { put(unitId, undefined); continue; }
       /*
+       * THE WORK FACTS ARE ASKED AGAIN AT THIS CARD'S TURN (Codex, D5): it was eligible when pressed, but a queue of
+       * thirty runs for minutes, and a card opened and left at Step 2 meanwhile must not be run over.
+       */
+      if (unit.supports !== undefined || keepsManualArea(unit, profile) || opensAtArea(unit, profile)) { put(unitId, undefined); continue; }
+      const areaBefore = unit.dental;
+      /*
        * THE RECIPE IS RESOLVED AT THIS CARD'S TURN, like its type: a case of thirty takes minutes,
        * and an operator who switches a later card's recipe while an earlier one runs means it.
        *
@@ -200,6 +207,14 @@ export function useAutoGen({ analysis, dispatch, sceneRef, purposes, detected, a
         result = { kind: 'stopped', stop: { at: 'supports', because: 'failed' } };
       }
       running.current = undefined;
+      // A stopped run takes back the area it wrote, so the card is not left looking like Step 2 work (D5).
+      if (result.kind === 'stopped') {
+        const wrote = working.units.find((candidate) => candidate.id === unitId);
+        const now = sceneRef.current.units.find((candidate) => candidate.id === unitId);
+        if (failedRunAreaToUndo({ cancelled: generation.current !== mine, before: areaBefore, wrote: wrote?.dental, now: now?.dental, built: now?.supports !== undefined }, sameData)) {
+          dispatch({ type: 'dental/clear', unitId });
+        }
+      }
       if (generation.current !== mine) return;
       put(unitId, result.kind === 'done'
         ? {
@@ -246,6 +261,7 @@ export function useAutoGen({ analysis, dispatch, sceneRef, purposes, detected, a
        */
       built: unit?.supports !== undefined,
       ownArea: unit !== undefined && keepsManualArea(unit, profile),
+      inProgress: unit !== undefined && opensAtArea(unit, profile),
     });
   }, [atCap, detected, purposes, sceneRef]);
 

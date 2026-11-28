@@ -37,7 +37,7 @@ import { deckUsage, formatBytes } from './deckBudget';
  * looked at the first of a set of identically-named elements and reported the rest as missing — a
  * false gap that cost a round of investigation.
  */
-export function ItemsPage({ saveState, units, refused, detected, thumbnails, finished, lang, selectedUnitId, purposes, onPurpose, onPurposeAll, onAnyModel, activity, onSelect, onStart, onRemove, onFiles, onUnsupported, onBack, onArrange, onExport, onRetry, autoGen, autoGenReady, onAutoGen, onAutoGenAll, autoGenBusy, onAutoGenStop, recipes }: {
+export function ItemsPage({ saveState, units, refused, detected, thumbnails, finished, lang, selectedUnitId, purposes, onPurpose, onPurposeAll, onAnyModel, activity, onSelect, onStart, onRemove, onFiles, onUnsupported, onBack, onArrange, onExport, onRetry, autoGen, autoGenReady, inProgress, onAutoGen, onAutoGenAll, autoGenBusy, onAutoGenStop, recipes }: {
   units: readonly PrintUnit[];
   /**
    * Files that never became units. They are rows too (§3's first table): drop eight, one is broken,
@@ -124,6 +124,8 @@ export function ItemsPage({ saveState, units, refused, detected, thumbnails, fin
   autoGen: ReadonlyMap<string, AutoGenCard>;
   /** Whether this card may be auto-generated: one function, shared with the queue (`src/autoGen/eligibility.ts`). */
   autoGenReady: (unitId: string) => boolean;
+  /** Step 2 work the operator left on this card: Auto-gen will not run over it (UX sweep D5). */
+  inProgress?: (unitId: string) => boolean;
   onAutoGen: (unitId: string) => void;
   /** Every card that may go, in the order they are drawn here. */
   onAutoGenAll: (unitIds: readonly string[]) => void;
@@ -371,6 +373,7 @@ export function ItemsPage({ saveState, units, refused, detected, thumbnails, fin
           onRetry={() => onRetry(unit.id)}
           autoGen={autoGen.get(unit.id)}
           autoGenReady={autoGenReady(unit.id)}
+          inProgress={inProgress?.(unit.id) ?? false}
           onAutoGen={() => onAutoGen(unit.id)}
           onEnlarge={() => enlarge(unit.id)}
           recipe={{
