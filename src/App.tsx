@@ -132,7 +132,7 @@ import { useSupportBuilds } from './components/useSupportBuilds';
 import { isBuilding, meshesOf, rimGap, withGeometry } from './plate/buildViews';
 import { DEFAULT_PROFILE_ID } from '@mixo-geocore/host/dental/alignerProfiles';
 import { stepPanelInset } from './dental/stepPanelInset';
-import { backCommands, backEntersOrient, backLosesWork, backNeedsConfirm, exitCommands, exitNeedsConfirm, keepsManualArea, manualEditCounts, opensAtArea, opensAtSupports, startsDentalStep } from './dental/flow';
+import { backCommands, backEntersOrient, backLosesWork, backNeedsConfirm, exitCommands, keptDentalWork, exitNeedsConfirm, keepsManualArea, manualEditCounts, opensAtArea, opensAtSupports, startsDentalStep } from './dental/flow';
 import { applyRecipeCommands, matchesApplied, recipeStructure, reviewStructureOf } from './dental/stages';
 import { dentalLabelOf } from '@mixo-geocore/host/dental/label';
 import { dentalLabelCommands } from './dental/stages';
@@ -776,9 +776,16 @@ export default function App() {
   const heldArea = dentalFlow.areaPreview?.profile === session.dentalProfile ? dentalFlow.areaPreview : undefined;
   const stepOneArea = editMode === 'dental' && session.dentalStage === 'aligner' && session.dentalAligner === 'ready'
     ? heldArea : undefined;
-  const stepOneUnit = useMemo(() => (
-    activeUnit && stepOneArea?.unitId === activeUnit.id ? { ...activeUnit, dental: stepOneArea.policy } : undefined
-  ), [activeUnit, stepOneArea]);
+  /*
+   * THE UNIT'S OWN AREA WINS OVER THE HELD DEFAULT (UX sweep C5). Back from Step 2 keeps the tuned or painted area on
+   * the unit (`keptDentalWork`), and Step 1 drew that area while placing its tips from the held default - tips that
+   * matched nothing on screen. The same rule Next uses: the unit's own work wins.
+   */
+  const stepOneUnit = useMemo(() => {
+    if (!activeUnit || stepOneArea?.unitId !== activeUnit.id) return undefined;
+    const own = session.dentalProfile !== undefined && keptDentalWork(activeUnit, session.dentalProfile) !== undefined;
+    return own ? activeUnit : { ...activeUnit, dental: stepOneArea.policy };
+  }, [activeUnit, stepOneArea, session.dentalProfile]);
   const stepOnePreviewState = useDentalPreview(stepOneUnit, Boolean(stepOneUnit), analysis, unitName);
   const stepOneTips = shownDentalPreview(stepOnePreviewState, stepOneUnit)?.localPoints;
   // Only once the placement has outstayed a reader's patience: a bar flashing on every nudge of the dial
