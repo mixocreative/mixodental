@@ -240,7 +240,7 @@ declare module '@mixo-geocore/editing/gesture' {
 declare module '@mixo-geocore/editing/commands' {
   interface ExtraCommandIds {
     'supports.dentalAuto': true;
-    'dental.useDetected': true; 'dental.next': true; 'dental.generate': true; 'dental.back': true; 'dental.exit': true; 'dental.finish': true; 'dental.addAnother': true; 'dental.export': true;
+    'dental.useDetected': true; 'dental.next': true; 'dental.generate': true; 'dental.back': true; 'dental.finish': true; 'dental.addAnother': true; 'dental.export': true;
     'dental.tool.paint': true; 'dental.tool.erase': true; 'dental.tool.add': true; 'dental.tool.select': true;
     'dental.denture.flipFront': true; 'dental.denture.flipTeeth': true;
     'dental.rim.enter': true; 'dental.rim.close': true; 'dental.rim.clear': true; 'dental.rim.deletePoint': true; 'dental.rim.done': true;
@@ -740,28 +740,6 @@ registerCommands({
   'dental.editDiscard': {
     role: 'secondary', label: () => 'Discard changes', hint: () => 'Put this file back the way it was when you opened it, and go back to your files',
     visible: editing, enabled: always, disabledReason: never,
-  },
-  /*
-   * EXIT AGAIN, AND HONEST NOW (owner's call, 2026-11-21, reversing their own of 2026-11-17).
-   *
-   * On 2026-11-17 it was renamed `Use as any model` because Exit promised navigation while the press
-   * runs `exitCommands` (`dental/flow.ts`): the worked-on unit's supports removed, its hand edits
-   * cleared, its dental policy dropped - and back then it did that without asking. What made the word
-   * a lie was the silence, not the word: `exitNeedsConfirm` now asks first whenever leaving costs the
-   * operator anything, and the question names what goes. So the label can say where the press goes
-   * (out of the dental steps, onto the plain bench) and the tooltip and the question say what it costs.
-   *
-   * The capability stays: it is the only route from a dental-started model to free work on the bench
-   * (the bench's other doors are Any model and opening a project), and "the detection is wrong, I will
-   * support this one by hand" has to remain possible.
-   *
-   * TRAP: the step card's x (`DentalBar` CloseStep) is NOT this. The x goes to Your files and keeps the
-   * model's dental work; Exit goes to the bench and removes it.
-   */
-  'dental.exit': {
-    role: 'secondary', label: () => 'Exit',
-    hint: (s) => kindText('Leave the dental flow and work on this aligner like any other model. Its supports and dental settings are removed', s.dentalKind),
-    visible: (s) => s.mode === 'dental', enabled: always, disabledReason: never,
   },
   /*
    * OK HANDS THE OPERATOR THE BENCH to finish in, which is what the flow no longer does: `FLOW_END`

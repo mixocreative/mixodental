@@ -502,22 +502,23 @@ async function launch() {
 
 /** The start screen (docs/ROADMAP.md ST) is the first thing the app shows: "Any model" opens the empty editor the scenarios below begin in. */
 /**
- * The header's way out of the dental flow, answering its question when there is one.
+ * OUT OF THE DENTAL SCREENS TO THE BENCH.
  *
- * It was `Exit` and acted at once, then `Use as any model` (2026-11-17), and is `Exit` again (owner,
- * 2026-11-21); either way it now ASKS first whenever leaving
- * would remove built supports, hand edits or a painted area (`dental/flow.ts exitNeedsConfirm`).
- * Every press in this file predates that question, and on 2026-11-17 the walk proved it: the modal
- * opened behind check `j`, nothing dismissed it, and `<dialog>` intercepted every later click until
- * the run timed out. The app was right and the presses were stale.
+ * It was the header's Exit until 2026-11-29, when the key left the dental screens (UX sweep, plan row R7 /
+ * Fable's P5a): a third way out beside Done and Discard, which removed the file's supports, was the "did I just
+ * lose my edits?" the owner named. The way out is now the step card's x to Your files - which KEEPS the file's
+ * progress - and the bench's door from there is the deck's Back, then Any model. Taking a file's supports off is
+ * the deck's Remove supports (walk m12e, x18b2), not a side effect of leaving.
  *
- * `answer` picks the key, so a check can prove the question CANCELS as well as confirms.
+ * The deck may be skipped: with no file on it the x lands on the start screen itself.
  */
-async function leaveFlow(page, d, answer = 'exit-ask-confirm') {
-  await d.button('Exit').click();
-  const key = page.locator(`[data-ui="${answer}"]`);
-  // No question is the ordinary case at Step 1, where leaving costs a redetect and nothing else.
-  if (await key.isVisible().catch(() => false)) await key.click();
+async function leaveToBench(page) {
+  await page.locator('[data-ui="step-close"]').click();
+  await page.waitForSelector('[data-ui="items-back"], [data-ui="start-any-model"]', { timeout: 20000 });
+  const back = page.locator('[data-ui="items-back"]');
+  if (await back.isVisible().catch(() => false)) await back.click();
+  await page.locator('[data-ui="start-any-model"]').click();
+  await page.waitForSelector('.workspace');
 }
 
 /**
@@ -3037,9 +3038,12 @@ async function walk(url, scratch, dentalFixture) {
         panelsShown === 0 && await page.locator('.choice-key').count() === 0 && await page.getByText('Place the aligner file here').isVisible(),
         `panels ${panelsShown}, cards ${await page.locator('.choice-key').count()}`);
       await page.screenshot({ path: path.join(scratch, 'ux-a-step1-entry.png') });
-      await leaveFlow(page, d);
+      // The header Exit is gone from the dental screens (R7): a third way out that removed work was the trap.
+      const headerExit = await page.locator('.nav-exit').count();
+      await leaveToBench(page);
       await page.waitForFunction(() => !document.querySelector('.edit-badge'), null, { timeout: 5000 });
-      check('u1 Exit at Step 1 leaves the flow with the plate untouched', (await objects()) === '0' && (await page.locator('.panel.left [inert]').count()) === 0, `objects ${await objects()}`);
+      check('u1 no header Exit on a dental screen; the x then Any model leaves Step 1 with the plate untouched',
+        headerExit === 0 && (await objects()) === '0' && (await page.locator('.panel.left [inert]').count()) === 0, `header Exit ${headerExit}, objects ${await objects()}`);
 
       await d.button('Aligner Support Production').click();
       await stepTo('Print angle · 1 / 3');
@@ -3583,7 +3587,7 @@ async function walk(url, scratch, dentalFixture) {
       await page.locator('[data-ui="items-start"]').click();
       await page.waitForFunction(() => !!document.querySelector('.edit-badge'), null, { timeout: 60000 });
       await d.idle(400);
-      await leaveFlow(page, d);
+      await leaveToBench(page);
       await page.waitForFunction(() => !document.querySelector('.edit-badge'), null, { timeout: 10000 });
       const benchKey = page.locator('[data-ui="nav-files"]');
       const onBench = await benchKey.isVisible().catch(() => false);
@@ -3591,7 +3595,7 @@ async function walk(url, scratch, dentalFixture) {
         await benchKey.click();
         await page.waitForSelector('.items-page', { timeout: 20000 });
       }
-      check('u5m the bench offers the way back to the case, so Exit is not a dead end',
+      check('u5m the bench offers the way back to the case, so it is not a dead end',
         onBench && (await page.locator('.items-page').count()) === 1 && (await page.locator('.items-list li').count()) > 0,
         `key on bench ${onBench}, decks ${await page.locator('.items-page').count()}, rows ${await page.locator('.items-list li').count()}`);
       /*
@@ -3630,7 +3634,7 @@ async function walk(url, scratch, dentalFixture) {
       await d.button('Cancel').click();
       await page.waitForFunction(() => /Print angle . 1 \/ 3/.test(document.querySelector('.edit-badge')?.innerText ?? ''), null, { timeout: 20000 });
       check('u5b Cancel leaves rim define mode and lands back in Step 1, still in the flow',
-        (await badge()).includes('Print angle · 1 / 3') && await d.button('Exit').isVisible(), `badge "${(await badge()).slice(0, 30)}"`);
+        (await badge()).includes('Print angle · 1 / 3') && await page.locator('[data-ui="step-close"]').isVisible(), `badge "${(await badge()).slice(0, 30)}"`);
 
       /*
        * AND STEP 1 SAYS WHAT TO DO. Cancelling with nothing drawn used to leave the operator on a
@@ -4250,10 +4254,10 @@ async function walk(url, scratch, dentalFixture) {
       await d.button('Back').click();
       await stepTo('Print angle · 1 / 3');
       check('u11 Back from Step 2 returns to Step 1 with the oriented aligner kept', await d.button('Next').isEnabled() && (await page.getByText('Place the aligner file here').count()) === 0);
-      await leaveFlow(page, d);
+      await leaveToBench(page);
       await page.waitForFunction(() => !document.querySelector('.edit-badge'), null, { timeout: 5000 });
       const left = await d.counts();
-      check('u12 Exit leaves the aligners on the plate without supports', (await page.locator('.panel.left [inert]').count()) === 0 && Number(await objects()) >= 1 && left.auto === 0, `objects ${await objects()}, automatic supports ${left.auto}`);
+      check('u12 leaving Step 1 for the bench keeps the aligners on the plate without supports', (await page.locator('.panel.left [inert]').count()) === 0 && Number(await objects()) >= 1 && left.auto === 0, `objects ${await objects()}, automatic supports ${left.auto}`);
     }
 
     // x. Dental flow, Step 3 and finish: two aligners end to end (the repo's reference aligner twice).
@@ -4623,20 +4627,32 @@ async function walk(url, scratch, dentalFixture) {
        * the one you need this press for - so the protection is now the QUESTION the press asks.
        * Cancel keeps everything; confirming takes the one being left and nothing else.
        */
-      await leaveFlow(page, d, 'exit-ask-cancel');
+      /*
+       * SINCE 2026-11-29 THE PRESS IS THE DECK'S REMOVE, not the header Exit (gone from the dental screens, R7). The
+       * guard is the same: a finished, exported aligner is not stripped unasked, and Remove supports takes the one
+       * card it was pressed on and nothing else.
+       */
+      const leftId = finished.units[1].id;
+      const builtCards = () => page.locator('[data-ui^="items-open-unit-"]', { hasText: /edit/i }).count();
+      await page.locator('[data-ui="step-close"]').click();
+      await page.waitForSelector('.items-page', { timeout: 20000 });
+      await page.locator(`[data-ui="items-remove-${leftId}"]`).click();
+      const asked = await page.locator('[data-ui="remove-ask-question"]').isVisible().catch(() => false);
+      await page.locator('[data-ui="remove-ask-keep"]').click();
       await d.idle(800);
-      const afterCancel = await d.props();
-      const keptOnCancel = afterCancel.units.filter((unit) => unit.supports && unit.dental).length;
-      check('x18b Exit after Export asks first, and Cancel keeps both aligners whole',
-        afterCancel.units.length === 2 && keptOnCancel === 2,
-        `units ${afterCancel.units.length}, still supported and dental ${keptOnCancel}`);
-      await leaveFlow(page, d);
+      const keptOnKeep = await builtCards();
+      check('x18b Remove on an exported aligner asks first, and Keep keeps both aligners whole',
+        asked && (await page.locator('.items-row').count()) === 2 && keptOnKeep === 2,
+        `asked ${asked}, rows ${await page.locator('.items-row').count()}, built ${keptOnKeep}`);
+      await page.locator(`[data-ui="items-remove-${leftId}"]`).click();
+      await page.locator('[data-ui="remove-ask-supports"]').click();
       await d.idle(1200);
-      await d.quiet();
-      const afterExit = await d.props();
-      const kept = afterExit.units.filter((unit) => unit.supports && unit.dental).length;
-      check('x18b2 confirming strips only the aligner being left: the one finished earlier is untouched',
-        afterExit.units.length === 2 && kept === 1, `units ${afterExit.units.length}, still supported and dental ${kept}`);
+      const kept = await builtCards();
+      // The card that must STAY built is named, not inferred: the stripped card may have no open key at all, and an
+      // absent key read as '' passed a negative test vacuously (first run, 2026-11-29).
+      const otherOpen = (await page.locator(`[data-ui="items-open-${finished.units[0].id}"]`).innerText().catch(() => '')).trim();
+      check('x18b2 Remove supports strips only the aligner it was pressed on: the other is untouched',
+        (await page.locator('.items-row').count()) === 2 && kept === 1 && /edit/i.test(otherOpen), `rows ${await page.locator('.items-row').count()}, built ${kept}, the other's key "${otherOpen}"`);
       const [first, second] = finished.units;
       check('x19 the two aligners sit apart on the plate', Math.abs(first.pos[0] - second.pos[0]) > 20 || Math.abs(first.pos[2] - second.pos[2]) > 20, `centres ${first.pos.map((v) => v.toFixed(0))} / ${second.pos.map((v) => v.toFixed(0))}`);
     }

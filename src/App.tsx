@@ -314,7 +314,6 @@ export default function App() {
    * control sits in the HEADER at every step, including rim define mode, which has no dock of its
    * own to put a question in - so the question has to carry its own surface.
    */
-  const [exitAsk, setExitAsk] = useState(false);
   /** Discard changes (Edit) is waiting for the answer: the file's changes since it was opened would go. */
   const [discardAsk, setDiscardAsk] = useState(false);
   /** What the way out of a dental screen said happened to the work, for the deck to show first (`leaveFor`). */
@@ -552,7 +551,7 @@ export default function App() {
     setTypeAsk(null);
   }, [autoGen.cancelIfRunning, denture.supports.leave, dispatch, offerUndo, resolvedPurposes, retryDetect, sceneRef]);
   const askOrApplyPurpose = useCallback((unitIds: string[], profile: string) => {
-    // Ask only when something the operator would miss goes - supports or hand edits (`exitNeedsConfirm`, as Exit asks).
+    // Ask only when something the operator would miss goes - supports or hand edits (`exitNeedsConfirm`, as Remove supports asks).
     // A policy straight from detection is still cleared, silently, so the row can take the new type.
     const worked = sceneRef.current.units.filter((unit) => unitIds.includes(unit.id) && holdsTypedWork(unit) && purposeOfUnit(unit, undefined) !== profile && exitNeedsConfirm(unit)).length;
     if (worked > 0) setTypeAsk({ unitIds, profile, worked });
@@ -753,33 +752,6 @@ export default function App() {
       setStatus('No rim was found. Your drawing is kept.');
     }
   }, [session.dentalAligner, session.dentalProposal, session.dentalStage, session.dentalUnitId, session.dentalProfile, setStatus]);
-  /*
-   * LEAVING THE FLOW FOR THE BENCH - the second half of Exit, once nothing is waiting
-   * on an answer. Called by the command when there is nothing to lose, and by the modal when the
-   * operator says yes, so the two paths cannot drift into doing different things.
-   *
-   * STRAIGHT TO THE WORKSPACE, and FLOW_END does NOT change that. Routing this to the start screen
-   * was tried and the walk caught it: the control promises the model stays on the plate, which is a
-   * promise about the workspace, and landing on a start screen hides the very object it named.
-   * FLOW_END is about where the LAST STEP ends, not about the way out.
-   *
-   * Everything it reads comes from a ref, so the empty dependency list is the honest one rather than
-   * a shortcut: there is no render-scoped value in here to go stale.
-   */
-  const leaveDentalFlow = useCallback(() => {
-    // Whatever Step 1 or Step 2 still reads or detects is dropped.
-    dentalFlow.invalidate();
-    denture.orient.invalidate();
-    // The worked-on model goes back to a normal one without supports; finished ones stay as they are.
-    const { dentalUnitId } = sessionRef.current;
-    const current = sceneRef.current.units.find((candidate) => candidate.id === dentalUnitId);
-    if (current) denture.supports.leave(current.id);
-    const cleanup = exitCommands(current);
-    if (cleanup.length > 0) dispatch({ type: 'batch', commands: cleanup });
-    setBackAsk(false);
-    setExitAsk(false);
-    send({ type: 'exit' });
-  }, [dentalFlow.invalidate, denture.orient.invalidate, denture.supports.leave, dispatch, send]);
 
   /*
    * STEP 1 SHOWS THE SUPPORTS THE ANGLE WOULD NEED, AND PLACES THEM AGAIN EVERY TIME THE ALIGNER TURNS.
@@ -1268,20 +1240,6 @@ export default function App() {
         if (sessionRef.current.dentalStage === 'rim' && unit?.rimDraft) dispatch({ type: 'rim/clear', unitId: unit.id });
         return send({ type: 'backDental' });
       }
-      case 'dental.exit': {
-        /*
-         * THE PRESS ASKS; `leaveDentalFlow` ACTS. The two are split because the press is not always
-         * the last word: this control removes the worked-on unit's supports, hand edits and dental
-         * policy, so when there is any of that to lose the modal answers instead and calls the second
-         * half itself. With nothing to lose - Step 1 with a detected orientation and no work on top -
-         * it goes straight through, because a prompt on the commonest way out of the flow is how an
-         * operator is taught to dismiss prompts unread.
-         */
-        const { dentalUnitId } = sessionRef.current;
-        const current = sceneRef.current.units.find((candidate) => candidate.id === dentalUnitId);
-        if (exitNeedsConfirm(current)) return setExitAsk(true);
-        return leaveDentalFlow();
-      }
       case 'dental.edit.area':
         detourStart.current = historyRef.current.present;
         return send({ type: 'editDentalArea' });
@@ -1455,7 +1413,7 @@ export default function App() {
       }
       case 'export.active-printable': case 'export.active-supports': case 'export.separate-printable': case 'export.separate-supports': case 'export.whole-printable': return void runExport(exportKindOf(id));
     }
-  }, [checkSupports, chooseProject, saveProject, clearActiveZones, clearManual, clearSelection, deleteSelected, deleteUnits, dentalPreview, dispatch, generate, generateDental, leaveDentalFlow, removeSupports, requestView, resetSelected, runExport, selectCustomised, send, setStatus, undo]);
+  }, [checkSupports, chooseProject, saveProject, clearActiveZones, clearManual, clearSelection, deleteSelected, deleteUnits, dentalPreview, dispatch, generate, generateDental, removeSupports, requestView, resetSelected, runExport, selectCustomised, send, setStatus, undo]);
 
   /** A start screen was reached. Back goes one step and removes nothing: the loaded aligner stays on the plate. */
   const [startKind, setStartKind] = useState<WordKind>('aligner');
@@ -1830,7 +1788,7 @@ export default function App() {
   };
   /*
    * THE DECK'S REMOVE ASKS WHAT IT MEANS on a file with dental work (Fable's ruling P5a, 2026-11-29): its supports, or
-   * the file itself. "Remove supports" is where the header Exit's job moves - the file stays on the deck, unbuilt -
+   * the file itself. "Remove supports" is where the header Exit's job moved (the key is gone from the dental screens) - the file stays on the deck, unbuilt -
    * and a file with no work goes off the list as before, with Undo on the toast.
    */
   const hasDentalWork = (unit: PrintUnit) => Boolean(unit.supports || unit.dental || unit.denture || unit.dentureRim);
@@ -1994,7 +1952,6 @@ export default function App() {
           title={t('Your files')}
           onClick={openFiles}
         ><Icon name="back" />{t('Your files')}</button> : null}
-        {session.mode === 'dental' ? <CommandButton command={command('dental.exit')} run={runCommand} className="nav-exit" /> : null}
       </div>
     </header>
     {/*
@@ -2020,9 +1977,9 @@ export default function App() {
     {removeAsk ? <ConfirmModal label={t('Remove')} onCancel={() => setRemoveAsk(undefined)}>
       <p className="confirm-modal-question" data-ui="remove-ask-question">{t('Remove what from {name}? Remove supports takes off its supports, hand edits and dental settings and keeps the model; Remove file takes the file off the list.', { name: removeAsk.name })}</p>
       <div className="confirm-modal-row">
-        <button type="button" data-ui="remove-ask-keep" onClick={() => setRemoveAsk(undefined)}>{t('Keep')}</button>
-        <button type="button" className="danger" data-ui="remove-ask-supports" onClick={() => removeFileSupports(removeAsk)}>{t('Remove supports')}</button>
-        <button type="button" className="danger" data-ui="remove-ask-file" onClick={() => removeFile(removeAsk)}>{t('Remove file')}</button>
+        <button type="button" data-ui="remove-ask-keep" title={t('Keep')} onClick={() => setRemoveAsk(undefined)}>{t('Keep')}</button>
+        <button type="button" className="danger" data-ui="remove-ask-supports" title={t('Remove supports')} onClick={() => removeFileSupports(removeAsk)}>{t('Remove supports')}</button>
+        <button type="button" className="danger" data-ui="remove-ask-file" title={t('Remove file')} onClick={() => removeFile(removeAsk)}>{t('Remove file')}</button>
       </div>
     </ConfirmModal> : null}
     {angleAsk ? <ConfirmModal label={t('Change print angle')} onCancel={() => setAngleAsk(false)}>
@@ -2037,15 +1994,6 @@ export default function App() {
       <div className="confirm-modal-row">
         <button type="button" data-ui="discard-ask-cancel" title={t('Keep editing')} onClick={() => setDiscardAsk(false)}>{t('Keep editing')}</button>
         <button type="button" className="danger" data-ui="discard-ask-confirm" title={t('Discard changes')} onClick={discardEdit}>{t('Discard changes')}</button>
-      </div>
-    </ConfirmModal> : null}
-    {exitAsk ? <ConfirmModal label={t('Exit')} onCancel={() => setExitAsk(false)}>
-      <p className="confirm-modal-question">{t('This removes the supports and dental settings on this model. It stays on the plate, and anything you have already finished is left alone.')}</p>
-      <div className="confirm-modal-row">
-        <button type="button" data-ui="exit-ask-cancel" title={t('Cancel')} onClick={() => setExitAsk(false)}>{t('Cancel')}</button>
-        <button type="button" className="danger" data-ui="exit-ask-confirm"
-          title={t('This removes the supports and dental settings on this model. It stays on the plate, and anything you have already finished is left alone.')}
-          onClick={leaveDentalFlow}>{t('Exit')}</button>
       </div>
     </ConfirmModal> : null}
     {/*

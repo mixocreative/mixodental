@@ -243,8 +243,6 @@ describe('the left panel commands', () => {
     // Back is offered in every step, Step 1 included: there it leaves the flow for the Drop page
     // (`App.tsx` intercepts it), which is a way out rather than a step backwards.
     for (const dentalStage of ['aligner', 'rim', 'area', 'review'] as const) expect(resolve('dental.back', at({ mode: 'dental', dentalStage })).visible).toBe(true);
-    for (const dentalStage of ['aligner', 'rim', 'area', 'review'] as const) expect(resolve('dental.exit', at({ mode: 'dental', dentalStage }))).toMatchObject({ visible: true, enabled: true });
-    expect(resolve('dental.exit', READY).visible).toBe(false);
   });
 
   it('Delete objects needs a selected object', () => {

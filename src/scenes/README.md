@@ -42,10 +42,13 @@ flow ended by sending the operator somewhere else to finish. It now ends where t
 Both review footers (aligner and denture) ask `reviewWayOn()` rather than naming a command, so one
 flag moves them together and neither is left behind. Set `FLOW_END = 'bench'` to put OK back.
 
-**`dental.exit` is deliberately NOT on that list.** Routing it to the start screen too was built and
-the walk caught it: the control promises the model stays on the plate, which is a promise about the
-workspace, and landing on the start screen hides the object it just mentioned. `FLOW_END` is about
-where the last step **ends**, not about the way out.
+**There is no `dental.exit` any more (2026-11-29).** It was the header's Exit on every dental screen.
+Asking first (below) made it honest but not clear: beside Done and Discard changes it was a third way
+out, and the one that took work away - the owner's "did I just lose my edits?". Plan row R7 (Fable and
+Codex agreed) moved its job to the deck card's **Remove**, which asks Remove supports / Remove file /
+Keep. The ways out of a dental screen are now the step card's x (keeps progress), Back, and in Edit
+Done / Discard changes; the bench is reached from the deck by Back, then Any model
+(`docs/UX-SWEEP-2026-11-29.md`). What follows is its history, kept because the traps in it still bind.
 
 **It was called Exit until 2026-11-17, and the word was a lie about what it does.** The press runs
 `exitCommands` (`src/dental/flow.ts`): the worked-on unit's supports are removed, its hand edits
