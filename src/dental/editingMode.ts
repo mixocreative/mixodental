@@ -99,6 +99,8 @@ export type DentalEvent =
   | { type: 'setDentalRimByHand'; byHand: boolean }
   /** Edit's "Edit support area": from the Edit screen into the area tools, as a detour that returns to Edit. */
   | { type: 'editDentalArea' }
+  /** Prepare resumed at Step 2: a file left there with Step 2 work (`flow.ts` `opensAtArea`), its angle untouched. */
+  | { type: 'openDentalArea'; unitId: string }
   /**
    * Picks a tool in a dental step AND arms it. A step opens with no tool in hand, the way a drawing program
    * does: until the operator chooses one, a drag on the model does nothing and the view turns instead.
@@ -288,7 +290,7 @@ declare module '@mixo-geocore/editing/commands' {
 
 const isDentalEvent = (event: SessionEvent): event is DentalEvent => DENTAL_EVENTS.has(event.type);
 const DENTAL_EVENTS = new Set<string>(['startDental', 'switchDentalProfile', 'dentalLoading', 'dentalOriented', 'openDentalSupports',
-  'dentalOrientFailed', 'dentalRimNeeded', 'dentalRimReopen', 'setDentalRimSelected', 'setDentalRimByHand', 'editDentalArea', 'setDentalTool', 'dentalRimDefined', 'dentureOriented', 'dentalBadFile', 'dismissDentalNotice', 'acceptDentalOrientation', 'acceptDentalArea', 'finishDental',
+  'dentalOrientFailed', 'dentalRimNeeded', 'dentalRimReopen', 'setDentalRimSelected', 'setDentalRimByHand', 'editDentalArea', 'openDentalArea', 'setDentalTool', 'dentalRimDefined', 'dentureOriented', 'dentalBadFile', 'dismissDentalNotice', 'acceptDentalOrientation', 'acceptDentalArea', 'finishDental',
   'addAnotherDental', 'exportedDental', 'backDental', 'setDentalRadius']);
 
 const finished = (state: EditSession, unitId: string): readonly string[] => (state.dentalFinished.includes(unitId) ? state.dentalFinished : [...state.dentalFinished, unitId]);
@@ -379,6 +381,12 @@ function reduceDental(state: EditSession, event: DentalEvent, { withMode, set, e
      * EDIT SUPPORT AREA, one of Edit's earlier choices: an aligner's area tools as a DETOUR. Done rebuilds the
      * supports (only when the area changed) and Cancel puts the detour back; both land on the Edit screen again.
      */
+    // From the fresh session `startDental` opens: straight to Step 2, with no proposal - Back re-runs detection.
+    case 'openDentalArea':
+      return state.mode === 'dental' && state.dentalStage === 'aligner' && !state.dentalEditing
+        ? { ...state, dentalStage: 'area', dentalUnitId: event.unitId, dentalAligner: 'ready', dentalProposal: undefined, dentalNotices: [],
+          tool: 'select', addAction: 'add', selection: NO_SELECTION }
+        : state;
     case 'editDentalArea':
       return state.mode === 'dental' && state.dentalEditing && state.dentalStage === 'review' && stageBeforeSupports(state.dentalProfile) === 'area'
         ? { ...state, dentalStage: 'area', tool: 'select', addAction: 'add', selection: NO_SELECTION, shiftHeld: false, dentalNotices: [] }

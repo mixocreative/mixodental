@@ -132,7 +132,7 @@ import { useSupportBuilds } from './components/useSupportBuilds';
 import { isBuilding, meshesOf, rimGap, withGeometry } from './plate/buildViews';
 import { DEFAULT_PROFILE_ID } from '@mixo-geocore/host/dental/alignerProfiles';
 import { stepPanelInset } from './dental/stepPanelInset';
-import { backCommands, backEntersOrient, backLosesWork, backNeedsConfirm, exitCommands, exitNeedsConfirm, keepsManualArea, manualEditCounts, opensAtSupports, startsDentalStep } from './dental/flow';
+import { backCommands, backEntersOrient, backLosesWork, backNeedsConfirm, exitCommands, exitNeedsConfirm, keepsManualArea, manualEditCounts, opensAtArea, opensAtSupports, startsDentalStep } from './dental/flow';
 import { applyRecipeCommands, matchesApplied, recipeStructure, reviewStructureOf } from './dental/stages';
 import { dentalLabelOf } from '@mixo-geocore/host/dental/label';
 import { dentalLabelCommands } from './dental/stages';
@@ -327,6 +327,8 @@ export default function App() {
   const detourStart = useRef<PrintScene | undefined>(undefined);
   /** Change print angle (Edit) is waiting for the answer: it removes the supports. */
   const [angleAsk, setAngleAsk] = useState(false);
+  /** The deck's Remove, on a file with dental work: which of the two it means is asked (Fable, P5a, 2026-11-29). */
+  const [removeAsk, setRemoveAsk] = useState<PrintUnit | undefined>(undefined);
   /** After OK: how many aligners were finished, until the hint is dismissed. */
   const [doneHint, setDoneHint] = useState<number>();
   const toastSeq = useRef(0);
@@ -1560,6 +1562,11 @@ export default function App() {
       send({ type: 'openDentalSupports', unitId: unit.id, ...(notices.length > 0 ? { notices } : {}) });
       return requestView('bottom', stepPanelInset({ mode: 'dental', dentalStage: 'review' }));
     }
+    // A file left at Step 2 with Step 2 work goes back to Step 2: Step 1 would re-orient and clear it (UX sweep D3).
+    if (!rimPressed && opensAtArea(unit, profile)) {
+      send({ type: 'openDentalArea', unitId: unit.id });
+      return requestView('fit', stepPanelInset({ mode: 'dental', dentalStage: 'area' }));
+    }
     return rimPressed ? dentalFlow.startRimDrawing(unit) : startDentalAligner(unit);
   };
   /**
@@ -1819,6 +1826,23 @@ export default function App() {
     putBack(floor);
     leaveFor({ key: 'Changes discarded on {name}. It is back the way it was when you opened it.', vars: { name } });
   };
+  /*
+   * THE DECK'S REMOVE ASKS WHAT IT MEANS on a file with dental work (Fable's ruling P5a, 2026-11-29): its supports, or
+   * the file itself. "Remove supports" is where the header Exit's job moves - the file stays on the deck, unbuilt -
+   * and a file with no work goes off the list as before, with Undo on the toast.
+   */
+  const hasDentalWork = (unit: PrintUnit) => Boolean(unit.supports || unit.dental || unit.denture || unit.dentureRim);
+  const removeFile = (unit: PrintUnit) => {
+    setRemoveAsk(undefined);
+    dispatch({ type: 'unit/remove', unitId: unit.id });
+    setStatusMessage(undoToast(0, { kind: 'deleteObjects', count: 1 }).message);
+    offerUndo({ kind: 'deleteObjects', count: 1 });
+  };
+  const removeFileSupports = (unit: PrintUnit) => {
+    setRemoveAsk(undefined);
+    dispatch({ type: 'batch', commands: exitCommands(unit) });
+    setStatus('Supports removed from {name}. The model is still here.', { name: unit.name });
+  };
   /**
    * The step card's x: in Edit it is Done; in Prepare it keeps the progress, and says where it is kept. INSIDE A DETOUR
    * of Edit it first cancels the detour: a painted-but-not-rebuilt area, or a rim drawn by hand over a detected area,
@@ -1826,7 +1850,14 @@ export default function App() {
    */
   const closeStep = () => {
     const { dentalEditing, dentalStage } = sessionRef.current;
-    if (!dentalEditing) return leaveFor({ key: 'Progress kept in this session.' });
+    // Prepare's x says where the file will open again (Fable, D3): Step 2 work is kept and resumed; Step 1 starts over.
+    if (!dentalEditing) {
+      const unit = sceneRef.current.units.find((candidate) => candidate.id === sessionRef.current.dentalUnitId);
+      const name = editedName();
+      return leaveFor(dentalStage === 'area' && unit && opensAtArea(unit, sessionRef.current.dentalProfile)
+        ? { key: 'Kept {name} at Step 2. Open it to go on.', vars: { name } }
+        : { key: 'Progress kept in this session.' });
+    }
     if (dentalStage === 'area' || dentalStage === 'rim') {
       const start = detourStart.current;
       detourStart.current = undefined;
@@ -1968,6 +1999,14 @@ export default function App() {
         <button type="button" data-ui="type-ask-cancel" title={t('Cancel')} onClick={() => setTypeAsk(null)}>{t('Cancel')}</button>
         <button type="button" className="danger" data-ui="type-ask-confirm" title={t('Change type')}
           onClick={() => applyPurpose(typeAsk.unitIds, typeAsk.profile)}>{t('Change type')}</button>
+      </div>
+    </ConfirmModal> : null}
+    {removeAsk ? <ConfirmModal label={t('Remove')} onCancel={() => setRemoveAsk(undefined)}>
+      <p className="confirm-modal-question" data-ui="remove-ask-question">{t('Remove what from {name}? Remove supports takes off its supports, hand edits and dental settings and keeps the model; Remove file takes the file off the list.', { name: removeAsk.name })}</p>
+      <div className="confirm-modal-row">
+        <button type="button" data-ui="remove-ask-keep" onClick={() => setRemoveAsk(undefined)}>{t('Keep')}</button>
+        <button type="button" className="danger" data-ui="remove-ask-supports" onClick={() => removeFileSupports(removeAsk)}>{t('Remove supports')}</button>
+        <button type="button" className="danger" data-ui="remove-ask-file" onClick={() => removeFile(removeAsk)}>{t('Remove file')}</button>
       </div>
     </ConfirmModal> : null}
     {angleAsk ? <ConfirmModal label={t('Change print angle')} onCancel={() => setAngleAsk(false)}>
@@ -2122,11 +2161,7 @@ export default function App() {
        * along. An offer rather than a confirm: the press is deliberate, and a dialog on every removal
        * of a bad file would be in the way.
        */
-      onRemove={(unit) => {
-        dispatch({ type: 'unit/remove', unitId: unit.id });
-        setStatusMessage(undoToast(0, { kind: 'deleteObjects', count: 1 }).message);
-        offerUndo({ kind: 'deleteObjects', count: 1 });
-      }}
+      onRemove={(unit) => (hasDentalWork(unit) ? setRemoveAsk(unit) : removeFile(unit))}
       onBack={() => setStartScreen('drop')}
       onFiles={(files) => void importFiles(files, { takesOne: false, onRefused: setRefusedFiles })}
       onUnsupported={() => setStatusMessage(errorStatus('import', new CodedError('file-type', 'file-type')))} /></PanelBoundary>

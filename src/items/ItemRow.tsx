@@ -196,6 +196,8 @@ export function ItemRow({ unit, done, reviewed = false, willOpen, detected, thum
    * breath, because until it was, this door opened onto a step with a badge and no tools.
    */
   const built = unit.supports !== undefined && unit.dental !== undefined;
+  // Remove asks on a file with dental work (App.tsx `hasDentalWork`), and its tooltip says so (Fable, P5a).
+  const worked = Boolean(unit.supports || unit.dental || unit.denture || unit.dentureRim);
   /*
    * A DONE LINE MUST NOT OUTLIVE THE SUPPORTS IT DESCRIBES. Nothing expires this sitting's card
    * record, so auto-gen a model, open it, go Back to Step 1 - which re-orients and deletes the
@@ -371,7 +373,7 @@ export function ItemRow({ unit, done, reviewed = false, willOpen, detected, thum
       title={t('Look at this model on its own, full size.')}
       onClick={(event) => { event.stopPropagation(); onEnlarge(); }}>{t('Enlarge')}</button>
     <button type="button" className="danger remove" data-ui={`items-remove-${unit.id}`}
-      title={t('Take this file off the list.')}
+      title={t(worked ? 'Remove its supports, or take the file off the list.' : 'Take this file off the list.')}
       onClick={(event) => { event.stopPropagation(); onRemove(); }}>{t('Remove')}</button>
     </span>
   </li>;

@@ -7,7 +7,7 @@ import { acceptCommands } from '../denture/steps/orient/acceptCommands';
 import { defaultDenturePolicy } from '@mixo-geocore/host/dental/denturePolicy';
 import { DEFAULT_DENTURE_OPTIONS } from '../denture/settings/dentureOptions';
 import { defaultDentalTuning } from '@mixo-geocore/host/dental/tuning';
-import { backCommands, backEntersOrient, backLosesWork, backNeedsConfirm, discardManualCommands, exitCommands, exitNeedsConfirm, keepsManualArea, keptDentalWork, manualEditCounts, opensAtSupports, startsDentalStep } from './flow';
+import { backCommands, backEntersOrient, backLosesWork, backNeedsConfirm, discardManualCommands, exitCommands, exitNeedsConfirm, keepsManualArea, keptDentalWork, manualEditCounts, opensAtArea, opensAtSupports, startsDentalStep } from './flow';
 import { DENTURE_PROFILE_ID } from '../denture/jobKind';
 
 const unit = (over: Partial<PrintUnit> = {}) => ({ id: 'u1', manual: [], deleted: [], contactSettings: {}, ...over }) as unknown as PrintUnit;
@@ -336,5 +336,27 @@ describe('what Back out of Step 3 reaches, and therefore costs', () => {
 
     expect(backLosesWork(handWork, 'reference-aligner')).toBe(true);
     expect(backCommands(handWork, 'reference-aligner').map((command) => command.type)).toEqual(['supports/clear-manual']);
+  });
+});
+
+/*
+ * A FILE LEFT IN PREPARE REOPENS WHERE ITS WORK IS (UX sweep D3, Fable's ruling): Step 2 work - an accepted detected
+ * area or a painted hand-made one - reopens at Step 2; a rim drawn at Step 1 and nothing more reopens at Step 1.
+ */
+describe('opensAtArea', () => {
+  const profile = 'reference-aligner';
+  const detected = { kind: 'two-contour', profileId: profile, stamps: [] } as never;
+  const drawnRim = { kind: 'legacy', origin: 'manual-area', profileId: profile, stamps: [] } as never;
+  const painted = { kind: 'legacy', origin: 'manual-area', profileId: profile, stamps: [{ kind: 'allow' }] } as never;
+  it('reopens a detected or painted area at Step 2, and nothing else', () => {
+    expect(opensAtArea(unit({ dental: detected }), profile)).toBe(true);
+    expect(opensAtArea(unit({ dental: painted }), profile)).toBe(true);
+    expect(opensAtArea(unit({ dental: drawnRim }), profile)).toBe(false);
+    expect(opensAtArea(unit({}), profile)).toBe(false);
+  });
+  it('leaves built files to Edit, other types to Step 1, and dentures alone', () => {
+    expect(opensAtArea(unit({ dental: detected, supports: {} as never }), profile)).toBe(false);
+    expect(opensAtArea(unit({ dental: { kind: 'two-contour', profileId: 'another-type', stamps: [] } as never }), profile)).toBe(false);
+    expect(opensAtArea(unit({ dental: detected }), DENTURE_PROFILE_ID)).toBe(false);
   });
 });

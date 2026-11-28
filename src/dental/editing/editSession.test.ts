@@ -73,6 +73,14 @@ describe('the Edit session', () => {
     expect(run(entered, { type: 'editDentalArea' })).toBe(entered);
   });
 
+  it('resumes Prepare at Step 2 from a fresh session, never inside Edit', () => {
+    const resumed = run(entered, { type: 'openDentalArea', unitId: 'u1' });
+    expect(resumed.dentalStage).toBe('area');
+    expect(resumed.dentalUnitId).toBe('u1');
+    expect(resumed.dentalEditing).toBe(false);
+    expect(run(editing, { type: 'openDentalArea', unitId: 'u1' })).toBe(editing);
+  });
+
   it('lists the earlier choices in Edit only, with words for the detour keys', () => {
     for (const id of ['dental.edit.area', 'dental.rim.enter', 'dental.edit.angle'] as const) {
       expect(resolve(id, editUi()).visible, id).toBe(true);

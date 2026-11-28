@@ -2211,6 +2211,24 @@ async function walk(url, scratch, dentalFixture) {
       await d.idle(2500);
       const refused = /Use the dental step controls/.test(await page.locator('footer').last().innerText().catch(() => ''));
       const rowsAfter = await page.locator('.items-row').count();
+      /*
+       * m12e: REMOVE ON A BUILT CARD ASKS WHAT IT MEANS (Fable's ruling P5a, 2026-11-29): its supports, or the file.
+       * Remove supports keeps the file on the deck, unbuilt, and says so; nothing is taken off the list.
+       */
+      let removeAsk = { asked: false, rows: [0, 0], unbuilt: false, said: false };
+      if (atStep3) {
+        const card = page.locator('.items-row', { has: page.locator('[data-ui^="items-open-unit-"]', { hasText: /edit/i }) }).first();
+        const rows0 = await page.locator('.items-row').count();
+        await card.locator('[data-ui^="items-remove-"]').click();
+        removeAsk.asked = await page.locator('[data-ui="remove-ask-question"]').isVisible().catch(() => false);
+        await page.locator('[data-ui="remove-ask-supports"]').click().catch(() => {});
+        await d.idle(800);
+        removeAsk.rows = [rows0, await page.locator('.items-row').count()];
+        removeAsk.unbuilt = (await page.locator('[data-ui^="items-open-unit-"]', { hasText: /edit/i }).count()) === 0;
+        removeAsk.said = /Supports removed from .+ The model is still here/.test((await page.locator('footer').last().innerText().catch(() => '')).replace(/\s+/g, ' '));
+      }
+      check('m12e Remove on a built card asks; Remove supports keeps the file, unbuilt, and says so',
+        removeAsk.asked && removeAsk.rows[0] === removeAsk.rows[1] && removeAsk.unbuilt && removeAsk.said, JSON.stringify(removeAsk));
       check('m12d after Edit Done the deck takes a dropped file, and no header Exit acts on the file left behind',
         atStep3 && rowsAfter === rowsBefore + 1 && !refused && exitOnDeck === 0,
         `rows ${rowsBefore} -> ${rowsAfter}, refused ${refused}, header Exit ${exitOnDeck}`);
@@ -3945,6 +3963,25 @@ async function walk(url, scratch, dentalFixture) {
       const riskShows = await page.locator('.dental-risks li button').count();
       note(`PD.1 overhang low points outside the default area on the reference aligner: ${riskRows}`);
       check('u10c Step 2 lists each low point outside the area with a Show me button', riskRows === riskShows, `${riskRows} rows, ${riskShows} buttons`);
+      /*
+       * u10r: A FILE LEFT AT STEP 2 REOPENS AT STEP 2 (UX sweep D3, Fable's ruling, 2026-11-29). Reopening used to run
+       * Step 1 again, whose turn clears Step 2's hand work - after the x had said "Kept". The x must say where it will
+       * open, and the reopen must land on Step 2 with the same rotation and the same tips.
+       */
+      const rotationBefore = JSON.stringify((await d.props()).activeRotation);
+      const areaTipsBefore = await page.locator('[data-ui="dental-tip-count"] .num').innerText().catch(() => '');
+      await page.locator('[data-ui="step-close"]').click();
+      await d.idle(800);
+      const keptLine = (await page.locator('footer').last().innerText().catch(() => '')).replace(/\s+/g, ' ');
+      await page.locator('.items-row', { hasText: 'reference-aligner' }).locator('[data-ui^="items-open-"]').first().click();
+      const reopenedAtTwo = await page.waitForFunction(() => (document.querySelector('.edit-badge')?.textContent ?? '').includes('Support area · 2 / 3'),
+        null, { timeout: 60000 }).then(() => true, () => false);
+      await page.waitForFunction(() => Number(document.querySelector('[data-ui="dental-tip-count"] .num')?.textContent ?? 0) > 0, null, { timeout: 120000 }).catch(() => {});
+      const rotationAfter = JSON.stringify((await d.props()).activeRotation);
+      const areaTipsAfter = await page.locator('[data-ui="dental-tip-count"] .num').innerText().catch(() => '');
+      check('u10r a file left at Step 2 says so and reopens at Step 2, angle and tips intact',
+        /Kept .+ at Step 2/.test(keptLine) && reopenedAtTwo && rotationAfter === rotationBefore && areaTipsAfter === areaTipsBefore,
+        `line "${keptLine.slice(-90)}", at Step 2 ${reopenedAtTwo}, rotation ${rotationBefore} -> ${rotationAfter}, tips ${areaTipsBefore} -> ${areaTipsAfter}`);
       await page.screenshot({ path: path.join(scratch, 'pd1-step2-area.png') });
       // Step 2 controls (unit B): Paint / Erase anywhere, Area width, Area position and Support density, all live.
       const bar = page.locator('.dental-brush');
@@ -5411,7 +5448,7 @@ if (unknownProbes.length) {
  * It applies only to a COMPLETE run. `--only`, `--probes`, `--locales` and a crash resume each walk
  * less by design, and each already says so in the verdict line.
  */
-const EXPECTED_CHECKS = 205;   // 188 until 2026-11-14, when g and g-pre retired to mixo-geocore editing/strokeQueue.test.ts; 187 on 2026-11-17 with u5m, the bench's way back to the case; 190 on 2026-11-18 with m11b, the deck's purpose question; 191 with s9a, the preselect; 188 when the deck's tool rail left and m4d became one measured check in place of m4d/m4e/m9/m10; 190 on 2026-11-18 with m12 and m12b, the deck's auto-gen queue end to end; 191 on 2026-11-19 with x0p, the editor-versus-auto-gen parity comparison; 195 on 2026-11-19 with u5p and u5q, an area made BY HAND carried through to Step 3 - the one dental path no walk had ever reached - plus the two-check hole in u8's own skip, which `note` printed and nothing counted; 197 with a4m and a4n, the support-tip drag (build-order item 7), which no unit test and no preview pane can see; 199 with u5r and u5s, Escape abandoning an anchor drag - the shared `viewport/dragSession.ts` rule, whose failure is that the key reaches App.tsx instead and steps the operator out of the mode mid-drag; 200 on 2026-11-21 with u5t, the step card's close - the only way to the files inside a dental step once the header key went; 201 on 2026-11-21 with h0, the outside-request detector shown to catch before its silence is believed (cia MD-04); 202 on 2026-11-28 with m4l (m4e is a retired id); 203 with m12c, Edit saying what Done and Discard changes did to the work, and doing it; 204 with m12d, the deck taking a drop after Done (UX sweep D1); 205 with f0, the Step 1 note above the canvas (A1), the live card and the enlarge view actually on screen - a canvas clipped below its hidden still had hidden both for ten days
+const EXPECTED_CHECKS = 207;   // 188 until 2026-11-14, when g and g-pre retired to mixo-geocore editing/strokeQueue.test.ts; 187 on 2026-11-17 with u5m, the bench's way back to the case; 190 on 2026-11-18 with m11b, the deck's purpose question; 191 with s9a, the preselect; 188 when the deck's tool rail left and m4d became one measured check in place of m4d/m4e/m9/m10; 190 on 2026-11-18 with m12 and m12b, the deck's auto-gen queue end to end; 191 on 2026-11-19 with x0p, the editor-versus-auto-gen parity comparison; 195 on 2026-11-19 with u5p and u5q, an area made BY HAND carried through to Step 3 - the one dental path no walk had ever reached - plus the two-check hole in u8's own skip, which `note` printed and nothing counted; 197 with a4m and a4n, the support-tip drag (build-order item 7), which no unit test and no preview pane can see; 199 with u5r and u5s, Escape abandoning an anchor drag - the shared `viewport/dragSession.ts` rule, whose failure is that the key reaches App.tsx instead and steps the operator out of the mode mid-drag; 200 on 2026-11-21 with u5t, the step card's close - the only way to the files inside a dental step once the header key went; 201 on 2026-11-21 with h0, the outside-request detector shown to catch before its silence is believed (cia MD-04); 202 on 2026-11-28 with m4l (m4e is a retired id); 203 with m12c, Edit saying what Done and Discard changes did to the work, and doing it; 204 with m12d, the deck taking a drop after Done (UX sweep D1); 205 with f0, the Step 1 note above the canvas (A1); 206 with u10r, a file left at Step 2 reopening there (D3); 207 with m12e, Remove on a built card asking (P5a), the live card and the enlarge view actually on screen - a canvas clipped below its hidden still had hidden both for ten days
 const complete = ONLY.size === 0 && PROBES.size === 0 && !LOCALES && resumed.length === 0;
 if (complete && results.length + skippedByDesign !== EXPECTED_CHECKS) {
   check('walk check count', false,

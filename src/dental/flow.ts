@@ -132,6 +132,20 @@ export function opensAtSupports(unit: OpenFields, profile: string | undefined): 
 }
 
 /**
+ * WHETHER A FILE LEFT IN PREPARE REOPENS AT STEP 2 (UX sweep D3; Fable's ruling, 2026-11-29). Reopening at Step 1
+ * re-runs orientation, and that turn clears the Step 2 hand work (tips added or deleted, per-support settings) - while
+ * the x had said "Kept". So a file with Step 2 work to lose reopens AT Step 2, its angle untouched: an accepted DETECTED
+ * area (two-contour - set only by Step 1's Next), or a hand-made area with at least one paint stroke. A rim drawn at
+ * Step 1 and never taken further has no Step 2 work and still opens at Step 1, which keeps it (`keepsManualArea`).
+ * An aligner-family job only: a denture has no Step 2. Back from Step 2 stays the one way to re-orient.
+ */
+export function opensAtArea(unit: OpenFields, profile: string | undefined): boolean {
+  if (unit.supports !== undefined || unit.dental === undefined || profile === undefined) return false;
+  if (stageBeforeSupports(profile) !== 'area' || unit.dental.profileId !== profile) return false;
+  return unit.dental.kind === 'two-contour' || (isManualArea(unit.dental) && (unit.dental.stamps?.length ?? 0) > 0);
+}
+
+/**
  * Whether Back out of Step 3 has something to lose: the hand work always, and the BUILD only when
  * this Back really does reach the orient step (see above).
  */
