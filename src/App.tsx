@@ -768,8 +768,14 @@ export default function App() {
    * debounced by 180 ms there, so a drag places once when it settles and not once per frame, and the last
    * placement stays on screen until the new one lands rather than blinking out.
    */
+  /*
+   * THE HELD PREVIEW IS SHOWN ONLY FOR THE TYPE IN FORCE (UX sweep C6). It is detected for one type; Next already
+   * refuses a held area of another type (`useDentalFlow` next), but the scene, the tips and the legend drew it
+   * after a type switch on Step 1 - the old type's area under the new type's name.
+   */
+  const heldArea = dentalFlow.areaPreview?.profile === session.dentalProfile ? dentalFlow.areaPreview : undefined;
   const stepOneArea = editMode === 'dental' && session.dentalStage === 'aligner' && session.dentalAligner === 'ready'
-    ? dentalFlow.areaPreview : undefined;
+    ? heldArea : undefined;
   const stepOneUnit = useMemo(() => (
     activeUnit && stepOneArea?.unitId === activeUnit.id ? { ...activeUnit, dental: stepOneArea.policy } : undefined
   ), [activeUnit, stepOneArea]);
@@ -2263,8 +2269,8 @@ export default function App() {
             editMode === 'dental' && session.dentalStage === 'aligner' && denture.active && denture.orient.sides ? { sideLabels: denture.orient.sides } : {})}
           {...(inArea ? { dentalArea: true } : {})}
           {...(// Step 1, and Edit rim, which shows a detected area's edge (docs/EDIT-WORKFLOW-PLAN.md R5).
-            editMode === 'dental' && (session.dentalStage === 'aligner' || session.dentalStage === 'rim') && dentalFlow.areaPreview
-            ? { dentalAreaPreview: { unitId: dentalFlow.areaPreview.unitId, policy: dentalFlow.areaPreview.policy } }
+            editMode === 'dental' && (session.dentalStage === 'aligner' || session.dentalStage === 'rim') && heldArea
+            ? { dentalAreaPreview: { unitId: heldArea.unitId, policy: heldArea.policy } }
             : {})}
           {...(inArea && activeUnit && areaRisks.length > 0 ? { dentalRisks: { unitId: activeUnit.id, risks: areaRisks } } : {})}
           {...(sceneAngle ? { printAngle: sceneAngle } : {})}
@@ -2318,7 +2324,7 @@ export default function App() {
         {/* The legend is DOM: it is a sibling of the canvas, never a child of it - everything inside the
             r3f Canvas has to be a THREE object. */}
         {editMode === 'dental' && (session.dentalStage === 'aligner' || session.dentalStage === 'rim' || session.dentalStage === 'area' || session.dentalStage === 'review')
-          ? <SceneLegend rows={legendRows({ stage: session.dentalStage, areaPreview: Boolean(dentalFlow.areaPreview), tips: Boolean(stepOneTips) })} /> : null}
+          ? <SceneLegend rows={legendRows({ stage: session.dentalStage, areaPreview: Boolean(heldArea), tips: Boolean(stepOneTips) })} /> : null}
         <PanelBoundary name="jobs"><JobActivityPanel stagedBar={stagedJobBar} /></PanelBoundary>
         {/* The area detector is ONE call into the core: it reports a start and an end and nothing between,
             so this one paces and shows no number. See src/components/SceneProgress.tsx. */}
