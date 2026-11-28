@@ -167,6 +167,9 @@
    either of them touching the other. */
 .workspace--dental .scene-note {
   position: static;
+  /* Above the canvas, like `.scene-legend`: a static grid item is painted UNDER the positioned canvas wrapper, laid out
+     correctly and invisible (UX sweep A1, 2026-11-29). */
+  z-index: 3;
   grid-column: var(--dock-scene-column);
   grid-row: 2;
   justify-self: center;
@@ -177,8 +180,11 @@
 
 /* Work in progress stands in the middle of the scene: it is about the model, and it is the one thing the
    reader is waiting on, so it is not tucked into a corner. */
-.workspace--dental .scene-progress {
+/* `.progress--step` is what `<Progress type="step">` renders; this rule named `.scene-progress`, which nothing renders
+   since the progress module took over, so the card fell into an extra grid row and the scene jumped (UX sweep A2). */
+.workspace--dental .progress--step {
   position: static;
+  z-index: 3;
   grid-column: var(--dock-scene-column);
   grid-row: 2;
   justify-self: center;

@@ -1181,10 +1181,11 @@ export default function App() {
           send({ type: 'acceptDentalArea' });
           return setStatus('The support area is unchanged. The supports stay as they were.');
         }
-        detourStart.current = undefined;
         const reviewed = currentDentalPreview(unit, dentalPreview);
         if (!reviewed || reviewed.result.points.length === 0) return setStatus('No safe dental tips are ready. Review the marked area.');
         if (!generateDental(reviewed)) return setStatus('The model changed while dental tips were reviewed. Wait for the new preview.');
+        // The rebuild landed: only now is a detour's Cancel snapshot spent (Codex review R1 - a refused Done kept it).
+        detourStart.current = undefined;
         // The label starts as X (the field's default) and is stored with the aligner's settings.
         dispatch({ type: 'batch', commands: dentalLabelCommands(unit) });
         send({ type: 'acceptDentalArea' });
@@ -1803,9 +1804,10 @@ export default function App() {
     leftStatus.current = line;
     openFiles();
   };
-  const keepEdit = () => {
+  /** Done's line. `changed` may be given by a caller that knows better than history does yet (the x in a detour). */
+  const keepEdit = (changed = editChanged()) => {
     const name = editedName();
-    leaveFor(editChanged()
+    leaveFor(changed
       ? { key: 'Changes kept on {name}. Save project to keep them on disk.', vars: { name } }
       : { key: 'No changes made to {name}.', vars: { name } });
   };
@@ -1828,7 +1830,16 @@ export default function App() {
     if (dentalStage === 'area' || dentalStage === 'rim') {
       const start = detourStart.current;
       detourStart.current = undefined;
+      /*
+       * The line is decided BEFORE the restore (Codex review R2): history only catches up on render, so reading it
+       * after `putBack` reported a file whose only change was this cancelled detour as "Changes kept". After the
+       * cancel the file IS its detour-start copy, so what was kept is that copy against the file as Edit opened it.
+       */
+      const was = editedUnitIn(undoFloor.current);
+      const kept = editedUnitIn(start);
+      const changed = start ? Boolean(was && kept && !sameData(was, kept)) : editChanged();
       putBack(start);
+      return keepEdit(changed);
     }
     return keepEdit();
   };

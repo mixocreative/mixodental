@@ -10,7 +10,6 @@ import { ScreenHeading } from '../ui/ScreenHeading';
 import { tiltStepOf } from '../denture/jobKind';
 import { fileStepText } from '../denture/steps/start/startText';
 import { kindMessage, kindText, type WordKind } from '../denture/kindText';
-import type { DentalKind } from '@mixo-geocore/host/dental/dentalKind';
 import { tiltLabel, type TiltRow, type TiltRule } from '@mixo-geocore/host/dental/dentalTilt';
 import type { DentalTiltState } from './useDentalFlow';
 
@@ -62,7 +61,7 @@ export function noticeText(notice: DentalNotice, kind?: WordKind): string {
 export function DentalAlignerPrompt({ phase, notices, selectedName, onFiles, onUseSelected, kind = 'aligner' }: {
   phase: Extract<Gesture, { kind: 'dental-aligner' }>['phase'];
   /** The job kind: its own words for the file and the loading line. */
-  kind?: DentalKind;
+  kind?: WordKind;
   notices: readonly DentalNotice[];
   selectedName: string | undefined;
   onFiles: (files: File[]) => void;

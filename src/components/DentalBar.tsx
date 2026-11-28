@@ -3,7 +3,7 @@ import { resolve, type CommandId, type UiState } from '@mixo-geocore/editing/com
 import type { Gesture } from '@mixo-geocore/editing/gesture';
 import type { SessionEvent } from '@mixo-geocore/editing/session';
 import { stepOneText } from '../denture/steps/orient/stepOneText';
-import { jobKindOf } from '../denture/jobKind';
+import { jobKindOf, wordKindOf } from '../denture/jobKind';
 import { t, type Lang } from '../i18n';
 import type { DentalTuning } from '@mixo-geocore/host/dental/dentalTuning';
 import type { ProfileDefaults } from '@mixo-geocore/host/dental/alignerProfiles';
@@ -125,7 +125,7 @@ export function DentalBar({ gesture, unitName, ui, tipCount = 0, previewStatus =
         <div className="edit-bar"><div className="edit-row">
           <CommandButton command={resolve('dental.back', ui)} run={run} className="back-key back-key--arrow" labelHidden><Icon name="back" /></CommandButton>
         </div></div>
-        <DentalAlignerPrompt phase={gesture.phase} notices={gesture.notices} selectedName={selectedName} kind={jobKindOf(gesture.profile)}
+        <DentalAlignerPrompt phase={gesture.phase} notices={gesture.notices} selectedName={selectedName} kind={wordKindOf(gesture.profile)}
           onFiles={(files) => onFiles?.(files)} onUseSelected={() => onUseSelected?.()} />
       </>}
   </>;
