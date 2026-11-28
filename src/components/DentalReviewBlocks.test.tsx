@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { SupportSettingsBlock, reviewNotes, type DentalReview } from './DentalReviewBlocks';
+import { SelectedSupportsBlock, SupportSettingsBlock, reviewNotes, type DentalReview } from './DentalReviewBlocks';
 import { setLanguage } from '../i18n';
 import { defaultSupportSettings } from '@mixo-geocore/host/core/supports/settings';
 
@@ -74,5 +74,38 @@ describe('reviewNotes - the rim gap', () => {
     } finally {
       setLanguage('en');
     }
+  });
+});
+
+/*
+ * EDIT'S "SELECTED SUPPORTS" (docs/EDIT-WORKFLOW-PLAN.md section 7, part 3): drawn only while supports are selected,
+ * says how many, shows the selection's own tip size or says it is mixed, and offers the file settings back only to
+ * supports that have their own.
+ */
+describe('SelectedSupportsBlock', () => {
+  const selected = (over: Partial<NonNullable<DentalReview['selected']>> = {}): NonNullable<DentalReview['selected']> => ({
+    count: 2, view: { pointDiameter: 0.6 }, onShape: () => {}, customised: 0, reset: () => {}, ...over,
+  });
+  const block = (sel: DentalReview['selected']) =>
+    renderToStaticMarkup(<SelectedSupportsBlock review={{ ...review, ...(sel ? { selected: sel } : {}) }} kind="aligner" onAdjust={() => {}} />);
+
+  it('is not drawn with nothing selected', () => {
+    expect(block(undefined)).toBe('');
+    expect(block(selected({ count: 0 }))).toBe('');
+  });
+
+  it('counts the selection and shows its own tip size', () => {
+    const shown = block(selected());
+    expect(shown).toContain('2 supports selected.');
+    expect(shown).toContain('aligner-selected-tip-size');
+    expect(shown).toMatch(/value="0.6"/);
+    expect(shown).not.toContain('different values');
+    expect(shown).not.toContain('aligner-selected-reset');
+  });
+
+  it('says a mixed selection is mixed, and offers the file settings back to customised supports', () => {
+    const mixed = block(selected({ view: { pointDiameter: undefined }, customised: 1 }));
+    expect(mixed).toContain('Selected supports have different values');
+    expect(mixed).toContain('aligner-selected-reset');
   });
 });

@@ -8,7 +8,7 @@ import { Panel } from '../../../components/Panel';
 import { RestoreStepButton, type StepRestore } from '../../../components/RestoreStepButton';
 import { EditEnds } from '../../../components/EditEnds';
 import { reviewWayOn } from '../../../dental/editingMode';
-import { BackAskBlock, CheckKey, EditSupportsBlock, IdLabelBlock, ProblemsBlock, SupportSettingsBlock, reviewNotes, type DentalReview } from '../../../components/DentalReviewBlocks';
+import { BackAskBlock, CheckKey, EditSupportsBlock, IdLabelBlock, ProblemsBlock, SelectedSupportsBlock, SupportSettingsBlock, reviewNotes, type DentalReview } from '../../../components/DentalReviewBlocks';
 import type { DentureMesh } from '../../engine/dentureCore';
 import { PartsList } from '../../parts/PartsList';
 import { DentureSettingsSection } from '../../settings/DentureSettingsSection';
@@ -79,6 +79,7 @@ export function DentureReviewPanel({ gesture, ui, review, ready, send, run, rest
       <Panel ui="denture-adjust" title={t('Adjust')} collapsible open={adjustOpen} onToggle={(open) => { rememberAdjust('denture', open); setAdjustOpen(open); }}>
         {/* Tools before settings: the aligner's Step 3 explains why (DentalSupports.tsx, finding 12). */}
         <EditSupportsBlock gesture={gesture} ui={ui} review={review} send={send} run={run} kind="denture" />
+        <SelectedSupportsBlock review={review} kind="denture" onAdjust={setAdjusting} />
         <SupportSettingsBlock review={review} kind="denture" onAdjust={setAdjusting} />
         <DentureSettingsSection options={denture.options ?? DEFAULT_DENTURE_OPTIONS} onChange={denture.onOptions} />
       </Panel>

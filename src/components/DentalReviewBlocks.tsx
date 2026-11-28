@@ -34,6 +34,19 @@ export type ReviewProblem = SupportProblem & { unitId: string; inZone: boolean; 
 export interface DentalReview {
   settings: Readonly<LiveSupportSettings>;
   onSetting: <K extends SettingKey>(key: K, value: LiveSupportSettings[K], edit?: string) => void;
+  /**
+   * The supports selected right now, for Edit's "Selected supports" block (docs/EDIT-WORKFLOW-PLAN.md section 7, part
+   * 3). `view` holds each per-support value, undefined where the selection differs; `onShape` writes to the
+   * selection through the bench's own `onShapeChange` (one writer of per-support values); `reset` puts them back on the
+   * file's settings. Absent with nothing selected.
+   */
+  selected?: {
+    count: number;
+    view: Partial<Record<'pointDiameter' | 'touchDiameter', number | undefined>>;
+    onShape: (key: 'pointDiameter' | 'touchDiameter', value: number, edit?: string) => void;
+    customised: number;
+    reset: () => void;
+  };
   structure: Readonly<DentalStructure>;
   onStructure: (structure: DentalStructure) => void;
   /**
@@ -119,6 +132,29 @@ function NoteProblem({ text, onShow, onFix }: { text: string; onShow: () => void
  * The key support settings (Tip size, Pillar size, Lift height, Raft, Tree branches for an aligner, Cross-braces). A denture
  * names them in its plain words (`kindText`: Support thickness, Lift from plate, Extra bracing). `onAdjust` hears a slider held.
  */
+/**
+ * SETTINGS FOR THE SELECTED SUPPORTS, in Edit only and only while supports are selected (owner, 2026-11-28: "or
+ * individual support settings"; docs/EDIT-WORKFLOW-PLAN.md section 7, part 3). Tip size is the one per-support key the
+ * dental panel shows - pillar thickness is shared by trees, braces and the raft, so it stays the file's
+ * (`SHAPE_KEYS`). A mixed selection shows the file's value with a line saying so; a change sets them all.
+ */
+export function SelectedSupportsBlock({ review, kind, onAdjust }: { review: DentalReview; kind: DentalKind; onAdjust: (adjusting: boolean) => void }) {
+  const selected = review.selected;
+  if (!selected || selected.count === 0) return null;
+  const tipKey: 'pointDiameter' | 'touchDiameter' = review.settings.contactShape === 'SPHERE' ? 'touchDiameter' : 'pointDiameter';
+  const own = selected.view[tipKey];
+  return <Panel title={t('Selected supports')} ui={`${kind}-selected-supports`}>
+    <p className="help" data-ui={`${kind}-selected-count`}>{t(selected.count === 1 ? '1 support selected.' : '{n} supports selected.', { n: selected.count })}</p>
+    <RangeField layout="stack" label="Tip size" ui={`${kind}-selected-tip-size`} unit="{n} mm" hint="Diameter of the tips of the selected supports only"
+      min={0.1} max={1} step={0.05} value={Number((own ?? review.settings[tipKey]).toFixed(2))}
+      onChange={(value) => selected.onShape(tipKey, value, `dental-selected-${tipKey}`)} onAdjust={onAdjust} />
+    {own === undefined ? <p className="help">{t('Selected supports have different values. Enter a value to set them all.')}</p> : null}
+    {selected.customised > 0 ? <div className="edit-row">
+      <button type="button" data-ui={`${kind}-selected-reset`} {...hint('Give the selected supports the file settings again')} onClick={selected.reset}>{t('Use the file settings')}</button>
+    </div> : null}
+  </Panel>;
+}
+
 export function SupportSettingsBlock({ review, kind, onAdjust }: { review: DentalReview; kind: DentalKind; onAdjust: (adjusting: boolean) => void }) {
   const { settings, onSetting } = review;
   const tipKey: 'pointDiameter' | 'touchDiameter' = settings.contactShape === 'SPHERE' ? 'touchDiameter' : 'pointDiameter';

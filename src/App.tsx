@@ -1644,6 +1644,11 @@ export default function App() {
   const dentalReview: DentalReview | undefined = activeUnit && reviewStructure ? {
     settings: activeSettings,
     onSetting: onSettingChange,
+    // Edit's "Selected supports": the same view and writer the bench's Support shape region uses.
+    ...(session.dentalEditing && selectedIds.length > 0 ? { selected: {
+      count: selectedIds.length, view: shapeRegion.view, customised: customisedSelected, reset: resetSelected,
+      onShape: (key: 'pointDiameter' | 'touchDiameter', value: number, edit?: string) => onShapeChange(key, value, edit),
+    } } : {}),
     ...reviewStructure,
     clickReach: { value: activeSettings.eraseRadius, onChange: (value, edit) => onSettingChange('eraseRadius', value, edit) },
     verdictPending: generating || regenQueued || dentalTuning.busy || verdictBehind || building(activeUnit),

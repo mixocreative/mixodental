@@ -9,7 +9,7 @@ import { adjustRemembered, rememberAdjust } from '../dental/adjustMemory';
 import { reviewWayOn } from '../dental/editingMode';
 import { reviewLine } from '../denture/steps/supports/reviewLineText';
 import { CommandButton } from './CommandButton';
-import { BackAskBlock, CheckKey, EditSupportsBlock, IdLabelBlock, ProblemsBlock, SupportSettingsBlock, reviewNotes, type DentalReview } from './DentalReviewBlocks';
+import { BackAskBlock, CheckKey, EditSupportsBlock, IdLabelBlock, ProblemsBlock, SelectedSupportsBlock, SupportSettingsBlock, reviewNotes, type DentalReview } from './DentalReviewBlocks';
 import { Panel } from './Panel';
 import { ReviewSummary } from './ReviewSummary';
 import { RestoreStepButton, type StepRestore } from './RestoreStepButton';
@@ -78,6 +78,7 @@ export function DentalSupportsStep({ gesture, ui, review, ready, send, run, rest
         `.dental-footer`; what scrolls now is the numbers. Same order on both supports steps, on purpose.
       */}
       <EditSupportsBlock gesture={gesture} ui={ui} review={review} send={send} run={run} kind="aligner" />
+      <SelectedSupportsBlock review={review} kind="aligner" onAdjust={setAdjusting} />
       <SupportSettingsBlock review={review} kind="aligner" onAdjust={setAdjusting} />
     </Panel>
     </div>
