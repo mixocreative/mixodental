@@ -320,7 +320,10 @@ export function ItemRow({ unit, done, reviewed = false, willOpen, detected, thum
         card has been named, for the same reason Open does: nothing can be generated before then, so
         a control that changes how it would be is noise.
       */}
-      {purpose !== undefined ? <RecipeChip unitId={unit.id} book={recipe.book} problem={recipe.problem}
+      {/* NOT WHILE THIS CARD'S RUN IS UNDER WAY (Codex, 2026-11-29): the run holds the recipe it started with, so a switch
+          then landed supports built to the old one under a chip naming the new. A QUEUED card keeps it - its recipe is
+          read at its turn, on purpose. */}
+      {purpose !== undefined && autoGen?.kind !== 'running' ? <RecipeChip unitId={unit.id} book={recipe.book} problem={recipe.problem}
         selectedId={recipe.selectedId} ran={recipe.ranName}
         edited={recipe.edited} onChoose={recipe.onChoose} /> : null}
     </span>
