@@ -961,6 +961,7 @@ export const ja: Dictionary = {
   'Give the selected supports the file settings again': '選択したサポートをファイルの設定に戻す',
   'Use the file settings': 'ファイルの設定を使う',
   'Back to the detected rim.': '検出された縁に戻ります。',
+  'Rim detected again. It replaces the rim you drew and the area you painted.': '縁が再検出されました。描画した縁と塗った領域が置き換えられます。',
   'Rim detected again. It replaces the rim you drew.': '縁が再検出されました。描画した縁が置き換えられます。',
   'No rim was found. Your drawing is kept.': '縁が見つかりませんでした。描画した内容が保持されます。',
   'Place points along the rim, close the loop, then press Done. Done replaces the detected support area.': '縁に沿って点を配置してループを閉じ、「完了」を押します。「完了」を押すと、検出されたサポート領域が置き換えられます。',

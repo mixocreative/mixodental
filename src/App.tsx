@@ -747,7 +747,10 @@ export default function App() {
         ...(keepsManualArea(unit, session.dentalProfile) ? [{ type: 'dental/clear' as const, unitId }] : []),
         ...(unit.rimDraft ? [{ type: 'rim/clear' as const, unitId }] : []),
       ] });
-      setStatus('Rim detected again. It replaces the rim you drew.');
+      // Painted stamps go with the drawn rim (`dental/clear`), so the line names both when there were any (UX sweep C4).
+      setStatus(keepsManualArea(unit, session.dentalProfile) && opensAtArea(unit, session.dentalProfile)
+        ? 'Rim detected again. It replaces the rim you drew and the area you painted.'
+        : 'Rim detected again. It replaces the rim you drew.');
     } else {
       setStatus('No rim was found. Your drawing is kept.');
     }

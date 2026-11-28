@@ -966,6 +966,7 @@ export const zhHant: Dictionary = {
   'Give the selected supports the file settings again': '讓已選取的支撐恢復使用檔案設定',
   'Use the file settings': '使用檔案設定',
   'Back to the detected rim.': '返回偵測到的邊緣。',
+  'Rim detected again. It replaces the rim you drew and the area you painted.': '已重新偵測到邊緣。這將取代你繪製的邊緣與塗刷的區域。',
   'Rim detected again. It replaces the rim you drew.': '已重新偵測到邊緣。這將取代你繪製的邊緣。',
   'No rim was found. Your drawing is kept.': '未找到邊緣。保留你繪製的內容。',
   'Place points along the rim, close the loop, then press Done. Done replaces the detected support area.': '沿著邊緣放置點並封閉迴圈，然後按下「完成」。「完成」會取代偵測到的支撐區域。',
