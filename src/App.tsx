@@ -2061,7 +2061,12 @@ export default function App() {
        */
       autoGen={autoGen.cards}
       autoGenReady={(unitId) => autoGen.eligible(unitId).ready}
-      inProgress={(unitId) => { const said = autoGen.eligible(unitId); return !said.ready && said.because === 'in-progress'; }}
+      heldWords={(unitId) => {
+        const said = autoGen.eligible(unitId);
+        if (said.ready) return undefined;
+        if (said.because === 'in-progress') return 'Step 2 in progress. Open to continue.';
+        return said.because === 'hand-angle' ? 'Print angle chosen by hand. Open to continue.' : undefined;
+      }}
       onAutoGen={autoGen.start}
       onAutoGenAll={autoGen.startAll}
       autoGenBusy={autoGen.busy}

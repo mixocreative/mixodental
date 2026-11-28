@@ -17,6 +17,7 @@ import { dentureSupportSettings } from '../../settings/dentureSupportSettings';
 import { dentureRulesOf, startingOptionsOf } from '../../settings/dentureRules';
 import { packRules } from '@mixo-geocore/host/supports/generateRules';
 import { acceptCommands } from './acceptCommands';
+import { rowOfPose } from '../../../dental/flow';
 import { liveTipLayers, tipCounts } from './liveTipLayers';
 import { tipColours } from './tipColours';
 import { dialFollowsPose } from './dialSync';
@@ -78,12 +79,16 @@ export function useDentureOrient({ client, dispatch, send, sceneRef, sessionRef,
   }, [client]);
 
   /** Turns the denture to `rotation` and lays the session's cases out again (its footprint changed). */
-  const turnTo = useCallback((unitId: string, rotation: Vector) => {
+  /** `hand`, when given, records whether this turn is the operator's own print angle - same batch, one undo (D6). */
+  const turnTo = useCallback((unitId: string, rotation: Vector, hand?: boolean) => {
     const current = unitOf(unitId);
     if (!current) return;
     const turned = { ...current, transform: { ...current.transform, rotation } };
     const units = sceneRef.current.units.map((candidate) => (candidate.id === unitId ? turned : candidate));
-    dispatch({ type: 'batch', commands: [{ type: 'transform/set', unitId, transform: turned.transform }, ...arrangeCaseCommands(units, [unitId])] });
+    dispatch({ type: 'batch', commands: [
+      { type: 'transform/set', unitId, transform: turned.transform }, ...arrangeCaseCommands(units, [unitId]),
+      ...(hand === undefined || Boolean(current.orientChosen) === hand ? [] : [{ type: 'unit/orientChosen' as const, unitId, hand }]),
+    ] });
   }, [dispatch, sceneRef, sessionRef, unitOf]);
 
   /** Asks for the tips of the row shown (through the throttle). */
@@ -128,8 +133,13 @@ export function useDentureOrient({ client, dispatch, send, sceneRef, sessionRef,
         if (outcome.cancelled) setStatus('Orientation cancelled. Turn the denture with Free transform, then press Next.');
         return;
       }
-      const ready = outcome.tilt;
-      const { scan, index } = ready;
+      const { scan, index } = outcome.tilt;
+      // A hand-chosen print angle is kept on reopen: the dial opens on its row and the model is not turned (D6).
+      const shownUnit = unitOf(unit.id);
+      const hand = shownUnit?.orientChosen === 'hand';
+      const ready: DentalTiltState = hand && shownUnit
+        ? { ...outcome.tilt, index: rowOfPose(scan, shownUnit.transform.rotation) ?? index, hand: true }
+        : outcome.tilt;
       setTilt(ready);
       // The sides as the engine named them (its frame: up = front, teeth, across), so a flip shows what it turned.
       const orientation = 'result' in settled ? settled.result?.orientation : undefined;
@@ -137,7 +147,7 @@ export function useDentureOrient({ client, dispatch, send, sceneRef, sessionRef,
         ? { unitId: unit.id, sides: sideAnchors(unit.source.positions, { up: orientation.frame.up, lean: orientation.frame.teeth, across: orientation.frame.across }) }
         : undefined);
       detected.current = { unitId: unit.id, rotation: scan.rows[index]!.rotation };
-      turnTo(unit.id, scan.rows[index]!.rotation);
+      if (!hand) turnTo(unit.id, scan.rows[index]!.rotation);
       requestView('fit');
       send({ type: 'dentureOriented' });
       setStatus('Denture stood upright. Drag the dial to choose the print angle, then press Next.');
@@ -149,7 +159,7 @@ export function useDentureOrient({ client, dispatch, send, sceneRef, sessionRef,
         if (ok && throttle.current?.throttle === handle) showTips(tiltRef.current);
       }, () => undefined);
     });
-  }, [client, closeLive, requestView, sceneRef, send, sessionRef, setStatus, setTilt, showTips, turnTo]);
+  }, [client, closeLive, requestView, sceneRef, send, sessionRef, setStatus, setTilt, showTips, turnTo, unitOf]);
 
   /** The dial: the row at `index`, chosen by hand; the model turns and its tips are asked for. */
   const chooseTilt = useCallback((index: number) => {
@@ -157,7 +167,7 @@ export function useDentureOrient({ client, dispatch, send, sceneRef, sessionRef,
     if (current?.status !== 'ready' || !current.scan.rows[index]) return;
     const next: DentalTiltState = { ...current, index, hand: index !== current.scan.order[0] };
     setTilt(next);
-    turnTo(current.unitId, current.scan.rows[index]!.rotation);
+    turnTo(current.unitId, current.scan.rows[index]!.rotation, next.hand);
     showTips(next);
   }, [setTilt, showTips, turnTo]);
 
@@ -168,7 +178,7 @@ export function useDentureOrient({ client, dispatch, send, sceneRef, sessionRef,
     if (!pick || current?.status !== 'ready' || current.unitId !== pick.unitId) return;
     const next: DentalTiltState = { ...current, index: current.scan.order[0]!, hand: false };
     setTilt(next);
-    turnTo(pick.unitId, pick.rotation);
+    turnTo(pick.unitId, pick.rotation, false);
     showTips(next);
   }, [setTilt, showTips, turnTo]);
 
@@ -176,7 +186,9 @@ export function useDentureOrient({ client, dispatch, send, sceneRef, sessionRef,
   const markHand = useCallback(() => {
     const current = tiltRef.current;
     if (current?.status === 'ready') setTilt({ ...current, hand: true });
-  }, [setTilt]);
+    const unitId = sessionRef.current.dentalUnitId;
+    if (unitId && unitOf(unitId)?.orientChosen !== 'hand') dispatch({ type: 'unit/orientChosen', unitId, hand: true });
+  }, [dispatch, sessionRef, setTilt, unitOf]);
 
   /** Next: the accepted pose's tips (denture policy in the worker), the denture settings and policy, then Step 2. */
   const next = useCallback(() => {

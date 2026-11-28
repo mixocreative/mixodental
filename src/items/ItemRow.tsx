@@ -31,7 +31,7 @@ import type { Lang } from '../i18n';
  * Every part is named for the UNIT, never for the row's position: `items-row-3` would re-point every
  * later row the moment one is removed.
  */
-export function ItemRow({ unit, done, reviewed = false, willOpen, detected, thumbnails, purpose, onPurpose, lang, live, onLive, onRelease, onSelect, onOpen, onRemove, onRetry, autoGen, autoGenReady, inProgress = false, onAutoGen, onEnlarge, recipe, saveState }: {
+export function ItemRow({ unit, done, reviewed = false, willOpen, detected, thumbnails, purpose, onPurpose, lang, live, onLive, onRelease, onSelect, onOpen, onRemove, onRetry, autoGen, autoGenReady, heldWords, onAutoGen, onEnlarge, recipe, saveState }: {
   unit: PrintUnit;
   /**
    * WHAT THIS CARD IS: its own answer, absent until somebody gives one.
@@ -89,8 +89,8 @@ export function ItemRow({ unit, done, reviewed = false, willOpen, detected, thum
    * it - ABSENT, not greyed - so there is nothing to explain and nothing dead to press.
    */
   autoGenReady: boolean;
-  /** Step 2 work the operator left: said in Auto-gen's place, because the key is absent for a reason (D5). */
-  inProgress?: boolean;
+  /** The operator's own work Auto-gen will not run over, said in its place: the key is absent for a reason (D5, D6). */
+  heldWords?: string;
   onAutoGen: () => void;
   /** Show this model on its own, full size. A look, never an editor (owner's ruling 7). */
   onEnlarge: () => void;
@@ -362,8 +362,8 @@ export function ItemRow({ unit, done, reviewed = false, willOpen, detected, thum
       though it can, and the card is already saying "Generating supports…" over its own picture.
       Found by pressing it and watching the card.
     */}
-    {inProgress && !autoGenSaid && !generating ? <span className="autogen" data-ui={`items-inprogress-${unit.id}`}
-      title={t('Step 2 in progress. Open to continue.')}>{t('Step 2 in progress. Open to continue.')}</span> : null}
+    {heldWords && !autoGenSaid && !generating ? <span className="autogen" data-ui={`items-inprogress-${unit.id}`}
+      title={t(heldWords)}>{t(heldWords)}</span> : null}
     {autoGenReady && !generating ? <button type="button" className="row-autogen" data-ui={`items-autogen-${unit.id}`}
       title={t('Orient it, find its support area and place its supports, without opening it.')}
       onClick={(event) => { event.stopPropagation(); onAutoGen(); }}>{t('Auto-gen')}</button> : null}

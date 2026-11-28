@@ -73,7 +73,9 @@ export type AutoGenBlock =
    * area again over it. Only the operator leaves this state: a FAILED run takes its own area back off
    * (`failedRunAreaToUndo`), which is what keeps Retry open. A project saved before that reads as in progress - safe.
    */
-  | 'in-progress';
+  | 'in-progress'
+  /** The print angle is the operator's own (`orientChosen`, UX sweep D6): a run would turn it to the automatic pick. */
+  | 'hand-angle';
 
 export type AutoGenEligibility = { readonly ready: true } | { readonly ready: false; readonly because: AutoGenBlock };
 
@@ -96,6 +98,8 @@ export function autoGenEligibility(card: {
   ownArea: boolean;
   /** This unit holds Step 2 work and no supports (`opensAtArea`). */
   inProgress: boolean;
+  /** The print angle was chosen by hand (`orientChosen`). */
+  handAngle: boolean;
 }): AutoGenEligibility {
   if (!card.answered) return { ready: false, because: 'unanswered' };
   /*
@@ -106,6 +110,7 @@ export function autoGenEligibility(card: {
   if (card.built) return { ready: false, because: 'built' };
   if (card.ownArea) return { ready: false, because: 'own-area' };
   if (card.inProgress) return { ready: false, because: 'in-progress' };
+  if (card.handAngle) return { ready: false, because: 'hand-angle' };
   if (card.detect === undefined) return { ready: false, because: 'checking' };
   switch (card.detect.kind) {
     case 'waiting':

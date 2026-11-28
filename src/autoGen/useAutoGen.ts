@@ -152,7 +152,7 @@ export function useAutoGen({ analysis, dispatch, sceneRef, purposes, detected, a
        * THE WORK FACTS ARE ASKED AGAIN AT THIS CARD'S TURN (Codex, D5): it was eligible when pressed, but a queue of
        * thirty runs for minutes, and a card opened and left at Step 2 meanwhile must not be run over.
        */
-      if (unit.supports !== undefined || keepsManualArea(unit, profile) || opensAtArea(unit, profile)) { put(unitId, undefined); continue; }
+      if (unit.supports !== undefined || keepsManualArea(unit, profile) || opensAtArea(unit, profile) || unit.orientChosen === 'hand') { put(unitId, undefined); continue; }
       const areaBefore = unit.dental;
       /*
        * THE RECIPE IS RESOLVED AT THIS CARD'S TURN, like its type: a case of thirty takes minutes,
@@ -271,6 +271,7 @@ export function useAutoGen({ analysis, dispatch, sceneRef, purposes, detected, a
       built: unit?.supports !== undefined,
       ownArea: unit !== undefined && keepsManualArea(unit, profile),
       inProgress: unit !== undefined && opensAtArea(unit, profile),
+      handAngle: unit?.orientChosen === 'hand',
     });
   }, [atCap, detected, purposes, sceneRef]);
 

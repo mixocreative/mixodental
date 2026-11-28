@@ -929,6 +929,7 @@ export const ja: Dictionary = {
   'Not saved': '未保存',
   'Not in a saved project yet.': 'まだ保存済みのプロジェクトに含まれていません。',
   'Changed since the last Save project.': '前回の「プロジェクトを保存」以降に変更されています。',
+  'Print angle chosen by hand. Open to continue.': '造形角度は手動で選択されています。開いて続行してください。',
   'Step 2 in progress. Open to continue.': 'ステップ 2 の途中です。開いて続行してください。',
   'Kept {name} at Step 2. Open it to go on.': '{name}をステップ 2で保持しました。開いて続行してください。',
   'Keep': '保持',

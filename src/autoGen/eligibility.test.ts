@@ -26,7 +26,7 @@ const answer = (over: Partial<Extract<DentalOrientation, { kind: 'oriented' }>> 
 });
 
 /** A card nobody has worked on: no build, no painted area. The state the key is FOR. */
-const FRESH = { answered: true, built: false, ownArea: false, inProgress: false, atCap: false };
+const FRESH = { answered: true, built: false, ownArea: false, inProgress: false, handAngle: false, atCap: false };
 
 const verdict = (over: Partial<Extract<DentalOrientation, { kind: 'oriented' }>> = {}, atCap = false) =>
   autoGenEligibility({ ...FRESH, detect: detectStateOf(answer(over)), atCap });
@@ -114,6 +114,11 @@ describe('Step 2 work the operator left (UX sweep D5)', () => {
   it('is never auto-generated over it, even with a clean detection', () => {
     expect(autoGenEligibility({ ...FRESH, inProgress: true, detect: detectStateOf(answer()) }))
       .toEqual({ ready: false, because: 'in-progress' });
+  });
+
+  it('nor over a print angle chosen by hand (D6)', () => {
+    expect(autoGenEligibility({ ...FRESH, handAngle: true, detect: detectStateOf(answer()) }))
+      .toEqual({ ready: false, because: 'hand-angle' });
   });
 
   const same = (a: { id: number }, b: { id: number }) => a.id === b.id;

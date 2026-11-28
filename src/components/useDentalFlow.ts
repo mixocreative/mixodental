@@ -9,7 +9,7 @@ import type { AnalysisClient } from '../workers/analysisClient';
 import type { DentalPolicy } from '@mixo-geocore/host/dental/dentalPolicy';
 import type { SupportRecipe } from '../recipes/supportRecipe';
 import { acceptCommands, acceptedPolicy, alignerSettings, confirmOrder, manualAreaCommands, orientOutcome, settledPolicy, tiltScanSettings, turnCommands } from '../dental/stages';
-import { keepsManualArea } from '../dental/flow';
+import { keepsManualArea, rowOfPose } from '../dental/flow';
 import type { TiltScan } from '@mixo-geocore/host/dental/dentalTilt';
 import { profileData } from '@mixo-geocore/host/dental/alignerProfiles';
 import { tiltLabel } from '@mixo-geocore/host/dental/dentalTilt';
@@ -90,11 +90,17 @@ export function useDentalFlow({ analysis, dispatch, send, sceneRef, sessionRef, 
   }, [setTilt]);
 
   /** Turns the aligner to `rotation` and lays the session's aligners out again (its footprint changed). */
-  const turnTo = useCallback((unitId: string, rotation: Vector) => {
+  /** `hand`, when given, records whether this turn is the operator's own choice - in the SAME batch, so one undo (D6). */
+  const turnTo = useCallback((unitId: string, rotation: Vector, hand?: boolean) => {
     const current = sceneRef.current.units.find((candidate) => candidate.id === unitId);
     if (!current) return;
-    dispatch({ type: 'batch', commands: turnCommands(sceneRef.current.units, current, rotation) });
+    dispatch({ type: 'batch', commands: [
+      ...turnCommands(sceneRef.current.units, current, rotation),
+      ...(hand === undefined || Boolean(current.orientChosen) === hand ? [] : [{ type: 'unit/orientChosen' as const, unitId, hand }]),
+    ] });
   }, [dispatch, sceneRef]);
+  /** The unit's print angle is the operator's own (D6): a reopen keeps its pose and never turns it to the automatic pick. */
+  const handChosen = useCallback((unitId: string) => sceneRef.current.units.find((candidate) => candidate.id === unitId)?.orientChosen === 'hand', [sceneRef]);
 
   /** Step 1: the print-angle search, once per file, after orientation; the pick becomes the detected pose. */
   const startScan = useCallback((unit: PrintUnit, profile: string) => {
@@ -104,7 +110,7 @@ export function useDentalFlow({ analysis, dispatch, send, sceneRef, sessionRef, 
       if (last.tilt.status === 'ready') {
         const rotation = last.tilt.scan.rows[last.tilt.scan.order[0]!]!.rotation;
         detected.current = { unitId: unit.id, profile, rotation };
-        turnTo(unit.id, last.tilt.scan.rows[last.tilt.index]!.rotation);
+        if (!handChosen(unit.id)) turnTo(unit.id, last.tilt.scan.rows[last.tilt.index]!.rotation);
       }
       return;
     }
@@ -119,22 +125,25 @@ export function useDentalFlow({ analysis, dispatch, send, sceneRef, sessionRef, 
     ).then((scan) => {
       if (stale()) return;
       if (!scan || scan.kind !== 'scan') return setTilt({ status: 'failed', unitId: unit.id, reason: scan?.reason ?? 'failed' });
-      const index = scan.order[0]!;
-      const ready: DentalTiltState = { status: 'ready', unitId: unit.id, scan, index, hand: false, confirming: false };
+      const hand = handChosen(unit.id);
+      const index = hand ? rowOfPose(scan, unit.transform.rotation) ?? scan.order[0]! : scan.order[0]!;
+      const ready: DentalTiltState = { status: 'ready', unitId: unit.id, scan, index, hand, confirming: false };
       scanned.current = { unitId: unit.id, profile, source: unit.source, tilt: ready };
       setTilt(ready);
-      const rotation = scan.rows[index]!.rotation;
+      // "Detected" stays the AUTOMATIC pick even when the dial opens on the hand row: Use detected must still mean it.
+      const rotation = scan.rows[scan.order[0]!]!.rotation;
       detected.current = { unitId: unit.id, profile, rotation };
-      turnTo(unit.id, rotation);
+      if (!hand) turnTo(unit.id, rotation);
     }, () => { if (!stale()) setTilt({ status: 'failed', unitId: unit.id, reason: 'failed' }); });
-  }, [analysis, sceneRef, setTilt, turnTo]);
+  }, [analysis, handChosen, sceneRef, setTilt, turnTo]);
 
   /** The Step 1 slider: the row at `index`, chosen by hand; the preview turns to its pose. */
   const chooseTilt = useCallback((index: number) => {
     const current = tiltRef.current;
     if (current?.status !== 'ready' || current.confirming || !current.scan.rows[index]) return;
-    keepTilt({ ...current, index, hand: index !== current.scan.order[0] });
-    turnTo(current.unitId, current.scan.rows[index]!.rotation);
+    const hand = index !== current.scan.order[0];
+    keepTilt({ ...current, index, hand });
+    turnTo(current.unitId, current.scan.rows[index]!.rotation, hand);
   }, [keepTilt, turnTo]);
 
   /** Step 1: mesh check, orientation and type check of the aligner, in the analysis worker; the result lands in the session. */
@@ -160,7 +169,8 @@ export function useDentalFlow({ analysis, dispatch, send, sceneRef, sessionRef, 
         return send({ type: 'dentalRimNeeded', notices: outcome.notices });
       }
       detected.current = { unitId: unit.id, profile, rotation: outcome.rotation };
-      if (outcome.commands.length > 0) dispatch({ type: 'batch', commands: outcome.commands });
+      // A hand-chosen print angle is kept: orientation still runs for the rim and notices, but does not turn it (D6).
+      if (outcome.commands.length > 0 && !handChosen(unit.id)) dispatch({ type: 'batch', commands: outcome.commands });
       setGizmoMode('rotate');
       requestView('fit');
       send({ type: 'dentalOriented', proposal: outcome.proposal, notices: outcome.notices });
@@ -169,7 +179,7 @@ export function useDentalFlow({ analysis, dispatch, send, sceneRef, sessionRef, 
       if (outcome.turned && oriented) startScan(oriented, profile);
       else setTilt(undefined);
     }, () => { if (!stale()) failed([{ kind: 'failed' }]); });
-  }, [analysis, dispatch, requestView, send, sceneRef, sessionRef, setGizmoMode, setTilt, startScan]);
+  }, [analysis, dispatch, handChosen, requestView, send, sceneRef, sessionRef, setGizmoMode, setTilt, startScan]);
 
   /**
    * STEP 1'S RIM DETOUR, ENTERED DIRECTLY, for a row whose batch detection already answered "no rim".
@@ -224,7 +234,10 @@ export function useDentalFlow({ analysis, dispatch, send, sceneRef, sessionRef, 
     if (!unit || !sessionRef.current.dentalProposal || sessionRef.current.dentalStage !== 'aligner') return;
     const rotation = detected.current?.unitId === unit.id ? detected.current.rotation : undefined;
     if (!rotation) return setStatus('Auto orientation is uncertain. Adjust the aligner with Free transform.');
-    dispatch({ type: 'transform/set', unitId: unit.id, transform: { ...unit.transform, rotation } });
+    dispatch({ type: 'batch', commands: [
+      { type: 'transform/set', unitId: unit.id, transform: { ...unit.transform, rotation } },
+      ...(unit.orientChosen ? [{ type: 'unit/orientChosen' as const, unitId: unit.id, hand: false }] : []),
+    ] });
     // The slider follows: back to the automatic pick.
     const current = tiltRef.current;
     if (current?.status === 'ready' && current.unitId === unit.id) keepTilt({ ...current, index: current.scan.order[0]!, hand: false });
@@ -419,7 +432,9 @@ export function useDentalFlow({ analysis, dispatch, send, sceneRef, sessionRef, 
   const markHand = useCallback(() => {
     const current = tiltRef.current;
     if (current?.status === 'ready') keepTilt({ ...current, hand: true });
-  }, [keepTilt]);
+    const unitId = sceneRef.current.activeUnitId;
+    if (unitId && !handChosen(unitId)) dispatch({ type: 'unit/orientChosen', unitId, hand: true });
+  }, [keepTilt, dispatch, handChosen, sceneRef]);
 
   return { startAligner, startRimDrawing, useDetected, next, invalidate, tilt, chooseTilt, markHand, areaPreview, detectingArea };
 }
