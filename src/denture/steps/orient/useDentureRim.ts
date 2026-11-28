@@ -34,27 +34,51 @@ export function useDentureRim({ client, dispatch, send, sceneRef, sessionRef, se
 }) {
   const unitOf = useCallback((unitId: string | undefined) => sceneRef.current.units.find((candidate) => candidate.id === unitId), [sceneRef]);
 
-  /** Redraw the rim: open the mode on a drawing - the operator's untouched draft, their stored rim, or detection's. */
+  /** Detection's rim of `unit` as a seeded drawing, or undefined when it found none; rejects when it could not run. */
+  const detectedSeed = useCallback((unit: PrintUnit, profile: string) =>
+    client().detectedRim(unit.id, unit.source, profile, { key: 'Reading the rim of {name}', vars: { name: unit.name } }, engineCaseFlip(unit))
+      .then((found) => (found ? seedDentureRimDraft(found.lines, found.normal) : undefined)), [client]);
+
+  /*
+   * EDIT RIM: open the mode on the RIM IN FORCE - the operator's stored rim, else detection's - and on nothing else
+   * (owner, 2026-11-28; docs/EDIT-WORKFLOW-PLAN.md section 7). A drawing left from an earlier visit is gone: Cancel
+   * discards it now, so the mode never reopens on an old trace beside the rim in force.
+   */
   const enter = useCallback(() => {
     const unit = unitOf(sessionRef.current.dentalUnitId);
     const profile = sessionRef.current.dentalProfile;
     if (!unit || !profile) return;
-    // A draft the operator touched is theirs: never replaced (the aligner's rule, `App.tsx` dental.rim.enter).
-    if (unit.rimDraft && unit.rimDraftSeeded !== true) return send({ type: 'dentalRimReopen' });
     if (unit.dentureRim) {
-      dispatch({ type: 'rim/set', unitId: unit.id, path: unit.dentureRim.path });
-      return send({ type: 'dentalRimReopen' });
+      dispatch({ type: 'rim/set', unitId: unit.id, path: unit.dentureRim.path, seeded: true });
+      return send({ type: 'dentalRimReopen', rimCase: 'edit' });
     }
+    if (unit.rimDraft) dispatch({ type: 'rim/clear', unitId: unit.id });
     setStatus('Reading the detected rim…');
-    void client().detectedRim(unit.id, unit.source, profile, { key: 'Reading the rim of {name}', vars: { name: unit.name } }, engineCaseFlip(unit)).then((found) => {
+    void detectedSeed(unit, profile).then((seeded) => {
       // Left Step 1 or moved to another unit while it ran: the answer is for a screen nobody is on.
       if (sessionRef.current.dentalStage !== 'aligner' || sessionRef.current.dentalUnitId !== unit.id) return;
-      const seeded = found && seedDentureRimDraft(found.lines, found.normal);
       if (seeded) dispatch({ type: 'rim/set', unitId: unit.id, path: seeded, seeded: true });
-      send({ type: 'dentalRimReopen' });
+      send({ type: 'dentalRimReopen', rimCase: seeded ? 'edit' : 'none-found' });
       setStatus(seeded ? 'Drag the points to move the rim; press the line to add one.' : 'No rim was detected on this denture. Place points along the rim, then press Done.');
-    }, () => setStatus('The detected rim could not be read. Press Redraw the rim again.'));
-  }, [client, dispatch, send, sessionRef, setStatus, unitOf]);
+    }, () => setStatus('The detected rim could not be read. Press Edit rim again.'));
+  }, [detectedSeed, dispatch, send, sessionRef, setStatus, unitOf]);
+
+  /**
+   * Detect again, inside Edit rim: detection's rim replaces the drawing ONLY when it finds one (Codex's condition,
+   * round 1); otherwise the drawing stays and the line says so.
+   */
+  const detectAgain = useCallback(() => {
+    const unit = unitOf(sessionRef.current.dentalUnitId);
+    const profile = sessionRef.current.dentalProfile;
+    if (!unit || !profile) return;
+    setStatus('Reading the detected rim…');
+    void detectedSeed(unit, profile).then((seeded) => {
+      if (sessionRef.current.dentalStage !== 'rim' || sessionRef.current.dentalUnitId !== unit.id) return;
+      if (!seeded) return setStatus('No rim was found. Your drawing is kept.');
+      dispatch({ type: 'rim/set', unitId: unit.id, path: seeded });
+      setStatus('Rim detected again. Drag the points to move it, or press Done to use it.');
+    }, () => setStatus('The detected rim could not be read. Your drawing is kept.'));
+  }, [detectedSeed, dispatch, sessionRef, setStatus, unitOf]);
 
   /** Done: the drawing, laid on the surface, becomes the unit's rim; the draft goes, Step 1 takes it from there. */
   const done = useCallback((unit: PrintUnit, path: SurfacePath) => {
@@ -86,5 +110,5 @@ export function useDentureRim({ client, dispatch, send, sceneRef, sessionRef, se
     if (unit) rescan(unit);
   }, [ready, rescan, rimNow, unitId, unitOf]);
 
-  return { enter, done };
+  return { enter, done, detectAgain };
 }

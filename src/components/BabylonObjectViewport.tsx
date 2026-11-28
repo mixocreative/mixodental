@@ -533,6 +533,8 @@ export default function BabylonObjectViewport(props: ObjectViewportProps) {
     }
   }, [colours]);
 
+  /** Edit rim's case, so the area overlays follow it (a dependency of the draw below). */
+  const rimCaseNow = props.gesture.kind === 'dental-rim' ? props.gesture.rimCase : undefined;
   // One mesh per unit and one for its built supports, rebuilt when either changes. Disposed on the
   // way out, because a Babylon mesh holds GPU buffers that no garbage collector frees.
   useEffect(() => {
@@ -673,7 +675,22 @@ export default function BabylonObjectViewport(props: ObjectViewportProps) {
        * view read only the preview, so once Step 1 handed a policy over and the preview went away,
        * every area layer vanished with it -- the drawing was saved and invisible.
        */
-      const area = unit.dental ?? (props.dentalAreaPreview?.unitId === unit.id ? props.dentalAreaPreview.policy : undefined);
+      const policyNow = unit.dental ?? (props.dentalAreaPreview?.unitId === unit.id ? props.dentalAreaPreview.policy : undefined);
+      /*
+       * EDIT RIM SHOWS ONE RIM (docs/EDIT-WORKFLOW-PLAN.md section 7, R5). This view used to draw the detected rim
+       * under the drawing in rim mode, with no check on the gesture - two rims on screen. On a detected area the mode
+       * shows that area's EDGE only, read-only; once the operator draws, only the drawing is drawn.
+       */
+      const area = rimCaseNow === undefined ? policyNow : undefined;
+      const edgeOnly = rimCaseNow === 'detected' ? policyNow : undefined;
+      if (overlaysFit && edgeOnly?.kind === 'two-contour') {
+        disposers.push(drawDentalRegionLines(scene, {
+          name: `${unit.id}-dental-lines`, mesh: unit.source, parent: node, policy: edgeOnly,
+          outerColour: colours.preview.ring, openingColour: colours.preview.areaEdge,
+        }));
+      } else if (overlaysFit && edgeOnly) {
+        disposers.push(drawDentalRim(scene, { name: `${unit.id}-dental-rim`, parent: node, rim: edgeOnly.rim, colour: colours.preview.areaEdge }));
+      }
       /*
        * A two-contour policy carries a DETECTED region, so it gets the face tint and the exact trim
        * lines; the brush stamps on top are the same surface-stamp layer the zones use. Any other
@@ -826,7 +843,7 @@ export default function BabylonObjectViewport(props: ObjectViewportProps) {
     };
     // `props.selection` is deliberately NOT a dependency: the highlight is recoloured in place by
     // the effect below, and a stroke's preview changes it every frame.
-  }, [printScene, supportMeshes, colours, modelVisible, wireframe, props.gesture.kind, props.dentalAreaPreview, props.dentalRisks, props.dentalTips, props.tipsView, props.added, props.plate, props.problems, props.debugLayers, props.printAngle, props.unitTint, rimDrag]);
+  }, [printScene, supportMeshes, colours, modelVisible, wireframe, props.gesture.kind, rimCaseNow, props.dentalAreaPreview, props.dentalRisks, props.dentalTips, props.tipsView, props.added, props.plate, props.problems, props.debugLayers, props.printAngle, props.unitTint, rimDrag]);
 
   /*
    * Fit / Bottom / side, and "Show me". Keyed on `seq` exactly as the three.js view is: a REPEATED

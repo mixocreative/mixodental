@@ -140,7 +140,7 @@ export function DentalBar({ gesture, unitName, ui, tipCount = 0, previewStatus =
     <div className="edit-badge">
       <CloseStep onClose={onClose} />
       <div className="edit-badge-text" role="status">
-        <strong>{t('Define the rim')}</strong><span>{unitName}</span>
+        <strong>{t('Edit rim')}</strong><span>{unitName}</span>
         <b>{t(rimNowText(ui))}</b>
       </div>
     </div>

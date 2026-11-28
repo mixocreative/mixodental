@@ -8,6 +8,12 @@ The flow is a state machine, not a set of screens. `editingMode.ts` owns the sta
 (`aligner → area → review`, with `rim` as Step 1's detour) and every command, key and refusal
 that belongs to them; everything else here is either a pure helper it reads or a piece of one stage.
 
+**Two ways through it** (2026-11-28, [`docs/EDIT-WORKFLOW-PLAN.md`](../../docs/EDIT-WORKFLOW-PLAN.md)): **Prepare**
+walks the stages with Back and Next; **Edit** (session `dentalEditing`, set only by `openDentalSupports`) is a built
+file opened from the deck - one screen on its supports, no steps, ending with Done or Discard changes. The `rim`
+detour is **Edit rim** (session `dentalRimCase`): a detected aligner area is shown, not seeded, and drawing by hand
+over it is the explicit `dental.rim.drawByHand`.
+
 There is **no `type` stage** — this line said there was until 2026-11-19. The appliance kind is
 chosen per run on the Drop page, because detection takes the profile as an argument, so asking inside
 the flow was always one screen too late (`editingMode.ts`'s own header says so).

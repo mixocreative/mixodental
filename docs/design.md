@@ -187,6 +187,14 @@ left to read.
 
 *Was `docs/design/2026-11-05-rim-define-mode.md`.*
 
+> **SUPERSEDED IN PART, 2026-11-28: the mode is now EDIT RIM** ([`EDIT-WORKFLOW-PLAN.md`](EDIT-WORKFLOW-PLAN.md)
+> section 7, agreed by Fable and Codex). One name for every way in; a DETECTED aligner area opens on its edge,
+> read-only, and drawing by hand is an explicit key that says it replaces that area (a drawn rim's area is only what
+> is painted - measured, 14,141 faces to 0); Cancel discards the drawing instead of keeping it; Done on an untouched
+> seed changes nothing; Detect again replaces a drawing only when detection finds a rim. What follows is the
+> history of the mode as first built; where it says "Redraw", "Draw the rim" or "Cancel keeps the drawing", the plan
+> wins.
+
 > **BUILT AND SHIPPED, 2026-11-06.** Rim define mode works end to end: a shape with no findable rim
 > opens it, the operator places anchors, drags them, closes the loop and presses Done, and the drawing
 > becomes the aligner's rim. The blocker this document was written around — no engine entry point could

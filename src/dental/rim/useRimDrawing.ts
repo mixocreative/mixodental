@@ -137,7 +137,25 @@ export function useRimDrawing({ session, scene, dispatch, send, setStatus, recip
     const profile = session.current.dentalProfile;
     const draft = unit?.rimDraft;
     if (!unit || !unitId || !profile || !draft) return;
+    /*
+     * DONE ON AN UNTOUCHED SEED CHANGES NOTHING (Fable's condition, docs/EDIT-WORKFLOW-PLAN.md R5). The seed IS the
+     * rim in force, and rebuilding it from its own handles is not lossless - a drawn rim sets its own plane - so a
+     * look-and-Done must not quietly move the area. The first edit clears `rimDraftSeeded`.
+     */
+    if (unit.rimDraftSeeded === true) {
+      dispatch({ type: 'rim/clear', unitId });
+      send({ type: 'backDental' });
+      return setStatus('The rim is unchanged.');
+    }
     if (dentureDone?.active()) return dentureDone.done(unit, draft);
+    /*
+     * A DETECTED AREA IS REPLACED ONLY BY THE EXPLICIT CHOICE. `manualAreaPolicy` below is told `detectedArea = false`,
+     * which skips its `DetectedAreaExistsError` guard - safe only because the one way to a drawing over a detected
+     * area is "Draw the rim by hand" (case `by-hand`), whose key says the area is replaced. In case `detected` there
+     * is no drawing and Done is not on screen; refusing here keeps that true if a key ever slips through.
+     */
+    if (session.current.dentalRimCase === 'detected') return;
+    const replacesDetected = session.current.dentalRimCase === 'by-hand';
 
     const outcome = withDentalMesh(unit.source, (engine, mesh) => drawnRim(engine as never, mesh, draft, profile));
 
@@ -159,6 +177,8 @@ export function useRimDrawing({ session, scene, dispatch, send, setStatus, recip
      */
     setStatus(outcome.sideUncertain
       ? 'Rim saved, but which way the opening faces was unclear. Check the aligner is the right way up before going on.'
+      : replacesDetected
+      ? 'Rim saved. It replaces the detected support area: paint where supports may go in the next step.'
       : 'Rim saved.');
   }, [dentureDone, dispatch, scene, send, session, setStatus]);
 

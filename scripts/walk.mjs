@@ -3053,10 +3053,10 @@ async function walk(url, scratch, dentalFixture) {
        * has to carry the reason instead, and that line is the thing this check is really about - an
        * unexplained drawing mode appearing by itself reads as a fault in the app.
        */
-      await page.waitForFunction(() => /Define the rim/.test(document.querySelector('.edit-badge')?.innerText ?? ''), null, { timeout: 60000 });
+      await page.waitForFunction(() => /Edit rim/.test(document.querySelector('.edit-badge')?.innerText ?? ''), null, { timeout: 60000 });
       const rimWhy = await page.locator('[data-ui="rim-why"]').innerText();
       check('u5 a shape with no detectable rim hands over to rim define mode, and the dock says why',
-        (await badge()).includes('Define the rim') && /could not find a rim/i.test(rimWhy),
+        (await badge()).includes('Edit rim') && /could not find a rim/i.test(rimWhy),
         `badge "${(await badge()).slice(0, 30)}", why "${rimWhy.slice(0, 44)}"`);
       /*
        * DRAWING, FOR REAL. Three clicks on the model put three anchors down; then Adjust drags one of
@@ -3455,11 +3455,11 @@ async function walk(url, scratch, dentalFixture) {
        * would have thrown away a rim that was already saved and sound. `next()` asks the unit policy
        * now, and this is what holds it to that.
        */
-      const drawAgain = d.button('Draw the rim');
+      const drawAgain = d.button('Edit rim');
       check('u5k Step 1 offers the way back into the drawing for a hand-drawn aligner',
         (await drawAgain.isVisible()) && (await drawAgain.isEnabled()));
       await drawAgain.click();
-      await page.waitForFunction(() => /Define the rim/.test(document.querySelector('.edit-badge')?.innerText ?? ''), null, { timeout: 20000 });
+      await page.waitForFunction(() => /Edit rim/.test(document.querySelector('.edit-badge')?.innerText ?? ''), null, { timeout: 20000 });
       /*
        * AND THE DRAWING IS THERE, which this asked nothing about until 2026-11-10. It checked the
        * BADGE and stopped, so it stayed green while the canvas came back EMPTY: Done clears the draft
@@ -3467,8 +3467,8 @@ async function walk(url, scratch, dentalFixture) {
        * aligner has not got. Reopening to edit a confirmed rim meant drawing it again from nothing.
        */
       const reopened = await rimPoints();
-      check('u5k2 Draw the rim reopens the mode, with the rim that was confirmed still in it',
-        (await badge()).includes('Define the rim') && Number(reopened) > 0,
+      check('u5k2 Edit rim reopens the mode, with the rim that was confirmed in it as points',
+        (await badge()).includes('Edit rim') && Number(reopened) > 0,
         `badge "${(await badge()).slice(0, 34)}", points ${reopened}`);
       await d.button('Cancel').click();
       await stepTo('Print angle · 1 / 3');
@@ -3580,7 +3580,7 @@ async function walk(url, scratch, dentalFixture) {
        * happen while the plate holds one object.
        */
       await drop(cube);
-      await page.waitForFunction(() => /Define the rim/.test(document.querySelector('.edit-badge')?.innerText ?? ''), null, { timeout: 60000 });
+      await page.waitForFunction(() => /Edit rim/.test(document.querySelector('.edit-badge')?.innerText ?? ''), null, { timeout: 60000 });
       await d.button('Cancel').click();
       await page.waitForFunction(() => /Print angle . 1 \/ 3/.test(document.querySelector('.edit-badge')?.innerText ?? ''), null, { timeout: 20000 });
       check('u5b Cancel leaves rim define mode and lands back in Step 1, still in the flow',
@@ -3591,12 +3591,12 @@ async function walk(url, scratch, dentalFixture) {
        * screen whose only advice was to choose another file or leave - a worse dead end than the one
        * this whole feature exists to remove, since at least that one came with an explanation.
        */
-      check('u5b2 after Cancel, Step 1 still offers the way back in', await d.button('Draw the rim').isVisible());
+      check('u5b2 after Cancel, Step 1 still offers the way back in', await d.button('Edit rim').isVisible());
       await d.button('Next').click();
       await d.idle(600);
       const strandedStatus = await d.status();
       check('u5b3 Next names the way forward instead of sending the operator away',
-        /Draw the rim/.test(strandedStatus) && (await badge()).includes('Print angle · 1 / 3'), `status "${strandedStatus}"`);
+        /Edit rim/.test(strandedStatus) && (await badge()).includes('Print angle · 1 / 3'), `status "${strandedStatus}"`);
 
       /*
        * A CLEAN PLATE before the next fixture. Two cubes were dropped above - one kept its drawn rim,
@@ -3820,15 +3820,23 @@ async function walk(url, scratch, dentalFixture) {
        * that range costs is measured separately and precisely in `seedFromDetected.test.ts`, against
        * detection's own loop.
        */
-      const redrawRim = d.button('Redraw the rim');
-      const seedableBefore = { badge: (await badge()).trim(), shows: await redrawRim.count() };
-      await redrawRim.click();
+      /*
+       * SINCE 2026-11-28 A DETECTED RIM IS SHOWN, NOT SEEDED (docs/EDIT-WORKFLOW-PLAN.md section 7, R5). Seeding it
+       * is what stacked nineteen handles in one spot at the front of this very aligner - its detected rim is a
+       * projection fallback - and Done on ANY drawing replaces the detected area with an empty one
+       * (`src/dental/rim/seedFromContour.real.test.ts`). So Edit rim opens on the detected rim with no points at all,
+       * and drawing by hand is its own key, whose words carry the cost.
+       */
+      const editRim = d.button('Edit rim');
+      const seedableBefore = { badge: (await badge()).trim(), shows: await editRim.count() };
+      await editRim.click();
       await d.idle(1200);
-      const seededAnchors = Number(((await page.locator('[data-ui="rim-point-count-control"]').innerText().catch(() => '0')) ?? '0').trim() || '0');
+      const pointsShown = await page.locator('[data-ui="rim-point-count-control"]').count();
+      const byHandKey = await page.locator('[data-ui="rim-draw-by-hand"]').getAttribute('title').catch(() => '');
       const seededBadge = (await badge()).trim();
-      check('u9b a DETECTED rim can be redrawn, and the drawing opens with detection own loop already placed',
-        seedableBefore.shows === 1 && /rim/i.test(seededBadge) && seededAnchors >= 8 && seededAnchors <= 24,
-        `button shown ${seedableBefore.shows}, badge was ${JSON.stringify(seedableBefore.badge)} now ${JSON.stringify(seededBadge)}, seeded anchors ${seededAnchors}`);
+      check('u9b Edit rim on a DETECTED rim opens on that rim with no points placed, and drawing by hand names its cost',
+        seedableBefore.shows === 1 && /Edit rim/.test(seededBadge) && pointsShown === 0 && /replaces the detected support area/.test(byHandKey ?? ''),
+        `button shown ${seedableBefore.shows}, badge was ${JSON.stringify(seedableBefore.badge)} now ${JSON.stringify(seededBadge)}, points readout ${pointsShown}, by-hand key "${byHandKey}"`);
       /*
        * AND THINKING BETTER OF IT MUST COST NOTHING. Cancel is the way back, not Undo: the app's
        * history is scoped to the mode you are in ("Nothing to undo here: leave the mode to undo
@@ -3844,8 +3852,8 @@ async function walk(url, scratch, dentalFixture) {
       await page.locator('[data-ui="rim-cancel"]').click();
       await d.idle(1500);
       const backAtStepOne = (await badge()).trim();
-      check('u9c backing out of Redraw leaves the detected rim exactly as it was',
-        /Print angle/i.test(backAtStepOne) && !/Define the rim/i.test(backAtStepOne) && await d.button('Next').isEnabled(),
+      check('u9c backing out of Edit rim leaves the detected rim exactly as it was',
+        /Print angle/i.test(backAtStepOne) && !/Edit rim/i.test(backAtStepOne) && await d.button('Next').isEnabled(),
         `badge ${JSON.stringify(backAtStepOne)}, Next enabled ${await d.button('Next').isEnabled()}`);
       const angleDial = page.locator('.print-angle [data-ui="tilt-dial"]');
       const litTicks = await page.locator('.print-angle .tilt-dial-tick.is-on').count();

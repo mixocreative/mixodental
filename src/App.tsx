@@ -707,6 +707,43 @@ export default function App() {
   // Read at call time: the start screen sends the job and its file in one step, before a render.
   const startDentalAligner = useCallback((unit: PrintUnit) => (isDentureJob(sessionRef.current.dentalProfile) ? denture.orient.start(unit) : dentalFlow.startAligner(unit)), [denture.orient.start, dentalFlow.startAligner]);
   /*
+   * EDIT RIM'S DETECT AGAIN (docs/EDIT-WORKFLOW-PLAN.md section 7). After Draw the rim by hand it goes back to the
+   * detected rim. On a rim the operator drew, or none found, it runs Step 1's detection again - and REPLACES THE
+   * DRAWING ONLY WHEN DETECTION FINDS A RIM (Codex's condition): the drawn rim stays on the unit and the drawing stays
+   * as it was until the answer is in (the effect below), so "nothing found" costs the operator nothing.
+   */
+  const redetecting = useRef<string | undefined>(undefined);
+  const detectRimAgain = () => {
+    const { dentalUnitId, dentalRimCase, dentalProfile } = sessionRef.current;
+    const unit = sceneRef.current.units.find((candidate) => candidate.id === dentalUnitId);
+    if (!unit) return;
+    if (isDentureJob(dentalProfile)) return denture.rim.detectAgain();
+    if (dentalRimCase === 'by-hand') {
+      if (unit.rimDraft) dispatch({ type: 'rim/clear', unitId: unit.id });
+      send({ type: 'setDentalRimByHand', byHand: false });
+      return setStatus('Back to the detected rim.');
+    }
+    redetecting.current = unit.id;
+    send({ type: 'backDental' });
+    return startDentalAligner(unit);
+  };
+  useEffect(() => {
+    const unitId = redetecting.current;
+    if (!unitId || session.dentalUnitId !== unitId || session.dentalAligner !== 'ready') return;
+    redetecting.current = undefined;
+    const unit = sceneRef.current.units.find((candidate) => candidate.id === unitId);
+    if (session.dentalStage === 'aligner' && session.dentalProposal && unit) {
+      // Found: the drawn rim and any drawing give way to detection's, as one step.
+      dispatch({ type: 'batch', commands: [
+        ...(keepsManualArea(unit, session.dentalProfile) ? [{ type: 'dental/clear' as const, unitId }] : []),
+        ...(unit.rimDraft ? [{ type: 'rim/clear' as const, unitId }] : []),
+      ] });
+      setStatus('Rim detected again. It replaces the rim you drew.');
+    } else {
+      setStatus('No rim was found. Your drawing is kept.');
+    }
+  }, [session.dentalAligner, session.dentalProposal, session.dentalStage, session.dentalUnitId, session.dentalProfile, setStatus]);
+  /*
    * LEAVING THE FLOW FOR THE BENCH - the second half of Exit, once nothing is waiting
    * on an answer. Called by the command when there is nothing to lose, and by the modal when the
    * operator says yes, so the two paths cannot drift into doing different things.
@@ -1186,6 +1223,12 @@ export default function App() {
           send({ type: 'backDental' });
           return setStartScreen(sceneRef.current.units.length > 0 ? 'items' : 'drop');
         }
+        /*
+         * CANCEL IN EDIT RIM DISCARDS THE DRAWING. It used to keep it, drawn on Step 1 beside the rim in force and
+         * re-offered on the way back in - the second rim the owner met on screen (2026-11-28). The rim in force is
+         * untouched either way; only the unfinished drawing goes, as a Cancel says.
+         */
+        if (sessionRef.current.dentalStage === 'rim' && unit?.rimDraft) dispatch({ type: 'rim/clear', unitId: unit.id });
         return send({ type: 'backDental' });
       }
       case 'dental.exit': {
@@ -1271,36 +1314,41 @@ export default function App() {
         // A denture seeds from the engine's detected rim, which is not on the unit (step 10).
         if (isDentureJob(sessionRef.current.dentalProfile)) return denture.rim.enter();
         const unit = sceneRef.current.units.find((candidate) => candidate.id === sessionRef.current.dentalUnitId);
+        if (!unit) return;
         /*
-         * THE UNIT'S OWN RIM IS A SEED TOO, and without it "edit the rim I just confirmed" meant
-         * drawing it again from nothing. Done stores the drawing in the policy and CLEARS the draft,
-         * so on the way back in there is no draft - and on a shape detection could not orient there is
-         * no proposal either, which is exactly the case rim define mode exists for. The operator's own
-         * rim was sitting in `unit.dental.rim` and nothing read it.
-         */
-        const detectedRim = sessionRef.current.dentalProposal?.rim ?? unit?.dental?.rim;
-        /*
-         * SEED WHEN THERE IS NOTHING, AND RE-SEED WHEN WHAT IS THERE IS ONLY AN OLD SEED.
+         * EDIT RIM OPENS ON THE RIM IN FORCE, AND ON NOTHING ELSE (owner, 2026-11-28: "it should not add some sort of
+         * rim randomly, and it confuses because the original auto detected rim stays and new edit rim auto add sth a
+         * small in the middle"; docs/EDIT-WORKFLOW-PLAN.md section 7, R5). Three facts decide it:
          *
-         * The second half is the fix for a stale trace. `rim/clear` runs on Clear and Done only, so a
-         * seed survives Cancel; re-orienting then changes the detected rim and this opened on a loop
-         * tracing the rim that had been replaced. An UNTOUCHED seed is not the operator's work - the
-         * first edit drops `rimDraftSeeded` - so replacing it destroys nothing, and re-seeding is
-         * idempotent when detection has not moved. A draft the operator has touched is never replaced.
+         * - NO LEFTOVER DRAWING. Cancel now discards the drawing (`dental.back`), and anything still here from before
+         *   that is cleared, so an old trace can never come back beside the rim in force.
+         * - THE OPERATOR'S OWN DRAWN RIM is the seed when there is one (`keepsManualArea`): its points are their own
+         *   loop, resampled. NOT keyed on `boundaryKind` - the engine marks a drawn rim `projection-fallback` too when
+         *   the side is unsure (walk u5k2 caught that guard emptying the reopen). What stacked nineteen handles in one
+         *   spot was a DETECTED fallback rim, and detected rims are never seeded now (next point).
+         * - A DETECTED AREA IS SHOWN, NOT SEEDED. Its edge is the region's outline, which no drawn rim can reproduce:
+         *   Done on any drawing replaces the area with an empty paint-only one (measured,
+         *   `src/dental/rim/seedFromContour.real.test.ts`). So the mode opens on the outline, and drawing by hand is
+         *   the explicit `dental.rim.drawByHand`.
          */
-        if (unit && detectedRim && (!unit.rimDraft || unit.rimDraftSeeded === true)) {
-          const seeded = seedRimDraft(detectedRim);
-          if (seeded) dispatch({ type: 'rim/set', unitId: unit.id, path: seeded, seeded: true });
+        if (unit.rimDraft) dispatch({ type: 'rim/clear', unitId: unit.id });
+        const profile = sessionRef.current.dentalProfile;
+        const own = keepsManualArea(unit, profile) ? unit.dental?.rim : undefined;
+        const seeded = own ? seedRimDraft(own) : undefined;
+        if (seeded) {
+          dispatch({ type: 'rim/set', unitId: unit.id, path: seeded, seeded: true });
+          return send({ type: 'dentalRimReopen', rimCase: 'edit' });
         }
-        /*
-         * NOTHING IS CHOSEN ON THE WAY IN. This used to send the tool a closed loop needed, because
-         * `appendAnchor` refuses a closed path and opening on Place handed over a control that could
-         * not act. One tool did not fix that, it made it unsayable: the target under the press decides
-         * (`dental/rim/rimTarget.ts`), so a closed loop simply has nothing to append to. The event has
-         * no payload - it was still being passed one, silently dropped, when this was cleaned up.
-         */
-        return send({ type: 'dentalRimReopen' });
+        const detected = !keepsManualArea(unit, profile) && (Boolean(sessionRef.current.dentalProposal) || unit.dental !== undefined);
+        return send({ type: 'dentalRimReopen', rimCase: detected ? 'detected' : 'none-found' });
       }
+      case 'dental.rim.drawByHand': {
+        const unitId = sessionRef.current.dentalUnitId;
+        if (unitId && sceneRef.current.units.find((candidate) => candidate.id === unitId)?.rimDraft) dispatch({ type: 'rim/clear', unitId });
+        send({ type: 'setDentalRimByHand', byHand: true });
+        return setStatus('Place points along the rim, close the loop, then press Done. Done replaces the detected support area.');
+      }
+      case 'dental.rim.detect': return detectRimAgain();
       case 'dental.rim.close': {
         const unit = sceneRef.current.units.find((candidate) => candidate.id === sessionRef.current.dentalUnitId);
         const closed = unit?.rimDraft && closePath(unit.rimDraft);
@@ -1566,7 +1614,7 @@ export default function App() {
   const ui: UiState = {
     ...PRODUCT_NAMING,
     mode: editMode, activeName: activeUnit?.name, supported: scene.units.some((unit) => unit.supports), zones: activeUnit?.zones.length ?? 0, exporting, active: Boolean(activeUnit), heavy: activeHeavy, units: scene.units.length, selectedObjects: selectedCount, tool: session.tool, addAction: session.addAction, method: session.selectStyle, dragAction: effectiveBrushMode(session.brushMode, session.shiftHeld),
-    selection: selection.size, customisedActive, customisedSelected, customisedTargeted: bandCounts.customised, customisedOthers: Math.max(0, bandCounts.customised - customisedActive), activeSupported: Boolean(activeUnit?.supports), generating, dentalPreviewReady: Boolean(dentalPreview?.result.points.length), dentalReviewReady: Boolean(activeUnit?.supports && built.get(activeUnit.id)?.unit === activeUnit), dentalBuildFailed: Boolean(activeUnit && failedBuilds.get(activeUnit.id) === activeUnit), dentalStage: session.dentalStage, dentalEditing: session.dentalEditing, ...(session.dentalRimSelected === undefined ? {} : { dentalRimSelected: session.dentalRimSelected }),
+    selection: selection.size, customisedActive, customisedSelected, customisedTargeted: bandCounts.customised, customisedOthers: Math.max(0, bandCounts.customised - customisedActive), activeSupported: Boolean(activeUnit?.supports), generating, dentalPreviewReady: Boolean(dentalPreview?.result.points.length), dentalReviewReady: Boolean(activeUnit?.supports && built.get(activeUnit.id)?.unit === activeUnit), dentalBuildFailed: Boolean(activeUnit && failedBuilds.get(activeUnit.id) === activeUnit), dentalStage: session.dentalStage, dentalEditing: session.dentalEditing, dentalRimCase: session.dentalRimCase, ...(session.dentalRimSelected === undefined ? {} : { dentalRimSelected: session.dentalRimSelected }),
     dentalRimAnchors: activeUnit?.rimDraft?.anchors.length ?? 0, dentalRimClosed: activeUnit?.rimDraft?.closed ?? false,
     ...(activeUnit?.rimDraft && pathProblems(activeUnit.rimDraft)[0] ? { dentalRimProblem: pathProblems(activeUnit.rimDraft)[0] } : {}), dentalAlignerReady: session.dentalAligner === 'ready', dentalTiltBusy: orientFlow.tilt?.unitId === activeUnit?.id && (orientFlow.tilt?.status === 'scanning' || (orientFlow.tilt?.status === 'ready' && orientFlow.tilt.confirming)), dentalProposed: Boolean(session.dentalProposal) || (denture.active && denture.orient.proposed), ...(activeUnit?.dentureFlip ? { dentalFlip: activeUnit.dentureFlip } : {}), ...(denture.active && !typeHasSides(activeUnit?.dental?.profileId ?? session.dentalProfile) ? { dentalNoSides: true } : {}), dentalKind: denture.active ? 'denture' : 'aligner', dentureResolvable: activeMesh?.unresolved?.filter(denture.supports.resolvable).length ?? 0, canUndo, canRedo: history.future.length > 0, undoStep, redoStep, modelsVisible: modelVisible, wireframe, generated: scopeGenerated,
   };
@@ -2083,7 +2131,8 @@ export default function App() {
           {...(// A denture's six named sides on its Step 1 (WORKBENCH-TABS-PLAN C2): what Flip front / Flip teeth side turn.
             editMode === 'dental' && session.dentalStage === 'aligner' && denture.active && denture.orient.sides ? { sideLabels: denture.orient.sides } : {})}
           {...(inArea ? { dentalArea: true } : {})}
-          {...(editMode === 'dental' && session.dentalStage === 'aligner' && dentalFlow.areaPreview
+          {...(// Step 1, and Edit rim, which shows a detected area's edge (docs/EDIT-WORKFLOW-PLAN.md R5).
+            editMode === 'dental' && (session.dentalStage === 'aligner' || session.dentalStage === 'rim') && dentalFlow.areaPreview
             ? { dentalAreaPreview: { unitId: dentalFlow.areaPreview.unitId, policy: dentalFlow.areaPreview.policy } }
             : {})}
           {...(inArea && activeUnit && areaRisks.length > 0 ? { dentalRisks: { unitId: activeUnit.id, risks: areaRisks } } : {})}

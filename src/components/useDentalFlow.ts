@@ -320,7 +320,7 @@ export function useDentalFlow({ analysis, dispatch, send, sceneRef, sessionRef, 
      * Back and choose another file, or Exit") from a screen that had, since this feature shipped, a
      * perfectly good way forward sitting unmentioned.
      */
-    if (!proposal || !profile) return setStatus('No aligner opening was found. Press Draw the rim to mark it by hand, or go Back and choose another file.');
+    if (!proposal || !profile) return setStatus('No aligner opening was found. Press Edit rim to mark it by hand, or go Back and choose another file.');
     const detection = ++detectionSeq.current;
     // The preview already detected this aligner's area as the step opened; Next does not detect it twice.
     const held = areaPreviewRef.current;

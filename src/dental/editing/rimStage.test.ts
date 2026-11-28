@@ -116,26 +116,59 @@ describe('rim define mode: the way back in', () => {
     expect(resolve('dental.rim.enter', step1({ dentalKind: 'denture', dentalProposed: true, dentalTiltBusy: true })).enabled).toBe(false);
     const denture = resolve('dental.rim.enter', step1({ dentalKind: 'denture', dentalProposed: true }));
     expect(denture.enabled).toBe(true);
-    expect(denture.label).toBe('Redraw the rim');
-    expect(String(denture.hint)).toMatch(/instead of the detected/);
+    // ONE NAME (owner, 2026-11-28): the denture's key is Edit rim too, and says the supports follow the rim kept.
+    expect(denture.label).toBe('Edit rim');
+    expect(String(denture.hint)).toMatch(/rim you keep/);
     // Nor is it offered from any other step.
     expect(resolve('dental.rim.enter', step1({ dentalStage: 'area' })).visible).toBe(false);
     expect(resolve('dental.rim.enter', step1({ dentalStage: 'rim' })).visible).toBe(false);
   });
 
   /*
-   * AND THE TWO PRESSES SAY DIFFERENT THINGS, because they are different acts: one starts a drawing,
-   * the other replaces a rim that already works. The hint on the detected case has to carry the cost
-   * the owner approved it with - the area moves, because a drawn rim sets its own plane - or the
-   * operator meets that fact only after committing to it.
+   * ONE NAME, TWO HINTS (owner, 2026-11-28; docs/EDIT-WORKFLOW-PLAN.md section 7). The key is Edit rim either way;
+   * the hint says what the mode will open on. On a DETECTED aligner it opens on the detected rim, shown, and
+   * drawing by hand is a separate, explicit key inside the mode whose own words carry the cost - the detected
+   * area is replaced (measured: `src/dental/rim/seedFromContour.real.test.ts`). Elsewhere it opens a rim to edit.
    */
-  it('names the cost when the rim it would replace was detected', () => {
+  it('is one key, Edit rim, whose hint says what it opens on', () => {
     const fresh = resolve('dental.rim.enter', step1());
     const detected = resolve('dental.rim.enter', step1({ dentalProposed: true }));
-    expect(fresh.label).not.toEqual(detected.label);
-    expect(String(detected.hint)).toMatch(/support area/i);
-    expect(String(detected.hint)).toMatch(/plane/i);
-    expect(String(fresh.hint)).not.toMatch(/support area/i);
+    expect(fresh.label).toBe('Edit rim');
+    expect(detected.label).toBe('Edit rim');
+    expect(String(detected.hint)).toMatch(/detected rim/i);
+    expect(String(fresh.hint)).toMatch(/detect it again/i);
+    const byHand = resolve('dental.rim.drawByHand', { ...step1(), dentalStage: 'rim', dentalRimCase: 'detected' });
+    expect(byHand.visible).toBe(true);
+    expect(String(byHand.hint)).toMatch(/replaces the detected support area/);
+  });
+
+  /*
+   * EDIT RIM'S CASES. On the detected rim alone there is nothing of the operator's to close, clear or finish, and
+   * nothing to detect again; once they draw by hand, all of it comes back and Detect again returns to the detected rim.
+   */
+  it('shows the drawing keys only once there is something to draw on', () => {
+    const at = (rimCase: UiState['dentalRimCase']) => ({ ...step1(), dentalStage: 'rim' as const, dentalRimCase: rimCase });
+    for (const id of ['dental.rim.done', 'dental.rim.clear', 'dental.rim.deletePoint'] as const) {
+      expect(resolve(id, at('detected')).visible, id).toBe(false);
+      expect(resolve(id, at('by-hand')).visible, id).toBe(true);
+      expect(resolve(id, at('edit')).visible, id).toBe(true);
+    }
+    expect(resolve('dental.rim.detect', at('detected')).enabled).toBe(false);
+    expect(resolve('dental.rim.detect', at('detected')).disabledReason?.key).toBe('This is the detected rim already.');
+    expect(resolve('dental.rim.detect', at('by-hand')).enabled).toBe(true);
+    expect(resolve('dental.rim.drawByHand', at('edit')).visible).toBe(false);
+  });
+
+  it('carries the case on the session: set by how the mode opened, switched only between detected and by hand', () => {
+    const ready = run(loading, { type: 'dentalOrientFailed', notices: [] });
+    const opened = run(ready, { type: 'dentalRimReopen', rimCase: 'detected' });
+    expect(opened.dentalRimCase).toBe('detected');
+    expect(run(opened, { type: 'setDentalRimByHand', byHand: true }).dentalRimCase).toBe('by-hand');
+    const edit = run(ready, { type: 'dentalRimReopen' });
+    expect(edit.dentalRimCase).toBe('edit');
+    // A rim drawn before has no detected rim to switch to.
+    expect(run(edit, { type: 'setDentalRimByHand', byHand: true })).toBe(edit);
+    expect(drawing.dentalRimCase).toBe('none-found');
   });
 
   it('waits, with a reason, while the aligner is still being read', () => {
@@ -314,7 +347,7 @@ describe('rim define mode: its keys', () => {
      * handover deliberately drops that notice (`useDentalFlow`, with a comment on why showing it would
      * be telling the operator off for arriving). There was nothing to keep, in three languages.
      */
-    expect(back.hint).toBe('Leave rim define mode. Your drawing is kept, and Step 1 offers Draw the rim to come back to it');
+    expect(back.hint).toBe('Leave Edit rim. Your drawing is discarded; the rim in force stays as it was');
     // Everywhere else the same control is step navigation, and says so.
     const inStep = resolve('dental.back', at({ dentalStage: 'area' }));
     expect(inStep).toMatchObject({ label: 'Back', shortcut: undefined });

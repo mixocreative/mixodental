@@ -31,16 +31,32 @@ export function DentalRimStep({ ui, run, notices = [] }: {
   const closed = ui.dentalRimClosed ?? false;
   // Why Done is off, said once here as well as on the key, because the reason is the step's whole state.
   const blocked = rimDoneReason(ui);
+  const rimCase = ui.dentalRimCase ?? 'edit';
+  /*
+   * WHAT THIS VISIT IS, first thing - it is no longer always "detection found nothing" (that line used to show on
+   * every visit, a redraw included). Edit rim opens on the rim in force (docs/EDIT-WORKFLOW-PLAN.md section 7).
+   */
+  const why = rimCase === 'detected' ? 'This rim was detected. Its edge is drawn on the model.'
+    : rimCase === 'by-hand' ? 'Drawing by hand replaces the detected support area; you then paint where supports may go.'
+    : rimCase === 'edit' ? 'Edit the rim: drag a point, click the line to add one, Detect again, or Clear to draw it by hand.'
+    : ui.dentalKind === 'denture' ? 'No rim was detected on this denture. Place points along the rim, then press Done.'
+    : 'Orientation could not find a rim on this aligner, so you draw it here.';
 
-  return <aside className="dental-side" data-ui="dental-rim-panel" aria-label={t('Define the rim')}>
+  return <aside className="dental-side" data-ui="dental-rim-panel" aria-label={t('Edit rim')}>
     <div className="dental-scroll">
       {/*
-        WHY THE OPERATOR IS HERE, first thing. They did not choose this detour - orientation handed it to
-        them - and a drawing dock appearing unannounced is the kind of thing that reads as a fault in the
-        app. Said once, in the dock they are about to use, rather than as a notice to dismiss before they
-        can start: dismissing it would cost a click and leave no trace of why the step exists.
+        WHY THE OPERATOR IS HERE, first thing. A drawing dock appearing unannounced reads as a fault in the app.
+        Said once, in the dock they are about to use, rather than as a notice to dismiss before they can start.
       */}
-      <p className="edit-note" data-ui="rim-why" role="status">{t('Orientation could not find a rim on this aligner, so you draw it here.')}</p>
+      <p className="edit-note" data-ui="rim-why" role="status">{t(why)}</p>
+      {/*
+        THE DETECTED RIM IS SHOWN, NOT EDITED: its edge is the support area's outline, which no drawing can
+        reproduce, so the two ways on are named here - draw by hand (its cost on the key), or Cancel.
+      */}
+      {rimCase === 'detected' ? <div className="edit-row" data-ui="rim-detected-keys">
+        <CommandButton command={resolve('dental.rim.drawByHand', ui)} run={run} className="danger" uiName="rim-draw-by-hand" />
+        <CommandButton command={resolve('dental.rim.detect', ui)} run={run} uiName="rim-detect" />
+      </div> : null}
       {/* Anything else orientation found still applies to the shape being drawn on. */}
       {notices.map((notice) => <p key={notice.kind} className="edit-note" data-ui="rim-notice" role="alert">{noticeText(notice)}</p>)}
       {/*
@@ -51,7 +67,7 @@ export function DentalRimStep({ ui, run, notices = [] }: {
         will do, and the hovering ghost shows where it would land.
       */}
 
-      <Panel title={t('The rim')} ui="rim-shape">
+      {rimCase === 'detected' ? null : <Panel title={t('The rim')} ui="rim-shape">
         {/*
           The two facts an operator checks over and over, as two readouts rather than one sentence: how
           many points are down, and whether the loop is joined. `dental-tip-count` is the same readout
@@ -69,10 +85,10 @@ export function DentalRimStep({ ui, run, notices = [] }: {
             one anchor picked out, Clear takes the whole drawing. Delete point is a `.danger` OUTLINE and
             Clear is plain, per the house rule - the one filled control in this mode is Done.
           */}
-          {(['dental.rim.close', 'dental.rim.deletePoint', 'dental.rim.clear'] as const)
+          {(['dental.rim.close', 'dental.rim.deletePoint', 'dental.rim.clear', 'dental.rim.detect'] as const)
             .map((id) => resolve(id, ui))
             .filter((command) => command.visible)
-            .map((command) => <CommandButton key={command.id} command={command} run={run} />)}
+            .map((command) => <CommandButton key={command.id} command={command} run={run} uiName={command.id === 'dental.rim.detect' ? 'rim-detect' : undefined} />)}
         </div>
         {/*
           The refusal, in words, where the reader is looking - not only as a tooltip on a greyed key. It is
@@ -80,7 +96,7 @@ export function DentalRimStep({ ui, run, notices = [] }: {
           read as a footnote. Same shape as the plate's "not placed" note. Prose ranged left, as always.
         */}
         {blocked ? <p className="rim-blocked" data-ui="rim-blocked" role="status">{t(blocked)}</p> : null}
-      </Panel>
+      </Panel>}
     </div>
 
     <div className="dental-footer">
@@ -92,7 +108,8 @@ export function DentalRimStep({ ui, run, notices = [] }: {
         */}
         <div className="edit-row mode-nav">
           <CommandButton command={resolve('dental.back', ui)} run={run} uiName="rim-cancel" />
-          <CommandButton command={resolve('dental.rim.done', ui)} run={run} />
+          {/* No Done on the detected rim alone: there is nothing of the operator's to finish (`drawingRim`). */}
+          {resolve('dental.rim.done', ui).visible ? <CommandButton command={resolve('dental.rim.done', ui)} run={run} /> : null}
         </div>
       </section>
     </div>

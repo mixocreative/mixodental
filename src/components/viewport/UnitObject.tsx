@@ -646,6 +646,14 @@ export function UnitObject(props: UnitObjectProps) {
         : <><DentalStampLayer mesh={unit.source} geometry={model} policy={{ ...areaPolicy, stamps: dentalStamps ?? areaPolicy.stamps }} opacity={0.7} />
           <DentalRimOutline rim={areaPolicy.rim} /></>}
     </group>}
+    {/*
+      EDIT RIM ON A DETECTED AREA SHOWS THAT AREA'S EDGE, read-only, and nothing else of the area: it is the rim the
+      operator is looking at, and drawing by hand replaces it (docs/EDIT-WORKFLOW-PLAN.md section 7, R5). Once they
+      choose to draw by hand (`rimCase` 'by-hand') it goes, so only the drawing is on screen - never two rims.
+    */}
+    {model && rimDrawing && gesture.kind === 'dental-rim' && gesture.rimCase === 'detected' && shown === unit.source && areaPolicy && <group visible={props.modelVisible}>
+      {areaPolicy.kind === 'two-contour' ? <DentalRegionLines mesh={unit.source} policy={areaPolicy} /> : <DentalRimOutline rim={areaPolicy.rim} />}
+    </group>}
     {areaShown && props.dentalRisks && props.dentalRisks.length > 0 && shown === unit.source && <group visible={props.modelVisible}>
       <DentalRiskLayer mesh={unit.source} risks={props.dentalRisks} opacity={0.85} />
     </group>}
