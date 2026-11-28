@@ -1008,7 +1008,9 @@ export default function App() {
     setToast(undefined);
     if (!current) return;
     if (current.action.kind !== 'clearSelection') {
-      if (!undo()) setStatus('Nothing to undo here: leave the mode to undo earlier steps.');
+      // "Leave the mode" only where a mode is open: the deck's toast (Remove file) has none, and the line sent the
+      // reader looking for one (UX sweep B8).
+      if (!undo()) setStatus(sessionRef.current.mode === 'off' ? 'Nothing to undo.' : 'Nothing to undo here: leave the mode to undo earlier steps.');
       else {
         // The deck's status line still said "Removed..." after Undo had brought the work back.
         if (startScreen === 'items') setStatus(START_HINT.items);
