@@ -40,7 +40,7 @@ describe('what a row shows about its own orientation', () => {
     expect(detectStateOf({ kind: 'failed', reason: 'no-cavity', meshOk: true })).toEqual({ kind: 'no-rim' });
     expect(detectStateOf({ kind: 'failed', reason: 'bad-mesh', meshOk: false })).toEqual({ kind: 'failed' });
     expect(detectStateOf(undefined)).toEqual({ kind: 'failed' });
-    expect(say({ kind: 'no-rim' })).toBe('No rim found. Draw one to continue.');
+    expect(say({ kind: 'no-rim' })).toBe('No rim found. Open it and use Edit rim.');
     expect(say({ kind: 'no-rim' })).not.toMatch(/error|failed|could not/i);
   });
 

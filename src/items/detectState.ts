@@ -149,7 +149,7 @@ export function detectSentence(state: DetectState, kind: DentalKind = 'aligner')
     case 'check': return { key: DOUBT_SENTENCE[state.doubts[0] ?? 'pose'] };
     /*
      * THE LINE NAMES THE JOB'S OWN NEXT STEP, and until 2026-11-18 it named the ALIGNER'S whatever
-     * the job was. "No rim found. Draw one to continue." was shown on a denture row - and a denture's
+     * the job was. "No rim found. Open it and use Edit rim." was shown on a denture row - and a denture's
      * rail has no Rim button at all, so the one instruction on screen pointed at a control that does
      * not exist for that job.
      *

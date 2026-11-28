@@ -1491,7 +1491,7 @@ export default function App() {
      * THE PRESSED TOOL, FOR THE ROWS THE DETECTOR FLAGGED (increment E4).
      *
      * `rimPressed` is true only when the operator pressed RIM on a row whose batch detection came
-     * back `no-rim` - the deck's own "No rim found. Draw one to continue." Opening that row at Step 1
+     * back `no-rim` - the deck's own "No rim found. Open it and use Edit rim." Opening that row at Step 1
      * re-ran `dentalOrient` to be told what the row already said, and only then handed over to
      * drawing. Any other tool, and any row the detector did not flag, keeps today's behaviour: the
      * model opens at the start of its flow. Whether a rim that WAS detected may be redrawn is the

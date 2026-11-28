@@ -260,7 +260,7 @@ export function ItemRow({ unit, done, reviewed = false, willOpen, detected, thum
     */}
     {/*
       THE CHIP, WITH THE SENTENCE UNDER THE POINTER. The sentence is still the thing that teaches -
-      "No rim found. Draw one to continue." - and it is still what the rail says in full for the row
+      "No rim found. Open it and use Edit rim." - and it is still what the rail says in full for the row
       being worked on. On a line in a list of thirty it is two words.
     */}
     <span className={`detect${tone}`} data-ui={`items-detect-${unit.id}`}

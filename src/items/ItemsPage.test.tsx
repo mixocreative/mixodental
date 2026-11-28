@@ -379,7 +379,7 @@ describe('the Items page', () => {
     expect(html).toContain('data-ui="items-detect-u-a"');
     expect(html).toContain('Turned upright.');
     expect(html).toContain('data-ui="items-detect-u-b"');
-    expect(html).toContain('No rim found. Draw one to continue.');
+    expect(html).toContain('No rim found. Open it and use Edit rim.');
   });
 
   it('says nothing about a row the batch has not reached', () => {

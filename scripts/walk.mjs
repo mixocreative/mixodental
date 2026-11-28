@@ -2650,7 +2650,7 @@ async function walk(url, scratch, dentalFixture) {
        * the channel instead of hoped for from a timing race.
        *
        * THE TWO MODELS MUST ORIENT TO DIFFERENT THINGS, which is what `openCubeStl` is for. A closed
-       * cube answers "No rim found. Draw one to continue." and the flow hands over to rim drawing; an
+       * cube answers "No rim found. Open it and use Edit rim." and the flow hands over to rim drawing; an
        * open one fails the mesh check, so the row reads "Could not check the orientation." and the
        * flow says so instead. With two identical answers a crossed reply would look exactly like a
        * correct one, and this probe would be unfalsifiable.

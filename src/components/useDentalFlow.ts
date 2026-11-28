@@ -177,7 +177,7 @@ export function useDentalFlow({ analysis, dispatch, send, sceneRef, sessionRef, 
    * WHY THIS EXISTS (increment E4, gap-register W-02's second half). The rail's four buttons are
    * pressable now, but every press opened the MODEL at the start of its flow and threw the pressed
    * tool away (`ItemsPage`'s `onPick` ignored its argument). Pressing Rim on a row the deck has
-   * already marked "No rim found. Draw one to continue." therefore ran `dentalOrient` on that unit a
+   * already marked "No rim found. Open it and use Edit rim." therefore ran `dentalOrient` on that unit a
    * SECOND time - minutes of worker time to be told what the row already says - and only then handed
    * over to drawing. Here the press goes where the row says it goes.
    *
