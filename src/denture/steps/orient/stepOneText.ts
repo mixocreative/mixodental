@@ -22,5 +22,5 @@ export function stepOneText(profileId: string | undefined, lang: Lang): StepOneT
       ready: 'Review the print angle. Drag the dial: tips turn green with a path to the plate.', waiting: 'Add the denture STL.' };
   }
   return { title: 'Print angle', profileName: profileById(profileId)?.name[lang],
-    ready: 'Review the orientation. Turn the aligner with the gizmo if needed.', waiting: 'Add the aligner STL.' };
+    ready: 'Review the orientation. Turn the aligner with Free transform if needed.', waiting: 'Add the aligner STL.' };
 }

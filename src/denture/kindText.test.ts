@@ -7,7 +7,7 @@ import '../dental/editingMode';
 
 describe('kindText', () => {
   it('words a dental line for the job kind, the aligner line as the key', () => {
-    const step = 'Drop an aligner STL, or choose one. It is oriented automatically; adjust with the gizmo, then press Next.';
+    const step = 'Drop an aligner STL, or choose one. It is oriented automatically; adjust it with Free transform, then press Next.';
     expect(kindText(step, 'aligner')).toBe(step);
     expect(kindText(step, undefined)).toBe(step);
     expect(kindText(step, 'denture')).toMatch(/^Drop a denture STL/);

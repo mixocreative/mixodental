@@ -558,8 +558,8 @@ registerEditMode({
      * (`stepOneText`), and `kindMessage` gives a denture its line from `kindText`, as for every status.
      */
     'dental-aligner': (press) => (press.kind === 'dental-aligner' && press.phase === 'ready'
-      ? 'Review the orientation. Turn the aligner with the gizmo if needed.'
-      : 'Drop an aligner STL, or choose one. It is oriented automatically; adjust with the gizmo, then press Next.'),
+      ? 'Review the orientation. Turn the aligner with Free transform if needed.'
+      : 'Drop an aligner STL, or choose one. It is oriented automatically; adjust it with Free transform, then press Next.'),
     // Edit rim says what it is working on: the detected outline, a drawing being made, or a rim to adjust.
     'dental-rim': (press) => (press.kind === 'dental-rim' && press.rimCase === 'detected'
       ? 'This rim was detected: its edge is drawn on the model. Press Draw the rim by hand to replace it, or Cancel.'

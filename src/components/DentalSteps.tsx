@@ -42,9 +42,9 @@ export function tiltProblems(row: TiltRow): string[] {
 export function noticeText(notice: DentalNotice, kind?: WordKind): string {
   switch (notice.kind) {
     case 'bad-file': return translateMessage(kindMessage(notice.message, kind));
-    case 'failed': return t(kindText('The aligner could not be oriented automatically. It stays as dropped: rotate it with the gizmo, then press Next.', kind));
+    case 'failed': return t(kindText('The aligner could not be oriented automatically. It stays as dropped: use Free transform to turn it, then press Next.', kind));
     case 'denture-failed': return t('The denture could not be stood upright automatically. It stays as dropped: use Free transform to turn it, then press Next.');
-    case 'uncertain': return t(kindText('Automatic orientation is uncertain. The aligner stays as dropped: adjust it with the rotation gizmo, then press Next.', kind));
+    case 'uncertain': return t(kindText('Automatic orientation is uncertain. The aligner stays as dropped: use Free transform to turn it, then press Next.', kind));
     case 'holes': return t('This file has holes or non-manifold geometry. Detection may be unreliable: check the result before you continue.');
     case 'mismatch': return t(kindText('This looks like a different aligner type: no central opening was found.', kind));
     case 'no-area': return t(kindText('No support area was detected on this aligner. Mark where supports may go. Next stays off until some area is marked.', kind));

@@ -16,12 +16,12 @@ describe('Step 1 status line follows its phase', () => {
 
   it('asks for the file until there is one, then says what to do with it', () => {
     expect(editStatus(waiting)?.key).toMatch(/^Drop an aligner STL/);
-    expect(editStatus(ready)?.key).toBe('Review the orientation. Turn the aligner with the gizmo if needed.');
+    expect(editStatus(ready)?.key).toBe('Review the orientation. Turn the aligner with Free transform if needed.');
   });
 
   it('the change reaches the status line when the model is oriented', () => {
     expect(sessionStatus(loading, ready, { type: 'dentalOriented', proposal: {} as never, notices: [] })?.key)
-      .toBe('Review the orientation. Turn the aligner with the gizmo if needed.');
+      .toBe('Review the orientation. Turn the aligner with Free transform if needed.');
   });
 
   it('a denture reads its own instruction, as its badge does', () => {

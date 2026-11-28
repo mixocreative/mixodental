@@ -223,7 +223,7 @@ export function useDentalFlow({ analysis, dispatch, send, sceneRef, sessionRef, 
     const unit = sceneRef.current.units.find((candidate) => candidate.id === sceneRef.current.activeUnitId);
     if (!unit || !sessionRef.current.dentalProposal || sessionRef.current.dentalStage !== 'aligner') return;
     const rotation = detected.current?.unitId === unit.id ? detected.current.rotation : undefined;
-    if (!rotation) return setStatus('Auto orientation is uncertain. Adjust the aligner with the rotation gizmo.');
+    if (!rotation) return setStatus('Auto orientation is uncertain. Adjust the aligner with Free transform.');
     dispatch({ type: 'transform/set', unitId: unit.id, transform: { ...unit.transform, rotation } });
     // The slider follows: back to the automatic pick.
     const current = tiltRef.current;
@@ -325,7 +325,7 @@ export function useDentalFlow({ analysis, dispatch, send, sceneRef, sessionRef, 
     // The preview already detected this aligner's area as the step opened; Next does not detect it twice.
     const held = areaPreviewRef.current;
     const ready = held?.unitId === unit.id && held.profile === profile ? held.policy.region : undefined;
-    if (!ready) setStatus('Detecting the two dental contours and support area…');
+    if (!ready) setStatus('Finding the rim and the support area…');
     void (ready ? Promise.resolve(ready) : analysis().dentalRegion(`dental-region:${unit.id}`, unit.source, profile,
       { key: 'Detecting dental support area on {name}', vars: { name: unitName(unit.id) } })).then((region) => {
       if (detectionSeq.current !== detection ||
@@ -400,7 +400,7 @@ export function useDentalFlow({ analysis, dispatch, send, sceneRef, sessionRef, 
         const moved = confirmed !== undefined && confirmed > 0 ? Number(tiltLabel(scan.rows[order[confirmed]!]!.tiltDeg)) : undefined;
         accept(moved, confirmed === undefined ? 'none-held' : undefined);
       }, () => { if (settled(undefined)) accept(undefined, 'failed'); });
-    }, () => { if (detectionSeq.current === detection) setStatus('Dental contour detection failed. No support area was approved.'); });
+    }, () => { if (detectionSeq.current === detection) setStatus('The rim could not be found, so no support area was made. Press Edit rim to draw it by hand.'); });
   }, [analysis, dispatch, keepTilt, requestView, send, sceneRef, sessionRef, setStatus, turnTo, unitName]);
 
   /** Exit: whatever Step 1 or Step 2 still reads or detects is dropped. */
