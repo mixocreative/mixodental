@@ -1,6 +1,8 @@
 import { defaultProfileId, kindOfProfile, type DentalKind } from '@mixo-geocore/host/dental/dentalKind';
 import { profileData } from '@mixo-geocore/host/dental/alignerProfiles';
 import { dentureProfileData } from '@mixo-geocore/host/dental/dentureProfiles';
+import { shippedCategory } from '../dentalTypes/typesReady';
+import type { WordKind } from './kindText';
 
 /*
  * The dental job kind of a run (PD.6): the caller chooses it once (the start screen's card), and the
@@ -17,6 +19,13 @@ import { dentureProfileData } from '@mixo-geocore/host/dental/dentureProfiles';
 export const DENTURE_PROFILE_ID: string = defaultProfileId('denture');
 
 /** The job kind of a profile id: `denture` or `aligner` by its family; `aligner` with no id; throws for an unknown id. */
+/**
+ * Whose WORDS a job speaks in (`kindText`): its engine kind, except a retainer type, which runs the aligner pipeline
+ * and names its own object (UX sweep B1). Never use this to choose a pipeline - that is `jobKindOf`.
+ */
+export const wordKindOf = (profileId: string | undefined): WordKind =>
+  (profileId !== undefined && shippedCategory(profileId) === 'retainer' ? 'retainer' : jobKindOf(profileId));
+
 export function jobKindOf(profileId: string | undefined): DentalKind {
   if (profileId === undefined) return 'aligner';
   const kind = kindOfProfile(profileId);

@@ -671,7 +671,7 @@ registerCommands({
     disabledReason: (s) => (s.dentalProposed ? undefined : { key: kindText('No orientation was proposed for this aligner.', s.dentalKind) }),
   },
   'dental.next': {
-    role: 'primary', label: () => 'Next', hint: () => 'Keep the current orientation and review the proposed support area',
+    role: 'primary', label: () => 'Next', hint: (s) => kindText('Keep the current orientation and review the proposed support area', s.dentalKind),
     visible: (s) => s.mode === 'dental', enabled: (s) => Boolean(s.dentalAlignerReady) && !s.dentalTiltBusy,
     disabledReason: (s) => (!s.dentalAlignerReady ? { key: kindText('Add an aligner first.', s.dentalKind) } : s.dentalTiltBusy ? { key: 'Wait until the print angles are checked.' } : undefined),
   },

@@ -14,7 +14,6 @@ import type { DentureMesh } from '../../engine/dentureCore';
 import { PartsList } from '../../parts/PartsList';
 import { DentureSettingsSection } from '../../settings/DentureSettingsSection';
 import { DEFAULT_DENTURE_OPTIONS, type DentureOptions } from '../../settings/dentureOptions';
-import { kindText } from '../../kindText';
 import { adjustRemembered, rememberAdjust } from '../../../dental/adjustMemory';
 import { ReviewSummary } from '../../../components/ReviewSummary';
 import { ResolveSection, unresolvedCounts } from './ResolveSection';
@@ -88,7 +87,7 @@ export function DentureReviewPanel({ gesture, ui, review, ready, send, run, rest
     </div>
     <div className="dental-footer denture-review-footer" data-ui="denture-review-footer">
       {ui.dentalEditing ? <EditEnds ui={ui} run={run} /> : review.backAsk ? <BackAskBlock review={review} /> : <>
-        {review.finishedCount > 0 ? <p className="help" data-ui="denture-finished-count">{t(kindText('Aligners finished so far: {n}', 'denture'), { n: review.finishedCount })}</p> : null}
+        {review.finishedCount > 0 ? <p className="help" data-ui="denture-finished-count">{t('Finished so far: {n}', { n: review.finishedCount })}</p> : null}
         <div className="orient-row denture-review-more">
           {restore ? <RestoreStepButton restore={restore} unique="restore-step-2" /> : null}
           <CommandButton command={resolve('dental.addAnother', ui)} run={run} className="orient-free-btn" uiName="denture-add-another" />

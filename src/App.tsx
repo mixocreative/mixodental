@@ -68,10 +68,10 @@ import { useDentalTuning } from './components/useDentalTuning';
 import { useAreaRisks } from './components/useAreaRisks';
 import { useDentalFlow } from './components/useDentalFlow';
 import { useDentureJob } from './denture/useDentureJob';
-import { isDentureJob, jobKindOf } from './denture/jobKind';
+import { isDentureJob, jobKindOf, wordKindOf } from './denture/jobKind';
 import { toggledFlip } from './denture/state/caseFlip';
 import { typeHasSides } from './dentalTypes/typeGraphs';
-import { kindMessage, kindText } from './denture/kindText';
+import { kindMessage, kindText, type WordKind } from './denture/kindText';
 import type { DentalKind } from '@mixo-geocore/host/dental/dentalKind';
 import { fileStepText } from './denture/steps/start/startText';
 import { LiveTipSummary } from './denture/steps/orient/LiveTipSummary';
@@ -1455,8 +1455,8 @@ export default function App() {
   }, [checkSupports, chooseProject, saveProject, clearActiveZones, clearManual, clearSelection, deleteSelected, deleteUnits, dentalPreview, dispatch, generate, generateDental, leaveDentalFlow, removeSupports, requestView, resetSelected, runExport, selectCustomised, send, setStatus, undo]);
 
   /** A start screen was reached. Back goes one step and removes nothing: the loaded aligner stays on the plate. */
-  const [startKind, setStartKind] = useState<DentalKind>('aligner');
-  const goStart = (next: ChooserScreen, kind: DentalKind = 'aligner') => { setStartKind(kind); setStartScreen(next); };
+  const [startKind, setStartKind] = useState<WordKind>('aligner');
+  const goStart = (next: ChooserScreen, kind: WordKind = 'aligner') => { setStartKind(kind); setStartScreen(next); };
   /**
    * Begin the dental flow on one item of the Items page. THE ORDER IS THE WHOLE SUBTLETY, and
    * `src/items/nextItem.ts` records why:
@@ -1671,7 +1671,7 @@ export default function App() {
     mode: editMode, activeName: activeUnit?.name, supported: scene.units.some((unit) => unit.supports), zones: activeUnit?.zones.length ?? 0, exporting, active: Boolean(activeUnit), heavy: activeHeavy, units: scene.units.length, selectedObjects: selectedCount, tool: session.tool, addAction: session.addAction, method: session.selectStyle, dragAction: effectiveBrushMode(session.brushMode, session.shiftHeld),
     selection: selection.size, customisedActive, customisedSelected, customisedTargeted: bandCounts.customised, customisedOthers: Math.max(0, bandCounts.customised - customisedActive), activeSupported: Boolean(activeUnit?.supports), generating, dentalPreviewReady: Boolean(dentalPreview?.result.points.length), dentalReviewReady: Boolean(activeUnit?.supports && built.get(activeUnit.id)?.unit === activeUnit), dentalBuildFailed: Boolean(activeUnit && failedBuilds.get(activeUnit.id) === activeUnit), dentalStage: session.dentalStage, dentalEditing: session.dentalEditing, dentalRimCase: session.dentalRimCase, ...(session.dentalRimSelected === undefined ? {} : { dentalRimSelected: session.dentalRimSelected }),
     dentalRimAnchors: activeUnit?.rimDraft?.anchors.length ?? 0, dentalRimClosed: activeUnit?.rimDraft?.closed ?? false,
-    ...(activeUnit?.rimDraft && pathProblems(activeUnit.rimDraft)[0] ? { dentalRimProblem: pathProblems(activeUnit.rimDraft)[0] } : {}), dentalAlignerReady: session.dentalAligner === 'ready', dentalTiltBusy: orientFlow.tilt?.unitId === activeUnit?.id && (orientFlow.tilt?.status === 'scanning' || (orientFlow.tilt?.status === 'ready' && orientFlow.tilt.confirming)), dentalProposed: Boolean(session.dentalProposal) || (denture.active && denture.orient.proposed), ...(activeUnit?.dentureFlip ? { dentalFlip: activeUnit.dentureFlip } : {}), ...(denture.active && !typeHasSides(activeUnit?.dental?.profileId ?? session.dentalProfile) ? { dentalNoSides: true } : {}), dentalKind: denture.active ? 'denture' : 'aligner', dentureResolvable: activeMesh?.unresolved?.filter(denture.supports.resolvable).length ?? 0, canUndo, canRedo: history.future.length > 0, undoStep, redoStep, modelsVisible: modelVisible, wireframe, generated: scopeGenerated,
+    ...(activeUnit?.rimDraft && pathProblems(activeUnit.rimDraft)[0] ? { dentalRimProblem: pathProblems(activeUnit.rimDraft)[0] } : {}), dentalAlignerReady: session.dentalAligner === 'ready', dentalTiltBusy: orientFlow.tilt?.unitId === activeUnit?.id && (orientFlow.tilt?.status === 'scanning' || (orientFlow.tilt?.status === 'ready' && orientFlow.tilt.confirming)), dentalProposed: Boolean(session.dentalProposal) || (denture.active && denture.orient.proposed), ...(activeUnit?.dentureFlip ? { dentalFlip: activeUnit.dentureFlip } : {}), ...(denture.active && !typeHasSides(activeUnit?.dental?.profileId ?? session.dentalProfile) ? { dentalNoSides: true } : {}), dentalKind: wordKindOf(session.dentalProfile), dentureResolvable: activeMesh?.unresolved?.filter(denture.supports.resolvable).length ?? 0, canUndo, canRedo: history.future.length > 0, undoStep, redoStep, modelsVisible: modelVisible, wireframe, generated: scopeGenerated,
   };
   const command = (id: CommandId) => resolve(id, ui);
   // Denture Step 2: the add-on parts of a multi-part file, tinted on the model (src/denture/parts).
@@ -1878,7 +1878,7 @@ export default function App() {
     const note = lockNote(panel, editMode);
     return note && <p key={pulse.panel === panel ? pulse.seq : 0} className="lock-note" role="note">{translateMessage(note)}</p>;
   };
-  const statusText = translateMessage(kindMessage(status, jobKindOf(session.dentalProfile)));
+  const statusText = translateMessage(kindMessage(status, wordKindOf(session.dentalProfile)));
 
   return <main>
     <header>

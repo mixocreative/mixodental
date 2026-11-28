@@ -3,6 +3,7 @@ import { resolve, type CommandId, type UiState } from '@mixo-geocore/editing/com
 import type { SessionEvent } from '@mixo-geocore/editing/session';
 import { profileById, profilesWithoutOpening } from '@mixo-geocore/host/dental/alignerProfiles';
 import { t, type Lang } from '../i18n';
+import { kindText } from '../denture/kindText';
 import type { DentalNotice } from '../dental/editingMode';
 import { CommandButton } from './CommandButton';
 import { PrintAngleField, noticeText, tiltNote } from './DentalSteps';
@@ -105,7 +106,7 @@ export function OrientationBar({ notices, profile, lang, ui, send, run, tilt, on
         {alternatives.length > 0
           ? alternatives.map((entry) => <button key={entry.id} type="button" data-ui={`orient-switch-${entry.id}`}
             onClick={() => send({ type: 'switchDentalProfile', id: entry.id })}>{t('Switch to {name}', { name: entry.name[lang] })}</button>)
-          : <p className="help" data-ui="orient-only-type">{t('{name} is the only aligner type so far.', { name: current ? current.name[lang] : '' })}</p>}
+          : <p className="help" data-ui="orient-only-type">{t(kindText('{name} is the only aligner type so far.', ui.dentalKind), { name: current ? current.name[lang] : '' })}</p>}
         {notice.kind === 'mismatch' ? <button type="button" data-ui="orient-keep-type"
           onClick={() => send({ type: 'dismissDentalNotice', kind: 'mismatch' })}>{t('Keep {name}', { name: current ? current.name[lang] : '' })}</button> : null}
       </div> : null}

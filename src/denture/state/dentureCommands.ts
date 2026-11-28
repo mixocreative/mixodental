@@ -16,7 +16,7 @@ declare module '@mixo-geocore/editing/commands' {
     /** Denture Step 2: how many unresolved points of the current build a click can support from the model surface. */
     dentureResolvable?: number;
     /** The dental job kind of the step (from its profile). */
-    dentalKind?: 'aligner' | 'denture';
+    dentalKind?: 'aligner' | 'retainer' | 'denture';
   }
 }
 

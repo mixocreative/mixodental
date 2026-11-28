@@ -6,6 +6,7 @@
  */
 import { ja } from './locales/ja';
 import { zhHant } from './locales/zh-Hant';
+import { retainerLine } from './denture/kindText';
 
 export type Lang = 'en' | 'zh-Hant' | 'ja';
 export type Vars = Record<string, string | number>;
@@ -86,4 +87,20 @@ export const STAGE_KEYS = [
 
 export type Dictionary = Record<string, string>;
 
-export const DICTIONARY: Record<Exclude<Lang, 'en'>, Dictionary> = { 'zh-Hant': zhHant, ja };
+/**
+ * THE RETAINER'S LINES, derived: every aligner sentence's translation with the object word swapped - アライナー to
+ * リテーナー, 牙套 to 維持器, the words the Retainer category itself uses. A line written for the retainer by hand
+ * wins. Checked 2026-11-29: all 60 aligner sentences use exactly that word in both languages (`retainerLine`).
+ */
+function withRetainerLines(dictionary: Dictionary, from: RegExp, to: string): Dictionary {
+  const derived: Dictionary = {};
+  for (const [key, text] of Object.entries(dictionary)) {
+    if (/\baligners?\b/i.test(key)) derived[retainerLine(key)] = text.replace(from, to);
+  }
+  return { ...derived, ...dictionary };
+}
+
+export const DICTIONARY: Record<Exclude<Lang, 'en'>, Dictionary> = {
+  'zh-Hant': withRetainerLines(zhHant, /牙套/g, '維持器'),
+  ja: withRetainerLines(ja, /アライナー/g, 'リテーナー'),
+};

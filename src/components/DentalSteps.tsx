@@ -9,7 +9,7 @@ import { Icon } from '../ui/Icon';
 import { ScreenHeading } from '../ui/ScreenHeading';
 import { tiltStepOf } from '../denture/jobKind';
 import { fileStepText } from '../denture/steps/start/startText';
-import { kindMessage, kindText } from '../denture/kindText';
+import { kindMessage, kindText, type WordKind } from '../denture/kindText';
 import type { DentalKind } from '@mixo-geocore/host/dental/dentalKind';
 import { tiltLabel, type TiltRow, type TiltRule } from '@mixo-geocore/host/dental/dentalTilt';
 import type { DentalTiltState } from './useDentalFlow';
@@ -40,15 +40,15 @@ export function tiltProblems(row: TiltRow): string[] {
 }
 
 /** The message of one notice, in the words of Step 1 and Step 2 (a refused file in the words of the job `kind`). */
-export function noticeText(notice: DentalNotice, kind?: DentalKind): string {
+export function noticeText(notice: DentalNotice, kind?: WordKind): string {
   switch (notice.kind) {
     case 'bad-file': return translateMessage(kindMessage(notice.message, kind));
-    case 'failed': return t('The aligner could not be oriented automatically. It stays as dropped: rotate it with the gizmo, then press Next.');
+    case 'failed': return t(kindText('The aligner could not be oriented automatically. It stays as dropped: rotate it with the gizmo, then press Next.', kind));
     case 'denture-failed': return t('The denture could not be stood upright automatically. It stays as dropped: use Free transform to turn it, then press Next.');
-    case 'uncertain': return t('Automatic orientation is uncertain. The aligner stays as dropped: adjust it with the rotation gizmo, then press Next.');
+    case 'uncertain': return t(kindText('Automatic orientation is uncertain. The aligner stays as dropped: adjust it with the rotation gizmo, then press Next.', kind));
     case 'holes': return t('This file has holes or non-manifold geometry. Detection may be unreliable: check the result before you continue.');
-    case 'mismatch': return t('This looks like a different aligner type: no central opening was found.');
-    case 'no-area': return t('No support area was detected on this aligner. Mark where supports may go. Next stays off until some area is marked.');
+    case 'mismatch': return t(kindText('This looks like a different aligner type: no central opening was found.', kind));
+    case 'no-area': return t(kindText('No support area was detected on this aligner. Mark where supports may go. Next stays off until some area is marked.', kind));
     case 'angle-moved': return t('Print angle moved to {n}°', { n: notice.deg });
     // PLACEHOLDER WORDING, the owner's to change (MIXO-02). What is not negotiable is that these two
     // outcomes say something: before this they were byte-for-byte the "confirmed" path.

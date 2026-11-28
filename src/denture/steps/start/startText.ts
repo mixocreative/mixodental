@@ -1,4 +1,5 @@
 import type { DentalKind } from '@mixo-geocore/host/dental/dentalKind';
+import { retainerLine, type WordKind } from '../../kindText';
 
 /*
  * The words of the start screen's file step for each job kind (English keys, translated by t()).
@@ -20,5 +21,9 @@ const TEXT: Record<DentalKind, FileStepText> = {
   denture: { heading: 'Place the denture file here', hint: 'Drag an STL here, or choose one below. It is checked and stood upright automatically.', input: 'Choose denture file', status: 'Place the denture STL, or choose it.' },
 };
 
-/** The file step's heading, hint, file-input label and status line for `kind`. */
-export const fileStepText = (kind: DentalKind): FileStepText => TEXT[kind];
+/** The file step's heading, hint, file-input label and status line for `kind` - a retainer's are the aligner's, renamed. */
+export const fileStepText = (kind: WordKind): FileStepText => {
+  if (kind !== 'retainer') return TEXT[kind];
+  const aligner = TEXT.aligner;
+  return { heading: retainerLine(aligner.heading), hint: retainerLine(aligner.hint), input: retainerLine(aligner.input), status: retainerLine(aligner.status) };
+};

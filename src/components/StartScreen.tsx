@@ -6,8 +6,8 @@ import { PurposeKeys } from './PurposeKeys';
 import { Icon } from '../ui/Icon';
 import { ScreenHeading } from '../ui/ScreenHeading';
 import { fileStepText } from '../denture/steps/start/startText';
-import { jobKindOf } from '../denture/jobKind';
-import { type DentalKind } from '@mixo-geocore/host/dental/dentalKind';
+import { wordKindOf } from '../denture/jobKind';
+import type { WordKind } from '../denture/kindText';
 
 /**
  * The full-screen start screens. `drop` is the first page — named for what the operator does on it
@@ -47,7 +47,7 @@ export function StartScreen({ screen, profile, onScreen, onAnyModel, onOpenProje
   profile: string | undefined;
   lang: Lang;
   /** `kind`: the job kind the file step is for (its status line); absent: the aligner. */
-  onScreen: (screen: ChooserScreen, kind?: DentalKind) => void;
+  onScreen: (screen: ChooserScreen, kind?: WordKind) => void;
   /** Into the workspace with no flow and no files: this screen no longer holds any (see above). */
   onAnyModel: () => void;
   onOpenProject: () => void;
@@ -84,7 +84,8 @@ export function StartScreen({ screen, profile, onScreen, onAnyModel, onOpenProje
     onScreen(next);
   };
   // A denture job has one type: its file step comes straight from the task screen, and Back returns there.
-  const kind = jobKindOf(chosen);
+  // The WORDS of the chosen category: a retainer's file step names the retainer (UX sweep B1).
+  const kind = wordKindOf(chosen);
   const text = fileStepText(screen === 'file' ? kind : 'aligner');
   // THE TYPE SCREEN IS GONE (plan §8 7c), so every Back from the file screen returns to Drop.
   // It offered one card: §2 establishes that Type is derived by `defaultProfileId(kind)` and that
@@ -93,7 +94,7 @@ export function StartScreen({ screen, profile, onScreen, onAnyModel, onOpenProje
   /** An answer given BEFORE any file exists: the file step is what it leads to. */
   const choose = (id: string) => {
     setChosen(id);
-    onScreen('file', jobKindOf(id));
+    onScreen('file', wordKindOf(id));
   };
   const drop = (event: React.DragEvent<HTMLElement>) => {
     event.preventDefault();

@@ -4,7 +4,6 @@ import { resolve, type CommandId, type UiState } from '@mixo-geocore/editing/com
 import type { EditGesture } from '@mixo-geocore/editing/gesture';
 import type { SessionEvent } from '@mixo-geocore/editing/session';
 import { plural, t } from '../i18n';
-import { kindText } from '../denture/kindText';
 import { adjustRemembered, rememberAdjust } from '../dental/adjustMemory';
 import { reviewWayOn } from '../dental/editingMode';
 import { reviewLine } from '../denture/steps/supports/reviewLineText';
@@ -87,7 +86,7 @@ export function DentalSupportsStep({ gesture, ui, review, ready, send, run, rest
     <div className="dental-footer">
     {ui.dentalEditing ? <section className="dental-block dental-finish"><EditEnds ui={ui} run={run} /></section>
       : review.backAsk ? <BackAskBlock review={review} /> : <section className="dental-block dental-finish">
-      {review.finishedCount > 0 && <p className="help">{t(kindText('Aligners finished so far: {n}', 'aligner'), { n: review.finishedCount })}</p>}
+      {review.finishedCount > 0 && <p className="help">{t('Finished so far: {n}', { n: review.finishedCount })}</p>}
       {restore ? <RestoreStepButton restore={restore} unique="restore-step-2" /> : null}
       <div className="edit-row">
         <CommandButton command={resolve('dental.addAnother', ui)} run={run} />

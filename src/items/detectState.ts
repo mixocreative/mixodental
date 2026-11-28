@@ -161,7 +161,7 @@ export function detectSentence(state: DetectState, kind: DentalKind = 'aligner')
      */
     case 'no-rim': return kind === 'denture'
       ? { key: 'Could not stand this upright. Open it to orient by hand.' }
-      : { key: 'No rim found. Draw one to continue.' };
+      : { key: 'No rim found. Open it and use Edit rim.' };
     // It names the next thing to do, because the row is one of the few the operator must handle.
     // A TIMEOUT SAYS SO, in the words every other timed-out job in this app uses (`errors.ts`): the
     // operator's next move is different, and "could not check" invites a retry that will also time out.

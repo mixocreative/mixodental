@@ -206,7 +206,7 @@ export function useDentureOrient({ client, dispatch, send, sceneRef, sessionRef,
       requestView('fit', stepPanelInset({ mode: 'dental', dentalStage: 'review' }));
       // The operator replaced the rim; if the model could not carry the drawing, the tips stand on the DETECTED rim
       // instead, and that is said out loud - silence would read as "your rim was used".
-      if (placed.rim.problem) setStatus('Your drawn rim could not be laid on this model, so the detected rim was used. Go back to Step 1 and redraw the rim.');
+      if (placed.rim.problem) setStatus('Your drawn rim could not be laid on this model, so the detected rim was used. Use Edit rim to draw it again.');
     }, (error: unknown) => {
       if (seq.current !== token) return;
       setStatus(isAbort(error) ? 'Placing the denture support tips was cancelled. Press Next again.' : 'The denture support tips could not be placed. Turn the denture, then press Next again.');

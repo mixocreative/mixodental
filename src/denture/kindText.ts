@@ -22,6 +22,9 @@ const DENTURE: Readonly<Record<string, string>> = {
     'Leave the dental flow and work on this denture like any other model. Its supports and dental settings are removed',
   'Finish this aligner. It stays on the plate with its supports': 'Finish this denture. It stays on the plate with its supports',
   'Add another aligner': 'Add another denture',
+  // UX sweep B4 (2026-11-29): two aligner-only hints a denture was shown.
+  'Keep the current orientation and review the proposed support area': 'Keep this print angle and go on to the supports',
+  'Write this aligner and its supports to one STL file. The aligner stays on this step': 'Write this denture and its supports to one STL file. The denture stays on this step',
   'Finish this aligner and add the next one of the same type': 'Finish this denture and add the next one',
   'Finished {n} aligner on the plate. Export STL or Save project to keep it.': 'Finished {n} denture on the plate. Export STL or Save project to keep it.',
   'Finished {n} aligners on the plate. Export STL or Save project to keep them.': 'Finished {n} dentures on the plate. Export STL or Save project to keep them.',
@@ -53,12 +56,32 @@ const DENTURE: Readonly<Record<string, string>> = {
   '{n} low points lie outside the dental support area and are left to the aligner shape.': '{n} low points lie outside the allowed support area and are left to the denture shape.',
 };
 
+/**
+ * WHOSE WORDS A LINE IS IN: the engine's two kinds, plus the RETAINER - its own category on the aligner pipeline
+ * (owner, 2026-11-28), so every aligner sentence is also a retainer sentence with the object renamed. Keyed by the
+ * engine kind alone, a retainer job said "aligner" on every screen (UX sweep B1, 2026-11-29).
+ */
+export type WordKind = DentalKind | 'retainer';
+
+/**
+ * An aligner sentence as the retainer's: the object renamed, nothing else. MECHANICAL ON PURPOSE - one rule for 60
+ * sentences instead of 60 copies to keep in step. `src/i18n.ts` derives the ja and zh-Hant lines by the same swap of
+ * the object word (アライナー, 牙套), which every aligner translation was checked to use (2026-11-29).
+ */
+export const retainerLine = (key: string): string => key
+  // The article first: "an aligner" is "a retainer" (found by its own test - "Add an retainer first").
+  // Template literals, not quotes: i18n.test.ts collects single-quoted runs as UI strings, and these are word parts.
+  .replace(/\ban aligner\b/g, `a retainer`).replace(/\bAn aligner\b/g, `A retainer`)
+  .replace(/\baligners\b/g, `retainers`).replace(/\baligner\b/g, `retainer`)
+  .replace(/\bAligners\b/g, `Retainers`).replace(/\bAligner\b/g, `Retainer`);
+
 /** The line `key` (an aligner sentence) in the words of `kind`; the key itself for the aligner, an unknown kind or a key with no denture line. */
-export const kindText = (key: string, kind: DentalKind | undefined): string => (kind === 'denture' ? DENTURE[key] ?? key : key);
+export const kindText = (key: string, kind: WordKind | undefined): string =>
+  (kind === 'denture' ? DENTURE[key] ?? key : kind === 'retainer' ? retainerLine(key) : key);
 
 /** `message` (its sentence, plural and following sentence) in the words of `kind`. */
-export function kindMessage(message: Message, kind: DentalKind | undefined): Message {
-  if (kind !== 'denture') return message;
+export function kindMessage(message: Message, kind: WordKind | undefined): Message {
+  if (kind !== 'denture' && kind !== 'retainer') return message;
   return {
     ...message,
     key: kindText(message.key, kind),

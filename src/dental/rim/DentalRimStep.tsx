@@ -6,6 +6,7 @@ import { CommandButton } from '../../components/CommandButton';
 import { Panel } from '../../components/Panel';
 import { Field } from '../../components/Field';
 import { t } from '../../i18n';
+import { kindText } from '../../denture/kindText';
 import { rimDoneReason, rimLoopText } from './rimStepText';
 
 /*
@@ -40,7 +41,7 @@ export function DentalRimStep({ ui, run, notices = [] }: {
     : rimCase === 'by-hand' ? 'Drawing by hand replaces the detected support area; you then paint where supports may go.'
     : rimCase === 'edit' ? 'Edit the rim: drag a point, click the line to add one, Detect again, or Clear to draw it by hand.'
     : ui.dentalKind === 'denture' ? 'No rim was detected on this denture. Place points along the rim, then press Done.'
-    : 'Orientation could not find a rim on this aligner, so you draw it here.';
+    : kindText('Orientation could not find a rim on this aligner, so you draw it here.', ui.dentalKind);
 
   return <aside className="dental-side" data-ui="dental-rim-panel" aria-label={t('Edit rim')}>
     <div className="dental-scroll">
@@ -58,7 +59,7 @@ export function DentalRimStep({ ui, run, notices = [] }: {
         <CommandButton command={resolve('dental.rim.detect', ui)} run={run} uiName="rim-detect" />
       </div> : null}
       {/* Anything else orientation found still applies to the shape being drawn on. */}
-      {notices.map((notice) => <p key={notice.kind} className="edit-note" data-ui="rim-notice" role="alert">{noticeText(notice)}</p>)}
+      {notices.map((notice) => <p key={notice.kind} className="edit-note" data-ui="rim-notice" role="alert">{noticeText(notice, ui.dentalKind)}</p>)}
       {/*
         THE TOOL PANEL IS GONE, AND THAT IS THE FEATURE (owner, 2026-11-09). Place and Adjust were two
         tools whose meaning flipped on whether the loop was closed - Place could do nothing at all to a

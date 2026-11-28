@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { resolve } from '@mixo-geocore/editing/commands';
 import { READY } from '../dental/editing/uiFixture';
 import { DICTIONARY } from '../i18n';
-import { KIND_TEXT_KEYS, kindMessage, kindText } from './kindText';
+import { KIND_TEXT_KEYS, kindMessage, kindText, retainerLine } from './kindText';
 import '../dental/editingMode';
 
 describe('kindText', () => {
@@ -37,5 +37,42 @@ describe('kindText', () => {
     expect(resolve('dental.addAnother', review).label).toBe('Add another denture');
     expect(resolve('dental.exit', review).hint).toBe('Leave the dental flow and work on this denture like any other model. Its supports and dental settings are removed');
     expect(resolve('dental.exit', { ...review, dentalKind: 'aligner' }).hint).toBe('Leave the dental flow and work on this aligner like any other model. Its supports and dental settings are removed');
+  });
+});
+
+/*
+ * A RETAINER JOB NAMES THE RETAINER (UX sweep B1, 2026-11-29): its words are the aligner's with the object renamed,
+ * and every such line has its ja and zh-Hant - derived by the same swap, so no aligner sentence can be missed.
+ */
+describe('the retainer words', () => {
+  it('renames the object in every form, and nothing else', () => {
+    expect(retainerLine('Add another aligner')).toBe('Add another retainer');
+    expect(retainerLine('Aligners finished so far: {n}')).toBe('Retainers finished so far: {n}');
+    expect(kindText('Finish this aligner. It stays on the plate with its supports', 'retainer')).toBe('Finish this retainer. It stays on the plate with its supports');
+    // The article follows the noun: "an aligner" becomes "a retainer", never "an retainer".
+    expect(kindMessage({ key: 'Add an aligner first.' }, 'retainer').key).toBe('Add a retainer first.');
+    expect(retainerLine('An aligner is ready')).toBe('A retainer is ready');
+  });
+
+  it('has a translation for the retainer line of every aligner sentence, naming the retainer', () => {
+    const alignerKeys = Object.keys(DICTIONARY.ja).filter((key) => /\baligners?\b/i.test(key));
+    expect(alignerKeys.length).toBeGreaterThan(40);
+    // The translation of the aligner line with the object word swapped (a line that never names it stays as it is).
+    for (const key of alignerKeys) {
+      expect(DICTIONARY.ja[retainerLine(key)], key).toBe(DICTIONARY.ja[key]!.replace(/アライナー/g, 'リテーナー'));
+      expect(DICTIONARY['zh-Hant'][retainerLine(key)], key).toBe(DICTIONARY['zh-Hant'][key]!.replace(/牙套/g, '維持器'));
+    }
+    expect(DICTIONARY.ja[retainerLine('Add another aligner')]).toMatch(/リテーナー/);
+  });
+
+  /*
+   * 牙套 MEANS ALIGNER, so only a line that names the aligner may use it (UX sweep B9): 28 lines rendered "dental" -
+   * aligners AND dentures - as 牙套, and a denture job in Chinese read "aligner support area".
+   */
+  it('keeps the zh-Hant word for aligner on lines that name the aligner', () => {
+    const misnamed = Object.entries(DICTIONARY['zh-Hant'])
+      .filter(([key, text]) => /牙套/.test(text) && !/\baligners?\b/i.test(key))
+      .map(([key]) => key);
+    expect(misnamed).toEqual([]);
   });
 });

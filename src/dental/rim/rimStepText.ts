@@ -24,7 +24,7 @@ export function rimProblemText(problem: SurfacePathProblem): string {
  * next: finish the loop, then fix it, and only then the one thing they cannot do anything about.
  */
 export function rimDoneReason(state: {
-  dentalRimClosed?: boolean; dentalRimAnchors?: number; dentalRimProblem?: string; dentalKind?: 'aligner' | 'denture';
+  dentalRimClosed?: boolean; dentalRimAnchors?: number; dentalRimProblem?: string; dentalKind?: 'aligner' | 'retainer' | 'denture';
 }): string | undefined {
   /*
    * A DENTURE RIM MAY STAY OPEN. A lower denture's rim is a U with its ends apart, and detection hands it over
