@@ -53,9 +53,17 @@ export function useRegenerate(host: {
    */
   const epochs = useRef(new Map<string, number>());
   const epochOf = (unitId: string) => epochs.current.get(unitId) ?? 0;
+  /*
+   * DROPPED FROM THE QUEUE ONE BY ONE, never by `cancel()`: the queue's cancel clears EVERY waiting id, so
+   * Discard on one file silently dropped another file's queued rebuild (Codex review, 2026-11-29). An id
+   * invalidated while it waits is skipped when the queue fires; scheduling it again un-skips it.
+   */
+  const skipQueued = useRef(new Set<string>());
   const invalidate = useCallback((unitIds: readonly string[]) => {
-    for (const id of unitIds) epochs.current.set(id, epochOf(id) + 1);
-    queue.current?.cancel();
+    for (const id of unitIds) {
+      epochs.current.set(id, epochOf(id) + 1);
+      skipQueued.current.add(id);
+    }
   }, []);
 
   /** `cause`: a placement setting changed (the status says so), else the Generate or Regenerate button. */
@@ -160,10 +168,14 @@ export function useRegenerate(host: {
   const [queued, setQueued] = useState(false);
   const queue = useRef<RegenerateQueue>();
   queue.current ??= new RegenerateQueue((ids) => {
-    const live = ids.filter((id) => sceneRef.current.units.find((unit) => unit.id === id)?.supports);
+    const live = ids.filter((id) => !skipQueued.current.has(id) && sceneRef.current.units.find((unit) => unit.id === id)?.supports);
+    skipQueued.current.clear();
     if (live.length > 0) generateRef.current(live, 'placement');
   }, setQueued);
-  const scheduleRegenerate = useCallback((unitIds: string[]) => queue.current!.schedule(unitIds), []);
+  const scheduleRegenerate = useCallback((unitIds: string[]) => {
+    for (const id of unitIds) skipQueued.current.delete(id);
+    queue.current!.schedule(unitIds);
+  }, []);
   // A mode takes the supports over: a regeneration still queued for a change made before it does not run behind it.
   useEffect(() => {
     if (mode !== 'off') queue.current!.cancel();

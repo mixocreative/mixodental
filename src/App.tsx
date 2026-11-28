@@ -1846,8 +1846,16 @@ export default function App() {
     setStatusMessage(undoToast(0, { kind: 'deleteObjects', count: 1 }).message);
     offerUndo({ kind: 'deleteObjects', count: 1 });
   };
-  const removeFileSupports = (unit: PrintUnit) => {
+  /*
+   * THE UNIT AS IT IS NOW, AND NOTHING STILL ON ITS WAY. The question can stay open while a placement lands, so the
+   * unit it was asked about is a snapshot that may have no supports yet - `exitCommands` would then skip removing
+   * them. And a placement still running would rebuild what was just removed (Codex review, 2026-11-29).
+   */
+  const removeFileSupports = (asked: PrintUnit) => {
     setRemoveAsk(undefined);
+    const unit = sceneRef.current.units.find((candidate) => candidate.id === asked.id);
+    if (!unit) return;
+    invalidatePlacements([unit.id]);
     dispatch({ type: 'batch', commands: exitCommands(unit) });
     setStatus('Supports removed from {name}. The model is still here.', { name: unit.name });
   };
