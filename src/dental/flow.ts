@@ -228,11 +228,13 @@ function policyHoldsWork(policy: DentalPolicy): boolean {
  * what will go and letting them answer. A model whose print failed, whose file was replaced, or
  * whose supports were wrong is exactly the one you need this press for.
  */
-export function exitCommands(unit: Pick<PrintUnit, 'id' | 'dental' | 'denture' | 'dentureRim' | 'dentureFlip' | 'supports' | 'manual' | 'deleted' | 'contactSettings' | 'rimDraft'> | undefined): SceneCommand[] {
+export function exitCommands(unit: Pick<PrintUnit, 'id' | 'dental' | 'denture' | 'dentureRim' | 'dentureFlip' | 'supports' | 'manual' | 'deleted' | 'contactSettings' | 'rimDraft' | 'orientChosen'> | undefined): SceneCommand[] {
   if (!unit) return [];
   const commands: SceneCommand[] = [];
   // An unfinished rim drawing goes too: it was drawn on the bench and saved into the project (UX sweep C2, 2026-11-29).
   if (unit.rimDraft) commands.push({ type: 'rim/clear', unitId: unit.id });
+  // A hand-chosen print angle goes with the rest: the model is a normal one again, and Change print angle starts over (D6).
+  if (unit.orientChosen) commands.push({ type: 'unit/orientChosen', unitId: unit.id, hand: false });
   if (unit.supports) commands.push({ type: 'supports/remove', unitId: unit.id });
   if (backNeedsConfirm(unit)) commands.push({ type: 'supports/clear-manual', unitId: unit.id });
   if (unit.dental) commands.push({ type: 'dental/clear', unitId: unit.id });
@@ -254,4 +256,15 @@ type StepFields = { mode: string; dentalStage?: string | undefined; dentalAligne
 export function startsDentalStep(previous: StepFields, next: StepFields): boolean {
   if (next.mode !== 'dental') return false;
   return previous.mode !== 'dental' || next.dentalStage !== previous.dentalStage || next.dentalAligner !== previous.dentalAligner || next.dentalUnitId !== previous.dentalUnitId;
+}
+
+/**
+ * THE DIAL ROW A HAND-CHOSEN POSE SITS ON (UX sweep D6). A reopened file keeps its pose, so the dial must open on
+ * the row the operator chose, not on the automatic pick. A Free transform pose matches no row: undefined, and the
+ * caller falls back to the automatic row with the dial still marked as hand-chosen.
+ */
+export function rowOfPose(scan: { readonly rows: readonly { readonly rotation: readonly number[] }[] }, rotation: readonly number[], epsilon = 1e-6): number | undefined {
+  const index = scan.rows.findIndex((row) => row.rotation.length === rotation.length
+    && row.rotation.every((value, axis) => Math.abs(value - rotation[axis]!) <= epsilon));
+  return index < 0 ? undefined : index;
 }

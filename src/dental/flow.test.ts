@@ -7,7 +7,7 @@ import { acceptCommands } from '../denture/steps/orient/acceptCommands';
 import { defaultDenturePolicy } from '@mixo-geocore/host/dental/denturePolicy';
 import { DEFAULT_DENTURE_OPTIONS } from '../denture/settings/dentureOptions';
 import { defaultDentalTuning } from '@mixo-geocore/host/dental/tuning';
-import { backCommands, backEntersOrient, backLosesWork, backNeedsConfirm, discardManualCommands, exitCommands, exitNeedsConfirm, keepsManualArea, keptDentalWork, manualEditCounts, opensAtArea, opensAtSupports, startsDentalStep } from './flow';
+import { backCommands, backEntersOrient, backLosesWork, backNeedsConfirm, discardManualCommands, exitCommands, exitNeedsConfirm, keepsManualArea, keptDentalWork, manualEditCounts, opensAtArea, opensAtSupports, rowOfPose, startsDentalStep } from './flow';
 import { DENTURE_PROFILE_ID } from '../denture/jobKind';
 
 const unit = (over: Partial<PrintUnit> = {}) => ({ id: 'u1', manual: [], deleted: [], contactSettings: {}, ...over }) as unknown as PrintUnit;
@@ -358,5 +358,23 @@ describe('opensAtArea', () => {
     expect(opensAtArea(unit({ dental: detected, supports: {} as never }), profile)).toBe(false);
     expect(opensAtArea(unit({ dental: { kind: 'two-contour', profileId: 'another-type', stamps: [] } as never }), profile)).toBe(false);
     expect(opensAtArea(unit({ dental: detected }), DENTURE_PROFILE_ID)).toBe(false);
+  });
+});
+
+describe('rowOfPose (UX sweep D6)', () => {
+  const scan = { rows: [{ rotation: [0, 0, 0] }, { rotation: [0.1, 0, 0] }, { rotation: [0.2, 0, 0] }] };
+  it('finds the dial row a hand-chosen pose sits on', () => {
+    expect(rowOfPose(scan, [0.1, 0, 0])).toBe(1);
+    expect(rowOfPose(scan, [0.2 + 1e-9, 0, 0])).toBe(2);
+  });
+  it('answers undefined for a pose no row holds (a Free transform turn)', () => {
+    expect(rowOfPose(scan, [0.15, 0, 0])).toBeUndefined();
+  });
+});
+
+describe('exitCommands clears a hand-chosen print angle (UX sweep D6)', () => {
+  it('takes the flag off with the rest of the dental work', () => {
+    const commands = exitCommands({ id: 'u', orientChosen: 'hand', manual: [], deleted: [], contactSettings: {} } as never);
+    expect(commands).toContainEqual({ type: 'unit/orientChosen', unitId: 'u', hand: false });
   });
 });

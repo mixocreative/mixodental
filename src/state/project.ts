@@ -87,6 +87,13 @@ export interface PrintUnit {
    */
   rimDraft?: SurfacePath;
   /**
+   * THE PRINT ANGLE WAS CHOSEN BY HAND (UX sweep D6; Fable and Codex agreed). The pose itself is the transform; this
+   * says the operator chose it, so a reopen keeps it instead of turning the model to the automatic pick, and Auto-gen
+   * does not run over it. Set with the turn it describes (one undo step); cleared when an automatic pose is taken
+   * again. Absent means automatic, which is what every project saved before it reads as.
+   */
+  orientChosen?: 'hand';
+  /**
    * The draft is a TRACE OF THE DETECTED RIM THAT NOBODY HAS TOUCHED, not the operator's own drawing.
    *
    * WHY THIS HAD TO BE RECORDED RATHER THAN GUESSED. Draw the rim seeds the draft from detection, and
@@ -191,6 +198,8 @@ export type SceneCommand =
   /** `seeded`: this path is a trace of the detected rim, not the operator's work (see `rimDraftSeeded`). */
   | { type: 'rim/set'; unitId: string; path: SurfacePath; seeded?: boolean }
   | { type: 'rim/clear'; unitId: string }
+  /** Records whether the unit's print angle is the operator's own choice (`orientChosen`). */
+  | { type: 'unit/orientChosen'; unitId: string; hand: boolean }
   /** A denture unit's policy (Step 1 accept, the model-landing allow list, the denture settings). */
   | { type: 'denture/set'; unitId: string; denture: DentureState }
   | { type: 'denture/clear'; unitId: string }
@@ -398,6 +407,8 @@ export function reduceScene(scene: PrintScene, command: SceneCommand): PrintScen
       return updateUnit(scene, command.unitId, ({ rimDraftSeeded: _was, ...unit }) =>
         ({ ...unit, rimDraft: path, ...(command.seeded ? { rimDraftSeeded: true } : {}) }));
     }
+    case 'unit/orientChosen':
+      return updateUnit(scene, command.unitId, ({ orientChosen: _was, ...unit }) => (command.hand ? { ...unit, orientChosen: 'hand' as const } : unit));
     case 'rim/clear':
       return updateUnit(scene, command.unitId, ({ rimDraft: _rimDraft, rimDraftSeeded: _seeded, ...unit }) => unit);
     case 'denture/set':
@@ -602,7 +613,7 @@ function normalizeUnit(unit: PrintUnit, copyMesh = true): PrintUnit {
   // reject a value that is present has to be removed first: `...(ok ? { x } : {})` adds nothing on
   // the reject branch, so the bad value `...unit` already copied in would survive. Every other
   // optional field here is safe only because its `{}` branch means "the key was absent anyway".
-  const { diagnosis, revisions, rimDraftSeeded, file, ...rest } = unit;
+  const { diagnosis, revisions, rimDraftSeeded, file, orientChosen, ...rest } = unit;
   return migrateRemovals({
     ...rest,
     source: copyMesh ? cloneMesh(unit.source, 'source') : checkedMesh(unit.source, 'source'),
@@ -635,6 +646,8 @@ function normalizeUnit(unit: PrintUnit, copyMesh = true): PrintUnit {
      * next entry. So it is carried only as exactly `true`, and only alongside a draft.
      */
     ...(unit.rimDraft && rimDraftSeeded === true ? { rimDraftSeeded: true as const } : {}),
+    // Gated like the flag above: it grants a reopen permission to keep the pose, so only exactly 'hand' is carried.
+    ...(orientChosen === 'hand' ? { orientChosen: 'hand' as const } : {}),
     ...(unit.supports === undefined ? {} : { supports: normalizeSupportMesh(unit.supports) }),
     ...(unit.placement === undefined ? {} : { placement: normalizePlacement(unit.placement) }),
     manual: cloneJsonValue(unit.manual ?? []) as unknown as SupportPoint[],

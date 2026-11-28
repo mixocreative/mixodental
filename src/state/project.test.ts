@@ -528,6 +528,18 @@ describe('stamping a tool revision as work is accepted', () => {
    * `rimDraftSeeded` is that one bit, and all three transitions are pinned: set by the seed, dropped
    * by the first edit, gone with the drawing, and carried through a save.
    */
+  /* UX sweep D6: a hand-chosen print angle is one bit, set and cleared by its own command, and it must survive a save. */
+  it('records a hand-chosen print angle, clears it, and carries it through a save', () => {
+    const hand = reduceScene(added(), { type: 'unit/orientChosen', unitId: 'unit-a', hand: true });
+    expect(hand.units[0]!.orientChosen).toBe('hand');
+    expect(reduceScene(hand, { type: 'unit/orientChosen', unitId: 'unit-a', hand: false }).units[0]!.orientChosen).toBeUndefined();
+    expect(deserializeScene(serializeScene(hand)).units[0]!.orientChosen).toBe('hand');
+    // Only exactly 'hand' is carried: a hand-edited file claiming anything else reads as automatic.
+    const tampered = JSON.parse(serializeScene(hand)) as { units: { orientChosen?: unknown }[] };
+    tampered.units[0]!.orientChosen = 'yes';
+    expect(deserializeScene(JSON.stringify(tampered)).units[0]!.orientChosen).toBeUndefined();
+  });
+
   it('remembers that a draft is an untouched seed, and forgets the moment it is edited', () => {
     const loop = { anchors: [anchor, anchor, anchor], closed: true };
     const seeded = reduceScene(added(), { type: 'rim/set', unitId: 'unit-a', path: loop, seeded: true });
