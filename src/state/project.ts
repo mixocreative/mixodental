@@ -148,6 +148,8 @@ export type SceneCommand =
   /** `owned`: the caller hands the unit's mesh arrays over (nothing else holds them), so they are not copied. */
   | { type: 'unit/add'; unit: PrintUnit; owned?: boolean }
   | { type: 'unit/remove'; unitId: string }
+  /** Puts one unit back exactly as given (matched by id); the rest of the plate is untouched. */
+  | { type: 'unit/restore'; unit: PrintUnit }
   | { type: 'supports/clear-manual'; unitId: string }
   | { type: 'supports/set'; unitId: string; placement?: PlacementResult; supports?: SupportMesh }
   | { type: 'supports/remove'; unitId: string }
@@ -207,6 +209,15 @@ export function reduceScene(scene: PrintScene, command: SceneCommand): PrintScen
       return command.commands.reduce(reduceScene, scene);
     case 'unit/add':
       return { ...scene, units: [...scene.units, normalizeUnit(command.unit, !command.owned)] };
+    /*
+     * ONE FILE PUT BACK AS IT WAS, the rest of the plate untouched - Edit's Discard changes and a detour's Cancel
+     * (UX sweep D4, 2026-11-29). Restoring the whole scene snapshot rolled back the supports Auto-gen had landed on
+     * OTHER cards while this one was open, though those cards still read done.
+     */
+    case 'unit/restore':
+      return scene.units.some((unit) => unit.id === command.unit.id)
+        ? { ...scene, units: scene.units.map((unit) => (unit.id === command.unit.id ? command.unit : unit)) }
+        : scene;
     case 'unit/remove': {
       if (!scene.units.some((unit) => unit.id === command.unitId)) return scene;
       const remaining = {

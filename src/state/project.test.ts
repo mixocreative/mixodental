@@ -33,6 +33,21 @@ const unitA: PrintUnit = {
 };
 
 describe('reduceScene', () => {
+  /*
+   * Edit's Discard changes and a detour's Cancel put back ONE file (UX sweep D4): another card's supports, landed by
+   * Auto-gen while this one was open, must survive.
+   */
+  it('restores one unit and leaves the others as they are', () => {
+    const unitB: PrintUnit = { ...unitA, id: 'unit-b', name: 'Unit B' };
+    const both = reduceScene(reduceScene(emptyScene, { type: 'unit/add', unit: unitA }), { type: 'unit/add', unit: unitB });
+    const edited = reduceScene(both, { type: 'supports/remove', unitId: 'unit-a' });
+    const otherChanged = reduceScene(edited, { type: 'supports/remove', unitId: 'unit-b' });
+    const restored = reduceScene(otherChanged, { type: 'unit/restore', unit: unitA });
+    expect(restored.units.find((unit) => unit.id === 'unit-a')).toBe(unitA);
+    expect(restored.units.find((unit) => unit.id === 'unit-b')?.supports).toBeUndefined();
+    expect(reduceScene(restored, { type: 'unit/restore', unit: { ...unitA, id: 'gone' } })).toBe(restored);
+  });
+
   it('adds an ordered unit without changing its source mesh', () => {
     const next = reduceScene(emptyScene, { type: 'unit/add', unit: unitA });
 

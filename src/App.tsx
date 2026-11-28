@@ -1176,7 +1176,7 @@ export default function App() {
          * goes back to Edit with the supports and hand edits exactly as they were; changed, the placement below
          * replaces the supports in one step, and only when the reviewed area has tips to place.
          */
-        if (sessionRef.current.dentalEditing && detourStart.current && sameData(historyRef.current.present, detourStart.current)) {
+        if (sessionRef.current.dentalEditing && detourStart.current && !fileChangedSince(detourStart.current)) {
           detourStart.current = undefined;
           send({ type: 'acceptDentalArea' });
           return setStatus('The support area is unchanged. The supports stay as they were.');
@@ -1205,7 +1205,7 @@ export default function App() {
         if (sessionRef.current.dentalEditing && (sessionRef.current.dentalStage === 'area' || sessionRef.current.dentalStage === 'rim')) {
           const start = detourStart.current;
           detourStart.current = undefined;
-          if (start && !sameData(historyRef.current.present, start)) dispatchHistory({ type: 'restore', scene: start });
+          putBack(start);
           send({ type: 'backDental' });
           return setStatus('Back to Edit. Nothing changed.');
         }
@@ -1252,6 +1252,9 @@ export default function App() {
           denture.orient.invalidate();
           setBackAsk(false);
           send({ type: 'backDental' });
+          // The session ends here too (UX sweep D1/D2): a live dental mode under the deck refused drops and Open project
+          // and drew the header Exit, which acted on a file no longer on screen. `exit` keeps the finished list.
+          send({ type: 'exit' });
           return setStartScreen(sceneRef.current.units.length > 0 ? 'items' : 'drop');
         }
         /*
@@ -1764,11 +1767,42 @@ export default function App() {
    * section 7). Edit's floor is the file as it was opened, so "changed" is the scene against that floor - the same
    * test Restore step uses. Nothing here touches the disk: Save project is the only thing that does, and the line says so.
    */
-  const editChanged = () => undoFloor.current !== undefined && !sameData(historyRef.current.present, undoFloor.current);
+  /*
+   * "CHANGED" MEANS THIS FILE CHANGED, and a restore puts back THIS FILE (UX sweep D4, 2026-11-29): the snapshots are
+   * of the whole plate, and Auto-gen keeps landing supports on other cards while one is open. Comparing or restoring
+   * the whole scene made an untouched file say "Changes kept", and Discard roll back the other cards' finished work.
+   */
+  const editedUnitIn = (scene: PrintScene | undefined) => scene?.units.find((unit) => unit.id === sessionRef.current.dentalUnitId);
+  const fileChangedSince = (snapshot: PrintScene | undefined): boolean => {
+    const was = editedUnitIn(snapshot);
+    const now = editedUnitIn(historyRef.current.present);
+    return Boolean(was && now && !sameData(was, now));
+  };
+  /** Puts the edited file back as it is in `snapshot` (one undo step), the rest of the plate as it is now. */
+  const putBack = (snapshot: PrintScene | undefined) => {
+    const was = editedUnitIn(snapshot);
+    if (was && fileChangedSince(snapshot)) dispatch({ type: 'unit/restore', unit: was });
+  };
+  const editChanged = () => fileChangedSince(undoFloor.current);
   // The file's own name, as the deck card shows it - not `unitName`, which leads with the raft's ID label.
   const editedName = () => sceneRef.current.units.find((unit) => unit.id === sessionRef.current.dentalUnitId)?.name ?? '';
-  /** Leave for the files with `line` as the first thing the deck says (the effect on `startScreen` shows it). */
-  const leaveFor = (line: Message) => { leftStatus.current = line; openFiles(); };
+  /**
+   * Leave for the files with `line` as the first thing the deck says (the effect on `startScreen` shows it).
+   *
+   * THE DENTAL SESSION ENDS HERE (UX sweep D1, verified 2026-11-29). It used to stay live under the deck, and a live
+   * dental mode refuses drops and Open project with "Use the dental step controls" - on a screen that has none, right
+   * after Done had said "Save project". Reopening a file starts a fresh session anyway (`startItem` sends `exit` and
+   * `startDental` with `resume`, which keeps the finished list), so nothing is lost by ending it. The undo toast goes
+   * with it (C3: its Undo would revert what the deck just called kept), and so does an unfinished rim drawing (C2).
+   */
+  const leaveFor = (line: Message) => {
+    const unitId = sessionRef.current.dentalUnitId;
+    if (unitId && sceneRef.current.units.find((unit) => unit.id === unitId)?.rimDraft) dispatch({ type: 'rim/clear', unitId });
+    setToast(undefined);
+    send({ type: 'exit' });
+    leftStatus.current = line;
+    openFiles();
+  };
   const keepEdit = () => {
     const name = editedName();
     leaveFor(editChanged()
@@ -1780,7 +1814,7 @@ export default function App() {
     setDiscardAsk(false);
     const floor = undoFloor.current;
     // Directly to the floor, never by walking Undo: history holds a hundred steps and a long edit outruns it.
-    if (floor) dispatchHistory({ type: 'restore', scene: floor });
+    putBack(floor);
     leaveFor({ key: 'Changes discarded on {name}. It is back the way it was when you opened it.', vars: { name } });
   };
   /**
@@ -1794,7 +1828,7 @@ export default function App() {
     if (dentalStage === 'area' || dentalStage === 'rim') {
       const start = detourStart.current;
       detourStart.current = undefined;
-      if (start && !sameData(historyRef.current.present, start)) dispatchHistory({ type: 'restore', scene: start });
+      putBack(start);
     }
     return keepEdit();
   };

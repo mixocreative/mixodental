@@ -214,9 +214,11 @@ function policyHoldsWork(policy: DentalPolicy): boolean {
  * what will go and letting them answer. A model whose print failed, whose file was replaced, or
  * whose supports were wrong is exactly the one you need this press for.
  */
-export function exitCommands(unit: Pick<PrintUnit, 'id' | 'dental' | 'denture' | 'dentureRim' | 'dentureFlip' | 'supports' | 'manual' | 'deleted' | 'contactSettings'> | undefined): SceneCommand[] {
+export function exitCommands(unit: Pick<PrintUnit, 'id' | 'dental' | 'denture' | 'dentureRim' | 'dentureFlip' | 'supports' | 'manual' | 'deleted' | 'contactSettings' | 'rimDraft'> | undefined): SceneCommand[] {
   if (!unit) return [];
   const commands: SceneCommand[] = [];
+  // An unfinished rim drawing goes too: it was drawn on the bench and saved into the project (UX sweep C2, 2026-11-29).
+  if (unit.rimDraft) commands.push({ type: 'rim/clear', unitId: unit.id });
   if (unit.supports) commands.push({ type: 'supports/remove', unitId: unit.id });
   if (backNeedsConfirm(unit)) commands.push({ type: 'supports/clear-manual', unitId: unit.id });
   if (unit.dental) commands.push({ type: 'dental/clear', unitId: unit.id });

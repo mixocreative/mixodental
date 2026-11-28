@@ -2193,6 +2193,27 @@ async function walk(url, scratch, dentalFixture) {
       check('m12c Edit says what it did: Discard asks, says discarded and restores; Done says kept and keeps',
         edit.asked && edit.discardSaid === 'discarded' && edit.restored && edit.doneSaid === 'kept' && edit.kept,
         JSON.stringify(edit));
+
+      /*
+       * m12d: AFTER DONE THE DECK IS A DECK (UX sweep D1, 2026-11-29). Done used to leave the dental session live under
+       * the deck, which refused a dropped file with "Use the dental step controls" - on a screen with none, right after
+       * Done had said "Save project". A real drop (the drag events, as a hand makes them) must import, and the header
+       * Exit - which acted on the file no longer on screen - must be gone.
+       */
+      const rowsBefore = await page.locator('.items-row').count();
+      const exitOnDeck = await page.locator('header button', { hasText: /^Exit$/ }).count();
+      await page.evaluate(async () => {
+        const dt = new DataTransfer();
+        dt.items.add(new File([new Uint8Array(684)], 'after-done.stl'));
+        const target = document.querySelector('.items-page') ?? document.body;
+        for (const type of ['dragenter', 'dragover', 'drop']) target.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: dt }));
+      });
+      await d.idle(2500);
+      const refused = /Use the dental step controls/.test(await page.locator('footer').last().innerText().catch(() => ''));
+      const rowsAfter = await page.locator('.items-row').count();
+      check('m12d after Edit Done the deck takes a dropped file, and no header Exit acts on the file left behind',
+        atStep3 && rowsAfter === rowsBefore + 1 && !refused && exitOnDeck === 0,
+        `rows ${rowsBefore} -> ${rowsAfter}, refused ${refused}, header Exit ${exitOnDeck}`);
     }
 
     /*
@@ -5373,7 +5394,7 @@ if (unknownProbes.length) {
  * It applies only to a COMPLETE run. `--only`, `--probes`, `--locales` and a crash resume each walk
  * less by design, and each already says so in the verdict line.
  */
-const EXPECTED_CHECKS = 203;   // 188 until 2026-11-14, when g and g-pre retired to mixo-geocore editing/strokeQueue.test.ts; 187 on 2026-11-17 with u5m, the bench's way back to the case; 190 on 2026-11-18 with m11b, the deck's purpose question; 191 with s9a, the preselect; 188 when the deck's tool rail left and m4d became one measured check in place of m4d/m4e/m9/m10; 190 on 2026-11-18 with m12 and m12b, the deck's auto-gen queue end to end; 191 on 2026-11-19 with x0p, the editor-versus-auto-gen parity comparison; 195 on 2026-11-19 with u5p and u5q, an area made BY HAND carried through to Step 3 - the one dental path no walk had ever reached - plus the two-check hole in u8's own skip, which `note` printed and nothing counted; 197 with a4m and a4n, the support-tip drag (build-order item 7), which no unit test and no preview pane can see; 199 with u5r and u5s, Escape abandoning an anchor drag - the shared `viewport/dragSession.ts` rule, whose failure is that the key reaches App.tsx instead and steps the operator out of the mode mid-drag; 200 on 2026-11-21 with u5t, the step card's close - the only way to the files inside a dental step once the header key went; 201 on 2026-11-21 with h0, the outside-request detector shown to catch before its silence is believed (cia MD-04); 202 on 2026-11-28 with m4l (m4e is a retired id); 203 with m12c, Edit saying what Done and Discard changes did to the work, and doing it, the live card and the enlarge view actually on screen - a canvas clipped below its hidden still had hidden both for ten days
+const EXPECTED_CHECKS = 204;   // 188 until 2026-11-14, when g and g-pre retired to mixo-geocore editing/strokeQueue.test.ts; 187 on 2026-11-17 with u5m, the bench's way back to the case; 190 on 2026-11-18 with m11b, the deck's purpose question; 191 with s9a, the preselect; 188 when the deck's tool rail left and m4d became one measured check in place of m4d/m4e/m9/m10; 190 on 2026-11-18 with m12 and m12b, the deck's auto-gen queue end to end; 191 on 2026-11-19 with x0p, the editor-versus-auto-gen parity comparison; 195 on 2026-11-19 with u5p and u5q, an area made BY HAND carried through to Step 3 - the one dental path no walk had ever reached - plus the two-check hole in u8's own skip, which `note` printed and nothing counted; 197 with a4m and a4n, the support-tip drag (build-order item 7), which no unit test and no preview pane can see; 199 with u5r and u5s, Escape abandoning an anchor drag - the shared `viewport/dragSession.ts` rule, whose failure is that the key reaches App.tsx instead and steps the operator out of the mode mid-drag; 200 on 2026-11-21 with u5t, the step card's close - the only way to the files inside a dental step once the header key went; 201 on 2026-11-21 with h0, the outside-request detector shown to catch before its silence is believed (cia MD-04); 202 on 2026-11-28 with m4l (m4e is a retired id); 203 with m12c, Edit saying what Done and Discard changes did to the work, and doing it; 204 with m12d, the deck taking a drop after Done (UX sweep D1), the live card and the enlarge view actually on screen - a canvas clipped below its hidden still had hidden both for ten days
 const complete = ONLY.size === 0 && PROBES.size === 0 && !LOCALES && resumed.length === 0;
 if (complete && results.length + skippedByDesign !== EXPECTED_CHECKS) {
   check('walk check count', false,
