@@ -117,7 +117,9 @@ export function useProjectFile(host: {
     input.click();
   }, [openProject]);
 
-  return { openProject, saveProject, chooseProject };
+  /** The file as the last Save project (or Open) holds it, for the deck's per-file "Not saved" chip (Fable, P5b). */
+  const savedUnit = useCallback((unitId: string) => saved.current.units.find((unit) => unit.id === unitId), []);
+  return { openProject, saveProject, chooseProject, savedUnit };
 }
 
 /**

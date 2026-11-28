@@ -45,6 +45,19 @@ export function useRegenerate(host: {
     setGenerating(placing.current.size > 0);
   }, []);
 
+  /*
+   * A PLACEMENT ASKED FOR STATE THAT WAS THEN DISCARDED MUST NOT LAND (UX sweep C1, 2026-11-29). Edit's Discard changes
+   * restores a file, but a placement queued or running for the discarded settings used to land afterwards, on a file
+   * the deck had just called "back the way it was". Each unit carries an epoch; `invalidate` moves it on and drops
+   * the queued request, and a result whose epoch moved is thrown away when it arrives.
+   */
+  const epochs = useRef(new Map<string, number>());
+  const epochOf = (unitId: string) => epochs.current.get(unitId) ?? 0;
+  const invalidate = useCallback((unitIds: readonly string[]) => {
+    for (const id of unitIds) epochs.current.set(id, epochOf(id) + 1);
+    queue.current?.cancel();
+  }, []);
+
   /** `cause`: a placement setting changed (the status says so), else the Generate or Regenerate button. */
   const generate = useCallback((unitIds?: readonly string[], cause: 'button' | 'placement' = 'button') => {
     const current = sceneRef.current;
@@ -66,6 +79,7 @@ export function useRegenerate(host: {
       const orientation = orientationOf(unit);
       placing.current.add(unit.id);
       setGenerating(true);
+      const epoch = epochOf(unit.id);
       // A dental aligner places on its accepted area (Step 2); anything else on its overhangs.
       const dentalJob = dentalPlacementJobOf(unit);
       const placed = dentalJob
@@ -73,7 +87,8 @@ export function useRegenerate(host: {
         : analysis().place(`place:${unit.id}`, placementJobOf(unit), { key: 'Placing contacts on {name}', vars: { name: unitName(unit.id) } });
       return placed.then((result): FinishedPlacement | undefined => {
         forgetPlacing(unit.id);
-        return result ? { unitId: unit.id, orientation, settings, result } : undefined; // no result: replaced by a newer request for this unit
+        // No result: replaced by a newer request. A moved epoch: the state it was asked for was discarded meanwhile.
+        return result && epochOf(unit.id) === epoch ? { unitId: unit.id, orientation, settings, result } : undefined;
       }, (error: unknown) => {
         forgetPlacing(unit.id);
         failure = isAbort(error) ? { key: 'Support placement cancelled; existing supports kept.' } : errorStatus('place', codedJobError(error), { name: unit.name });
@@ -155,5 +170,5 @@ export function useRegenerate(host: {
   }, [mode]);
   useEffect(() => () => queue.current!.cancel(), []);
 
-  return { generate, generateDental, landRetuned, generating, regenQueued: queued, scheduleRegenerate, forgetPlacing };
+  return { generate, generateDental, landRetuned, generating, regenQueued: queued, scheduleRegenerate, forgetPlacing, invalidate };
 }

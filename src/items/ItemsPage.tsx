@@ -37,7 +37,7 @@ import { deckUsage, formatBytes } from './deckBudget';
  * looked at the first of a set of identically-named elements and reported the rest as missing — a
  * false gap that cost a round of investigation.
  */
-export function ItemsPage({ units, refused, detected, thumbnails, finished, lang, selectedUnitId, purposes, onPurpose, onPurposeAll, onAnyModel, activity, onSelect, onStart, onRemove, onFiles, onUnsupported, onBack, onArrange, onExport, onRetry, autoGen, autoGenReady, onAutoGen, onAutoGenAll, autoGenBusy, onAutoGenStop, recipes }: {
+export function ItemsPage({ saveState, units, refused, detected, thumbnails, finished, lang, selectedUnitId, purposes, onPurpose, onPurposeAll, onAnyModel, activity, onSelect, onStart, onRemove, onFiles, onUnsupported, onBack, onArrange, onExport, onRetry, autoGen, autoGenReady, onAutoGen, onAutoGenAll, autoGenBusy, onAutoGenStop, recipes }: {
   units: readonly PrintUnit[];
   /**
    * Files that never became units. They are rows too (§3's first table): drop eight, one is broken,
@@ -95,6 +95,8 @@ export function ItemsPage({ units, refused, detected, thumbnails, finished, lang
    */
   onStart: (unit: PrintUnit) => void;
   onRemove: (unit: PrintUnit) => void;
+  /** Whether a file's work is held by no Save project (App.tsx `saveStateOf`); undefined for none of it. */
+  saveState?: (unit: PrintUnit) => 'new' | 'changed' | undefined;
   /** Files dropped onto the list. They ADD to it — the caller must not apply Step 1's one-file rule. */
   onFiles: (files: readonly File[]) => void;
   /** Some dropped files were not a model the deck takes: say so, never drop them in silence (the start screens do the same). */
@@ -339,6 +341,7 @@ export function ItemsPage({ units, refused, detected, thumbnails, finished, lang
         {rows.map((unit) => <ItemRow
           key={unit.id}
           unit={unit}
+          saveState={saveState?.(unit)}
           /*
            * THE MARK IS DERIVED, NOT REMEMBERED. `finished` is session state and nothing persists
            * it - `encodeProject` serialises the scene alone - so a reopened project used to show a

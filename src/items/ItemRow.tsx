@@ -31,7 +31,7 @@ import type { Lang } from '../i18n';
  * Every part is named for the UNIT, never for the row's position: `items-row-3` would re-point every
  * later row the moment one is removed.
  */
-export function ItemRow({ unit, done, reviewed = false, willOpen, detected, thumbnails, purpose, onPurpose, lang, live, onLive, onRelease, onSelect, onOpen, onRemove, onRetry, autoGen, autoGenReady, onAutoGen, onEnlarge, recipe }: {
+export function ItemRow({ unit, done, reviewed = false, willOpen, detected, thumbnails, purpose, onPurpose, lang, live, onLive, onRelease, onSelect, onOpen, onRemove, onRetry, autoGen, autoGenReady, onAutoGen, onEnlarge, recipe, saveState }: {
   unit: PrintUnit;
   /**
    * WHAT THIS CARD IS: its own answer, absent until somebody gives one.
@@ -80,6 +80,8 @@ export function ItemRow({ unit, done, reviewed = false, willOpen, detected, thum
    */
   onOpen: () => void;
   onRemove: () => void;
+  /** The file has work no Save project holds: never saved (`new`) or changed since (`changed`). */
+  saveState?: 'new' | 'changed' | undefined;
   /** This card's auto-gen run, or `undefined` for a card that has never been in the queue. */
   autoGen: AutoGenCard | undefined;
   /**
@@ -267,7 +269,14 @@ export function ItemRow({ unit, done, reviewed = false, willOpen, detected, thum
     */}
     <span className={`detect${tone}`} data-ui={`items-detect-${unit.id}`}
       title={found ? translateMessage(found) : undefined}>
-      {chip ? translateMessage(chip) : null}
+      {chip ? <span className="detect-text">{translateMessage(chip)}</span> : null}
+      {/*
+        NOT SAVED (Fable's ruling P5b, 2026-11-29): a file with work that no Save project holds as it is. Inside the
+        status span, not a cell of its own - the card's grid has already wrapped once. No chip on a file with no work,
+        and no "Saved" chip: silence is the saved state.
+      */}
+      {saveState ? <span className="unsaved-chip" data-ui={`items-unsaved-${unit.id}`}
+        title={t(saveState === 'new' ? 'Not in a saved project yet.' : 'Changed since the last Save project.')}>{t('Not saved')}</span> : null}
     </span>
     {/*
       REMOVE MUST NOT ALSO SELECT. This button sits inside the row's own `onClick`, so without

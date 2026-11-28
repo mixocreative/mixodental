@@ -583,7 +583,7 @@ export default function App() {
     p?.dispose(); e?.dispose(); a?.dispose();
   }, []);
 
-  const { generate, generateDental, landRetuned, generating, regenQueued, scheduleRegenerate, forgetPlacing } = useRegenerate({
+  const { generate, generateDental, landRetuned, generating, regenQueued, scheduleRegenerate, forgetPlacing, invalidate: invalidatePlacements } = useRegenerate({
     sceneRef, mode: editMode, targets, analysis, unitName, dispatch, offerUndo, setStatus, setStatusMessage,
   });
   // A density change in Step 3 lands the contacts the retune placed with the new strip, in one batch
@@ -846,7 +846,7 @@ export default function App() {
     setStatusMessage(message);
   }, [pulseLeftPanel]);
   const closeStart = useCallback(() => setStartScreen(null), []);
-  const { openProject, saveProject, chooseProject } = useProjectFile({ sceneRef, modeRef: sessionRef, replace: replaceWith, setStatusMessage, offerUndo, refused: refuseWhileBusy, scene, onOpened: closeStart });
+  const { openProject, saveProject, chooseProject, savedUnit } = useProjectFile({ sceneRef, modeRef: sessionRef, replace: replaceWith, setStatusMessage, offerUndo, refused: refuseWhileBusy, scene, onOpened: closeStart });
 
   /*
    * THE SAVE, LEFT WHERE A CRASH CAN STILL REACH IT (audit MIXO-04, `src/rescue.ts`).
@@ -1822,6 +1822,8 @@ export default function App() {
     const name = editedName();
     setDiscardAsk(false);
     const floor = undoFloor.current;
+    // A placement queued or running for the discarded settings must not land on the restored file (UX sweep C1).
+    if (sessionRef.current.dentalUnitId) invalidatePlacements([sessionRef.current.dentalUnitId]);
     // Directly to the floor, never by walking Undo: history holds a hundred steps and a long edit outruns it.
     putBack(floor);
     leaveFor({ key: 'Changes discarded on {name}. It is back the way it was when you opened it.', vars: { name } });
@@ -1832,6 +1834,12 @@ export default function App() {
    * and a file with no work goes off the list as before, with Undo on the toast.
    */
   const hasDentalWork = (unit: PrintUnit) => Boolean(unit.supports || unit.dental || unit.denture || unit.dentureRim);
+  /** "Not saved" on a deck card (Fable, P5b): work that no Save project holds as it is now; nothing for a file with no work. */
+  const saveStateOf = (unit: PrintUnit): 'new' | 'changed' | undefined => {
+    if (!hasDentalWork(unit)) return undefined;
+    const held = savedUnit(unit.id);
+    return !held ? 'new' : sameData(held, unit) ? undefined : 'changed';
+  };
   const removeFile = (unit: PrintUnit) => {
     setRemoveAsk(undefined);
     dispatch({ type: 'unit/remove', unitId: unit.id });
@@ -2162,6 +2170,7 @@ export default function App() {
        * of a bad file would be in the way.
        */
       onRemove={(unit) => (hasDentalWork(unit) ? setRemoveAsk(unit) : removeFile(unit))}
+      saveState={saveStateOf}
       onBack={() => setStartScreen('drop')}
       onFiles={(files) => void importFiles(files, { takesOne: false, onRefused: setRefusedFiles })}
       onUnsupported={() => setStatusMessage(errorStatus('import', new CodedError('file-type', 'file-type')))} /></PanelBoundary>
