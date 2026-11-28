@@ -2252,6 +2252,12 @@ dialog.terms .terms-item > span { flex: none; }
 .shot--live { cursor: grabbing; }
 .shot--live > img { visibility: hidden; }
 .shot--live > canvas { display: block; }
+/* A view that could not open (UX sweep A3): the still stays, and only the enlarge view has room to say why -
+   its "Drag to turn" hint gives way, because nothing here turns. */
+.shot-note { display: none; }
+.card-enlarge .shot-note { display: block; position: absolute; left: 8px; right: 8px; bottom: 8px; color: var(--ink); background: var(--surface); padding: 4px 8px; }
+.card-enlarge-sheet:has(.shot--still) .card-enlarge-hint { display: none; }
+.shot--still { cursor: default; }
 
 /*
  * WORK RUNNING ON ONE CARD, said over its picture - which is where the operator is already looking,

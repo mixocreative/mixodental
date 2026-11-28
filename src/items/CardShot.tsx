@@ -99,7 +99,13 @@ export function CardShot({ unit, shot, busy, live, onLive, onRelease }: {
     if (live) onRelease();
   };
 
-  return <span className={`shot${live ? ' shot--live' : ''}`} data-ui={`items-shot-${unit.id}`}
+  /*
+   * LIVE ONLY WHEN THE VIEW OPENED. `live` is what the parent ASKED for; the enlarge view forces it,
+   * so a failed open used to keep `shot--live`, hide the still and show an empty canvas - a blank
+   * frame with nothing to say why (UX sweep A3).
+   */
+  const unavailableWords = t('This browser could not start WebGL2 3D graphics, which mixoDental needs to show and prepare models. Try Chrome or Edge on a desktop computer.');
+  return <span className={`shot${live && !unavailable ? ' shot--live' : ''}${unavailable ? ' shot--still' : ''}`} data-ui={`items-shot-${unit.id}`}
     /*
      * FOCUSABLE, because a picture you can turn is a control. Keyboard focus goes live immediately -
      * a Tab is already a deliberate arrival, so there is nothing to wait out.
@@ -107,7 +113,7 @@ export function CardShot({ unit, shot, busy, live, onLive, onRelease }: {
     tabIndex={0}
     role="img"
     aria-label={unit.name}
-    title={unavailable ? t('This browser could not start WebGL2 3D graphics, which mixoDental needs to show and prepare models. Try Chrome or Edge on a desktop computer.') : t('Drag to turn this model.')}
+    title={unavailable ? unavailableWords : t('Drag to turn this model.')}
     onFocus={onLive}
     onBlur={release}
     onPointerEnter={() => { window.clearTimeout(dwell.current); dwell.current = window.setTimeout(onLive, 150); }}
@@ -163,6 +169,8 @@ export function CardShot({ unit, shot, busy, live, onLive, onRelease }: {
     */}
     {shot ? <img src={shot} alt="" width={THUMB_SIZE} height={THUMB_SIZE} draggable={false} /> : null}
     <canvas ref={canvas} data-ui={`items-live-${unit.id}`} aria-hidden="true" />
+    {/* Said in words where there is room for them - the enlarge view; a deck card has the tooltip. */}
+    {unavailable ? <span className="shot-note" data-ui={`items-shot-note-${unit.id}`}>{unavailableWords}</span> : null}
     {busy ? <span className="shot-busy" data-ui={`items-busy-${unit.id}`}>
       <span className="shot-busy-label">{busy.label}</span>
       <ProgressIndicator type="step" label={busy.label} fraction={busy.fraction} />
