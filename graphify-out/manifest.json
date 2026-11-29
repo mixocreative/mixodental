@@ -126,9 +126,9 @@
     "semantic_hash": ""
   },
   "src/App.tsx": {
-    "mtime": 1795965376.6986275,
-    "seen": 1795968358.0730073,
-    "ast_hash": "fa26010311aa64a4c4140f65bccbbe8e",
+    "mtime": 1795973081.6161556,
+    "seen": 1795975575.9022822,
+    "ast_hash": "c53aae808adc041e6c57a3c7657cffad",
     "semantic_hash": ""
   },
   "src/components/BrandLogo.tsx": {
@@ -4789,9 +4789,9 @@
     "semantic_hash": ""
   },
   "src/dental/rim/useRimDrawing.ts": {
-    "mtime": 1795965389.8318734,
-    "seen": 1795968358.074009,
-    "ast_hash": "f83570dbb941d887869659bffd67e0d0",
+    "mtime": 1795973023.9219613,
+    "seen": 1795975575.9022822,
+    "ast_hash": "c0d41807df82f1465b873974e77f5de8",
     "semantic_hash": ""
   },
   "src/supports/useSupportEdits.ts": {
@@ -4867,9 +4867,9 @@
     "semantic_hash": ""
   },
   "src/dental/README.md": {
-    "mtime": 1795971019.2006452,
-    "seen": 1795971125.2065096,
-    "ast_hash": "4b4c34c034633b7d3f41860159da3891",
+    "mtime": 1795973089.857471,
+    "seen": 1795975575.9032822,
+    "ast_hash": "5973980017cd7542582a919fd0762576",
     "semantic_hash": ""
   },
   "src/ui/assets/icons/back.svg": {
@@ -5683,9 +5683,9 @@
     "semantic_hash": ""
   },
   "docs/size-debt.md": {
-    "mtime": 1795085789.7629423,
-    "seen": 1795101935.806523,
-    "ast_hash": "1905d40f87c46a1b14f502e05954c995",
+    "mtime": 1795972900.4903023,
+    "seen": 1795975575.9032822,
+    "ast_hash": "8c1fcc8025815d1388799095ef946222",
     "semantic_hash": ""
   },
   "scripts/README.md": {
@@ -5701,9 +5701,9 @@
     "semantic_hash": ""
   },
   "src/README.md": {
-    "mtime": 1795171919.2318406,
-    "seen": 1795174087.1144807,
-    "ast_hash": "9463adc0a1fde4a2cb4c527b4b1aa641",
+    "mtime": 1795972879.4816468,
+    "seen": 1795975575.9032822,
+    "ast_hash": "2ddba88dec010f7a470222e73ae5a91c",
     "semantic_hash": ""
   },
   "scripts/walk/fixtures.mjs": {
@@ -7399,9 +7399,9 @@
     "semantic_hash": ""
   },
   "docs/EDIT-WORKFLOW-PLAN.md": {
-    "mtime": 1795965684.9940767,
-    "seen": 1795968358.074009,
-    "ast_hash": "ff93fd15f3ba46cd608b2ef1cd943c7c",
+    "mtime": 1795972614.842057,
+    "seen": 1795975575.9032822,
+    "ast_hash": "2aa95d823fa8943b5276f7a011c0932b",
     "semantic_hash": ""
   },
   "docs/handoff/area-from-outline.md": {
@@ -7570,6 +7570,12 @@
     "mtime": 1795968434.024277,
     "seen": 1795971125.2055097,
     "ast_hash": "f932c57bdd159673babd0795a582adc0",
+    "semantic_hash": ""
+  },
+  "docs/STEPS.md": {
+    "mtime": 1795972897.3461578,
+    "seen": 1795975575.9032822,
+    "ast_hash": "af3ea17386d67f2780c57ccd84410951",
     "semantic_hash": ""
   }
 }
