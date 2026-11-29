@@ -18,9 +18,19 @@ list still names it.
 ## Why it matters
 
 A command no host can reach is a dead control in the shared vocabulary: the next host to read the list will wire a
-button for it, and the next audit will flag the no-op handler. Nothing in mixodental depends on it.
+button for it, and the next audit will flag the no-op handler. No mixodental BEHAVIOUR depends on it; its TESTS and
+fixtures still name it (below), and move in the same change.
+
+## Every place that names it (checked 2026-11-29, Fable and Codex review)
+
+- geocore: `editing/commands.ts` (the id list, the UI state type, the definition) and geocore's own command tests and
+  UI fixture, if it has them.
+- mixodental, to change in the same step as the vendor update:
+  - `src/App.tsx` - the `case 'view.models'` no-op and `modelsVisible: true` in the UI state it builds;
+  - `src/dental/editing/commands.test.ts` - two assertions resolve `view.models` (enabled; the Hide/Show label);
+  - `src/dental/editing/uiFixture.ts` - `modelsVisible: true` in the fixture state (twice).
 
 ## After it lands
 
-mixodental drops its `case 'view.models'` no-op in `App.tsx` and the `modelsVisible: true` it passes, then runs its
-full gate (both renderers).
+mixodental vendors the new geocore, removes the four sites above in one commit, and runs its full gate (both
+renderers). Until then the no-op stays: the command list still names the id.
