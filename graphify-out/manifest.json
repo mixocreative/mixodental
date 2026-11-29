@@ -4867,9 +4867,9 @@
     "semantic_hash": ""
   },
   "src/dental/README.md": {
-    "mtime": 1795965695.8542612,
-    "seen": 1795968358.074009,
-    "ast_hash": "6451685dec032dde300b33f21d2642b0",
+    "mtime": 1795971019.2006452,
+    "seen": 1795971125.2065096,
+    "ast_hash": "4b4c34c034633b7d3f41860159da3891",
     "semantic_hash": ""
   },
   "src/ui/assets/icons/back.svg": {
@@ -7558,6 +7558,18 @@
     "mtime": 1795964981.6549392,
     "seen": 1795968358.074009,
     "ast_hash": "6dbfc76f90bcb1e8a93a561178933dc0",
+    "semantic_hash": ""
+  },
+  "src/dental/rim/rimLines.test.ts": {
+    "mtime": 1795968442.9460113,
+    "seen": 1795971125.2055097,
+    "ast_hash": "a87612511a1d09f7ea859f73f5d17511",
+    "semantic_hash": ""
+  },
+  "src/dental/rim/rimLines.ts": {
+    "mtime": 1795968434.024277,
+    "seen": 1795971125.2055097,
+    "ast_hash": "f932c57bdd159673babd0795a582adc0",
     "semantic_hash": ""
   }
 }
