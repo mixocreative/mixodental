@@ -27,9 +27,12 @@ export function compareDetectedRim(current: DentalRim | undefined, found: Dental
   return 'same';
 }
 
-/** The status line for an answer the caller does not act on further. */
-export function rimCheckText(check: RimCheck): string {
+/**
+ * The status line for an answer the caller does not act on further. `drawn`: the rim in force is the operator's
+ * drawing (an Edit detour), so "nothing found" keeps THEIR drawing, not a detected rim.
+ */
+export function rimCheckText(check: RimCheck, drawn = false): string {
   return check === 'same' ? 'Detection found the same rim.'
-    : check === 'none' ? 'Detection found no rim this time. The detected rim is kept.'
+    : check === 'none' ? (drawn ? 'No rim was found. Your drawing is kept.' : 'Detection found no rim this time. The detected rim is kept.')
     : 'Detection found a different rim. Use Change print angle to take it.';
 }

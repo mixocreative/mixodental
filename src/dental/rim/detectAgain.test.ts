@@ -19,6 +19,8 @@ describe('Detect again on a detected rim', () => {
 
   it('says "none" when detection found nothing, and keeps the rim in its words', () => {
     expect(compareDetectedRim(rim(loop), undefined)).toBe('none');
-    expect(rimCheckText('none')).toMatch(/kept/);
+    expect(rimCheckText('none')).toMatch(/detected rim is kept/);
+    // In an Edit detour the rim in force is the operator's drawing, and the line must say THAT is kept.
+    expect(rimCheckText('none', true)).toBe('No rim was found. Your drawing is kept.');
   });
 });
