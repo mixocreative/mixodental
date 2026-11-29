@@ -22,7 +22,12 @@ describe('the scene legend lists only what the step draws', () => {
   });
 
   it('rim define mode draws the rim in the edge colour, and nothing else', () => {
-    expect(at({ stage: 'rim', areaPreview: true, tips: true })).toEqual(['rim']);
+    expect(at({ stage: 'rim', areaPreview: true, tips: true })).toEqual(['rimItself']);
+    // There the line IS the rim (both loops of a ring aligner), so it is named so, in the rim's own swatch.
+    const html = renderToStaticMarkup(<SceneLegend rows={['rimItself']} />);
+    expect(html).toContain('The rim');
+    expect(html).toContain('scene-legend-swatch--rim');
+    expect(html).not.toContain('Edge of that area');
   });
 
   it('draws each row with the swatch of its own token', () => {

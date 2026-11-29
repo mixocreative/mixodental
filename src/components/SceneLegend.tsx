@@ -1,7 +1,7 @@
 import { t } from '../i18n';
 
 /** One row of the legend: a colour the scene is drawing right now. */
-export type LegendRow = 'area' | 'rim' | 'tip';
+export type LegendRow = 'area' | 'rim' | 'rimItself' | 'tip';
 
 /**
  * WHICH COLOURS ARE ON THE MODEL IN THIS STEP - the legend lists those and nothing else.
@@ -12,7 +12,8 @@ export type LegendRow = 'area' | 'rim' | 'tip';
  * (app UX review 2026-11-21, finding 11, walk shot x14). The rule follows the viewport's own props:
  *   - Step 1 draws the area and its edge only when there is an area preview, and tip cones only when
  *     its tip preview is out;
- *   - rim define mode draws the rim, in the edge colour (`DentalRimOutline`);
+ *   - rim define mode draws the rim, in the edge colour (`DentalRimOutline`), and there it IS the rim - both loops
+ *     of a ring aligner since 2026-11-29 - so the row says "The rim", not "Edge of that area" (no area is shown);
  *   - Step 2 draws all three;
  *   - Step 3 draws none of them, so it has no legend at all.
  */
@@ -24,13 +25,14 @@ export function legendRows(at: {
 }): LegendRow[] {
   if (at.stage === 'review') return [];
   if (at.stage === 'area') return ['area', 'rim', 'tip'];
-  if (at.stage === 'rim') return ['rim'];
+  if (at.stage === 'rim') return ['rimItself'];
   return [...(at.areaPreview ? ['area', 'rim'] as const : []), ...(at.tips ? ['tip'] as const : [])];
 }
 
 const ROW_TEXT: Record<LegendRow, string> = {
   area: 'Supports may grow here',
   rim: 'Edge of that area',
+  rimItself: 'The rim',
   tip: 'A support',
 };
 
@@ -49,7 +51,7 @@ export function SceneLegend({ rows }: { rows: readonly LegendRow[] }) {
     <h3 className="scene-legend-title">{t('What the colours mean')}</h3>
     <ul>
       {rows.map((row) => <li key={row}>
-        <span className={`scene-legend-swatch scene-legend-swatch--${row === 'tip' ? 'support' : row}`} aria-hidden="true" />{t(ROW_TEXT[row])}
+        <span className={`scene-legend-swatch scene-legend-swatch--${row === 'tip' ? 'support' : row === 'rimItself' ? 'rim' : row}`} aria-hidden="true" />{t(ROW_TEXT[row])}
       </li>)}
     </ul>
   </aside>;
