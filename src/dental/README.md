@@ -71,7 +71,9 @@ reading of it.
 | `rimStepText.ts` | The mode's sentences: what is wrong with the loop, and why Done is off. |
 | `rimDraftGeometry.ts` | Where the drawing sits for the viewport: the lift off the surface, the drawn line, and the two reach tests (pick up an anchor, close the loop). Pure. The line is the CURVE, sampled by the same `spanCurve` a press is measured against - drawn as chords it disagreed with the pick by over a millimetre at the seeded spacing, and a press on the visible line did nothing. |
 | `meshChain.ts` | The engine's `surface_path` as a chain finder for the rim: the rim's own preference numbers (edge discount, crease angle, 2 mm snap) and the detour guard (a chain past 3x the straight distance + 2 mm keeps the spline). |
-| `useRimDrawing.ts` | What the mode DOES: place an anchor, store a drag, and Done. The two edits are scene commands, so the app history undoes them; Done builds the rim and hands Step 1 back. |
+| `snapLoop.ts` | **Snap rim**: the whole loop nearest a click as handles - the nearest closed loop of the DETECTED area first (`snapToLoops`), the mesh's own edge loop (`edge_loop_near`) only without one; no loop under 10 mm round. Why that order: real scans are closed shells whose creases almost never close (`scripts/perf/snapLoopProbe.ts`, 1 rim in 324 clicks). |
+| `contourLoop.ts` | An outline drawn as loose segments, ordered into loops (exact-position joins). Test support until Snap rim became its caller. |
+| `useRimDrawing.ts` | What the mode DOES: place an anchor, store a drag, Snap rim when armed, and Done. The edits are scene commands, so the app history undoes them (a snap is one); Done builds the rim and hands Step 1 back. |
 | `drawnRim.ts` | The drawn loop becoming a real `DentalRim`: resample along the surface, then `dental_rim_from_points` (engine 61) for the plane, the side and the 96×96 visibility mask. Our own refusals are answered here, in our own words, before the engine is troubled. |
 
 The viewport half is `src/components/viewport/RimDraftLayer.tsx` (it draws the anchors and the line)

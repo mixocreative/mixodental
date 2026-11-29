@@ -247,6 +247,21 @@ step where an area can be built from edited loops.
    (`core/surfacePath/spanSampler.ts`, `dental/rim/meshChain.ts`, `components/viewport/rimSpans.ts`), in both
    renderers: a segment follows the mesh and its creases and cannot cut through the model. Still to do: whole-loop
    snap (`edge_loop_near`) and several lines / open lines (undo per path is not designed yet).
+   **Round 12 (2026-11-29), owner asleep, both agree:** Snap rim is a key that ARMS the next click (Esc or a second
+   press puts it down), which replaces the drawing as one undo step and, on a refusal, says why and keeps the
+   drawing. Several lines: the draft becomes a list of `{ path: SurfacePath, role: 'outer' | 'hole' | 'open' }`, every
+   edit one scene command on the whole list; the ACTIVE line is drawing state in the hook, clamped after undo, never
+   history; a role is written when the line is made or closed and never re-derived (Fable: deleting the outer loop
+   must not promote a hole); an old single path loads as one entry. Step 4: split (Fable wait, Codex start) - waits.
+   **Snap rim BUILT 2026-11-29** (`dental.rim.snap`, `dental/rim/snapLoop.ts`, `useRimDrawing` `onRimPoint`, both
+   renderers). Measured before shipping (`scripts/perf/snapLoopProbe.ts`): every one of the 27 local real scans is a
+   CLOSED shell, and of 324 clicks on crease vertices `edge_loop_near` refused 296, found a 3-vertex noise triangle 27
+   times and a rim once - a dead control. **Round 13, both agree:** an armed click takes the nearest CLOSED loop of the
+   aligner's DETECTED area (outer outline or opening, `contourLoop.ts`, the lines Edit rim draws - at Step 1 the
+   preview's) and falls back to `edge_loop_near` only without one; no loop under 10 mm round is a rim. Walk u5c2/u5c3
+   (refusal and Esc on the cube), u9b3 (the reference aligner's loop taken as 23 handles, shot `ux-u9b3-snap-rim.png`),
+   and `seedFromContour.real.test.ts` (the snapped loop builds a rim). Not done: junction-walking in `edge_loop_near`
+   (both: no measured case needs it, and it could follow a plausible wrong branch).
 4. Geocore request: an area from several loops (extends `docs/handoff/geocore-area-from-outline.md`); then the
    detected rim opens editable and `dental.rim.drawByHand` goes.
 
