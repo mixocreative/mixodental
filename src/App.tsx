@@ -135,9 +135,9 @@ import { DEFAULT_PROFILE_ID } from '@mixo-geocore/host/dental/alignerProfiles';
 import { measuredDockInset, stepPanelInset } from './dental/stepPanelInset';
 import { backCommands, backEntersOrient, backLosesWork, backNeedsConfirm, exitCommands, keptDentalWork, exitNeedsConfirm, keepsManualArea, manualEditCounts, opensAtArea, opensAtSupports, startsDentalStep } from './dental/flow';
 import { applyRecipeCommands, matchesApplied, recipeStructure, reviewStructureOf } from './dental/stages';
-import { dentalLabelOf } from '@mixo-geocore/host/dental/label';
 import { dentalLabelCommands } from './dental/stages';
-import type { DentalReview } from './components/DentalSupports';
+import type { DentalReview } from './dental/supports/DentalSupportsStep';
+import { useSupportsStep } from './dental/supports/useSupportsStep';
 import { BUILDING_STATUS, busyStatus, sessionStatus } from '@mixo-geocore/editing/status';
 import { CodedError, errorStatus } from '@mixo-geocore/editing/errors';
 import { stepKind } from './state/stepKind';
@@ -1188,6 +1188,7 @@ export default function App() {
     return next;
   }), []);
   const { exporting, runExport } = useExport({ sceneRef, builtRef, exporter, dentureExport: denture.supports.exportFiles, runCheck, setStatus, setStatusMessage, onWritten });
+  const { onSupportsCommand } = useSupportsStep({ session: sessionRef, scene: sceneRef, dispatch, send, setStatus, requestView, setDoneHint, runExport });
 
   // ---- Commands and keyboard -----------------------------------------------------------
   // Buttons and keys run registry commands (editing/commands); the key rules live in editing/keys.
@@ -1336,32 +1337,8 @@ export default function App() {
       case 'dental.editDone': return keepEdit();
       // Asks only when there is something to lose; with nothing changed it is the same as Done.
       case 'dental.editDiscard': return editChanged() ? setDiscardAsk(true) : keepEdit();
-      case 'dental.finish': case 'dental.addAnother': {
-        const { dentalUnitId, dentalFinished, dentalStage } = sessionRef.current;
-        const unit = sceneRef.current.units.find((candidate) => candidate.id === dentalUnitId);
-        if (!unit || dentalStage !== 'review' || !unit.supports) return;
-        const label = dentalLabelOf(resolveSettings(unit.settings).labelText);
-        /*
-         * FINISHING ONE MODEL NO LONGER MOVES THE OTHERS (owner's ruling, 2026-11-18). It used to
-         * re-lay every finished unit plus this one - and `arrangeCommands` MOVES each unit it is
-         * given, which drops that unit's build. So on a case of twenty-four, finishing the seventh
-         * re-arranged and invalidated the six before it. Completing one model is not a reason to
-         * disturb another; arranging is a press of its own, and the deck now carries it.
-         */
-        const commands: SceneCommand[] = resolveSettings(unit.settings).labelText === label ? []
-          : [{ type: 'settings/set' as const, unitId: unit.id, settings: { ...resolveSettings(unit.settings), labelText: label } as SupportSettings }];
-        if (commands.length > 0) dispatch({ type: 'batch', commands });
-        const count = new Set([...dentalFinished, unit.id]).size;
-        if (id === 'dental.addAnother') {
-          send({ type: 'addAnotherDental', unitId: unit.id });
-          requestView('fit');
-          return setStatus('{name} finished. Add the next aligner of the same type.', { name: unit.name });
-        }
-        send({ type: 'finishDental', unitId: unit.id });
-        requestView('fit');
-        setDoneHint(count);
-        return setStatus('Finished {n} aligner on the plate. Export STL or Save project to keep it.', { n: count }, 'Finished {n} aligners on the plate. Export STL or Save project to keep them.');
-      }
+      // Step 3's way out lives in Step 3's folder (`src/dental/supports/useSupportsStep.ts`).
+      case 'dental.finish': case 'dental.addAnother': case 'dental.export': return onSupportsCommand(id);
       case 'mode.edit': {
         send({ type: 'enterEdit' });
         const unit = sceneRef.current.units.find((candidate) => candidate.id === sceneRef.current.activeUnitId);
@@ -1471,16 +1448,9 @@ export default function App() {
        * export is about to read stays valid. Marking it finished by ARRANGING the plate instead
        * would move the unit, drop its build, and make `runExport` refuse the export as stale.
        */
-      case 'dental.export': {
-        const { dentalUnitId, dentalStage } = sessionRef.current;
-        const unit = sceneRef.current.units.find((candidate) => candidate.id === dentalUnitId);
-        if (!unit || dentalStage !== 'review' || !unit.supports) return;
-        send({ type: 'exportedDental', unitId: unit.id });
-        return void runExport('active-printable');
-      }
       case 'export.active-printable': case 'export.active-supports': case 'export.separate-printable': case 'export.separate-supports': case 'export.whole-printable': return void runExport(exportKindOf(id));
     }
-  }, [checkSupports, chooseProject, saveProject, clearActiveZones, clearManual, clearSelection, deleteSelected, deleteUnits, dentalPreview, dispatch, generate, generateDental, onAreaCommand, onRimCommand, removeSupports, requestView, resetSelected, runExport, selectCustomised, send, setStatus, undo]);
+  }, [checkSupports, chooseProject, saveProject, clearActiveZones, clearManual, clearSelection, deleteSelected, deleteUnits, dentalPreview, dispatch, generate, generateDental, onAreaCommand, onRimCommand, onSupportsCommand, removeSupports, requestView, resetSelected, runExport, selectCustomised, send, setStatus, undo]);
 
   /** A start screen was reached. Back goes one step and removes nothing: the loaded aligner stays on the plate. */
   const [startKind, setStartKind] = useState<WordKind>('aligner');
@@ -1709,7 +1679,7 @@ export default function App() {
   const command = (id: CommandId) => resolve(id, ui);
   // Denture Step 2: the add-on parts of a multi-part file, tinted on the model (src/denture/parts).
   const addOnTint = denture.active && activeUnit?.denture ? dentureAddOnTint(activeUnit.source, currentBuild(activeUnit, heldBuilds.get(activeUnit.id))) : undefined;
-  // Dental Step 3's settings, findings and the answer to Back (see components/DentalSupports).
+  // Dental Step 3's settings, findings and the answer to Back (see dental/supports/DentalSupportsStep).
   const reviewTuning = dentalTuning.tuning;
   const verdictEntry = activeUnit ? problems.get(activeUnit.id) : undefined;
   const verdictBehind = Boolean(activeUnit && verdictEntry && (verdictEntry.unit !== activeUnit || verdictEntry.mesh !== currentBuild(activeUnit, built.get(activeUnit.id))));

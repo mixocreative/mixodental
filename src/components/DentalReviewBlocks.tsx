@@ -20,7 +20,7 @@ import { ProblemList } from './ProblemList';
 import { RangeField } from './RangeField';
 
 /*
- * The blocks of the supports step's side panel, shared by the aligner's Step 3 (`DentalSupports.tsx`, every block open)
+ * The blocks of the supports step's side panel, shared by the aligner's Step 3 (`dental/supports/DentalSupportsStep.tsx`, every block open)
  * and the denture's Step 2 (`denture/steps/supports/DentureReviewPanel.tsx`, the blocks behind Details and Adjust).
  * Each block is one section with its own heading; the panel that composes them decides the order and what is folded.
  */

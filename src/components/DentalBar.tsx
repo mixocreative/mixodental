@@ -10,7 +10,7 @@ import type { ProfileDefaults } from '@mixo-geocore/host/dental/alignerProfiles'
 import { CommandButton } from './CommandButton';
 import { DentalAlignerPrompt } from './DentalSteps';
 import { OrientationBar, type DentalFreeControls } from './OrientationBar';
-import { DentalSupportsStep, type DentalReview } from './DentalSupports';
+import { DentalSupportsStep, type DentalReview } from '../dental/supports/DentalSupportsStep';
 import { DentalRimStep } from '../dental/rim/DentalRimStep';
 import { DentalAreaStep } from '../dental/area/DentalAreaStep';
 import { rimNowText } from '../dental/rim/rimStepText';

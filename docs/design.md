@@ -904,7 +904,7 @@ before any code moved.
 Files this touches:
 
 - `src/components/ReviewSummary.tsx` — the verdict line shared by the aligner's Step 3 and the denture's Step 2
-- `src/components/DentalSupports.tsx` — the aligner's Step 3 panel
+- `src/dental/supports/DentalSupportsStep.tsx` — the aligner's Step 3 panel (`useSupportsStep.ts` beside it: OK, Add another, Export STL)
 - `src/denture/steps/supports/DentureReviewPanel.tsx` — the denture's Step 2 panel
 - `src/components/DentalReviewBlocks.tsx` — the `DentalReview` contract between the host and both panels
 - `src/App.tsx` — where the verdict's state is computed

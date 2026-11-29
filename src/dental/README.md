@@ -41,6 +41,7 @@ the flow was always one screen too late (`editingMode.ts`'s own header says so).
 | `stepPanelInset.ts` | How far the dock insets the viewport, so the two never overlap. |
 | `tuning.ts` *(test only)* | The area's width, position and density, against the profile's limits. |
 | `rim/` | Rim define mode — see below. |
+| `supports/` | Step 3, Supports: `DentalSupportsStep.tsx` (the aligner's dock; moved from `components/DentalSupports.tsx`) and `useSupportsStep.ts` (OK, Add another, Export STL - moved out of `App.tsx` on 2026-11-30). The blocks inside the dock stay in `components/DentalReviewBlocks.tsx` and `ReviewSummary.tsx` because the denture's supports step uses them too. |
 | `area/` | Step 2, Support area: `DentalAreaStep.tsx` (the dock - tools, area sliders, low points, Back / Next) and `useAreaPainting.ts` (one paint or erase stroke, the four tool keys). Moved out of `components/DentalBar.tsx` and `App.tsx` on 2026-11-30 so Step 2 is found in one folder (`docs/STEPS.md`). The area's rules are still the files above (`manualArea.ts`, `areaRisk.ts`, `paintedArea`). |
 
 ## `rim/`: drawing a rim by hand

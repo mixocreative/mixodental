@@ -1,21 +1,21 @@
 import { useState } from 'react';
-import { Icon } from '../ui/Icon';
+import { Icon } from '../../ui/Icon';
 import { resolve, type CommandId, type UiState } from '@mixo-geocore/editing/commands';
 import type { EditGesture } from '@mixo-geocore/editing/gesture';
 import type { SessionEvent } from '@mixo-geocore/editing/session';
-import { plural, t } from '../i18n';
-import { adjustRemembered, rememberAdjust } from '../dental/adjustMemory';
-import { reviewWayOn } from '../dental/editingMode';
-import { reviewLine } from '../denture/steps/supports/reviewLineText';
-import { CommandButton } from './CommandButton';
-import { BackAskBlock, CheckKey, EditSupportsBlock, IdLabelBlock, ProblemsBlock, SelectedSupportsBlock, SupportSettingsBlock, reviewNotes, type DentalReview } from './DentalReviewBlocks';
-import { Panel } from './Panel';
-import { ReviewSummary } from './ReviewSummary';
-import { RestoreStepButton, type StepRestore } from './RestoreStepButton';
-import { EditEnds } from './EditEnds';
-import { EarlierChoices } from './EarlierChoices';
+import { plural, t } from '../../i18n';
+import { adjustRemembered, rememberAdjust } from '../adjustMemory';
+import { reviewWayOn } from '../editingMode';
+import { reviewLine } from '../../denture/steps/supports/reviewLineText';
+import { CommandButton } from '../../components/CommandButton';
+import { BackAskBlock, CheckKey, EditSupportsBlock, IdLabelBlock, ProblemsBlock, SelectedSupportsBlock, SupportSettingsBlock, reviewNotes, type DentalReview } from '../../components/DentalReviewBlocks';
+import { Panel } from '../../components/Panel';
+import { ReviewSummary } from '../../components/ReviewSummary';
+import { RestoreStepButton, type StepRestore } from '../../components/RestoreStepButton';
+import { EditEnds } from '../../components/EditEnds';
+import { EarlierChoices } from '../../components/EarlierChoices';
 
-export type { DentalReview, RimGap } from './DentalReviewBlocks';
+export type { DentalReview, RimGap } from '../../components/DentalReviewBlocks';
 
 /**
  * The aligner Step 3, in the same shape as denture Step 2 and the tilt step before it: the verdict

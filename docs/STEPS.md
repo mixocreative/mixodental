@@ -23,7 +23,7 @@ Written 2026-11-30. If a file named here has moved, search for the words on the 
 | **Step 1 - Print angle** | `src/components/OrientationBar.tsx` | `useDentalFlow.ts` (what Next does), `src/dental/step1View.ts`, `orientationEvidence.ts`; a denture: `src/denture/steps/orient/` |
 | **Edit rim** (inside Step 1, or from Edit) | `src/dental/rim/DentalRimStep.tsx` | everything in `src/dental/rim/` - its README names each file; the drawn line in 3D: `src/components/viewport/RimDraftLayer.tsx` and `viewport/babylon/rimDraw.ts` |
 | **Step 2 - Support area** | `src/dental/area/DentalAreaStep.tsx` (the dock) | `src/dental/area/useAreaPainting.ts` (a paint stroke, the tool keys), `src/dental/manualArea.ts`, `areaRisk.ts`, `src/components/useAreaRisks.ts`, `useDentalPreview.ts`; the badge over the model is in `src/components/DentalBar.tsx` |
-| **Step 3 - Supports** (and Edit) | `src/components/DentalSupports.tsx` | `DentalReviewBlocks.tsx`, `ReviewSummary.tsx`, `EditEnds.tsx` (Done / Discard changes); a denture: `src/denture/steps/supports/` |
+| **Step 3 - Supports** (and Edit) | `src/dental/supports/DentalSupportsStep.tsx` | `src/dental/supports/useSupportsStep.ts` (OK, Add another, Export STL), `src/components/DentalReviewBlocks.tsx` and `ReviewSummary.tsx` (shared with the denture), `EditEnds.tsx` (Done / Discard changes); a denture: `src/denture/steps/supports/` |
 | **Export** | `src/components/useExport.ts` | `exportBatches.ts`, `exportOutcomeText.ts` |
 
 ## What is the same on every screen
@@ -31,7 +31,24 @@ Written 2026-11-30. If a file named here has moved, search for the words on the 
 - **A button's label, hint, shortcut, and when and why it is greyed out:** `src/dental/editingMode.ts` - one entry per
   button (search its label). Both 3D views and every panel read these, so a button is changed in one place.
 - **What a button DOES when pressed:** the `runCommand` switch in `src/App.tsx` - search for the button's id, for
-  example `'dental.rim.snap'`. Some steps hand the work to their own hook (Edit rim: `src/dental/rim/useRimDrawing.ts`).
+  example `'dental.rim.snap'`. Most steps hand the work to their own hook, in their own folder:
+
+  | Step | Its keys are pressed in |
+  |---|---|
+  | Step 1 - Print angle | `src/components/useDentalFlow.ts` (Use detected, Next) |
+  | Edit rim | `src/dental/rim/useRimDrawing.ts` `onRimCommand` (Snap rim, Close loop, Delete point, Clear, Done) |
+  | Step 2 - Support area | `src/dental/area/useAreaPainting.ts` `onAreaCommand` (the four tools; a paint stroke too) |
+  | Step 3 - Supports | `src/dental/supports/useSupportsStep.ts` `onSupportsCommand` (OK, Add another, Export STL) |
+
+  **What stays in `App.tsx`, measured (2026-11-30), with the reason** - each was checked against the repo's rule 1 (a
+  module must hand back less than it is handed) and failed it, so moving it would make the code harder to follow:
+  - **Back** (`dental.back`): it reaches every step's state - Edit's detour snapshot, Step 1's detection, the deck -
+    about a dozen App values for one handler.
+  - **Step 2's Next / Edit's Done** (`dental.generate`): the area preview, the build, the label and Edit's detour
+    snapshot - about ten App values.
+  - **Edit rim's way in, Draw by hand, Detect again**: they reach the worker and the step flow.
+  - **Edit's Done / Discard changes and its detours** (`dental.editDone`, `dental.editDiscard`, `dental.edit.*`): they
+    share the detour snapshot with Back and Next above; a module for them alone would be a hub.
 - **Colours, sizes, spacing:** `src/styles.css`.
 - **Which screen is showing:** `src/App.tsx` (the `startScreen` and `session.dentalStage` values).
 

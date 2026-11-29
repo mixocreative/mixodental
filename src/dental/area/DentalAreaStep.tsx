@@ -20,7 +20,7 @@ import type { AreaRisk } from '../areaRisk';
 /*
  * STEP 2 - SUPPORT AREA: the dock, where the operator marks where supports may grow. Moved out of
  * `components/DentalBar.tsx` on 2026-11-30 (owner: "start with one step", per-step folders, docs/STEPS.md) so Step 2
- * is found in Step 2's folder, as Edit rim is in `dental/rim/` and Step 3 in `components/DentalSupports.tsx`.
+ * is found in Step 2's folder, as Edit rim is in `dental/rim/` and Step 3 in `dental/supports/`.
  * DentalBar keeps the step's badge, the same way it keeps every step's. Everything here comes from `ui`, the command
  * registry and the props DentalBar already took for this step - nothing new is wired.
  */

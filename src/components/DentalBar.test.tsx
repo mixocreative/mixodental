@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { DentalBar } from './DentalBar';
 import { profileData } from '@mixo-geocore/host/dental/alignerProfiles';
-import type { DentalReview } from './DentalSupports';
+import type { DentalReview } from '../dental/supports/DentalSupportsStep';
 import { defaultSupportSettings } from '@mixo-geocore/host/core/supports/settings';
 import type { Gesture } from '@mixo-geocore/editing/gesture';
 import { resolve, type UiState } from '@mixo-geocore/editing/commands';

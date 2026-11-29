@@ -77,7 +77,7 @@ export function DentureReviewPanel({ gesture, ui, review, ready, send, run, rest
       </ReviewSummary>
       <IdLabelBlock review={review} kind="denture" />
       <Panel ui="denture-adjust" title={t('Adjust')} collapsible open={adjustOpen} onToggle={(open) => { rememberAdjust('denture', open); setAdjustOpen(open); }}>
-        {/* Tools before settings: the aligner's Step 3 explains why (DentalSupports.tsx, finding 12). */}
+        {/* Tools before settings: the aligner's Step 3 explains why (dental/supports/DentalSupportsStep.tsx, finding 12). */}
         <EditSupportsBlock gesture={gesture} ui={ui} review={review} send={send} run={run} kind="denture" />
         <SelectedSupportsBlock review={review} kind="denture" onAdjust={setAdjusting} />
         <SupportSettingsBlock review={review} kind="denture" onAdjust={setAdjusting} />
