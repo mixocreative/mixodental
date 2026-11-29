@@ -127,6 +127,11 @@
     "maxMath": 2,
     "why": "walks a drawn path at a spacing and interpolates each sample and its normal; putting the sample back on the surface is the callers injected pick, not done here"
   },
+  "src/core/surfacePath/spanSampler.ts": {
+    "label": "host-math",
+    "maxMath": 1,
+    "why": "one sampler for a drawn span shared by the line, the pick and Done: the spline, or the ENGINE's on-mesh chain (GeometrySession.surface_path) with the anchors as its ends; the one hypot evenly resamples that chain, and every sample stays on a mesh edge the engine chose"
+  },
   "src/core/surfacePath/spline.ts": {
     "label": "host-math",
     "maxMath": 2,
@@ -147,6 +152,11 @@
     "label": "host-math",
     "maxMath": 1,
     "why": "normalises the anchor normal to aim one projection ray; the geometry that matters - the plane, the side and the visibility mask - is all the engine's, which is the entire reason this call exists"
+  },
+  "src/dental/rim/meshChain.ts": {
+    "label": "host-math",
+    "maxMath": 2,
+    "why": "turns the engine's surface_path vertex indices into positions and refuses a chain longer than 3x the straight distance plus 2 mm (two hypots: chain length and straight length) - a guard on what the operator drew, the path itself is the engine's"
   },
   "src/dental/rim/rimDraftGeometry.ts": {
     "label": "host-math",
