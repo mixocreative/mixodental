@@ -14,6 +14,41 @@ Written 2026-11-30. If a file named here has moved, search for the words on the 
 2. **Search for its name.** Almost every element carries a fixed name, `data-ui="..."`. In the browser, right-click it,
    choose Inspect, read the name, and search the project for it.
 
+## Recipes - the five changes people make most
+
+Agreed by Fable and Codex (2026-11-30) as the first thing a junior web designer needs: not only WHERE, but HOW. Each one
+uses Step 2 (Support area) as the worked example; every other step works the same way.
+
+**Before you start, see the app:** `npm run dev`, then open http://localhost:5173/mixodental/. The page reloads by itself
+when you save a file.
+
+1. **Change a word or a sentence.** Search the project for the English text. You find it twice or three times:
+   - in the screen's file, inside `t('...')` - e.g. `t('Proposed support tips')` in `src/dental/area/DentalAreaStep.tsx`;
+   - in `src/locales/ja.ts` and `src/locales/zh-Hant.ts`, as `'Proposed support tips': '...'`.
+
+   Change the English in BOTH the screen file and the two locale files (the English is the key - if only one side
+   changes, the translation silently disappears). Japanese uses the words in `src/glossary.ts`; Taiwan Chinese is
+   written with `python ~/.config/gemini/gemini_chat.py`. A new kanji needs `npm run fonts`. `npm test` tells you if
+   a translation is missing or uses a word the glossary rules out.
+2. **Change a colour, size or spacing.** Open `src/styles.css`. The COLOURS are named at the very top, in `:root`
+   (`--ink`, `--red`, `--paper`, `--line` ...) - change the name's value there, never type a raw `#hex` further down,
+   or that one place stops matching the rest of the app. To find the rule for one element, right-click it in the
+   browser, choose Inspect, and read its `class` - then search `styles.css` for that class.
+3. **Change what a button says, its hint, or why it is greyed out.** `src/dental/editingMode.ts` - search for the
+   button's English label. Each button is one entry: `label`, `hint`, `visible`, `enabled`, `disabledReason`. Change
+   the words there (and in the two locale files, recipe 1). What the button DOES is NOT here - see the table below.
+4. **Move, add or remove a row in a panel.** Open the screen's file (the "Open first" column below). A panel is ordinary
+   markup: each `<Panel>`, `<Field>` or `<p>` is one row, top to bottom in the order you see. Move the lines to move the
+   row. Keep any `data-ui="..."` name as it is - the browser walk finds controls by it, and a renamed one fails it.
+5. **Swap an icon.** Icons are SVG files in `src/ui/assets/icons/`, used as `<Icon name="tool-paint" />`. Replace the file
+   with one of the same name, or add `tool-<name>.svg` for a new tool (Step 2's tool switch picks it up by name).
+   `src/ui/assets/icons/README.md` says how they are drawn.
+
+**Check before you hand it on:** `npm test` (2-3 minutes) catches missing words and broken rules; `npm run screens`
+renders every step to PNG so you can compare; `npm run look` opens the screens for the eye. The full gate the repo
+requires before a push is in `CLAUDE.md` (`npm run vendor:check`, `npm test`, `npm run screens`, `npm run build`,
+`npm run walk`) - an engineer runs that one.
+
 ## The screens, in the order an operator meets them
 
 | Screen | Open first | Also involved |
