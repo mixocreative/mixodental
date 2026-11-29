@@ -411,7 +411,8 @@ export function UnitObject(props: UnitObjectProps) {
      * dragging are one gesture; anything else picks up nothing and is left alone, so it reaches the
      * camera and the view orbits - the house rule that where the drag starts decides.
      */
-    if (rimDrawing && gesture.kind === 'dental-rim' && unit.rimDraft) {
+    // An armed Snap rim picks nothing up: the click that follows replaces the drawing whole.
+    if (rimDrawing && gesture.kind === 'dental-rim' && !gesture.snap && unit.rimDraft) {
       const local = event.object.worldToLocal(event.point.clone());
       const target = rimTargetAt(unit.rimDraft, [local.x, local.y, local.z], rimSpans ? { spans: rimSpans } : {});
       // Append and close are taps, not drags, and the click handler below still does them.
@@ -560,9 +561,9 @@ export function UnitObject(props: UnitObjectProps) {
         const local = event.object.worldToLocal(event.point.clone());
         // An empty drawing is an OPEN path with no anchors, so the first press appends. Guarding on
         // `unit.rimDraft` here meant the first point of a rim could never be placed at all.
-        const tapped = rimTapAt(unit.rimDraft ?? EMPTY_RIM, [local.x, local.y, local.z], event.delta, rimSpans).kind;
-        // Extending an open loop, or joining it: `onRimPoint` already tells those two apart.
-        if (tapped === 'append' || tapped === 'close') {
+        const tapped = rimTapAt(unit.rimDraft ?? EMPTY_RIM, [local.x, local.y, local.z], event.delta, rimSpans, gesture.snap).kind;
+        // Extending an open loop, joining it, or an armed snap: `onRimPoint` tells the three apart.
+        if (tapped === 'append' || tapped === 'close' || tapped === 'snap') {
           props.onRimPoint(unit.id, [event.point.x, event.point.y, event.point.z], surfaceNormal(event));
         }
       }
@@ -682,7 +683,8 @@ export function UnitObject(props: UnitObjectProps) {
          * before; over a handle, or over bare model on a closed loop, it is absent - because nothing
          * would be placed, and the view will turn instead.
          */
-        if (!rimDrawing || gesture.kind !== 'dental-rim' || !hover || rimDrag) return {};
+        // Armed, no point would be placed - the loop is taken whole - so no ghost promises one.
+        if (!rimDrawing || gesture.kind !== 'dental-rim' || gesture.snap || !hover || rimDrag) return {};
         const path = unit.rimDraft;
         const normal = toVector(hover.normal.clone().normalize());
         if (!path || path.anchors.length === 0) return { preview: { position: toVector(hover.point), normal } };

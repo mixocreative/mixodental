@@ -95,6 +95,8 @@ export type DentalEvent =
    * tool in a mode whose whole job is one loop.
    */
   | { type: 'setDentalRimSelected'; at: number | undefined }
+  /** Snap rim armed or put down: while armed, the next click on the model takes the edge loop nearest it. */
+  | { type: 'setDentalRimSnap'; armed: boolean }
   /** Edit rim on a detected aligner: the operator chose to draw by hand (true), or went back to the detected rim (false). */
   | { type: 'setDentalRimByHand'; byHand: boolean }
   /** Edit's "Edit support area": from the Edit screen into the area tools, as a detour that returns to Edit. */
@@ -181,7 +183,7 @@ export type DentalGesture =
   | { kind: 'dental-aligner'; phase: DentalAligner; proposal: Proposal | undefined; notices: readonly DentalNotice[]; profile: string | undefined }
   | { kind: 'dental-area'; brush: { radius: number; kind: 'allow' | 'erase' } | undefined; edit: EditGesture | undefined; notices: readonly DentalNotice[] }
   /** Rim define mode. The drawn path itself is scene state, so it reaches the panel as a prop, not through here. */
-  | { kind: 'dental-rim'; selected: number | undefined; notices: readonly DentalNotice[]; rimCase: EditSession['dentalRimCase'] }
+  | { kind: 'dental-rim'; selected: number | undefined; notices: readonly DentalNotice[]; rimCase: EditSession['dentalRimCase']; snap: boolean }
   /** Step 3 always has a tool in hand: it rests on Select, which changes nothing until asked. */
   | { kind: 'dental-review'; edit: EditGesture | undefined; editing: boolean };
 
@@ -215,6 +217,12 @@ declare module '@mixo-geocore/editing/session' {
      */
     dentalRimSelected: number | undefined;
     /**
+     * Snap rim is ARMED: the next click on the model takes the whole edge loop nearest it (docs/EDIT-WORKFLOW-PLAN.md
+     * 7a, round 12 - Fable and Codex both chose arm-then-click). Session state for the reason `dentalRimSelected` is:
+     * arming is not an edit, so it must not land on the undo history. Every way into Edit rim puts it down.
+     */
+    dentalRimSnap: boolean;
+    /**
      * EDIT, NOT PREPARE (docs/EDIT-WORKFLOW-PLAN.md section 7): this visit opened a file that already had its supports,
      * through `openDentalSupports` - the one door a built file comes through. It is one screen with no step number, no
      * Back and no Next; it ends with Done (keep) or Discard changes. `startDental` clears it, so the guided sequence
@@ -243,7 +251,7 @@ declare module '@mixo-geocore/editing/commands' {
     'dental.useDetected': true; 'dental.next': true; 'dental.generate': true; 'dental.back': true; 'dental.finish': true; 'dental.addAnother': true; 'dental.export': true;
     'dental.tool.paint': true; 'dental.tool.erase': true; 'dental.tool.add': true; 'dental.tool.select': true;
     'dental.denture.flipFront': true; 'dental.denture.flipTeeth': true;
-    'dental.rim.enter': true; 'dental.rim.close': true; 'dental.rim.clear': true; 'dental.rim.deletePoint': true; 'dental.rim.done': true;
+    'dental.rim.enter': true; 'dental.rim.snap': true; 'dental.rim.close': true; 'dental.rim.clear': true; 'dental.rim.deletePoint': true; 'dental.rim.done': true;
     'dental.editDone': true; 'dental.editDiscard': true; 'dental.rim.drawByHand': true; 'dental.rim.detect': true; 'dental.edit.area': true; 'dental.edit.angle': true;
   }
   interface UiState {
@@ -276,6 +284,8 @@ declare module '@mixo-geocore/editing/commands' {
     /** Rim define mode: the tool in hand. */
     /** Rim define mode: the anchor picked out, so Delete point has a subject (and a reason when it has none). */
     dentalRimSelected?: number;
+    /** Edit rim: Snap rim is armed (session `dentalRimSnap`). */
+    dentalRimSnap?: boolean;
     /** Rim define mode: how many anchors the operator has placed. */
     dentalRimAnchors?: number;
     /** Rim define mode: the drawn path is a closed loop. */
@@ -290,7 +300,7 @@ declare module '@mixo-geocore/editing/commands' {
 
 const isDentalEvent = (event: SessionEvent): event is DentalEvent => DENTAL_EVENTS.has(event.type);
 const DENTAL_EVENTS = new Set<string>(['startDental', 'switchDentalProfile', 'dentalLoading', 'dentalOriented', 'openDentalSupports',
-  'dentalOrientFailed', 'dentalRimNeeded', 'dentalRimReopen', 'setDentalRimSelected', 'setDentalRimByHand', 'editDentalArea', 'openDentalArea', 'setDentalTool', 'dentalRimDefined', 'dentureOriented', 'dentalBadFile', 'dismissDentalNotice', 'acceptDentalOrientation', 'acceptDentalArea', 'finishDental',
+  'dentalOrientFailed', 'dentalRimNeeded', 'dentalRimReopen', 'setDentalRimSelected', 'setDentalRimSnap', 'setDentalRimByHand', 'editDentalArea', 'openDentalArea', 'setDentalTool', 'dentalRimDefined', 'dentureOriented', 'dentalBadFile', 'dismissDentalNotice', 'acceptDentalOrientation', 'acceptDentalArea', 'finishDental',
   'addAnotherDental', 'exportedDental', 'backDental', 'setDentalRadius']);
 
 const finished = (state: EditSession, unitId: string): readonly string[] => (state.dentalFinished.includes(unitId) ? state.dentalFinished : [...state.dentalFinished, unitId]);
@@ -331,7 +341,7 @@ function reduceDental(state: EditSession, event: DentalEvent, { withMode, set, e
       */
     case 'dentalRimNeeded':
       return state.mode === 'dental' && state.dentalStage === 'aligner' && state.dentalAligner === 'loading'
-        ? { ...state, dentalStage: 'rim', dentalAligner: 'ready', dentalProposal: undefined, dentalNotices: event.notices, dentalRimSelected: undefined, dentalRimCase: 'none-found' }
+        ? { ...state, dentalStage: 'rim', dentalAligner: 'ready', dentalProposal: undefined, dentalNotices: event.notices, dentalRimSelected: undefined, dentalRimSnap: false, dentalRimCase: 'none-found' }
         : state;
     case 'setDentalTool':
       /*
@@ -375,7 +385,7 @@ function reduceDental(state: EditSession, event: DentalEvent, { withMode, set, e
     case 'dentalRimReopen':
       // From Step 1, or - as one of Edit's earlier choices - from the Edit screen (docs/EDIT-WORKFLOW-PLAN.md part 4).
       return state.mode === 'dental' && ((state.dentalStage === 'aligner' && state.dentalAligner === 'ready') || (state.dentalEditing && state.dentalStage === 'review'))
-        ? { ...state, dentalStage: 'rim', dentalRimSelected: undefined, dentalRimCase: event.rimCase ?? 'edit' }
+        ? { ...state, dentalStage: 'rim', dentalRimSelected: undefined, dentalRimSnap: false, dentalRimCase: event.rimCase ?? 'edit' }
         : state;
     /*
      * EDIT SUPPORT AREA, one of Edit's earlier choices: an aligner's area tools as a DETOUR. Done rebuilds the
@@ -394,9 +404,13 @@ function reduceDental(state: EditSession, event: DentalEvent, { withMode, set, e
     case 'setDentalRimByHand':
       // Only between the two cases of a detected area: a rim drawn before, or none found, has no detected rim to go back to.
       return state.mode === 'dental' && state.dentalStage === 'rim' && (state.dentalRimCase === 'detected' || state.dentalRimCase === 'by-hand')
-        ? { ...state, dentalRimCase: event.byHand ? 'by-hand' : 'detected', dentalRimSelected: undefined } : state;
+        ? { ...state, dentalRimCase: event.byHand ? 'by-hand' : 'detected', dentalRimSelected: undefined, dentalRimSnap: false } : state;
     case 'setDentalRimSelected':
       return state.mode === 'dental' && state.dentalStage === 'rim' ? { ...state, dentalRimSelected: event.at } : state;
+    case 'setDentalRimSnap':
+      // Only where there is a drawing to replace: the detected rim is shown, not drawn (`drawingRim`).
+      return state.mode === 'dental' && state.dentalStage === 'rim' && (state.dentalRimCase !== 'detected' || !event.armed)
+        ? { ...state, dentalRimSnap: event.armed } : state;
     // Done: back to Step 1 with the operator's rim; the unit policy is what records that it is theirs.
     case 'dentalRimDefined':
       if (state.mode === 'dental' && state.dentalStage === 'rim' && state.dentalEditing) {
@@ -497,7 +511,7 @@ function areaGesture(session: EditSession): Gesture {
 function dentalGesture(session: EditSession): Gesture {
   switch (session.dentalStage) {
     case 'aligner': return { kind: 'dental-aligner', phase: session.dentalAligner, proposal: session.dentalProposal, notices: session.dentalNotices, profile: session.dentalProfile };
-    case 'rim': return { kind: 'dental-rim', selected: session.dentalRimSelected, notices: session.dentalNotices, rimCase: session.dentalRimCase };
+    case 'rim': return { kind: 'dental-rim', selected: session.dentalRimSelected, notices: session.dentalNotices, rimCase: session.dentalRimCase, snap: session.dentalRimSnap };
     case 'area': return areaGesture(session);
     case 'review': return { kind: 'dental-review', edit: editGesture(session), editing: session.dentalEditing };
   }
@@ -532,7 +546,7 @@ const flipBlocked = (s: UiState): { key: string } | undefined => {
 
 registerEditMode({
   id: 'dental',
-  initial: { dentalStage: 'aligner', dentalProfile: undefined, dentalAligner: 'prompt', dentalNotices: [], dentalProposal: undefined, dentalRadius: 2, dentalFinished: [], dentalUnitId: undefined, dentalRimSelected: undefined, dentalEditing: false, dentalRimCase: 'edit' },
+  initial: { dentalStage: 'aligner', dentalProfile: undefined, dentalAligner: 'prompt', dentalNotices: [], dentalProposal: undefined, dentalRadius: 2, dentalFinished: [], dentalUnitId: undefined, dentalRimSelected: undefined, dentalRimSnap: false, dentalEditing: false, dentalRimCase: 'edit' },
   // Paint and Erase are Step 2's own tools: no other mode starts on one.
   tools: ['paint', 'erase'],
   reduce: (state, event, kit) => (isDentalEvent(event) ? reduceDental(state, event, kit) : undefined),
@@ -554,7 +568,9 @@ registerEditMode({
       ? 'Review the orientation. Turn the aligner with Free transform if needed.'
       : 'Drop an aligner STL, or choose one. It is oriented automatically; adjust it with Free transform, then press Next.'),
     // Edit rim says what it is working on: the detected outline, a drawing being made, or a rim to adjust.
-    'dental-rim': (press) => (press.kind === 'dental-rim' && press.rimCase === 'detected'
+    'dental-rim': (press) => (press.kind === 'dental-rim' && press.snap
+      ? 'Click an edge of the model to take its whole loop. Esc stops.'
+      : press.kind === 'dental-rim' && press.rimCase === 'detected'
       ? 'This rim was detected: its edge is drawn on the model. Press Draw the rim by hand to replace it, or Cancel.'
       : press.kind === 'dental-rim' && press.rimCase === 'edit'
       ? 'Drag a point to move the rim; click the line to add one. Press Done when the rim fits.'
@@ -613,6 +629,8 @@ registerEditMode({
      * command it replaced never did. Leaving the flow for the bench is now a deliberate press on
      * Exit, never a keystroke.
      */
+    // The innermost rung of Edit rim: an armed Snap rim is put down before the mode itself is left.
+    if (rim(ui) && key === 'Escape' && ui.dentalRimSnap) return runKey('dental.rim.snap');
     if ((inArea || inReview) && key === 'Escape' && ui.tool !== 'select') return runKey('dental.tool.select');
     // In Edit the ladder stops at Select: Esc never means Done or Discard changes (docs/EDIT-WORKFLOW-PLAN.md section 7).
     if (key === 'Escape' && editing(ui)) return undefined;
@@ -862,6 +880,18 @@ registerCommands({
    * What the two keys cost is worth recording: P and A are gone, and nothing replaced them, because
    * a tool you cannot choose needs no shortcut.
    */
+  /*
+   * SNAP RIM: one click takes a whole edge loop of the model - a trim line, a crease, an opening - in place of the
+   * drawing, as one undo step (geocore `edge_loop_near`, docs/EDIT-WORKFLOW-PLAN.md 7a round 12). Pressing it ARMS
+   * the next click, because a button press has no point on the model to aim at; Fable and Codex both chose that over
+   * reading the pointer at key time. Pressed again, or Esc, it is put down. A click that finds no loop says why and
+   * leaves the drawing as it was (`useRimDrawing` `onRimPoint`).
+   */
+  'dental.rim.snap': {
+    role: 'secondary', label: () => 'Snap rim', hint: () => 'Click an edge of the model to take its whole loop',
+    pressed: (s) => s.dentalRimSnap === true,
+    visible: drawingRim, enabled: drawingRim, disabledReason: never,
+  },
   'dental.rim.close': {
     role: 'secondary', label: () => 'Close loop', hint: () => 'Join the last point back to the first',
     // Shown only while there is a loop left to close: a key that can never apply again is noise.

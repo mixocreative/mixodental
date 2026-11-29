@@ -248,6 +248,23 @@ describe('rim define mode: its keys', () => {
     expect(resolve('dental.rim.close', at({ dentalRimAnchors: 4, dentalRimClosed: true })).visible).toBe(false);
   });
 
+  /*
+   * SNAP RIM ARMS THE NEXT CLICK (round 12, Fable and Codex). Not on the detected rim, which is shown and not drawn;
+   * pressed (ink) while armed; Esc puts it down before it leaves the mode; every way back in starts it down.
+   */
+  it('Snap rim arms the next click, shows pressed, and Esc puts it down first', () => {
+    expect(resolve('dental.rim.snap', at({})).visible).toBe(true);
+    expect(resolve('dental.rim.snap', at({ dentalRimCase: 'detected' })).visible).toBe(false);
+    const armed = run(drawing, { type: 'setDentalRimSnap', armed: true });
+    expect(armed.dentalRimSnap).toBe(true);
+    expect(gesture(armed)).toMatchObject({ kind: 'dental-rim', snap: true });
+    expect(resolve('dental.rim.snap', at({ dentalRimSnap: true })).pressed).toBe(true);
+    expect(keyAction({ key: 'Escape', ctrl: false, shift: false, target: null, ui: at({ dentalRimSnap: true }) }).command).toBe('dental.rim.snap');
+    expect(run(armed, { type: 'setDentalRimSnap', armed: false }).dentalRimSnap).toBe(false);
+    // Leaving and coming back never finds it still armed.
+    expect(run(armed, { type: 'dentalRimDefined' }, { type: 'dentalRimReopen' }).dentalRimSnap).toBe(false);
+  });
+
   it('offers Clear only when there is something to clear', () => {
     expect(resolve('dental.rim.clear', at({ dentalRimAnchors: 0 })).enabled).toBe(false);
     expect(resolve('dental.rim.clear', at({ dentalRimAnchors: 1 })).enabled).toBe(true);

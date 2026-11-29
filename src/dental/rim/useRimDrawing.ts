@@ -4,6 +4,7 @@ import { withDentalMesh } from '@mixo-geocore/host/dental/dentalEngine';
 import { inverseTransformDirection, inverseTransformPoint } from '@mixo-geocore/host/state/transform';
 import { appendAnchor, closePath, emptyPath, hasAnchor, removeAnchor, type SurfaceAnchor, type SurfacePath } from '../../core/surfacePath/path';
 import type { Message } from '../../i18n';
+import type { DentalPolicy } from '@mixo-geocore/host/dental/dentalPolicy';
 import type { PrintScene, PrintUnit, SceneCommand } from '../../state/project';
 import { presetCommands } from '../stages';
 import type { SupportRecipe } from '../../recipes/supportRecipe';
@@ -11,6 +12,9 @@ import { manualAreaPolicy } from '../manualArea';
 import { drawnRim } from './drawnRim';
 import { rimProblemText } from './rimStepText';
 import { closesLoop } from './rimDraftGeometry';
+import { snapLoop, snapToLoops } from './snapLoop';
+import { contourLoops } from './contourLoop';
+import { faceMaskContourSegments } from '../../components/viewport/faceMaskOverlay';
 
 /*
  * What rim define mode DOES: the edits the viewport and the dock make to the drawing, and Done.
@@ -24,7 +28,7 @@ import { closesLoop } from './rimDraftGeometry';
  * app's own history undoes an anchor the way it undoes anything else, and the mode needs no private
  * undo stack that could interleave with it.
  */
-export function useRimDrawing({ session, scene, dispatch, send, setStatus, recipeFor, dentureDone }: {
+export function useRimDrawing({ session, scene, dispatch, send, setStatus, recipeFor, dentureDone, areaPreview }: {
   /** Live refs, not state: a pointer handler must read what is true NOW, not what it closed over. */
   session: { readonly current: EditSession };
   scene: { readonly current: PrintScene };
@@ -44,6 +48,12 @@ export function useRimDrawing({ session, scene, dispatch, send, setStatus, recip
    * the detected one, instead of becoming an aligner's `DentalRim` and area policy. Undefined: aligners only.
    */
   dentureDone?: { active: () => boolean; done: (unit: PrintUnit, path: SurfacePath) => void };
+  /**
+   * The detected area shown on this unit before it is the unit's own - Step 1's preview, which is what Edit rim
+   * draws there (`UnitObject` reads `unit.dental ?? dentalAreaPreview` the same way). Snap rim takes its loops.
+   * Walk u9b3 failed until this was passed: `unit.dental` alone is empty at Step 1.
+   */
+  areaPreview?: (unitId: string) => DentalPolicy | undefined;
 }) {
   /** Only while the mode is open: a stale pointer event must not edit a drawing nobody is looking at. */
   const drawing = () => session.current.mode === 'dental' && session.current.dentalStage === 'rim';
@@ -65,11 +75,34 @@ export function useRimDrawing({ session, scene, dispatch, send, setStatus, recip
       position: inverseTransformPoint(unit.transform, point),
       normal: inverseTransformDirection(unit.transform, normal),
     };
+    /*
+     * SNAP RIM ARMED: the click takes the whole edge loop nearest it and REPLACES the drawing, as one scene command, so
+     * one Undo brings the drawing back. A one-shot engine session, like Done's - it is one press. A refusal changes
+     * nothing, says why, and stays armed so the next click can land nearer an edge.
+     */
+    if (session.current.dentalRimSnap) {
+      // The detected loops first (round 13: on real scans the mesh's own creases almost never close), the mesh after.
+      const area = unit.dental ?? areaPreview?.(unitId);
+      const region = area?.kind === 'two-contour' ? area.region : undefined;
+      const detected = region && snapToLoops([region.outerEdges, region.openingEdges]
+        .flatMap((pairs) => contourLoops(faceMaskContourSegments(unit.source, pairs))), anchor.position, anchor.normal);
+      const outcome = detected
+        ?? withDentalMesh(unit.source, (engine, mesh) => snapLoop(engine as never, mesh, unit.source.positions, anchor.position, anchor.normal));
+      if (outcome.kind === 'refused') {
+        return setStatus(outcome.code === 'no-edge-near' ? 'No edge is near that point. Click closer to an edge of the model.'
+          : outcome.code === 'edge-not-a-loop' ? 'That edge does not close into one loop. Draw this part by hand.'
+          : 'The edge could not be read. Draw this part by hand.');
+      }
+      dispatch({ type: 'rim/set', unitId, path: outcome.path });
+      send({ type: 'setDentalRimSnap', armed: false });
+      send({ type: 'setDentalRimSelected', at: undefined });
+      return setStatus('The rim follows that edge loop now. Undo brings your drawing back.');
+    }
     const path = unit.rimDraft ?? emptyPath();
     const next = closesLoop(path, anchor.position) ? closePath(path) : appendAnchor(path, anchor);
     if (!next) return;
     dispatch({ type: 'rim/set', unitId, path: next });
-  }, [dispatch, scene, session]);
+  }, [areaPreview, dispatch, scene, send, session, setStatus]);
 
   /**
    * Adjust picks an anchor up: the press that starts a drag is also the one that chooses the subject of

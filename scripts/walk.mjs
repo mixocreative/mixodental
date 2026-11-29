@@ -3162,6 +3162,27 @@ async function walk(url, scratch, dentalFixture) {
       const rimPoints = async () => ((await page.locator('[data-ui="rim-point-count-control"]').innerText()) ?? '').trim();
       check('u5c a click on bare model puts one anchor down, while the loop is open', (await rimPoints()) === '3', `points ${await rimPoints()}`);
       /*
+       * SNAP RIM, WIRED END TO END (docs/EDIT-WORKFLOW-PLAN.md 7a, round 12). This fixture is a cube (`roomy-cube`),
+       * whose corners each join three creases, so no single loop runs through it: the armed click has to reach the
+       * engine (`edge_loop_near`) and come back REFUSED with a reason on the status line - no edge within reach from
+       * mid-face, or not a loop near a corner - and leave the three points as they were. Esc then puts Snap down without leaving Edit rim. The taking of a loop is proven where a loop exists:
+       * the engine's sheet test, `src/dental/rim/snapLoop.test.ts`, and `scripts/perf/snapLoopProbe.ts` on real scans.
+       */
+      await page.locator('[data-ui="rim-snap"]').click();
+      await d.idle(200);
+      const armedBadge = (await badge()).replace(/\s+/g, ' ');
+      await d.stroke([0.47, 0.50], [0.47, 0.50], 1);
+      await d.idle(500);
+      const snapSaid = await page.evaluate(() => document.querySelector('footer strong')?.innerText ?? '');
+      check('u5c2 an armed Snap rim says what a click will do, and a refused snap says why and keeps the drawing',
+        /whole loop/i.test(armedBadge) && /No edge is near|does not close into one loop/.test(snapSaid) && (await rimPoints()) === '3',
+        `badge "${armedBadge.slice(0, 60)}", status "${snapSaid.slice(0, 50)}", points ${await rimPoints()}`);
+      await page.keyboard.press('Escape');
+      await d.idle(200);
+      const snapPressed = await page.locator('[data-ui="rim-snap"]').getAttribute('aria-pressed');
+      check('u5c3 Esc puts an armed Snap rim down first, and Edit rim stays open', snapPressed === 'false' && (await badge()).includes('Edit rim'),
+        `pressed ${snapPressed}, badge "${(await badge()).slice(0, 30)}"`);
+      /*
        * NO TOOL IS CHOSEN HERE ANY MORE, and that is the change: Place and Adjust are gone, and what a
        * press does is decided by what it landed on (`dental/rim/rimTarget.ts`). The presses below are
        * unchanged - a drag that starts on an anchor still moves it - because the grammar was built to
@@ -3936,6 +3957,30 @@ async function walk(url, scratch, dentalFixture) {
       check('u9b2 Detect again on the detected rim runs and says what it found, leaving Edit rim open',
         /Detection found the same rim/.test(detectLine) && /Edit rim/.test(afterDetectBadge),
         `status ${JSON.stringify(detectLine)}, badge ${JSON.stringify(afterDetectBadge)}`);
+      /*
+       * SNAP RIM TAKES THE DETECTED LOOP on a real aligner (round 13: the mesh's own creases on a scan almost never close,
+       * scripts/perf/snapLoopProbe.ts). After Draw the rim by hand, an armed click ANYWHERE on the model takes the
+       * detected loop nearest it, as handles. A few spots are tried because the walk has no way to aim at the shell
+       * rather than its opening; a click off the model does nothing, which is the rule. Detect again then throws the
+       * drawing away and goes back to the detected rim, so the Cancel checks below meet the state they always did.
+       */
+      await page.locator('[data-ui="rim-draw-by-hand"]').click();
+      await d.idle(500);
+      await page.locator('[data-ui="rim-snap"]').click();
+      await d.idle(200);
+      const snappedPoints = async () => Number(((await page.locator('[data-ui="rim-point-count-control"]').innerText().catch(() => '0')) ?? '0').trim());
+      for (const spot of [[0.5, 0.5], [0.42, 0.55], [0.58, 0.45], [0.5, 0.62], [0.36, 0.5], [0.64, 0.5]]) {
+        if ((await snappedPoints()) > 0) break;
+        await d.stroke(spot, spot, 1);
+        await d.idle(800);
+      }
+      const snapLine = await footerLine();
+      await page.screenshot({ path: path.join(scratch, 'ux-u9b3-snap-rim.png') });
+      check('u9b3 Snap rim on a detected aligner takes the detected loop whole, as handles, in one click',
+        (await snappedPoints()) >= 3 && /follows that edge loop/.test(snapLine),
+        `points ${await snappedPoints()}, status ${JSON.stringify(snapLine)}`);
+      await page.locator('[data-ui="rim-detect"]').click();
+      await d.idle(800);
       /*
        * AND THINKING BETTER OF IT MUST COST NOTHING. Cancel is the way back, not Undo: the app's
        * history is scoped to the mode you are in ("Nothing to undo here: leave the mode to undo
@@ -5597,7 +5642,7 @@ if (unknownProbes.length) {
  * It applies only to a COMPLETE run. `--only`, `--probes`, `--locales` and a crash resume each walk
  * less by design, and each already says so in the verdict line.
  */
-const EXPECTED_CHECKS = 214;   // 214 on 2026-11-29 with u9b2, Detect again running on the detected rim; 188 until 2026-11-14, when g and g-pre retired to mixo-geocore editing/strokeQueue.test.ts; 187 on 2026-11-17 with u5m, the bench's way back to the case; 190 on 2026-11-18 with m11b, the deck's purpose question; 191 with s9a, the preselect; 188 when the deck's tool rail left and m4d became one measured check in place of m4d/m4e/m9/m10; 190 on 2026-11-18 with m12 and m12b, the deck's auto-gen queue end to end; 191 on 2026-11-19 with x0p, the editor-versus-auto-gen parity comparison; 195 on 2026-11-19 with u5p and u5q, an area made BY HAND carried through to Step 3 - the one dental path no walk had ever reached - plus the two-check hole in u8's own skip, which `note` printed and nothing counted; 197 with a4m and a4n, the support-tip drag (build-order item 7), which no unit test and no preview pane can see; 199 with u5r and u5s, Escape abandoning an anchor drag - the shared `viewport/dragSession.ts` rule, whose failure is that the key reaches App.tsx instead and steps the operator out of the mode mid-drag; 200 on 2026-11-21 with u5t, the step card's close - the only way to the files inside a dental step once the header key went; 201 on 2026-11-21 with h0, the outside-request detector shown to catch before its silence is believed (cia MD-04); 202 on 2026-11-28 with m4l (m4e is a retired id); 203 with m12c, Edit saying what Done and Discard changes did to the work, and doing it; 204 with m12d, the deck taking a drop after Done (UX sweep D1); 205 with f0, the Step 1 note above the canvas (A1); 206 with u10r, a file left at Step 2 reopening there (D3); 207 with m12e, Remove on a built card asking (P5a); 208 with m12f, the "Not saved" chip (P5b), the live card and the enlarge view actually on screen - a canvas clipped below its hidden still had hidden both for ten days; 209 on 2026-11-29 with f3b, a hand-chosen print angle kept through a reopen (D6); 210 with f3a, a file started from the bench keeping its type on the deck (A12); 211 with x18c, the deck's "STL exported" chip (P5b); 212 with f3c, a hand angle kept through a FRESH scan (D6's real path); 213 with m12g, a FAILED Auto-gen run giving its area back (D5 / R7), on the per-job lever `__faultJobKind`
+const EXPECTED_CHECKS = 217;   // 217 on 2026-11-29 with u5c2, u5c3 and u9b3, Snap rim refused on a cube and taking the detected loop on a real aligner; 214 with u9b2, Detect again running on the detected rim; 188 until 2026-11-14, when g and g-pre retired to mixo-geocore editing/strokeQueue.test.ts; 187 on 2026-11-17 with u5m, the bench's way back to the case; 190 on 2026-11-18 with m11b, the deck's purpose question; 191 with s9a, the preselect; 188 when the deck's tool rail left and m4d became one measured check in place of m4d/m4e/m9/m10; 190 on 2026-11-18 with m12 and m12b, the deck's auto-gen queue end to end; 191 on 2026-11-19 with x0p, the editor-versus-auto-gen parity comparison; 195 on 2026-11-19 with u5p and u5q, an area made BY HAND carried through to Step 3 - the one dental path no walk had ever reached - plus the two-check hole in u8's own skip, which `note` printed and nothing counted; 197 with a4m and a4n, the support-tip drag (build-order item 7), which no unit test and no preview pane can see; 199 with u5r and u5s, Escape abandoning an anchor drag - the shared `viewport/dragSession.ts` rule, whose failure is that the key reaches App.tsx instead and steps the operator out of the mode mid-drag; 200 on 2026-11-21 with u5t, the step card's close - the only way to the files inside a dental step once the header key went; 201 on 2026-11-21 with h0, the outside-request detector shown to catch before its silence is believed (cia MD-04); 202 on 2026-11-28 with m4l (m4e is a retired id); 203 with m12c, Edit saying what Done and Discard changes did to the work, and doing it; 204 with m12d, the deck taking a drop after Done (UX sweep D1); 205 with f0, the Step 1 note above the canvas (A1); 206 with u10r, a file left at Step 2 reopening there (D3); 207 with m12e, Remove on a built card asking (P5a); 208 with m12f, the "Not saved" chip (P5b), the live card and the enlarge view actually on screen - a canvas clipped below its hidden still had hidden both for ten days; 209 on 2026-11-29 with f3b, a hand-chosen print angle kept through a reopen (D6); 210 with f3a, a file started from the bench keeping its type on the deck (A12); 211 with x18c, the deck's "STL exported" chip (P5b); 212 with f3c, a hand angle kept through a FRESH scan (D6's real path); 213 with m12g, a FAILED Auto-gen run giving its area back (D5 / R7), on the per-job lever `__faultJobKind`
 const complete = ONLY.size === 0 && PROBES.size === 0 && !LOCALES && resumed.length === 0;
 if (complete && results.length + skippedByDesign !== EXPECTED_CHECKS) {
   check('walk check count', false,

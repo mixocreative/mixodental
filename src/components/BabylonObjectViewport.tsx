@@ -409,7 +409,9 @@ export default function BabylonObjectViewport(props: ObjectViewportProps) {
         draft: () => {
           const active = propsRef.current.scene.units.find((unit) => unit.id === propsRef.current.scene.activeUnitId);
           // The SAME on-mesh sampler the drawn line uses, so a press lands on what is shown.
-          return active ? { unitId: active.id, path: active.rimDraft, spans: rimSpansForMesh(active.source) } : undefined;
+          const gesture = propsRef.current.gesture;
+          const snap = gesture.kind === 'dental-rim' && gesture.snap;
+          return active ? { unitId: active.id, path: active.rimDraft, spans: rimSpansForMesh(active.source), snap } : undefined;
         },
         onRimPoint: (unitId, point, normal) => propsRef.current.onRimPoint(unitId, point, normal),
         onRimPath: (unitId, path) => propsRef.current.onRimPath(unitId, path),

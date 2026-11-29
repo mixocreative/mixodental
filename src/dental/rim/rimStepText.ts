@@ -101,8 +101,10 @@ export function rimBadgeText(closed: boolean): string {
  * by naming the way out.
  */
 export function rimNowText(state: {
-  dentalRimClosed?: boolean; dentalRimAnchors?: number; dentalRimProblem?: string; dentalRimCase?: string;
+  dentalRimClosed?: boolean; dentalRimAnchors?: number; dentalRimProblem?: string; dentalRimCase?: string; dentalRimSnap?: boolean;
 }): string {
+  // Armed, the next click does one thing, and the badge says which - ahead of any blocker, which the snap replaces.
+  if (state.dentalRimSnap) return 'Click an edge of the model to take its whole loop. Esc stops.';
   // The detected rim is shown, not drawn on: nothing about points applies yet (docs/EDIT-WORKFLOW-PLAN.md R5).
   if (state.dentalRimCase === 'detected') return 'Draw the rim by hand to replace the detected rim, or press Cancel.';
   return rimDoneReason(state) ?? rimBadgeText(state.dentalRimClosed === true);

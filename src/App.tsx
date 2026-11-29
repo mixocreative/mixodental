@@ -833,6 +833,9 @@ export default function App() {
    * after a type switch on Step 1 - the old type's area under the new type's name.
    */
   const heldArea = dentalFlow.areaPreview?.profile === session.dentalProfile ? dentalFlow.areaPreview : undefined;
+  // Read by Snap rim at click time: the detected area Edit rim draws at Step 1 is this preview, not yet `unit.dental`.
+  const heldAreaRef = useRef(heldArea);
+  heldAreaRef.current = heldArea;
   const stepOneArea = editMode === 'dental' && session.dentalStage === 'aligner' && session.dentalAligner === 'ready'
     ? heldArea : undefined;
   /*
@@ -1045,7 +1048,8 @@ export default function App() {
   // The two edits of rim define mode; its own module owns them (src/dental/rim/useRimDrawing.ts).
   // A denture's Done stores its drawn rim instead (step 10, src/denture/steps/orient/useDentureRim.ts).
   const dentureRimDone = useMemo(() => ({ active: () => isDentureJob(sessionRef.current.dentalProfile), done: denture.rim.done }), [denture.rim.done]);
-  const { onRimPoint, onRimPath, onRimSelect, onRimDeletePoint, onRimDone } = useRimDrawing({ session: sessionRef, scene: sceneRef, dispatch, send, setStatus, recipeFor, dentureDone: dentureRimDone });
+  const { onRimPoint, onRimPath, onRimSelect, onRimDeletePoint, onRimDone } = useRimDrawing({ session: sessionRef, scene: sceneRef, dispatch, send, setStatus, recipeFor, dentureDone: dentureRimDone,
+    areaPreview: (unitId) => (heldAreaRef.current?.unitId === unitId ? heldAreaRef.current.policy : undefined) });
 
   /*
    * What a pointer does to supports - add, remove, pick - in one module (src/supports/useSupportEdits.ts).
@@ -1439,6 +1443,8 @@ export default function App() {
         return setStatus('Place points along the rim, close the loop, then press Done. Done replaces the detected support area.');
       }
       case 'dental.rim.detect': return detectRimAgain();
+      // Arms or puts down the next click (`useRimDrawing` `onRimPoint` does the snapping).
+      case 'dental.rim.snap': return send({ type: 'setDentalRimSnap', armed: !sessionRef.current.dentalRimSnap });
       case 'dental.rim.close': {
         const unit = sceneRef.current.units.find((candidate) => candidate.id === sessionRef.current.dentalUnitId);
         const closed = unit?.rimDraft && closePath(unit.rimDraft);
@@ -1724,7 +1730,7 @@ export default function App() {
   const ui: UiState = {
     ...PRODUCT_NAMING,
     mode: editMode, activeName: activeUnit?.name, supported: scene.units.some((unit) => unit.supports), zones: activeUnit?.zones.length ?? 0, exporting, active: Boolean(activeUnit), heavy: activeHeavy, units: scene.units.length, selectedObjects: selectedCount, tool: session.tool, addAction: session.addAction, method: session.selectStyle, dragAction: effectiveBrushMode(session.brushMode, session.shiftHeld),
-    selection: selection.size, customisedActive, customisedSelected, customisedTargeted: bandCounts.customised, customisedOthers: Math.max(0, bandCounts.customised - customisedActive), activeSupported: Boolean(activeUnit?.supports), generating, dentalPreviewReady: Boolean(dentalPreview?.result.points.length), dentalReviewReady: Boolean(activeUnit?.supports && built.get(activeUnit.id)?.unit === activeUnit), dentalBuildFailed: Boolean(activeUnit && failedBuilds.get(activeUnit.id) === activeUnit), dentalStage: session.dentalStage, dentalEditing: session.dentalEditing, dentalRimCase: session.dentalRimCase, ...(session.dentalRimSelected === undefined ? {} : { dentalRimSelected: session.dentalRimSelected }),
+    selection: selection.size, customisedActive, customisedSelected, customisedTargeted: bandCounts.customised, customisedOthers: Math.max(0, bandCounts.customised - customisedActive), activeSupported: Boolean(activeUnit?.supports), generating, dentalPreviewReady: Boolean(dentalPreview?.result.points.length), dentalReviewReady: Boolean(activeUnit?.supports && built.get(activeUnit.id)?.unit === activeUnit), dentalBuildFailed: Boolean(activeUnit && failedBuilds.get(activeUnit.id) === activeUnit), dentalStage: session.dentalStage, dentalEditing: session.dentalEditing, dentalRimCase: session.dentalRimCase, ...(session.dentalRimSelected === undefined ? {} : { dentalRimSelected: session.dentalRimSelected }), ...(session.dentalRimSnap ? { dentalRimSnap: true } : {}),
     dentalRimAnchors: activeUnit?.rimDraft?.anchors.length ?? 0, dentalRimClosed: activeUnit?.rimDraft?.closed ?? false,
     ...(activeUnit?.rimDraft && pathProblems(activeUnit.rimDraft)[0] ? { dentalRimProblem: pathProblems(activeUnit.rimDraft)[0] } : {}), dentalAlignerReady: session.dentalAligner === 'ready', dentalTiltBusy: orientFlow.tilt?.unitId === activeUnit?.id && (orientFlow.tilt?.status === 'scanning' || (orientFlow.tilt?.status === 'ready' && orientFlow.tilt.confirming)), dentalProposed: Boolean(session.dentalProposal) || (denture.active && denture.orient.proposed), ...(activeUnit?.dentureFlip ? { dentalFlip: activeUnit.dentureFlip } : {}), ...(denture.active && !typeHasSides(activeUnit?.dental?.profileId ?? session.dentalProfile) ? { dentalNoSides: true } : {}), dentalKind: wordKindOf(session.dentalProfile), dentureResolvable: activeMesh?.unresolved?.filter(denture.supports.resolvable).length ?? 0, canUndo, canRedo: history.future.length > 0, undoStep, redoStep, modelsVisible: true, wireframe, generated: scopeGenerated,
   };

@@ -22,6 +22,9 @@ import { rimDoneReason, rimLoopText } from './rimStepText';
  * (`rimStepText.ts` has the sentences).
  */
 
+/** Stable `data-ui` names for the keys a walk presses (the others take the registry's default). */
+const RIM_KEY_NAMES: Partial<Record<CommandId, string>> = { 'dental.rim.detect': 'rim-detect', 'dental.rim.snap': 'rim-snap' };
+
 export function DentalRimStep({ ui, run, notices = [] }: {
   ui: UiState;
   run: (id: CommandId) => void;
@@ -86,10 +89,11 @@ export function DentalRimStep({ ui, run, notices = [] }: {
             one anchor picked out, Clear takes the whole drawing. Delete point is a `.danger` OUTLINE and
             Clear is plain, per the house rule - the one filled control in this mode is Done.
           */}
-          {(['dental.rim.close', 'dental.rim.deletePoint', 'dental.rim.clear', 'dental.rim.detect'] as const)
+          {/* Snap rim first: it is the other way to make the whole drawing, and it stays pressed (ink) while armed. */}
+          {(['dental.rim.snap', 'dental.rim.close', 'dental.rim.deletePoint', 'dental.rim.clear', 'dental.rim.detect'] as const)
             .map((id) => resolve(id, ui))
             .filter((command) => command.visible)
-            .map((command) => <CommandButton key={command.id} command={command} run={run} uiName={command.id === 'dental.rim.detect' ? 'rim-detect' : undefined} />)}
+            .map((command) => <CommandButton key={command.id} command={command} run={run} uiName={RIM_KEY_NAMES[command.id]} />)}
         </div>
         {/*
           The refusal, in words, where the reader is looking - not only as a tooltip on a greyed key. It is

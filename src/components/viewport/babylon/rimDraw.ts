@@ -43,7 +43,7 @@ export interface RimDrawInput {
   /** True only while rim define mode has the pointer. */
   drawing: () => boolean;
   /** The unit being drawn on, and its draft, or undefined when neither applies. */
-  draft: () => { unitId: string; path: SurfacePath | undefined; spans?: SpanSampler | undefined } | undefined;
+  draft: () => { unitId: string; path: SurfacePath | undefined; spans?: SpanSampler | undefined; snap?: boolean } | undefined;
   onRimPoint: (unitId: string, point: Vector, normal: Vector) => void;
   onRimPath: (unitId: string, path: SurfacePath) => void;
   onRimSelect: (at: number | undefined) => void;
@@ -96,7 +96,8 @@ export function attachRimDraw(input: RimDrawInput): () => void {
     press = { x: event.clientX, y: event.clientY };
     if (!input.drawing() || event.button !== 0) return;
     const draft = input.draft();
-    if (!draft?.path) return;
+    // An armed Snap rim picks nothing up: the click that follows replaces the drawing whole.
+    if (!draft?.path || draft.snap) return;
     const hit = pointer.hitAt(event.offsetX, event.offsetY);
     if (!hit || hit.unitId !== draft.unitId) return;
     const target = rimTargetAt(draft.path, hit.point, draft.spans ? { spans: draft.spans } : {});
@@ -145,9 +146,9 @@ export function attachRimDraw(input: RimDrawInput): () => void {
     const hit = pointer.hitAt(event.offsetX, event.offsetY);
     if (!hit || hit.unitId !== draft.unitId) return;
     const travel = start ? Math.hypot(event.clientX - start.x, event.clientY - start.y) : 0;
-    const tapped = rimTapAt(draft.path ?? EMPTY_RIM, hit.point, travel, draft.spans).kind;
-    // `onRimPoint` already tells extending an open line from closing it apart.
-    if (tapped === 'append' || tapped === 'close') {
+    const tapped = rimTapAt(draft.path ?? EMPTY_RIM, hit.point, travel, draft.spans, draft.snap).kind;
+    // `onRimPoint` tells extending an open line, closing it and an armed snap apart.
+    if (tapped === 'append' || tapped === 'close' || tapped === 'snap') {
       input.onRimPoint(draft.unitId, hit.world.point, hit.world.normal);
     }
   };
