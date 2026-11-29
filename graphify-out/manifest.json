@@ -4639,9 +4639,9 @@
     "semantic_hash": ""
   },
   "src/components/SceneLegend.tsx": {
-    "mtime": 1795203275.2427852,
-    "seen": 1795207788.9002314,
-    "ast_hash": "f91b7a271c13754a01b1d8037be27112",
+    "mtime": 1795952499.7502923,
+    "seen": 1795955191.4490018,
+    "ast_hash": "84227b4d31e3ae813a845d97b211dbf7",
     "semantic_hash": ""
   },
   "src/components/viewport/PrintAngleArc.tsx": {
@@ -6487,9 +6487,9 @@
     "semantic_hash": ""
   },
   "src/components/SceneLegend.test.tsx": {
-    "mtime": 1795203275.2437897,
-    "seen": 1795207788.9002314,
-    "ast_hash": "1132cf52960b5e6356b416da571650c4",
+    "mtime": 1795952506.8812954,
+    "seen": 1795955191.4490018,
+    "ast_hash": "5c41058a8b4e9cdd8dfc15ab6a8f681e",
     "semantic_hash": ""
   },
   "src/ui/assets/icons/wireframe.svg": {
