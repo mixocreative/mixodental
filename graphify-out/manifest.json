@@ -126,9 +126,9 @@
     "semantic_hash": ""
   },
   "src/App.tsx": {
-    "mtime": 1795938589.8464963,
-    "seen": 1795942351.0197003,
-    "ast_hash": "a2bbbf335da37a99eef95970550b6b51",
+    "mtime": 1795942649.1858978,
+    "seen": 1795945590.241515,
+    "ast_hash": "c0108d41e8dcc3ec2b3616415e31ead2",
     "semantic_hash": ""
   },
   "src/components/BrandLogo.tsx": {
@@ -564,15 +564,15 @@
     "semantic_hash": ""
   },
   "src/locales/ja.ts": {
-    "mtime": 1795938844.9077659,
-    "seen": 1795942351.0212033,
-    "ast_hash": "12c3c359141ab63bf74818853f546f22",
+    "mtime": 1795942657.6529136,
+    "seen": 1795945590.2420194,
+    "ast_hash": "79453c68c6ea285bfb0afe183cb4535c",
     "semantic_hash": ""
   },
   "src/locales/zh-Hant.ts": {
-    "mtime": 1795938844.909658,
-    "seen": 1795942351.0212033,
-    "ast_hash": "e54e090f7e98d6a46068b6be3f6cc226",
+    "mtime": 1795942657.6544254,
+    "seen": 1795945590.2420194,
+    "ast_hash": "d53185da2da57b5690de03c857f8a2da",
     "semantic_hash": ""
   },
   "src/main.tsx": {
@@ -3499,9 +3499,9 @@
     "semantic_hash": ""
   },
   "src/dental/editingMode.ts": {
-    "mtime": 1795938566.0720942,
-    "seen": 1795942351.0197003,
-    "ast_hash": "ce3cb76b4b33366312cae9a20dd50f08",
+    "mtime": 1795942630.2553785,
+    "seen": 1795945590.241515,
+    "ast_hash": "b3d51f23ba1d4d21e8a8822910dbd4c4",
     "semantic_hash": ""
   },
   "src/workers/engineSource.ts": {
@@ -4741,9 +4741,9 @@
     "semantic_hash": ""
   },
   "src/dental/editing/rimStage.test.ts": {
-    "mtime": 1795938568.128124,
-    "seen": 1795942351.0197003,
-    "ast_hash": "a20d9f1c46763ba6b7c9f7bf90801f7a",
+    "mtime": 1795942642.0752306,
+    "seen": 1795945590.241515,
+    "ast_hash": "be6b107a8ff5aaaae019f6459fc640ed",
     "semantic_hash": ""
   },
   "src/dental/rim/DentalRimStep.tsx": {
@@ -7411,9 +7411,9 @@
     "semantic_hash": ""
   },
   "docs/EDIT-WORKFLOW-PLAN.md": {
-    "mtime": 1795938899.2105455,
-    "seen": 1795942351.0217135,
-    "ast_hash": "75f2c89b029fc25c23d4aa6bd4addd74",
+    "mtime": 1795942674.4310038,
+    "seen": 1795945590.2420194,
+    "ast_hash": "d203cc1c08619b391cfb1901d9052f8f",
     "semantic_hash": ""
   },
   "docs/handoff/area-from-outline.md": {
@@ -7477,15 +7477,15 @@
     "semantic_hash": ""
   },
   "src/dental/rim/detectAgain.test.ts": {
-    "mtime": 1795938558.7503073,
-    "seen": 1795942351.0197003,
-    "ast_hash": "61c1a33e4ea732f557d14034fd501d1a",
+    "mtime": 1795942639.99702,
+    "seen": 1795945590.241515,
+    "ast_hash": "19cccbdd83b0a02fa4f1b19f15d2d35c",
     "semantic_hash": ""
   },
   "src/dental/rim/detectAgain.ts": {
-    "mtime": 1795938554.708431,
-    "seen": 1795942351.0197003,
-    "ast_hash": "2e366ae4b94b4d6eed493b3f3337e8a5",
+    "mtime": 1795942638.3487697,
+    "seen": 1795945590.241515,
+    "ast_hash": "7886a36326c88deaed8280fe4a25bcff",
     "semantic_hash": ""
   },
   "docs/handoff/geocore-drop-view-models.md": {
