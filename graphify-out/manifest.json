@@ -120,9 +120,9 @@
     "semantic_hash": ""
   },
   "scripts/walk.mjs": {
-    "mtime": 1795965676.0606232,
-    "seen": 1795968358.0730073,
-    "ast_hash": "05910c2651ab8bc1e4b30824295b3b72",
+    "mtime": 1795981483.9793437,
+    "seen": 1795990667.5452614,
+    "ast_hash": "2f8e67294cf0b4696c6681aa2052129c",
     "semantic_hash": ""
   },
   "src/App.tsx": {
@@ -576,9 +576,9 @@
     "semantic_hash": ""
   },
   "src/main.tsx": {
-    "mtime": 1795356944.216788,
-    "seen": 1795359974.3135643,
-    "ast_hash": "c47bef669fcffede5bfb03eb8885b1b9",
+    "mtime": 1795988121.488133,
+    "seen": 1795990667.546261,
+    "ast_hash": "c38d3040aa2fe55dd0dfb39518b4592f",
     "semantic_hash": ""
   },
   "src/noBrandNames.test.ts": {
@@ -3493,9 +3493,9 @@
     "semantic_hash": ""
   },
   "src/dental/editingMode.ts": {
-    "mtime": 1795964431.584621,
-    "seen": 1795968358.074009,
-    "ast_hash": "023b9fa8400c108db569a8fac326948e",
+    "mtime": 1795983829.0346208,
+    "seen": 1795990667.546261,
+    "ast_hash": "f8d83fb0c6f3ed7f9371b7611af4d481",
     "semantic_hash": ""
   },
   "src/workers/engineSource.ts": {
@@ -4549,9 +4549,9 @@
     "semantic_hash": ""
   },
   "src/kit/main.tsx": {
-    "mtime": 1793788856.7733417,
-    "seen": 1793902315.4000866,
-    "ast_hash": "59e5186ac9efd027bd08cc83af9b68bd",
+    "mtime": 1795988121.488133,
+    "seen": 1795990667.546261,
+    "ast_hash": "0ebf0e2ca02d354bb205d15b9dfc2093",
     "semantic_hash": ""
   },
   "kit.html": {
@@ -5461,9 +5461,9 @@
     "semantic_hash": ""
   },
   "src/ui/cssTokens.test.ts": {
-    "mtime": 1795686581.4824886,
-    "seen": 1795689740.3471384,
-    "ast_hash": "14546a85257203622b855383fdcb0f67",
+    "mtime": 1795988121.4891338,
+    "seen": 1795990667.546261,
+    "ast_hash": "9f946a9974800bf17fc0fc20bc297201",
     "semantic_hash": ""
   },
   "src/ui/assets/art/night-guard.svg": {
@@ -7567,15 +7567,15 @@
     "semantic_hash": ""
   },
   "docs/STEPS.md": {
-    "mtime": 1795981321.415134,
-    "seen": 1795981392.354029,
-    "ast_hash": "cf770831667a2e5e69a857f5293ad66e",
+    "mtime": 1795990596.3010886,
+    "seen": 1795990667.546261,
+    "ast_hash": "490dfc5956027d958b5f4d7e57d46d22",
     "semantic_hash": ""
   },
   "src/dental/area/DentalAreaStep.tsx": {
-    "mtime": 1795978518.3031085,
-    "seen": 1795981392.353027,
-    "ast_hash": "fc402261c24d42dd87907f28ee74b391",
+    "mtime": 1795986132.047923,
+    "seen": 1795990667.546261,
+    "ast_hash": "36b051ce8d8f4fdae6731998359a80a8",
     "semantic_hash": ""
   },
   "src/dental/area/useAreaPainting.ts": {
