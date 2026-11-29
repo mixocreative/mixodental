@@ -22,7 +22,7 @@
  *   "Locked panels"                 dimmed panels while a mode is on
  *   "Right panel"
  *   "Dental flow"                   Step 0 type cards, Step 1 drop prompt
- *   "Dental Step 3"                 the supports step: settings, tools, problems, label, finish buttons
+ *   "Dental docks"                  every dental step's side panel and its widgets; Step 3's review and finish
  *   "Field"                         one control with its label (src/components/Field.tsx)
  *   "Full-screen start"             the first screen
  *   "Layout section"
@@ -1400,7 +1400,10 @@ dialog.terms .terms-item > span { flex: none; }
 .orient-notice-ways .help { margin: 0; text-align: left; }
 
 
-/* ---- Dental Step 3: settings, tools, problems, label and the two finish buttons ---- */
+/* ---- Dental docks: every step's side panel, its widgets (Panel), Step 3's review and finish ---- */
+/* RENAMED 2026-11-30 from "Dental Step 3": the rules below are not Step 3's alone - `.dental-side` is the dock of
+   EVERY dental step, `.panel-widget` is every titled widget (src/components/Panel.tsx), `.tool-icon` and
+   `.field-control` are shared - so this stays a shared section rather than moving into a step's folder. */
 .dental-side {
   position: absolute;
   top: 56px;

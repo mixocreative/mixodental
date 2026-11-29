@@ -98,10 +98,12 @@ requires before a push is in `CLAUDE.md` (`npm run vendor:check`, `npm test`, `n
   - **A denture's side flip** (`dental.denture.flipFront` / `flipTeeth`): already three lines on the pure
     `denture/state/caseFlip.ts`; `useDentureRim` (which rescans after a flip) has one job, the drawn rim, and taking
     the key in would blur it for no gain.
-  - **More per-screen stylesheets, not taken:** the "Dental Step 3" and "Full-screen start" sections of `src/styles.css`
-    sit BEFORE shared sections ("Field" and others), so moving them to their own files would change which rule wins
-    wherever two target the same element. The file list was safe to move because it was the last screen section.
-    Each further move needs a pixel comparison of `npm run screens` before and after, not only the walk.
+  - **More per-screen stylesheets, not taken:** the section once titled "Dental Step 3" turned out to style every
+    dental dock and every titled widget, so it is shared and now says so ("Dental docks"); "Full-screen start" sits
+    BEFORE shared sections, so moving it would change which rule wins wherever two target the same element. The file
+    list was safe to move because it was the last screen section. Each further move is proved with
+    `scripts/screens-shoot.mjs`: `npm run screens`, `shoot before/`, the move, `npm run screens`, `shoot after/`,
+    `compare before/ after/` - byte-identical photographs of all 20 style-book pages, shown stable run to run.
   - **Next candidate, not taken:** `scripts/walk.mjs` (5,659 lines, one file) split per screen like the app's folders.
     Its sections already run on their own (`--only=`), and `EXPECTED_CHECKS` must stay one total, so the split is a
     file move with a shared check count - a job for a day when the walk can be watched, not an overnight run.
