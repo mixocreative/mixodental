@@ -1027,6 +1027,13 @@ export class GeometrySession {
      */
     retune_dental_region(model: number, allowed_faces: Uint8Array, outer_edges: Uint32Array, opening_edges: Uint32Array, tuning: Float64Array, phase_fraction: number, profile: string): DentalRegionResult;
     /**
+     * A path on a loaded model's surface from `start` to `end` (xyz, the model's frame, mm): the mesh
+     * vertex indices in order, joined by mesh edges, so it never leaves the surface
+     * (`surface::surface_path`; docs/requests/surface-path.md). `preference` is `SURFACE_PATH_LEN` f64.
+     * Throws BAD_INPUT, INVALID_HANDLE, or the refusal code: no-vertex-near, not-connected, longer-than-cap.
+     */
+    surface_path(model: number, start: Float64Array, end: Float64Array, preference: Float64Array): Uint32Array;
+    /**
      * The mesh's positions through `matrix` (f64[16], column-major); `handedness` 0 keeps the
      * core frame, 1 mirrors Z for a left-handed host.
      */
@@ -1938,6 +1945,7 @@ export interface InitOutput {
     readonly geometrysession_release_mesh: (a: number, b: number) => [number, number];
     readonly geometrysession_reroute_support: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number, n: number, o: number, p: number, q: number) => [number, number, number];
     readonly geometrysession_retune_dental_region: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number) => [number, number, number];
+    readonly geometrysession_surface_path: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => [number, number, number, number];
     readonly geometrysession_transform: (a: number, b: number, c: number, d: number, e: number) => [number, number, number, number];
     readonly geometrysession_used_bytes: (a: number) => number;
     readonly handwork_take_counts: (a: number) => [number, number];

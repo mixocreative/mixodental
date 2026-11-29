@@ -309,6 +309,7 @@ export const geometrysession_propose_dental_region: (a: number, b: number, c: nu
 export const geometrysession_release_mesh: (a: number, b: number) => [number, number];
 export const geometrysession_reroute_support: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number, n: number, o: number, p: number, q: number) => [number, number, number];
 export const geometrysession_retune_dental_region: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number) => [number, number, number];
+export const geometrysession_surface_path: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => [number, number, number, number];
 export const geometrysession_transform: (a: number, b: number, c: number, d: number, e: number) => [number, number, number, number];
 export const geometrysession_used_bytes: (a: number) => number;
 export const handwork_take_counts: (a: number) => [number, number];

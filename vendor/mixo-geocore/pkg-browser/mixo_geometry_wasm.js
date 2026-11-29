@@ -3359,6 +3359,32 @@ export class GeometrySession {
         return DentalRegionResult.__wrap(ret[0]);
     }
     /**
+     * A path on a loaded model's surface from `start` to `end` (xyz, the model's frame, mm): the mesh
+     * vertex indices in order, joined by mesh edges, so it never leaves the surface
+     * (`surface::surface_path`; docs/requests/surface-path.md). `preference` is `SURFACE_PATH_LEN` f64.
+     * Throws BAD_INPUT, INVALID_HANDLE, or the refusal code: no-vertex-near, not-connected, longer-than-cap.
+     * @param {number} model
+     * @param {Float64Array} start
+     * @param {Float64Array} end
+     * @param {Float64Array} preference
+     * @returns {Uint32Array}
+     */
+    surface_path(model, start, end, preference) {
+        const ptr0 = passArrayF64ToWasm0(start, wasm.__wbindgen_malloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ptr1 = passArrayF64ToWasm0(end, wasm.__wbindgen_malloc);
+        const len1 = WASM_VECTOR_LEN;
+        const ptr2 = passArrayF64ToWasm0(preference, wasm.__wbindgen_malloc);
+        const len2 = WASM_VECTOR_LEN;
+        const ret = wasm.geometrysession_surface_path(this.__wbg_ptr, model, ptr0, len0, ptr1, len1, ptr2, len2);
+        if (ret[3]) {
+            throw takeFromExternrefTable0(ret[2]);
+        }
+        var v4 = getArrayU32FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+        return v4;
+    }
+    /**
      * The mesh's positions through `matrix` (f64[16], column-major); `handedness` 0 keeps the
      * core frame, 1 mirrors Z for a left-handed host.
      * @param {number} handle
