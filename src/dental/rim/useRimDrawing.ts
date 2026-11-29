@@ -215,5 +215,43 @@ export function useRimDrawing({ session, scene, dispatch, send, setStatus, recip
       : 'Rim saved.');
   }, [dentureDone, dispatch, scene, send, session, setStatus]);
 
-  return { onRimPoint, onRimPath, onRimSelect, onRimDeletePoint, onRimDone };
+  /*
+   * THE DOCK'S KEYS, pressed. Moved here from `App.tsx`'s `runCommand` switch (2026-11-30, rounds 17 - Fable and Codex
+   * agree) so a change to what Edit rim's keys do is made in Edit rim's own folder, not beside every other step's cases.
+   * It needed nothing this hook was not already handed. Detect again, Edit rim and Draw the rim by hand stay in App:
+   * they reach the worker and the step flow, which this hook is not given.
+   */
+  const onRimCommand = useCallback((id: RimCommandId) => {
+    switch (id) {
+      // Arms or puts down the next click (`onRimPoint` does the snapping).
+      case 'dental.rim.snap': return send({ type: 'setDentalRimSnap', armed: !session.current.dentalRimSnap });
+      case 'dental.rim.close': {
+        const unit = scene.current.units.find((candidate) => candidate.id === session.current.dentalUnitId);
+        const closed = unit?.rimDraft && closePath(unit.rimDraft);
+        if (unit && closed) dispatch({ type: 'rim/set', unitId: unit.id, path: closed });
+        return;
+      }
+      case 'dental.rim.deletePoint': return onRimDeletePoint();
+      // Done: the drawing becomes the rim, and Step 1 takes it from there.
+      case 'dental.rim.done': return onRimDone();
+      case 'dental.rim.clear': {
+        const unitId = session.current.dentalUnitId;
+        if (unitId) dispatch({ type: 'rim/clear', unitId });
+        /*
+         * AND THE PICK GOES WITH THE POINTS. `rimDeleteReason` only bounds-checks the picked index, so
+         * a pick left behind by Clear reads as "nothing picked" while the drawing is empty and comes
+         * BACK the moment enough new points exist to fill its index - Delete point then lights up
+         * aimed at a point the operator never touched (walk `u5e2`). The Adjust button used to reset
+         * the pick as a side effect of choosing a tool; with the tools gone, Clear has to say so itself.
+         */
+        send({ type: 'setDentalRimSelected', at: undefined });
+        return;
+      }
+    }
+  }, [dispatch, onRimDeletePoint, onRimDone, scene, send, session]);
+
+  return { onRimPoint, onRimPath, onRimSelect, onRimCommand };
 }
+
+/** The keys of Edit rim's dock that this hook presses (`onRimCommand`). */
+export type RimCommandId = 'dental.rim.snap' | 'dental.rim.close' | 'dental.rim.clear' | 'dental.rim.deletePoint' | 'dental.rim.done';

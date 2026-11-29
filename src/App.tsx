@@ -95,7 +95,6 @@ import { TriangleGate } from '@mixo-geocore/host/core/jobGate';
 import { emptyScene, reduceScene, type ContactSettings, type PrintScene, type PrintUnit, type SceneCommand, type SupportSettings } from './state/project';
 import { reorients } from './state/rotation';
 import type { ModelTransform } from '@mixo-geocore/host/state/transform';
-import { closePath } from './core/surfacePath/path';
 import { useRimDrawing } from './dental/rim/useRimDrawing';
 import { useSupportEdits } from './supports/useSupportEdits';
 import { pathProblems } from './core/surfacePath/validate';
@@ -1048,7 +1047,7 @@ export default function App() {
   // The two edits of rim define mode; its own module owns them (src/dental/rim/useRimDrawing.ts).
   // A denture's Done stores its drawn rim instead (step 10, src/denture/steps/orient/useDentureRim.ts).
   const dentureRimDone = useMemo(() => ({ active: () => isDentureJob(sessionRef.current.dentalProfile), done: denture.rim.done }), [denture.rim.done]);
-  const { onRimPoint, onRimPath, onRimSelect, onRimDeletePoint, onRimDone } = useRimDrawing({ session: sessionRef, scene: sceneRef, dispatch, send, setStatus, recipeFor, dentureDone: dentureRimDone,
+  const { onRimPoint, onRimPath, onRimSelect, onRimCommand } = useRimDrawing({ session: sessionRef, scene: sceneRef, dispatch, send, setStatus, recipeFor, dentureDone: dentureRimDone,
     areaPreview: (unitId) => (heldAreaRef.current?.unitId === unitId ? heldAreaRef.current.policy : undefined) });
 
   /*
@@ -1443,30 +1442,9 @@ export default function App() {
         return setStatus('Place points along the rim, close the loop, then press Done. Done replaces the detected support area.');
       }
       case 'dental.rim.detect': return detectRimAgain();
-      // Arms or puts down the next click (`useRimDrawing` `onRimPoint` does the snapping).
-      case 'dental.rim.snap': return send({ type: 'setDentalRimSnap', armed: !sessionRef.current.dentalRimSnap });
-      case 'dental.rim.close': {
-        const unit = sceneRef.current.units.find((candidate) => candidate.id === sessionRef.current.dentalUnitId);
-        const closed = unit?.rimDraft && closePath(unit.rimDraft);
-        if (unit && closed) dispatch({ type: 'rim/set', unitId: unit.id, path: closed });
-        return;
-      }
-      case 'dental.rim.deletePoint': return onRimDeletePoint();
-      // Done: the drawing becomes the rim, and Step 1 takes it from there.
-      case 'dental.rim.done': return onRimDone();
-      case 'dental.rim.clear': {
-        const unitId = sessionRef.current.dentalUnitId;
-        if (unitId) dispatch({ type: 'rim/clear', unitId });
-        /*
-         * AND THE PICK GOES WITH THE POINTS. `rimDeleteReason` only bounds-checks the picked index, so
-         * a pick left behind by Clear reads as "nothing picked" while the drawing is empty and comes
-         * BACK the moment enough new points exist to fill its index - Delete point then lights up
-         * aimed at a point the operator never touched (walk `u5e2`). The Adjust button used to reset
-         * the pick as a side effect of choosing a tool; with the tools gone, Clear has to say so itself.
-         */
-        send({ type: 'setDentalRimSelected', at: undefined });
-        return;
-      }
+      // Edit rim's own keys are pressed in Edit rim's folder (`src/dental/rim/useRimDrawing.ts` `onRimCommand`).
+      case 'dental.rim.snap': case 'dental.rim.close': case 'dental.rim.deletePoint': case 'dental.rim.done': case 'dental.rim.clear':
+        return onRimCommand(id);
       case 'edit.add': return send({ type: 'setAddAction', action: 'add' });
       case 'edit.remove': return send({ type: 'setAddAction', action: 'remove' });
       case 'edit.dragSelect': return send({ type: 'setBrushMode', mode: 'select' });
@@ -1508,7 +1486,7 @@ export default function App() {
       }
       case 'export.active-printable': case 'export.active-supports': case 'export.separate-printable': case 'export.separate-supports': case 'export.whole-printable': return void runExport(exportKindOf(id));
     }
-  }, [checkSupports, chooseProject, saveProject, clearActiveZones, clearManual, clearSelection, deleteSelected, deleteUnits, dentalPreview, dispatch, generate, generateDental, removeSupports, requestView, resetSelected, runExport, selectCustomised, send, setStatus, undo]);
+  }, [checkSupports, chooseProject, saveProject, clearActiveZones, clearManual, clearSelection, deleteSelected, deleteUnits, dentalPreview, dispatch, generate, generateDental, onRimCommand, removeSupports, requestView, resetSelected, runExport, selectCustomised, send, setStatus, undo]);
 
   /** A start screen was reached. Back goes one step and removes nothing: the loaded aligner stays on the plate. */
   const [startKind, setStartKind] = useState<WordKind>('aligner');
