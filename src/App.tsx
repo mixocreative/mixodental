@@ -131,7 +131,7 @@ import { hasGeometry, type HeldBuild } from './plate/releasedBuild';
 import { useSupportBuilds } from './components/useSupportBuilds';
 import { isBuilding, meshesOf, rimGap, withGeometry } from './plate/buildViews';
 import { DEFAULT_PROFILE_ID } from '@mixo-geocore/host/dental/alignerProfiles';
-import { stepPanelInset } from './dental/stepPanelInset';
+import { measuredDockInset, stepPanelInset } from './dental/stepPanelInset';
 import { backCommands, backEntersOrient, backLosesWork, backNeedsConfirm, exitCommands, keptDentalWork, exitNeedsConfirm, keepsManualArea, manualEditCounts, opensAtArea, opensAtSupports, startsDentalStep } from './dental/flow';
 import { applyRecipeCommands, matchesApplied, recipeStructure, reviewStructureOf } from './dental/stages';
 import { dentalLabelOf } from '@mixo-geocore/host/dental/label';
@@ -338,7 +338,16 @@ export default function App() {
   /** The support just added (its object, tip and a counter): the viewport flashes a ring there. */
   const [added, setAdded] = useState<{ unitId: string; point: Vector; normal: Vector; seq: number }>();
   const [viewRequest, setViewRequest] = useState<ViewRequest>();
-  const requestView = useCallback((kind: ViewRequest['kind'], rightInset?: number) => setViewRequest((current) => ({ kind, seq: (current?.seq ?? 0) + 1, ...(rightInset ? { rightInset } : {}) })), []);
+  /*
+   * A FIT FRAMES THE MODEL IN WHAT THE DOCKS LEAVE (UX sweep A10). The caller's inset is a floor; the dock actually on
+   * the right is measured at the moment of the request, so Step 1's orientation panel counts too.
+   */
+  const requestView = useCallback((kind: ViewRequest['kind'], rightInset?: number) => {
+    const canvas = document.querySelector('.workspace--dental .viewport canvas')?.getBoundingClientRect();
+    const docks = [...document.querySelectorAll('.workspace--dental .dental-side, .workspace--dental .edit-bar--orient')].map((dock) => dock.getBoundingClientRect());
+    const inset = Math.max(rightInset ?? 0, kind !== 'bottom' && canvas ? measuredDockInset(canvas, docks) : 0);
+    setViewRequest((current) => ({ kind, seq: (current?.seq ?? 0) + 1, ...(inset ? { rightInset: inset } : {}) }));
+  }, []);
   // Contact tips view (Blender: Only Tip + Ctrl+Numpad 7): view only, settings and export untouched.
   /** Tips only: the user's choice, else on by itself below the plate (editing/view). */
   const [tips, setTips] = useState(TIPS_START);
