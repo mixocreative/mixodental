@@ -23,6 +23,7 @@ them shape every file here:
 | `pipeline.ts` | One aligner through Steps 1–3: five engine calls, every decision taken by `src/dental/stages.ts`. No React. |
 | `pipeline.real.test.ts` | The pipeline on a real scan under Node: it finishes, it lands Step 3's state, it is deterministic. Skipped when `samples` is absent. |
 | `useAutoGen.ts` | The queue: one job at a time, per-card state, Auto-gen all, Stop. React. |
+| `waitUntil.ts` | Pure: wait, briefly, for what the next render will show (`sceneRef` is a render behind a dispatch); says whether it came. Tested. |
 | `autoGenText.ts` | What a card says about its own run. Pure: a state in, a message out. |
 
 ## What keeps auto-gen from making different supports from the editor
