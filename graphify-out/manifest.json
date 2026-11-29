@@ -564,15 +564,15 @@
     "semantic_hash": ""
   },
   "src/locales/ja.ts": {
-    "mtime": 1795904718.5320394,
-    "seen": 1795911507.083088,
-    "ast_hash": "abcab7b9b1663b94b55036dce03e6991",
+    "mtime": 1795911642.8941085,
+    "seen": 1795914232.7798188,
+    "ast_hash": "823a5472c5c85e3d4600f09a24cf9932",
     "semantic_hash": ""
   },
   "src/locales/zh-Hant.ts": {
-    "mtime": 1795904718.5320394,
-    "seen": 1795911507.083088,
-    "ast_hash": "f313d45aacfac84e4778ca7d5fb979bb",
+    "mtime": 1795911642.914698,
+    "seen": 1795914232.7798188,
+    "ast_hash": "46761954bebcaca947514f80eec39df0",
     "semantic_hash": ""
   },
   "src/main.tsx": {
@@ -4861,9 +4861,9 @@
     "semantic_hash": ""
   },
   "src/assets/fonts/japanese-subset.txt": {
-    "mtime": 1795904731.9790392,
-    "seen": 1795911507.083088,
-    "ast_hash": "fd9e0ea1b197d46791150e31044807a7",
+    "mtime": 1795911644.9441333,
+    "seen": 1795914232.780861,
+    "ast_hash": "2361d9a6e3bee9128f0ce1231b599db5",
     "semantic_hash": ""
   },
   "src/dental/README.md": {
@@ -6037,9 +6037,9 @@
     "semantic_hash": ""
   },
   "src/components/PurposeMenu.tsx": {
-    "mtime": 1795743198.8375652,
-    "seen": 1795748290.9333184,
-    "ast_hash": "1d5dd2e6539c07419ec729ea466786a8",
+    "mtime": 1795911622.628816,
+    "seen": 1795914232.779291,
+    "ast_hash": "8b30bae7bede9798d2a10ee3ccb6fa95",
     "semantic_hash": ""
   },
   "src/components/PurposeSelect.tsx": {
@@ -7435,9 +7435,15 @@
     "semantic_hash": ""
   },
   "docs/UX-SWEEP-2026-11-29.md": {
-    "mtime": 1795908563.2546363,
-    "seen": 1795911507.083088,
-    "ast_hash": "08865d1f77e4a11445bdcf2657e8ec8a",
+    "mtime": 1795911708.3455746,
+    "seen": 1795914232.780861,
+    "ast_hash": "6ba51f435898fe8b4fc4c7f08dd5ee27",
+    "semantic_hash": ""
+  },
+  "src/components/PurposeMenu.test.ts": {
+    "mtime": 1795911622.628816,
+    "seen": 1795914232.779291,
+    "ast_hash": "4da21c4ded7bed4b0d0d4aa66903d3bd",
     "semantic_hash": ""
   }
 }
