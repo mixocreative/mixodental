@@ -1,5 +1,11 @@
 # Request to mixo-geocore: drop the `view.models` command
 
+> **WITHDRAWN 2026-11-29 (owner):** keep `view.models` and `modelsVisible` in geocore. mixomesh removed its Hide models
+> button but kept the command in the registry on purpose (mixomesh `docs/plans/2026-10-30-pd11-step1-ui-guide.md`,
+> question 3: "the command stays in the registry"), and the owner expects mixomesh may use it. mixodental only removed
+> its OWN wiring (ee96bfed); its `case 'view.models'` no-op and `modelsVisible: true` stay, and are correct, for as long
+> as geocore lists the command. Nothing below is asked any more; it is kept as the record.
+
 **From:** mixodental, 2026-11-29 (UX sweep night, row A9). **Kind:** a request, not a change - `vendor/` is geocore's copy and
 mixodental never edits it.
 
