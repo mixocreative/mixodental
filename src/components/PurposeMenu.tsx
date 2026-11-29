@@ -66,7 +66,7 @@ export function PurposeMenu({ options, value, ui, label, onChoose }: {
    * clipped by it. On the last row of a case the menu would have opened into nothing. `fixed` takes
    * it out of that box; the coordinates are the button's own, read when it opens.
    */
-  const [at, setAt] = useState<{ top: number; left: number }>({ top: 0, left: 0 });
+  const [at, setAt] = useState<MenuPlace>({ top: 0, left: 0, maxHeight: 0 });
   const root = useRef<HTMLSpanElement>(null);
   const list = useRef<HTMLUListElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -92,10 +92,7 @@ export function PurposeMenu({ options, value, ui, label, onChoose }: {
      * container to rescue it. 176px is `.purpose-menu-list`'s min-width plus its padding; the
      * 8px keeps it off the edge rather than flush against it.
      */
-    if (box) {
-      const room = document.documentElement.clientWidth;
-      setAt({ top: Math.round(box.bottom + 4), left: Math.round(Math.max(8, Math.min(box.left, room - 176 - 8))) });
-    }
+    if (box) setAt(menuPlace(box, document.documentElement.clientWidth, window.innerHeight));
     list.current?.focus();
     const away = (event: PointerEvent) => {
       // Focus goes back to the key, not to `<body>`: the other two exits do that, and a Tab after
@@ -155,7 +152,7 @@ export function PurposeMenu({ options, value, ui, label, onChoose }: {
         : <span className="purpose-menu-empty">{t('Choose…')}</span>}
     </button>
     {open ? <ul className="purpose-menu-list" ref={list} role="listbox" tabIndex={-1}
-      style={{ top: `${at.top}px`, left: `${at.left}px` }}
+      style={{ ...(at.top === undefined ? { bottom: `${at.bottom}px` } : { top: `${at.top}px` }), left: `${at.left}px`, maxHeight: `${at.maxHeight}px` }}
       data-ui={`${ui}-list`} aria-label={label}
       aria-activedescendant={`${id}-${active}`} onKeyDown={onKeys}>
       {options.map((option, index) => <li key={option.value} id={`${id}-${index}`}
@@ -171,4 +168,23 @@ export function PurposeMenu({ options, value, ui, label, onChoose }: {
       </li>)}
     </ul> : null}
   </span>;
+}
+
+export type MenuPlace = { top?: number; bottom?: number; left: number; maxHeight: number };
+
+/**
+ * WHERE THE LIST OPENS, KEPT INSIDE THE WINDOW BOTH WAYS (UX sweep A8). The width was clamped and the height was not:
+ * a card's key near the foot of a short window dropped a `fixed` list past the bottom edge, where no page scroll can
+ * reach it. It opens DOWN when there is room for a useful list (160px) or more room below than above, else UP; its
+ * height is capped to the room it got, and it scrolls inside. 176px is the list's min-width plus padding; 8px keeps it
+ * off the edges.
+ */
+export function menuPlace(box: { top: number; bottom: number; left: number }, width: number, height: number): MenuPlace {
+  const left = Math.round(Math.max(8, Math.min(box.left, width - 176 - 8)));
+  const below = height - box.bottom - 4 - 8;
+  const above = box.top - 4 - 8;
+  const cap = Math.round(height * 0.6);
+  return below >= 160 || below >= above
+    ? { top: Math.round(box.bottom + 4), left, maxHeight: Math.max(0, Math.min(cap, Math.floor(below))) }
+    : { bottom: Math.round(height - box.top + 4), left, maxHeight: Math.max(0, Math.min(cap, Math.floor(above))) };
 }
