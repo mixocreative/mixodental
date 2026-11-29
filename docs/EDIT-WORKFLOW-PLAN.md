@@ -264,6 +264,17 @@ step where an area can be built from edited loops.
    (both: no measured case needs it, and it could follow a plausible wrong branch).
 4. Geocore request: an area from several loops (extends `docs/handoff/geocore-area-from-outline.md`); then the
    detected rim opens editable and `dental.rim.drawByHand` goes.
+   **Pure host model BUILT and pushed 2026-11-30:** `dental/rim/rimLines.ts` (the round-12 list), not wired - the scene
+   still stores one path. **Round 14:** Fable changed to start (the role list now exists), so both agree; condition:
+   build against `{ path, role }` and do NOT wire into this app until the owner has reviewed steps 1-3.
+   **Engine BUILT 2026-11-30, geocore LOCAL commits f4ad81c + a395aae (not pushed, geocore rule 5):**
+   `region_from_loops` / wasm `dental_region_from_loops` routes drawn loops onto mesh edges and cuts with detection's
+   own `classify_faces`. Measured on the reference ring: the scan is genus 2 (one tiny tunnel), and an outer loop
+   routed freely between sparse handles passed the tunnel on the other side and was refused (`loops-bound-no-region`).
+   **Round 15, both (a):** an optional preferred contour (the detected one), followed only by spans whose two handles
+   are on it - then sparse loops keep 99%+ of the area and a moved handle moves it. Next, after the owner's review:
+   push geocore, vendor, wire `rimLines` into the scene, the dock and both renderers, and Done builds the area from
+   the loops (open lines refused by name).
 
 Not designed yet: undo granularity per path; what replaces the projection-fallback detection path.
 
