@@ -932,15 +932,17 @@ registerCommands({
   /*
    * DETECT AGAIN. After Draw the rim by hand it throws the drawing away and goes back to the detected rim. On a rim
    * the operator drew before, or a denture's, it looks for the rim again and replaces the drawing ONLY when it finds
-   * one (Codex's condition, round 1). On the detected rim itself there is nothing to look for again.
+   * one (Codex's condition, round 1). On the DETECTED rim it runs detection again and says whether it found the same
+   * rim (owner, 2026-11-29: it was greyed there, which read as a dead button; `src/dental/rim/detectAgain.ts`).
    */
   'dental.rim.detect': {
     role: 'secondary', label: () => 'Detect again',
     hint: (s) => (s.dentalRimCase === 'by-hand' ? 'Throw this drawing away and go back to the detected rim'
+      : s.dentalRimCase === 'detected' ? 'Run detection again and compare it with this rim'
       : 'Look for the rim again. Your drawing stays if none is found'),
-    visible: rim, enabled: (s) => rim(s) && s.dentalRimCase !== 'detected' && !detectionNeedsStepOne(s),
-    disabledReason: (s) => (!rim(s) ? undefined : s.dentalRimCase === 'detected' ? { key: 'This is the detected rim already.' }
-      : detectionNeedsStepOne(s) ? { key: 'Detection runs from the print angle. Use Change print angle to detect the rim again.' } : undefined),
+    visible: rim, enabled: (s) => rim(s) && !detectionNeedsStepOne(s),
+    disabledReason: (s) => (rim(s) && detectionNeedsStepOne(s)
+      ? { key: 'Detection runs from the print angle. Use Change print angle to detect the rim again.' } : undefined),
   },
   'dental.tool.paint': areaTool('paint', 'Paint', 'Paint dental support area anywhere on the aligner', 'P'),
   'dental.tool.erase': areaTool('erase', 'Erase', 'Erase dental support area and its tips anywhere on the aligner', 'E'),

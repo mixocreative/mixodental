@@ -153,8 +153,9 @@ describe('rim define mode: the way back in', () => {
       expect(resolve(id, at('by-hand')).visible, id).toBe(true);
       expect(resolve(id, at('edit')).visible, id).toBe(true);
     }
-    expect(resolve('dental.rim.detect', at('detected')).enabled).toBe(false);
-    expect(resolve('dental.rim.detect', at('detected')).disabledReason?.key).toBe('This is the detected rim already.');
+    // Never a dead key on the detected rim: it runs detection again and says what it found (owner, 2026-11-29).
+    expect(resolve('dental.rim.detect', at('detected')).enabled).toBe(true);
+    expect(resolve('dental.rim.detect', { ...at('detected'), dentalEditing: true }).enabled).toBe(true);
     expect(resolve('dental.rim.detect', at('by-hand')).enabled).toBe(true);
     expect(resolve('dental.rim.drawByHand', at('edit')).visible).toBe(false);
   });

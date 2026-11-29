@@ -117,6 +117,7 @@ import { editsSupports, initialSession, reduceSession, selectsTips, startsEditin
 import { acceptsDentalDrop, type DentalNotice } from './dental/editingMode';
 import { StartScreen, type ChooserScreen, type StartScreenId } from './components/StartScreen';
 import { seedRimDraft } from './dental/rim/seedFromDetected';
+import { compareDetectedRim, rimCheckText } from './dental/rim/detectAgain';
 import { ItemsPage } from './items/ItemsPage';
 import { useThumbnails } from './items/useThumbnails';
 import { useBatchDetect } from './items/useBatchDetect';
@@ -748,19 +749,45 @@ export default function App() {
    * as it was until the answer is in (the effect below), so "nothing found" costs the operator nothing.
    */
   const redetecting = useRef<string | undefined>(undefined);
+  const checkingRim = useRef(false);
+  const redetect = (unit: PrintUnit) => {
+    redetecting.current = unit.id;
+    send({ type: 'backDental' });
+    return startDentalAligner(unit);
+  };
+  /*
+   * ON THE DETECTED RIM, Detect again runs detection in the worker and compares (`detectAgain.ts`) - it changes
+   * nothing unless the answer is a different rim, and then only from Step 1, whose job taking a rim is. Inside an
+   * Edit detour there is no Step 1 to land in, so a different rim is named with the way that does take it.
+   */
+  const checkDetectedRim = (unit: PrintUnit) => {
+    const { dentalProfile, dentalProposal } = sessionRef.current;
+    if (!dentalProfile || checkingRim.current) return;
+    checkingRim.current = true;
+    const current = unit.dental?.rim ?? dentalProposal?.rim;
+    setStatus('Detecting the rim again…');
+    void analysis().dentalOrient(`dental-rim-check:${unit.id}`, unit.source, dentalProfile, { key: 'Orienting {name}', vars: { name: unit.name } })
+      .then((result) => {
+        const check = compareDetectedRim(current, result?.kind === 'oriented' ? result.proposal.rim : undefined);
+        const here = sessionRef.current;
+        // Taken only if the operator is still on this rim, in Step 1's detour - never after they have left it.
+        if (check === 'different' && !here.dentalEditing && here.dentalStage === 'rim' && here.dentalUnitId === unit.id) return redetect(unit);
+        setStatus(rimCheckText(check));
+      }, () => setStatus(rimCheckText('none')))
+      .finally(() => { checkingRim.current = false; });
+  };
   const detectRimAgain = () => {
     const { dentalUnitId, dentalRimCase, dentalProfile } = sessionRef.current;
     const unit = sceneRef.current.units.find((candidate) => candidate.id === dentalUnitId);
     if (!unit) return;
     if (isDentureJob(dentalProfile)) return denture.rim.detectAgain();
+    if (dentalRimCase === 'detected') return checkDetectedRim(unit);
     if (dentalRimCase === 'by-hand') {
       if (unit.rimDraft) dispatch({ type: 'rim/clear', unitId: unit.id });
       send({ type: 'setDentalRimByHand', byHand: false });
       return setStatus('Back to the detected rim.');
     }
-    redetecting.current = unit.id;
-    send({ type: 'backDental' });
-    return startDentalAligner(unit);
+    return redetect(unit);
   };
   useEffect(() => {
     const unitId = redetecting.current;
@@ -774,9 +801,12 @@ export default function App() {
         ...(unit.rimDraft ? [{ type: 'rim/clear' as const, unitId }] : []),
       ] });
       // Painted stamps go with the drawn rim (`dental/clear`), so the line names both when there were any (UX sweep C4).
-      setStatus(keepsManualArea(unit, session.dentalProfile) && opensAtArea(unit, session.dentalProfile)
-        ? 'Rim detected again. It replaces the rim you drew and the area you painted.'
-        : 'Rim detected again. It replaces the rim you drew.');
+      // A detected rim replaced by a different one had no drawing to replace, and the line must not claim one.
+      const drew = Boolean(unit.rimDraft) || keepsManualArea(unit, session.dentalProfile);
+      setStatus(!drew ? 'Rim detected again.'
+        : keepsManualArea(unit, session.dentalProfile) && opensAtArea(unit, session.dentalProfile)
+          ? 'Rim detected again. It replaces the rim you drew and the area you painted.'
+          : 'Rim detected again. It replaces the rim you drew.');
     } else {
       setStatus('No rim was found. Your drawing is kept.');
     }
