@@ -82,8 +82,12 @@ export function DentalFaceLayer({ mesh, policy, opacity }: { mesh: TriangleMesh;
   </mesh>;
 }
 
-/** Exact mesh edges, not a planar proxy for the non-planar dental trim. */
-export function DentalRegionLines({ mesh, policy }: { mesh: TriangleMesh; policy: Extract<DentalPolicy, { kind: 'two-contour' }> }) {
+/**
+ * Exact mesh edges, not a planar proxy for the non-planar dental trim. The outer contour wears the ink "edge of the
+ * area" and the opening the rim colour - except in Edit rim (`bothRim`), where BOTH loops are the rim: a ring
+ * aligner's outer trim in ink read as "not the rim", so the owner saw only the hole outlined (2026-11-29).
+ */
+export function DentalRegionLines({ mesh, policy, bothRim = false }: { mesh: TriangleMesh; policy: Extract<DentalPolicy, { kind: 'two-contour' }>; bothRim?: boolean }) {
   const preview = usePreviewColours();
   const lines = useMemo(() => [policy.region.outerEdges, policy.region.openingEdges].map((pairs) => {
     const geometry = new THREE.BufferGeometry();
@@ -92,7 +96,7 @@ export function DentalRegionLines({ mesh, policy }: { mesh: TriangleMesh; policy
   }), [mesh, policy.region]);
   useEffect(() => () => lines.forEach((line) => line.dispose()), [lines]);
   return <group raycast={() => undefined} renderOrder={17}>
-    <lineSegments geometry={lines[0]} raycast={() => undefined}><lineBasicMaterial color={preview.ring} depthTest={false} depthWrite={false} /></lineSegments>
+    <lineSegments geometry={lines[0]} raycast={() => undefined}><lineBasicMaterial color={bothRim ? preview.areaEdge : preview.ring} depthTest={false} depthWrite={false} /></lineSegments>
     <lineSegments geometry={lines[1]} raycast={() => undefined}><lineBasicMaterial color={preview.areaEdge} depthTest={false} depthWrite={false} /></lineSegments>
   </group>;
 }

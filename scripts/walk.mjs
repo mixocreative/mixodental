@@ -3931,6 +3931,8 @@ async function walk(url, scratch, dentalFixture) {
       const detectLine = await page.waitForFunction(() => /same rim|no rim this time|different rim/.test(document.querySelector('footer strong')?.innerText ?? ''),
         undefined, { timeout: 60_000 }).then(footerLine, footerLine);
       const afterDetectBadge = (await badge()).trim();
+      // For the eye, as the other ux shots: BOTH loops of this ring aligner wear the rim colour in Edit rim (2026-11-29).
+      await page.screenshot({ path: path.join(scratch, 'ux-u9b-edit-rim-detected.png') });
       check('u9b2 Detect again on the detected rim runs and says what it found, leaving Edit rim open',
         /Detection found the same rim/.test(detectLine) && /Edit rim/.test(afterDetectBadge),
         `status ${JSON.stringify(detectLine)}, badge ${JSON.stringify(afterDetectBadge)}`);

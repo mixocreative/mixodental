@@ -651,7 +651,7 @@ export function UnitObject(props: UnitObjectProps) {
       choose to draw by hand (`rimCase` 'by-hand') it goes, so only the drawing is on screen - never two rims.
     */}
     {model && rimDrawing && gesture.kind === 'dental-rim' && gesture.rimCase === 'detected' && shown === unit.source && areaPolicy && <group>
-      {areaPolicy.kind === 'two-contour' ? <DentalRegionLines mesh={unit.source} policy={areaPolicy} /> : <DentalRimOutline rim={areaPolicy.rim} />}
+      {areaPolicy.kind === 'two-contour' ? <DentalRegionLines mesh={unit.source} policy={areaPolicy} bothRim /> : <DentalRimOutline rim={areaPolicy.rim} />}
     </group>}
     {areaShown && props.dentalRisks && props.dentalRisks.length > 0 && shown === unit.source && <group>
       <DentalRiskLayer mesh={unit.source} risks={props.dentalRisks} opacity={0.85} />

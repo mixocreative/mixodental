@@ -686,9 +686,11 @@ export default function BabylonObjectViewport(props: ObjectViewportProps) {
       const area = rimCaseNow === undefined ? policyNow : undefined;
       const edgeOnly = rimCaseNow === 'detected' ? policyNow : undefined;
       if (overlaysFit && edgeOnly?.kind === 'two-contour') {
+        // BOTH LOOPS ARE THE RIM here (owner, 2026-11-29): a ring aligner's outer trim wore the ink "edge of the area"
+        // and only the opening wore the rim colour, so the operator read the hole as the whole rim. Same as three.js.
         disposers.push(drawDentalRegionLines(scene, {
           name: `${unit.id}-dental-lines`, mesh: unit.source, parent: node, policy: edgeOnly,
-          outerColour: colours.preview.ring, openingColour: colours.preview.areaEdge,
+          outerColour: colours.preview.areaEdge, openingColour: colours.preview.areaEdge,
         }));
       } else if (overlaysFit && edgeOnly) {
         disposers.push(drawDentalRim(scene, { name: `${unit.id}-dental-rim`, parent: node, rim: edgeOnly.rim, colour: colours.preview.areaEdge }));
