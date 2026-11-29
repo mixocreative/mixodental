@@ -47,6 +47,12 @@ Written 2026-11-30. If a file named here has moved, search for the words on the 
   - **Step 2's Next / Edit's Done** (`dental.generate`): the area preview, the build, the label and Edit's detour
     snapshot - about ten App values.
   - **Edit rim's way in, Draw by hand, Detect again**: they reach the worker and the step flow.
+  - **A denture's side flip** (`dental.denture.flipFront` / `flipTeeth`): already three lines on the pure
+    `denture/state/caseFlip.ts`; `useDentureRim` (which rescans after a flip) has one job, the drawn rim, and taking
+    the key in would blur it for no gain.
+  - **Next candidate, not taken:** `scripts/walk.mjs` (5,659 lines, one file) split per screen like the app's folders.
+    Its sections already run on their own (`--only=`), and `EXPECTED_CHECKS` must stay one total, so the split is a
+    file move with a shared check count - a job for a day when the walk can be watched, not an overnight run.
   - **Edit's Done / Discard changes and its detours** (`dental.editDone`, `dental.editDiscard`, `dental.edit.*`): they
     share the detour snapshot with Back and Next above; a module for them alone would be a hub.
 - **Colours, sizes, spacing:** `src/styles.css`.
