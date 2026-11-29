@@ -1135,7 +1135,18 @@ export default function App() {
     } else setStatus('Selected 1 customised support.', { n: ids.length }, 'Selected {n} customised supports.');
   }, [contactsOf, dispatch, send, setStatus]);
 
-  const { exporting, runExport } = useExport({ sceneRef, builtRef, exporter, dentureExport: denture.supports.exportFiles, runCheck, setStatus, setStatusMessage });
+  /*
+   * WHICH FILES WERE WRITTEN TO AN STL, AS THEY WERE (Fable's P5b, UX sweep). Kept by OBJECT: a unit is replaced on
+   * every change, so "the card's unit is the one exported" is exactly "not changed since" - and the chip drops
+   * by itself on the first edit. It never clears "Not saved": an STL is not a project.
+   */
+  const [exportedUnits, setExportedUnits] = useState<ReadonlyMap<string, PrintUnit>>(new Map());
+  const onWritten = useCallback((units: readonly PrintUnit[]) => setExportedUnits((current) => {
+    const next = new Map(current);
+    for (const unit of units) next.set(unit.id, unit);
+    return next;
+  }), []);
+  const { exporting, runExport } = useExport({ sceneRef, builtRef, exporter, dentureExport: denture.supports.exportFiles, runCheck, setStatus, setStatusMessage, onWritten });
 
   // ---- Commands and keyboard -----------------------------------------------------------
   // Buttons and keys run registry commands (editing/commands); the key rules live in editing/keys.
@@ -2172,6 +2183,7 @@ export default function App() {
        */
       onRemove={(unit) => (hasDentalWork(unit) ? setRemoveAsk(unit) : removeFile(unit))}
       saveState={saveStateOf}
+      exportedNow={(unit) => exportedUnits.get(unit.id) === unit}
       onBack={() => setStartScreen('drop')}
       onFiles={(files) => void importFiles(files, { takesOne: false, onRefused: setRefusedFiles })}
       onUnsupported={() => setStatusMessage(errorStatus('import', new CodedError('file-type', 'file-type')))} /></PanelBoundary>

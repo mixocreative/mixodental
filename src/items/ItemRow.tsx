@@ -31,7 +31,7 @@ import type { Lang } from '../i18n';
  * Every part is named for the UNIT, never for the row's position: `items-row-3` would re-point every
  * later row the moment one is removed.
  */
-export function ItemRow({ unit, done, reviewed = false, willOpen, detected, thumbnails, purpose, onPurpose, lang, live, onLive, onRelease, onSelect, onOpen, onRemove, onRetry, autoGen, autoGenReady, heldWords, onAutoGen, onEnlarge, recipe, saveState }: {
+export function ItemRow({ unit, done, reviewed = false, willOpen, detected, thumbnails, purpose, onPurpose, lang, live, onLive, onRelease, onSelect, onOpen, onRemove, onRetry, autoGen, autoGenReady, heldWords, onAutoGen, onEnlarge, recipe, saveState, exported = false }: {
   unit: PrintUnit;
   /**
    * WHAT THIS CARD IS: its own answer, absent until somebody gives one.
@@ -82,6 +82,8 @@ export function ItemRow({ unit, done, reviewed = false, willOpen, detected, thum
   onRemove: () => void;
   /** The file has work no Save project holds: never saved (`new`) or changed since (`changed`). */
   saveState?: 'new' | 'changed' | undefined;
+  /** Written to an STL file and not changed since: a quieter chip that never stands in for "Not saved". */
+  exported?: boolean;
   /** This card's auto-gen run, or `undefined` for a card that has never been in the queue. */
   autoGen: AutoGenCard | undefined;
   /**
@@ -279,6 +281,8 @@ export function ItemRow({ unit, done, reviewed = false, willOpen, detected, thum
       */}
       {saveState ? <span className="unsaved-chip" data-ui={`items-unsaved-${unit.id}`}
         title={t(saveState === 'new' ? 'Not in a saved project yet.' : 'Changed since the last Save project.')}>{t('Not saved')}</span> : null}
+      {exported ? <span className="unsaved-chip unsaved-chip--quiet" data-ui={`items-exported-${unit.id}`}
+        title={t('Written to an STL file, and not changed since.')}>{t('STL exported')}</span> : null}
     </span>
     {/*
       REMOVE MUST NOT ALSO SELECT. This button sits inside the row's own `onClick`, so without

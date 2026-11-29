@@ -2019,6 +2019,8 @@ dialog.terms .terms-item > span { flex: none; }
    neither is the muted grey of a row that is fine. */
 .items-row .detect--todo { color: var(--warning); }
 /* "Not saved" (Fable, P5b): a quiet hairline chip after the state, muted - information, not an alarm. */
+/* The STL chip is the quieter of the two: no border colour of its own, so "Not saved" stays the one that reads first. */
+.unsaved-chip--quiet { border-style: dashed; }
 .unsaved-chip { flex: none; display: inline-block; margin-left: 6px; padding: 0 5px; border: 1px solid var(--line); border-radius: 2px; color: var(--muted); font-size: var(--small-size, 11.5px); line-height: 1.5; white-space: nowrap; }
 .items-row .detect--bad { color: var(--danger); }
 /* Files waiting for a purpose press on the Drop page: the question, not a status. */

@@ -931,6 +931,8 @@ export const zhHant: Dictionary = {
   'Progress kept in this session.': '已在本次工作階段中保留進度。',
   'Discard your changes to {name}? It goes back to the way it was when you opened it.': '要捨棄你對 {name} 的變更嗎？檔案將會還原至開啟時的狀態。',
   'Keep editing': '繼續編輯',
+  "STL exported": "已匯出 STL",
+  "Written to an STL file, and not changed since.": "已寫入至 STL 檔案，且之後未再變更。",
   'Not saved': '未儲存',
   'Not in a saved project yet.': '尚未包含在已儲存的專案中。',
   'Changed since the last Save project.': '自上次「儲存專案」後已有變更。',

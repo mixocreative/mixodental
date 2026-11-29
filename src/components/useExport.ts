@@ -38,8 +38,10 @@ export function useExport(host: {
   runCheck: (units: readonly PrintUnit[]) => Promise<CheckTally>;
   setStatus: SetStatus;
   setStatusMessage: (message: Message) => void;
+  /** The units a FULLY successful export wrote, as they were when written (the deck's "STL exported" chip). */
+  onWritten?: (units: readonly PrintUnit[]) => void;
 }) {
-  const { sceneRef, builtRef, exporter, dentureExport, runCheck, setStatus, setStatusMessage } = host;
+  const { sceneRef, builtRef, exporter, dentureExport, runCheck, setStatus, setStatusMessage, onWritten } = host;
   const [exporting, setExporting] = useState(false);
   /**
    * A REFUSAL IS SAID TWICE: to the status line, and to the job activity list, which KEEPS it.
@@ -220,6 +222,8 @@ export function useExport(host: {
       }
       // The file names and how many supports the files hold, as the status names them.
       const count = units.reduce((sum, [unit]) => sum + unitContacts(unit, builtRef.current.get(unit.id)?.mesh).length, 0);
+      // Only here, after every file was delivered: a partial export marks nothing as exported.
+      onWritten?.(units.map(([unit]) => unit as PrintUnit));
       setStatusMessage(exportStatus(`${names.join(', ')} (${plural(count, '1 support', '{n} supports')})`, await checking));
     } catch (error) {
       /*
@@ -234,6 +238,6 @@ export function useExport(host: {
     } finally {
       setExporting(false);
     }
-  }, [builtRef, dentureExport, exporter, refuse, runCheck, sceneRef, setStatus, setStatusMessage]);
+  }, [builtRef, dentureExport, exporter, onWritten, refuse, runCheck, sceneRef, setStatus, setStatusMessage]);
   return { exporting, runExport };
 }
