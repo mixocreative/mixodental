@@ -120,15 +120,15 @@
     "semantic_hash": ""
   },
   "scripts/walk.mjs": {
-    "mtime": 1795925250.97655,
-    "seen": 1795928002.8784711,
-    "ast_hash": "b1dd0d66168fc7b3b81d928ad6b02046",
+    "mtime": 1795928478.8661323,
+    "seen": 1795932968.6941984,
+    "ast_hash": "205fb223963f482920f7007883233bf3",
     "semantic_hash": ""
   },
   "src/App.tsx": {
-    "mtime": 1795914700.2875302,
-    "seen": 1795918439.7986617,
-    "ast_hash": "74d1ff932f579874df24c5c4f81e5d42",
+    "mtime": 1795928630.5880284,
+    "seen": 1795932968.6941984,
+    "ast_hash": "d0ee6c8fc43161366878f234bfbb940a",
     "semantic_hash": ""
   },
   "src/components/BrandLogo.tsx": {
@@ -204,9 +204,9 @@
     "semantic_hash": ""
   },
   "src/components/ObjectViewport.tsx": {
-    "mtime": 1795415515.8167927,
-    "seen": 1795420175.4303093,
-    "ast_hash": "c43e6e4fce9c0d4b21cc1d397af0c06c",
+    "mtime": 1795928630.5890324,
+    "seen": 1795932968.6941984,
+    "ast_hash": "321bf5d644d5693c86ceb3e17e8c3a47",
     "semantic_hash": ""
   },
   "src/components/ProblemList.tsx": {
@@ -354,9 +354,9 @@
     "semantic_hash": ""
   },
   "src/components/viewport/UnitObject.tsx": {
-    "mtime": 1795877164.483008,
-    "seen": 1795881136.6460564,
-    "ast_hash": "a9ebebe25035660f245afbccb7e843f2",
+    "mtime": 1795928630.5902152,
+    "seen": 1795932968.6941984,
+    "ast_hash": "4d8f86d51084a314237c5c2c3ee1ae17",
     "semantic_hash": ""
   },
   "src/components/viewport/cameras.tsx": {
@@ -402,9 +402,9 @@
     "semantic_hash": ""
   },
   "src/components/viewport/types.ts": {
-    "mtime": 1795415458.6781163,
-    "seen": 1795420175.4303093,
-    "ast_hash": "d777244dfee84faf2b0f2587673b9c1e",
+    "mtime": 1795928630.5896847,
+    "seen": 1795932968.6947024,
+    "ast_hash": "cf949cacd3f576bb79b028c3ef5c5f19",
     "semantic_hash": ""
   },
   "src/components/viewport/useScreenBrush.ts": {
@@ -5749,9 +5749,9 @@
     "semantic_hash": ""
   },
   "src/components/BabylonObjectViewport.tsx": {
-    "mtime": 1795915330.819431,
-    "seen": 1795918439.7986617,
-    "ast_hash": "d90f359fafd2a77a6727ab3e7111ca7a",
+    "mtime": 1795928647.2319157,
+    "seen": 1795932968.6941984,
+    "ast_hash": "3a57d9e794f3b91079f5e7013780bef3",
     "semantic_hash": ""
   },
   "src/ui/assets/icons/language.svg": {
@@ -5785,9 +5785,9 @@
     "semantic_hash": ""
   },
   "src/components/viewport/babylon/brushBodies.ts": {
-    "mtime": 1795085789.8082607,
-    "seen": 1795101935.8055215,
-    "ast_hash": "ae462af71ac55b91483ed49d6167b67f",
+    "mtime": 1795928630.5912187,
+    "seen": 1795932968.6947024,
+    "ast_hash": "ef98462d94c15346fd413a5d41d3fa2b",
     "semantic_hash": ""
   },
   "src/components/viewport/babylon/bubblePoints.ts": {
@@ -7435,9 +7435,9 @@
     "semantic_hash": ""
   },
   "docs/UX-SWEEP-2026-11-29.md": {
-    "mtime": 1795925437.73714,
-    "seen": 1795928002.8799748,
-    "ast_hash": "8a911af76caddaade8de51d606064927",
+    "mtime": 1795930610.3631134,
+    "seen": 1795932968.6957037,
+    "ast_hash": "59cb441e7960fb43b203e8f1aece6c00",
     "semantic_hash": ""
   },
   "src/components/PurposeMenu.test.ts": {
@@ -7468,6 +7468,12 @@
     "mtime": 1795921684.7182057,
     "seen": 1795924538.7544239,
     "ast_hash": "c24c123ed1ca2c82a4992e9ed4c4e42e",
+    "semantic_hash": ""
+  },
+  "docs/ux-evidence/babylon-area-step-no-old-supports.png": {
+    "mtime": 1795928480.764526,
+    "seen": 1795932968.6957037,
+    "ast_hash": "9686011edcd7fb76a1668361d9b84ce2",
     "semantic_hash": ""
   }
 }
