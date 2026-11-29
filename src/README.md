@@ -1,5 +1,8 @@
 # src/ — the map
 
+**Want to change something on one screen?** Start at `../docs/STEPS.md`: each screen, the file to open first, and how
+to find any button by its words or its `data-ui` name.
+
 Twenty-seven files at this level, and they are two very different things: **the application's
 entry and shell** (six files) and **the repo's architectural guards** (eleven test files, each one
 an allowlist with a reason). Everything else is in a subfolder with its own map.
@@ -12,7 +15,7 @@ keeps rules that would otherwise rot into comments nobody reads.
 | File | Job |
 |---|---|
 | `main.tsx` | the entry point |
-| `App.tsx` | the application shell: which step is showing, which objects are built, the per-object build and failure maps. **1,635 lines, over the cut limit** — named as debt in `../docs/size-debt.md`, where the reason the `built` / `failedBuilds` maps stayed here is written down (moving them produced a hub, not a job) |
+| `App.tsx` | the application shell: which step is showing, which objects are built, the per-object build and failure maps, and every button's press (`runCommand`). **2,478 lines on 2026-11-30, over the cut limit**; the next cut (each step's `runCommand` cases into that step's own hook, as Edit rim's are) is in `../docs/STEPS.md` — named as debt in `../docs/size-debt.md`, where the reason the `built` / `failedBuilds` maps stayed here is written down (moving them produced a hub, not a job) |
 | `AppBoundary.tsx` | the error boundary and its `Stopped` surface: what the operator sees when the app cannot continue. A crash with no screen is a crash nobody can act on |
 | `rescue.ts` | `sceneSave` / `publishSceneSave` — getting the scene out when the normal path is the thing that failed |
 | `styles.css` · `fonts.css` | the stylesheet and the generated font faces (`scripts/gen-fonts-css.mjs` writes the latter; do not hand-edit) |

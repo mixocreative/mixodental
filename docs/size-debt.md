@@ -95,7 +95,13 @@ its own plan.
 **If anyone does attempt it anyway**, `EXPECTED_CHECKS` is the proof: a move that loses a check now
 fails the walk instead of congratulating itself. Move one block, run the full walk, repeat.
 
-## `src/App.tsx` — 1,635 lines. NOT takeable; the measurement is the reason.
+## `src/App.tsx` — 1,635 lines when measured; 2,478 on 2026-11-30. NOT takeable as a whole; the measurement is the reason.
+
+**2026-11-30:** it grew by about 840 lines since this was written. The growth that matters to a reader is the
+`runCommand` switch, where every button's press is handled: adding Snap rim meant editing it beside cases for unrelated
+steps - the rule-5 trigger ("a routine change makes you read unrelated code"). The candidate cut is per step, a step's
+cases into its own hook as `useRimDrawing` took Edit rim's (`docs/STEPS.md`); each one is measured against rule 1
+before it moves. Not taken yet - the owner's call.
 
 Rule 1 of the principle: *a module is clean when its output is narrower than its input; a module
 that needs nearly as much handed in as it hands back is a hub, not a job.* Rule 1 comes before
