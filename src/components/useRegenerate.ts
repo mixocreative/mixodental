@@ -1,3 +1,4 @@
+import { QueueSkips } from './queueSkips';
 import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react';
 import { assertGenerateMemory, refusalLimit } from '@mixo-geocore/host/core/budget';
 import { errorStatus } from '@mixo-geocore/editing/errors';
@@ -58,11 +59,11 @@ export function useRegenerate(host: {
    * Discard on one file silently dropped another file's queued rebuild (Codex review, 2026-11-29). An id
    * invalidated while it waits is skipped when the queue fires; scheduling it again un-skips it.
    */
-  const skipQueued = useRef(new Set<string>());
+  const skipQueued = useRef(new QueueSkips());
   const invalidate = useCallback((unitIds: readonly string[]) => {
     for (const id of unitIds) {
       epochs.current.set(id, epochOf(id) + 1);
-      skipQueued.current.add(id);
+      skipQueued.current.skip([id]);
     }
   }, []);
 
@@ -168,12 +169,11 @@ export function useRegenerate(host: {
   const [queued, setQueued] = useState(false);
   const queue = useRef<RegenerateQueue>();
   queue.current ??= new RegenerateQueue((ids) => {
-    const live = ids.filter((id) => !skipQueued.current.has(id) && sceneRef.current.units.find((unit) => unit.id === id)?.supports);
-    skipQueued.current.clear();
+    const live = skipQueued.current.take(ids).filter((id) => sceneRef.current.units.find((unit) => unit.id === id)?.supports);
     if (live.length > 0) generateRef.current(live, 'placement');
   }, setQueued);
   const scheduleRegenerate = useCallback((unitIds: string[]) => {
-    for (const id of unitIds) skipQueued.current.delete(id);
+    skipQueued.current.scheduled(unitIds);
     queue.current!.schedule(unitIds);
   }, []);
   // A mode takes the supports over: a regeneration still queued for a change made before it does not run behind it.
