@@ -45,7 +45,7 @@ function toVector(vector: THREE.Vector3): Vector {
 
 /** The viewport settings and callbacks one object takes, plus its own unit, supports and state. */
 interface UnitObjectProps extends Pick<ObjectViewportProps,
-  | 'gesture' | 'liveTool' | 'selection' | 'tipsView' | 'modelVisible' | 'wireframe'
+  | 'gesture' | 'liveTool' | 'selection' | 'tipsView' | 'wireframe'
   | 'onSelect' | 'onPickTip' | 'onAddContact' | 'onRimPoint' | 'onRimPath' | 'onRimSelect' | 'onRemoveContact' | 'onErase' | 'onEditMiss' | 'onToggleContact' | 'onMoveTip' | 'onMoveTipCancelled' | 'onPaint' | 'onShift' | 'onZoneStroke' | 'onDentalStroke' | 'onNoBodies'> {
   problems: readonly SupportProblem[];
   /** Step 1's detected area, drawn while the scene has none of its own (src/components/useDentalFlow.ts). */
@@ -598,7 +598,6 @@ export function UnitObject(props: UnitObjectProps) {
     {model && <mesh
       ref={modelRef}
       geometry={model}
-      visible={props.modelVisible}
       userData={MODEL_MESH}
       // Painting zones: other objects take no pointer events (a press passes through to the active one).
       raycast={(gesture.kind === 'zones' || gesture.kind === 'dental-area' || stepTwo) && !props.active ? () => undefined : rustRaycast}
@@ -634,10 +633,10 @@ export function UnitObject(props: UnitObjectProps) {
         wireframe={props.wireframe}
       />
     </mesh>}
-    {model && editing && shown === unit.source && zones.length > 0 && <group visible={props.modelVisible}>
+    {model && editing && shown === unit.source && zones.length > 0 && <group>
       <ZoneLayer mesh={unit.source} geometry={model} zones={zones} opacity={ZONE_OPACITY[zoning ? 'full' : 'faint']} />
     </group>}
-    {model && areaShown && shown === unit.source && areaPolicy && <group visible={props.modelVisible}>
+    {model && areaShown && shown === unit.source && areaPolicy && <group>
       {areaPolicy.kind === 'two-contour'
         ? <><DentalFaceLayer mesh={unit.source} policy={{ ...areaPolicy, stamps: dentalStamps ?? areaPolicy.stamps }} opacity={0.7} />
           {(dentalStamps ?? areaPolicy.stamps).some((stamp) => stamp.kind === 'allow') &&
@@ -651,10 +650,10 @@ export function UnitObject(props: UnitObjectProps) {
       operator is looking at, and drawing by hand replaces it (docs/EDIT-WORKFLOW-PLAN.md section 7, R5). Once they
       choose to draw by hand (`rimCase` 'by-hand') it goes, so only the drawing is on screen - never two rims.
     */}
-    {model && rimDrawing && gesture.kind === 'dental-rim' && gesture.rimCase === 'detected' && shown === unit.source && areaPolicy && <group visible={props.modelVisible}>
+    {model && rimDrawing && gesture.kind === 'dental-rim' && gesture.rimCase === 'detected' && shown === unit.source && areaPolicy && <group>
       {areaPolicy.kind === 'two-contour' ? <DentalRegionLines mesh={unit.source} policy={areaPolicy} /> : <DentalRimOutline rim={areaPolicy.rim} />}
     </group>}
-    {areaShown && props.dentalRisks && props.dentalRisks.length > 0 && shown === unit.source && <group visible={props.modelVisible}>
+    {areaShown && props.dentalRisks && props.dentalRisks.length > 0 && shown === unit.source && <group>
       <DentalRiskLayer mesh={unit.source} risks={props.dentalRisks} opacity={0.85} />
     </group>}
     {/*

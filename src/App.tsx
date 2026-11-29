@@ -352,7 +352,6 @@ export default function App() {
   /** Tips only: the user's choice, else on by itself below the plate (editing/view). */
   const [tips, setTips] = useState(TIPS_START);
   const onBelowPlate = useCallback((below: boolean) => setTips((state) => tipsCamera(state, below)), []);
-  const [modelVisible, setModelVisible] = useState(true);
   const [wireframe, setWireframe] = useState(false);
   const [isDraggingOver, setIsDraggingOver] = useState(false);
   /** The last click on a locked region: its panel's lock note pulses (a new seq restarts the pulse). */
@@ -1164,7 +1163,8 @@ export default function App() {
     switch (id) {
       case 'history.undo': return void undo();
       case 'history.redo': return dispatchHistory({ type: 'redo' });
-      case 'view.models': return setModelVisible((visible) => !visible);
+      // `view.models` (Hide models) left the app in f716eb4: geocore still lists the command, nothing here offers it.
+      case 'view.models': return undefined;
       case 'view.wireframe': return setWireframe((value) => !value);
       case 'objects.delete': return deleteUnits();
       case 'transform.select': return setGizmoMode('none');
@@ -1693,7 +1693,7 @@ export default function App() {
     mode: editMode, activeName: activeUnit?.name, supported: scene.units.some((unit) => unit.supports), zones: activeUnit?.zones.length ?? 0, exporting, active: Boolean(activeUnit), heavy: activeHeavy, units: scene.units.length, selectedObjects: selectedCount, tool: session.tool, addAction: session.addAction, method: session.selectStyle, dragAction: effectiveBrushMode(session.brushMode, session.shiftHeld),
     selection: selection.size, customisedActive, customisedSelected, customisedTargeted: bandCounts.customised, customisedOthers: Math.max(0, bandCounts.customised - customisedActive), activeSupported: Boolean(activeUnit?.supports), generating, dentalPreviewReady: Boolean(dentalPreview?.result.points.length), dentalReviewReady: Boolean(activeUnit?.supports && built.get(activeUnit.id)?.unit === activeUnit), dentalBuildFailed: Boolean(activeUnit && failedBuilds.get(activeUnit.id) === activeUnit), dentalStage: session.dentalStage, dentalEditing: session.dentalEditing, dentalRimCase: session.dentalRimCase, ...(session.dentalRimSelected === undefined ? {} : { dentalRimSelected: session.dentalRimSelected }),
     dentalRimAnchors: activeUnit?.rimDraft?.anchors.length ?? 0, dentalRimClosed: activeUnit?.rimDraft?.closed ?? false,
-    ...(activeUnit?.rimDraft && pathProblems(activeUnit.rimDraft)[0] ? { dentalRimProblem: pathProblems(activeUnit.rimDraft)[0] } : {}), dentalAlignerReady: session.dentalAligner === 'ready', dentalTiltBusy: orientFlow.tilt?.unitId === activeUnit?.id && (orientFlow.tilt?.status === 'scanning' || (orientFlow.tilt?.status === 'ready' && orientFlow.tilt.confirming)), dentalProposed: Boolean(session.dentalProposal) || (denture.active && denture.orient.proposed), ...(activeUnit?.dentureFlip ? { dentalFlip: activeUnit.dentureFlip } : {}), ...(denture.active && !typeHasSides(activeUnit?.dental?.profileId ?? session.dentalProfile) ? { dentalNoSides: true } : {}), dentalKind: wordKindOf(session.dentalProfile), dentureResolvable: activeMesh?.unresolved?.filter(denture.supports.resolvable).length ?? 0, canUndo, canRedo: history.future.length > 0, undoStep, redoStep, modelsVisible: modelVisible, wireframe, generated: scopeGenerated,
+    ...(activeUnit?.rimDraft && pathProblems(activeUnit.rimDraft)[0] ? { dentalRimProblem: pathProblems(activeUnit.rimDraft)[0] } : {}), dentalAlignerReady: session.dentalAligner === 'ready', dentalTiltBusy: orientFlow.tilt?.unitId === activeUnit?.id && (orientFlow.tilt?.status === 'scanning' || (orientFlow.tilt?.status === 'ready' && orientFlow.tilt.confirming)), dentalProposed: Boolean(session.dentalProposal) || (denture.active && denture.orient.proposed), ...(activeUnit?.dentureFlip ? { dentalFlip: activeUnit.dentureFlip } : {}), ...(denture.active && !typeHasSides(activeUnit?.dental?.profileId ?? session.dentalProfile) ? { dentalNoSides: true } : {}), dentalKind: wordKindOf(session.dentalProfile), dentureResolvable: activeMesh?.unresolved?.filter(denture.supports.resolvable).length ?? 0, canUndo, canRedo: history.future.length > 0, undoStep, redoStep, modelsVisible: true, wireframe, generated: scopeGenerated,
   };
   const command = (id: CommandId) => resolve(id, ui);
   // Denture Step 2: the add-on parts of a multi-part file, tinted on the model (src/denture/parts).
@@ -2331,7 +2331,6 @@ export default function App() {
           rotationGizmo={orienting && free.free}
           {...(denture.active && activeUnit && session.dentalStage === 'review' && addOnTint ? { unitTint: { unitId: activeUnit.id, ...addOnTint } } : {})}
           {...(denture.active && activeUnit?.denture && editMode === 'dental' && session.dentalStage === 'review' ? { bubbleResolve: { unitId: activeUnit.id, resolvable: denture.supports.resolvable, onResolve: (point: UnresolvedPoint) => denture.supports.resolve(activeUnit.id, point) } } : {})}
-          modelVisible={modelVisible}
           wireframe={wireframe}
           onSelect={onSelect}
           onTransform={onTransform}

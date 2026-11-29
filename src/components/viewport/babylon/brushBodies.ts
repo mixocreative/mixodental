@@ -52,8 +52,6 @@ export interface BrushBodiesInput {
   units: () => readonly BrushUnit[];
   /** The unit being brushed (the active one), or undefined when none is. */
   brushed: () => BrushUnit | undefined;
-  /** Models hide supports only while the models are drawn (`modelVisible`). */
-  modelVisible: () => boolean;
 }
 
 export function createBrushBodies(input: BrushBodiesInput): {
@@ -68,7 +66,6 @@ export function createBrushBodies(input: BrushBodiesInput): {
    * core, so matching the other view's value is the only thing that keeps the two in step.
    */
   const occludersFor = (world: Matrix): BrushOccluder[] => {
-    if (!input.modelVisible()) return [];
     const found: BrushOccluder[] = [];
     for (const unit of input.units()) {
       const handle = handleFor(unit.source);

@@ -57,7 +57,6 @@ export interface ObjectViewportProps {
    * draw. Each view draws it with its own geometry.
    */
   unitTint?: { unitId: string; mask: Uint8Array; colour: string };
-  modelVisible: boolean;
   wireframe: boolean;
   onSelect: (unitId: string | null, additive: boolean) => void;
   onTransform: (unitId: string, transform: ModelTransform) => void;

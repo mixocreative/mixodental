@@ -142,7 +142,6 @@ export default function ObjectViewport(props: ObjectViewportProps) {
       selected={selected.has(unit.id)}
       active={unit.id === activeId}
       gesture={props.gesture}
-      modelVisible={props.modelVisible}
       {...(props.added?.unitId === unit.id ? { added: props.added } : {})}
       wireframe={props.wireframe}
       onSelect={props.onSelect}
