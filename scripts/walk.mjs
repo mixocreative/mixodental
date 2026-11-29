@@ -3949,8 +3949,8 @@ async function walk(url, scratch, dentalFixture) {
        * TRAP - WHAT THIS DOES NOT PROVE. It passed with the D6 fix switched off (probe, 2026-11-29): reopening the SAME
        * file reuses the session's scan cache (`useDentalFlow` startScan), which kept the hand row before D6 existed. The
        * path D6 changed is the FRESH scan - another file opened in between, or a saved project reopened - where only the
-       * saved `orientChosen` flag remembers the choice. That path is unit-tested (`rowOfPose`, project.test) and walked
-       * by no check: one needs a second orientable aligner in this section.
+       * saved `orientChosen` flag remembers the choice. That path is f3c below, seen FAILING with the fix off (dial 44.5, the
+       * model turned) - the probe f3b never had.
        */
       await page.locator('[data-ui="step-close"]').click();
       await page.waitForSelector('.items-page', { timeout: 20000 });
@@ -3970,6 +3970,40 @@ async function walk(url, scratch, dentalFixture) {
       check('f3b a print angle chosen by hand is kept when the file is left and opened again in the same sitting',
         (await angleText()).startsWith('45.5') && JSON.stringify(reopenedRotation) === JSON.stringify(turnedRotation),
         `dial "${await angleText()}", rotation ${JSON.stringify(turnedRotation)} -> ${JSON.stringify(reopenedRotation)}`);
+      /*
+       * f3c: THE PATH D6 ACTUALLY CHANGED - A FRESH SCAN. f3b reopened the same file, which the session's scan cache
+       * answers by itself (it passed with the fix off). Here a second copy of the aligner is opened in between, so the
+       * cache holds IT; reopening the first can only keep its hand angle through the saved `orientChosen` flag.
+       */
+      await page.locator('[data-ui="step-close"]').click();
+      await page.waitForSelector('.items-page', { timeout: 20000 });
+      const rowId = async (index) => ((await page.locator('[data-ui^="items-row-"]').nth(index).getAttribute('data-ui')) ?? '').slice('items-row-'.length);
+      const firstId = await rowId(0);
+      await page.evaluate(async (file) => {
+        const bytes = await (await fetch(`/mixodental/@fs/${file}`)).blob();
+        const dt = new DataTransfer();
+        dt.items.add(new File([bytes], 'second-copy.stl'));
+        const target = document.querySelector('.items-page') ?? document.body;
+        for (const type of ['dragenter', 'dragover', 'drop']) target.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: dt }));
+      }, PUBLIC_ALIGNER.replace(/\\/g, '/'));
+      await page.waitForFunction(() => document.querySelectorAll('[data-ui^="items-row-"]').length === 2, null, { timeout: 60000 });
+      await answerCase(page);
+      const secondId = (await rowId(0)) === firstId ? await rowId(1) : await rowId(0);
+      await page.locator(`[data-ui="items-open-${secondId}"]`).click();
+      await page.waitForFunction(() => (document.querySelector('.print-angle [data-ui="tilt-dial-value"]')?.textContent ?? '') !== '', null, { timeout: 180000 }).catch(() => {});
+      await d.idle(800);
+      await page.locator('[data-ui="step-close"]').click();
+      await page.waitForSelector('.items-page', { timeout: 20000 });
+      await page.locator(`[data-ui="items-remove-${secondId}"]`).click();
+      if (await page.locator('[data-ui="remove-ask-file"]').isVisible().catch(() => false)) await page.locator('[data-ui="remove-ask-file"]').click();
+      await page.waitForFunction(() => document.querySelectorAll('[data-ui^="items-row-"]').length === 1, null, { timeout: 20000 }).catch(() => {});
+      await page.locator(`[data-ui="items-open-${firstId}"]`).click();
+      await page.waitForFunction(() => (document.querySelector('.print-angle [data-ui="tilt-dial-value"]')?.textContent ?? '') !== '', null, { timeout: 180000 }).catch(() => {});
+      await d.idle(1200);
+      const freshRotation = (await d.props()).activeRotation;
+      check('f3c the hand angle survives another file opened in between (a fresh scan: only the saved flag remembers it)',
+        (await angleText()).startsWith('45.5') && JSON.stringify(freshRotation) === JSON.stringify(turnedRotation),
+        `dial "${await angleText()}", rotation ${JSON.stringify(turnedRotation)} -> ${JSON.stringify(freshRotation)}`);
       await angleDial.focus();
       await angleDial.press('End');
       await page.waitForFunction(() => (document.querySelector('.print-angle [data-ui="tilt-dial-value"]')?.textContent ?? '').startsWith('68.5'), null, { timeout: 10000 }).catch(() => {});
@@ -5514,7 +5548,7 @@ if (unknownProbes.length) {
  * It applies only to a COMPLETE run. `--only`, `--probes`, `--locales` and a crash resume each walk
  * less by design, and each already says so in the verdict line.
  */
-const EXPECTED_CHECKS = 211;   // 188 until 2026-11-14, when g and g-pre retired to mixo-geocore editing/strokeQueue.test.ts; 187 on 2026-11-17 with u5m, the bench's way back to the case; 190 on 2026-11-18 with m11b, the deck's purpose question; 191 with s9a, the preselect; 188 when the deck's tool rail left and m4d became one measured check in place of m4d/m4e/m9/m10; 190 on 2026-11-18 with m12 and m12b, the deck's auto-gen queue end to end; 191 on 2026-11-19 with x0p, the editor-versus-auto-gen parity comparison; 195 on 2026-11-19 with u5p and u5q, an area made BY HAND carried through to Step 3 - the one dental path no walk had ever reached - plus the two-check hole in u8's own skip, which `note` printed and nothing counted; 197 with a4m and a4n, the support-tip drag (build-order item 7), which no unit test and no preview pane can see; 199 with u5r and u5s, Escape abandoning an anchor drag - the shared `viewport/dragSession.ts` rule, whose failure is that the key reaches App.tsx instead and steps the operator out of the mode mid-drag; 200 on 2026-11-21 with u5t, the step card's close - the only way to the files inside a dental step once the header key went; 201 on 2026-11-21 with h0, the outside-request detector shown to catch before its silence is believed (cia MD-04); 202 on 2026-11-28 with m4l (m4e is a retired id); 203 with m12c, Edit saying what Done and Discard changes did to the work, and doing it; 204 with m12d, the deck taking a drop after Done (UX sweep D1); 205 with f0, the Step 1 note above the canvas (A1); 206 with u10r, a file left at Step 2 reopening there (D3); 207 with m12e, Remove on a built card asking (P5a); 208 with m12f, the "Not saved" chip (P5b), the live card and the enlarge view actually on screen - a canvas clipped below its hidden still had hidden both for ten days; 209 on 2026-11-29 with f3b, a hand-chosen print angle kept through a reopen (D6); 210 with f3a, a file started from the bench keeping its type on the deck (A12); 211 with x18c, the deck's "STL exported" chip (P5b)
+const EXPECTED_CHECKS = 212;   // 188 until 2026-11-14, when g and g-pre retired to mixo-geocore editing/strokeQueue.test.ts; 187 on 2026-11-17 with u5m, the bench's way back to the case; 190 on 2026-11-18 with m11b, the deck's purpose question; 191 with s9a, the preselect; 188 when the deck's tool rail left and m4d became one measured check in place of m4d/m4e/m9/m10; 190 on 2026-11-18 with m12 and m12b, the deck's auto-gen queue end to end; 191 on 2026-11-19 with x0p, the editor-versus-auto-gen parity comparison; 195 on 2026-11-19 with u5p and u5q, an area made BY HAND carried through to Step 3 - the one dental path no walk had ever reached - plus the two-check hole in u8's own skip, which `note` printed and nothing counted; 197 with a4m and a4n, the support-tip drag (build-order item 7), which no unit test and no preview pane can see; 199 with u5r and u5s, Escape abandoning an anchor drag - the shared `viewport/dragSession.ts` rule, whose failure is that the key reaches App.tsx instead and steps the operator out of the mode mid-drag; 200 on 2026-11-21 with u5t, the step card's close - the only way to the files inside a dental step once the header key went; 201 on 2026-11-21 with h0, the outside-request detector shown to catch before its silence is believed (cia MD-04); 202 on 2026-11-28 with m4l (m4e is a retired id); 203 with m12c, Edit saying what Done and Discard changes did to the work, and doing it; 204 with m12d, the deck taking a drop after Done (UX sweep D1); 205 with f0, the Step 1 note above the canvas (A1); 206 with u10r, a file left at Step 2 reopening there (D3); 207 with m12e, Remove on a built card asking (P5a); 208 with m12f, the "Not saved" chip (P5b), the live card and the enlarge view actually on screen - a canvas clipped below its hidden still had hidden both for ten days; 209 on 2026-11-29 with f3b, a hand-chosen print angle kept through a reopen (D6); 210 with f3a, a file started from the bench keeping its type on the deck (A12); 211 with x18c, the deck's "STL exported" chip (P5b); 212 with f3c, a hand angle kept through a FRESH scan (D6's real path)
 const complete = ONLY.size === 0 && PROBES.size === 0 && !LOCALES && resumed.length === 0;
 if (complete && results.length + skippedByDesign !== EXPECTED_CHECKS) {
   check('walk check count', false,
