@@ -946,7 +946,6 @@ export const ja: Dictionary = {
   'Finished so far: {n}': '現在の完了数: {n}',
   'Change print angle': '造形角度の変更',
   'Change the print angle of {name}? Its supports, hand edits, support area and any rim you drew are removed, and it starts again from the print angle.': '{name}の造形角度を変更しますか？サポート、手動の編集、サポート領域、描いた縁は削除され、造形角度からやり直します。',
-  'Detection runs from the print angle. Use Change print angle to detect the rim again.': '検出は造形角度から行われます。縁を再検出するには「造形角度の変更」を使います。',
   'The support area is unchanged. The supports stay as they were.': 'サポート領域は変更されていません。サポートはそのまま維持されます。',
   'Back to Edit. Nothing changed.': '「編集」に戻ります。変更はありません。',
   'Build the supports on this area and go back to Edit. Your hand edits may be replaced': 'この領域にサポートを生成して「編集」に戻ります。手動の編集は上書きされる場合があります',

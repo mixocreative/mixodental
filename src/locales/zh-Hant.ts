@@ -951,7 +951,6 @@ export const zhHant: Dictionary = {
   'Finished so far: {n}': '目前已完成：{n}',
   'Change print angle': '變更列印角度',
   'Change the print angle of {name}? Its supports, hand edits, support area and any rim you drew are removed, and it starts again from the print angle.': '要變更 {name} 的列印角度嗎？其支撐、手動編輯、支撐區域與你繪製的邊緣將被移除，並從列印角度重新開始。',
-  'Detection runs from the print angle. Use Change print angle to detect the rim again.': '偵測會從列印角度開始。若要重新偵測邊緣，請使用「變更列印角度」。',
   'The support area is unchanged. The supports stay as they were.': '支撐區域未變更。支撐保持原樣。',
   'Back to Edit. Nothing changed.': '返回「編輯」。未進行任何變更。',
   'Build the supports on this area and go back to Edit. Your hand edits may be replaced': '在此區域建立支撐並返回「編輯」。你的手動編輯可能會被取代',

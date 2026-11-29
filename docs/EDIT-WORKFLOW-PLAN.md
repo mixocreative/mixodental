@@ -198,7 +198,9 @@ Everything in this section is agreed by both reviewers (round 1 where both agree
    - **Detect again is never a dead key** (owner, 2026-11-29, Fable's vote over Codex's "hide it"): on the detected
      rim it runs detection in the worker and says whether it found the same rim, none, or a different one
      (`src/dental/rim/detectAgain.ts`). A different rim is taken only from Step 1's detour; inside an Edit detour the
-     line names Change print angle, the way that takes it.
+     line names Change print angle, the way that takes it. The same holds for a DRAWN rim inside an Edit detour, where
+     the key used to be off with "Detection runs from the print angle": it runs, and the drawing is never replaced
+     from there ("No rim was found. Your drawing is kept." when it finds none).
 3. **Settings for the selected supports** in Edit, shown only while supports are selected.
 4. **Earlier choices**, a short visible list: Edit rim; Edit support area (aligner and retainer); Change print angle
    (removes the supports and starts Prepare at Step 1, after a confirm). A rebuild replaces the supports only once

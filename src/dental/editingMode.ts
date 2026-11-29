@@ -516,13 +516,6 @@ const rim = (s: Pick<UiState, 'mode' | 'dentalStage'>) => s.mode === 'dental' &&
 const drawingRim = (s: Pick<UiState, 'mode' | 'dentalStage' | 'dentalRimCase'>) => rim(s) && s.dentalRimCase !== 'detected';
 /** A detour of Edit: its support area (Edit support area, or after Edit rim's Done). Left by Cancel or Done, back to Edit. */
 const detour = (s: Pick<UiState, 'mode' | 'dentalStage' | 'dentalEditing'>) => area(s) && s.dentalEditing === true;
-/**
- * An aligner's Detect again re-runs STEP 1's detection, which an Edit detour cannot reach (its Cancel goes back to
- * Edit, not to Step 1): pressed there it reported "No rim was found" without looking (UX sweep 2026-11-29). Inside
- * Edit it is off with the way that does work; Draw by hand's way back to the detected rim (`by-hand`) is unaffected.
- */
-const detectionNeedsStepOne = (s: Pick<UiState, 'dentalEditing' | 'dentalRimCase' | 'dentalKind'>) =>
-  s.dentalEditing === true && s.dentalKind !== 'denture' && (s.dentalRimCase === 'edit' || s.dentalRimCase === 'none-found');
 /** Edit's own screen: a built file opened from the deck, on its supports. No step navigation lives here. */
 const editing = (s: Pick<UiState, 'mode' | 'dentalStage' | 'dentalEditing'>) => reviewing(s) && s.dentalEditing === true;
 
@@ -934,15 +927,18 @@ registerCommands({
    * the operator drew before, or a denture's, it looks for the rim again and replaces the drawing ONLY when it finds
    * one (Codex's condition, round 1). On the DETECTED rim it runs detection again and says whether it found the same
    * rim (owner, 2026-11-29: it was greyed there, which read as a dead button; `src/dental/rim/detectAgain.ts`).
+   *
+   * IT IS NEVER OFF. Inside an Edit detour an aligner's Step 1 cannot be reached, so it used to be greyed there with
+   * "Detection runs from the print angle" - the same dead key the owner reported. It now runs detection in the worker
+   * there too and, when it finds a rim, names Change print angle as the way to take it; the drawing is never touched
+   * (App.tsx `checkDetectedRim`). Fable and Codex both allowed "run it and name the way" (docs/EDIT-WORKFLOW-PLAN.md 7a).
    */
   'dental.rim.detect': {
     role: 'secondary', label: () => 'Detect again',
     hint: (s) => (s.dentalRimCase === 'by-hand' ? 'Throw this drawing away and go back to the detected rim'
       : s.dentalRimCase === 'detected' ? 'Run detection again and compare it with this rim'
       : 'Look for the rim again. Your drawing stays if none is found'),
-    visible: rim, enabled: (s) => rim(s) && !detectionNeedsStepOne(s),
-    disabledReason: (s) => (rim(s) && detectionNeedsStepOne(s)
-      ? { key: 'Detection runs from the print angle. Use Change print angle to detect the rim again.' } : undefined),
+    visible: rim, enabled: rim, disabledReason: never,
   },
   'dental.tool.paint': areaTool('paint', 'Paint', 'Paint dental support area anywhere on the aligner', 'P'),
   'dental.tool.erase': areaTool('erase', 'Erase', 'Erase dental support area and its tips anywhere on the aligner', 'E'),

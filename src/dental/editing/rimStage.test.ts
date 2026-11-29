@@ -156,6 +156,10 @@ describe('rim define mode: the way back in', () => {
     // Never a dead key on the detected rim: it runs detection again and says what it found (owner, 2026-11-29).
     expect(resolve('dental.rim.detect', at('detected')).enabled).toBe(true);
     expect(resolve('dental.rim.detect', { ...at('detected'), dentalEditing: true }).enabled).toBe(true);
+    // Nor inside an Edit detour on a drawn rim, where it used to be off with "Detection runs from the print angle".
+    for (const rimCase of ['edit', 'none-found'] as const) {
+      expect(resolve('dental.rim.detect', { ...at(rimCase), dentalEditing: true }).enabled, rimCase).toBe(true);
+    }
     expect(resolve('dental.rim.detect', at('by-hand')).enabled).toBe(true);
     expect(resolve('dental.rim.drawByHand', at('edit')).visible).toBe(false);
   });

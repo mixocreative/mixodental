@@ -756,11 +756,12 @@ export default function App() {
     return startDentalAligner(unit);
   };
   /*
-   * ON THE DETECTED RIM, Detect again runs detection in the worker and compares (`detectAgain.ts`) - it changes
-   * nothing unless the answer is a different rim, and then only from Step 1, whose job taking a rim is. Inside an
-   * Edit detour there is no Step 1 to land in, so a different rim is named with the way that does take it.
+   * ON THE DETECTED RIM - and on ANY aligner rim inside an Edit detour - Detect again runs detection in the worker and
+   * compares (`detectAgain.ts`). It changes nothing unless the answer is a different rim, and then only from Step 1,
+   * whose job taking a rim is. Inside an Edit detour there is no Step 1 to land in, so a different rim is named with
+   * the way that does take it (Change print angle), and the operator's drawing is never replaced from there.
    */
-  const checkDetectedRim = (unit: PrintUnit) => {
+  const checkDetectedRim = (unit: PrintUnit, drawn = false) => {
     const { dentalProfile, dentalProposal } = sessionRef.current;
     if (!dentalProfile || checkingRim.current) return;
     checkingRim.current = true;
@@ -772,8 +773,8 @@ export default function App() {
         const here = sessionRef.current;
         // Taken only if the operator is still on this rim, in Step 1's detour - never after they have left it.
         if (check === 'different' && !here.dentalEditing && here.dentalStage === 'rim' && here.dentalUnitId === unit.id) return redetect(unit);
-        setStatus(rimCheckText(check));
-      }, () => setStatus(rimCheckText('none')))
+        setStatus(rimCheckText(check, drawn));
+      }, () => setStatus(rimCheckText('none', drawn)))
       .finally(() => { checkingRim.current = false; });
   };
   const detectRimAgain = () => {
@@ -782,6 +783,8 @@ export default function App() {
     if (!unit) return;
     if (isDentureJob(dentalProfile)) return denture.rim.detectAgain();
     if (dentalRimCase === 'detected') return checkDetectedRim(unit);
+    // An Edit detour cannot reach Step 1, so a drawn rim there is compared too, and the drawing is never replaced.
+    if (sessionRef.current.dentalEditing && dentalRimCase !== 'by-hand') return checkDetectedRim(unit, true);
     if (dentalRimCase === 'by-hand') {
       if (unit.rimDraft) dispatch({ type: 'rim/clear', unitId: unit.id });
       send({ type: 'setDentalRimByHand', byHand: false });
