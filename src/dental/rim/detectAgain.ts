@@ -7,9 +7,8 @@ import type { DentalRim } from '@mixo-geocore/host/dental/dental';
  * words. Taking a DIFFERENT rim is Step 1's job (it may turn the aligner), so the caller decides what "different"
  * does where it is pressed; this module only says which of the three it is.
  *
- * Today the answer is almost always "same": detection is deterministic for one model and one type. It becomes
- * the useful answer once detection returns every rim loop (docs/EDIT-WORKFLOW-PLAN.md section 7a, step 2) - a
- * project saved before that update then shows a different rim here.
+ * Today the answer is almost always "same": detection is deterministic for one model and one type. "Different"
+ * is what a project saved under an older engine shows after a vendor update changes detection.
  */
 
 export type RimCheck = 'same' | 'different' | 'none';

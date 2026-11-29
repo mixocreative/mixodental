@@ -1,4 +1,4 @@
-# geocore: detection returns every rim loop, classified (a palatal hole hides the aligner's outer rim)
+# WITHDRAWN - geocore: detection returns every rim loop, classified (a palatal hole hides the aligner's outer rim)
 
 STATUS: the plan step agreed by Fable and Codex 2026-11-29 under the owner's delegation (mixodental
 docs/EDIT-WORKFLOW-PLAN.md section 7a, step 2); this document is drafted from that plan and not voted on separately.
@@ -28,3 +28,9 @@ back, outer and hole, and the outer is the one the frame is built from.
 
 **What the app does with it.** Edit rim outlines every loop (docs/EDIT-WORKFLOW-PLAN.md section 7a), and Detect again
 on a saved project shows "Detection found a different rim" when this update finds more than it did.
+
+**WITHDRAWN 2026-11-29, the same day - the diagnosis above was wrong.** What Edit rim draws on a detected area is
+the two-contour REGION (`dental/region.rs` `detect_region`: `outer_contour` + `central_opening`), not `trace_rim`'s
+loop, and the region already returns both the outer trim and the hole. The host drew the outer one in ink and only
+the hole in the rim colour; mixodental fixed that display. `trace_rim` keeping one loop of its pair is real but did
+not cause what the owner saw, so nothing is asked of the engine here.

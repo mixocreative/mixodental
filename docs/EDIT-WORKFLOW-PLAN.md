@@ -215,11 +215,15 @@ The owner's report, on an aligner with a palatal hole: only the hole's edge was 
 a shape with holes has several rims, and drawing should snap to whole loops, follow the surface between points,
 allow open lines and several lines, keep its points editable, and offer Detect inside drawing.
 
-**Why it failed (read in the code, not guessed).** Engine `crates/geometry-core/src/dental/rim.rs` `trace_rim`
-finds every closed sharp loop at the lowest depth band, sorts the pair by radius and returns ONLY the smaller one;
-on this shape that is the hole, and the outer trim line is dropped. `DentalRim.points` is one loop. The drawn rim
-(`PrintUnit.rimDraft: SurfacePath`) is one path, its segments a Catmull-Rom curve projected by rays, and a missed
-projection keeps the straight-line position, so a segment can leave the surface; the line is drawn as chords.
+**Why it failed - CORRECTED the same day.** The first reading blamed `trace_rim` (engine `dental/rim.rs`), which
+does keep only the smaller of a loop pair - but that loop is not what Edit rim draws on a detected area. A detected
+aligner area is a two-contour region (`dental/region.rs` `detect_region`): `outer_contour` is the trim line and, on a
+ring shape such as the owner's and the reference aligner, `central_opening` is the hole. BOTH were found and BOTH
+drawn - the outer one in ink ("edge of that area") and only the opening in the rim colour, so the operator read the
+hole as the whole rim. Fixed in the host: in Edit rim both loops wear the rim colour, in both renderers
+(`DentalRegionLines` `bothRim`, `BabylonObjectViewport.tsx`); seen in the walk shot `ux-u9b-edit-rim-detected.png`.
+Still true: the drawn rim (`PrintUnit.rimDraft: SurfacePath`) is one path, its segments a Catmull-Rom curve projected
+by rays, and a missed projection keeps the straight-line position, so a segment can leave the surface.
 
 **The agreed model.** A rim is a list of paths - closed loops and open lines - each with its role explicit (outer,
 hole, open line). A segment is a chain on the mesh that prefers the edge and REFUSES rather than lift. Points stay
@@ -234,7 +238,8 @@ step where an area can be built from edited loops.
 **Order, each step shippable and tested on its own.**
 1. Host: Detect again never dead (built, above). Every boundary the detected area already has stays drawn - the
    area's outer edge in ink, the opening in the rim colour (`DentalRegionLines`).
-2. Geocore request: detection returns every rim loop, classified outer / hole; checked on the reference shape.
+2. ~~Geocore request: every rim loop~~ - WITHDRAWN: region detection already returns both loops (above); the
+   display was the gap, fixed in the host.
 3. Geocore request: surface-bound segments with whole-loop snap; the host's draft becomes a list of paths.
 4. Geocore request: an area from several loops (extends `docs/handoff/geocore-area-from-outline.md`); then the
    detected rim opens editable and `dental.rim.drawByHand` goes.
