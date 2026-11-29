@@ -30,13 +30,24 @@ when you save a file.
    changes, the translation silently disappears). Japanese uses the words in `src/glossary.ts`; Taiwan Chinese is
    written with `python ~/.config/gemini/gemini_chat.py`. A new kanji needs `npm run fonts`. `npm test` tells you if
    a translation is missing or uses a word the glossary rules out.
-2. **Change a colour, size or spacing.** Open `src/styles.css`. The COLOURS are named at the very top, in `:root`
-   (`--ink`, `--red`, `--paper`, `--line` ...) - change the name's value there, never type a raw `#hex` further down,
-   or that one place stops matching the rest of the app. To find the rule for one element, right-click it in the
-   browser, choose Inspect, and read its `class` - then search `styles.css` for that class.
+2. **Change a colour, size or spacing.** There are three stylesheets, loaded in this order (`src/main.tsx`):
+   - `src/styles.css` - every element's rules, and the plain "paper" set of colours in its top `:root` block;
+   - `src/styles/layout.css` - the layout of the 3D view only (its columns and rows, from the numbers at its top);
+   - `src/styles/theme.css` - **the colours you actually see.** The app wears its "instrument" theme by default
+     (`src/ui/theme.ts`), and that theme's colours are the block at the top of this file,
+     `:root[data-theme='instrument'] { --ink: ...; }`. Change a colour HERE; changing it in `styles.css` only alters
+     the paper theme underneath.
+
+   Colours are NAMES (`--ink`, `--red`, `--paper`, `--line` ...): change a name's value, never type a raw `#hex` into a
+   rule, or that one place stops matching the rest of the app. To find the rule for one element, right-click it in the
+   browser, choose Inspect, and read its `class` and which file the rule came from - then search that file.
 3. **Change what a button says, its hint, or why it is greyed out.** `src/dental/editingMode.ts` - search for the
    button's English label. Each button is one entry: `label`, `hint`, `visible`, `enabled`, `disabledReason`. Change
-   the words there (and in the two locale files, recipe 1). What the button DOES is NOT here - see the table below.
+   the words there (and in the two locale files, recipe 1). An index at the top of its button list says which
+   buttons belong to which screen. What the button DOES is NOT here - see the table below. The general editor
+   buttons (Check, Add, Remove, Delete selection, Export of the plate) are not in this repo's own code: they come
+   from `vendor/mixo-geocore/editing/commands.ts`, which is copied in from the engine repo and must never be edited
+   by hand - ask an engineer to change their words in mixo-geocore.
 4. **Move, add or remove a row in a panel.** Open the screen's file (the "Open first" column below). A panel is ordinary
    markup: each `<Panel>`, `<Field>` or `<p>` is one row, top to bottom in the order you see. Move the lines to move the
    row. Keep any `data-ui="..."` name as it is - the browser walk finds controls by it, and a renamed one fails it.
@@ -90,7 +101,8 @@ requires before a push is in `CLAUDE.md` (`npm run vendor:check`, `npm test`, `n
     file move with a shared check count - a job for a day when the walk can be watched, not an overnight run.
   - **Edit's Done / Discard changes and its detours** (`dental.editDone`, `dental.editDiscard`, `dental.edit.*`): they
     share the detour snapshot with Back and Next above; a module for them alone would be a hub.
-- **Colours, sizes, spacing:** `src/styles.css`.
+- **Colours, sizes, spacing:** colours you see - `src/styles/theme.css` (top block); every element's rules -
+  `src/styles.css` (its contents list is at the top of the file); the 3D view's layout - `src/styles/layout.css`.
 - **Which screen is showing:** `src/App.tsx` (the `startScreen` and `session.dentalStage` values).
 
 ## Known rough edge, written down (code principle rule 8)

@@ -676,6 +676,28 @@ const reviewReason = (s: UiState) => (s.generating ? generatingReason : s.dental
  */
 export const reviewWayOn = (): 'dental.finish' | 'dental.export' => (flowEndsAtExport() ? 'dental.export' : 'dental.finish');
 
+/*
+ * INDEX OF THE BUTTONS BELOW, by the screen they are on (added 2026-11-30 for a designer finding their way,
+ * docs/STEPS.md recipe 3). Each entry is one button: label, hint, shortcut, when it shows, when it is greyed out
+ * and the words for why. What a button DOES when pressed is not here - docs/STEPS.md has the table of where.
+ *
+ *   Step 1, Print angle       dental.useDetected, dental.next
+ *   Step 2, Support area      dental.generate (its Next, and Done in Edit), the four tools dental.tool.paint /
+ *                             erase / add / select (made by areaTool, at the end)
+ *   Step 3, Supports          dental.finish (OK), dental.export (Export STL), dental.addAnother
+ *   Every step                dental.back (Back, or Cancel inside a mode or a detour)
+ *   Edit (a built file)       dental.editDone, dental.editDiscard, and its earlier choices dental.edit.area,
+ *                             dental.rim.enter (Edit rim), dental.edit.angle (Change print angle)
+ *   Edit rim                  dental.rim.snap, close, clear, deletePoint, done, drawByHand, detect
+ *   A denture, Step 1         dental.denture.flipFront, dental.denture.flipTeeth
+ *   The deck                  supports.dentalAuto
+ *
+ * THE GENERAL EDITOR BUTTONS - Check, Add, Remove, Delete selection, Export of the whole plate and the rest - are
+ * NOT in this file. They come from the engine, in vendor/mixo-geocore/editing/commands.ts, which is copied in by
+ * scripts/vendor-geometry.mjs and must never be edited by hand: their words are changed in the mixo-geocore repo.
+ *
+ * (No apostrophes in this comment either: i18n.test.ts reads single-quoted runs in this file as UI words.)
+ */
 registerCommands({
   'supports.dentalAuto': {
     role: 'secondary', label: () => 'Aligner Support Production', hint: () => 'Detect an aligner lower opening, review orientation, then limit supports to its approved lower area',
