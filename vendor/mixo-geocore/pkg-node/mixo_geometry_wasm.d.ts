@@ -996,6 +996,12 @@ export class GeometrySession {
      */
     diagnose_orientation(model: number, revision: number, profile: string): Diagnosis;
     /**
+     * The closed loop of feature edges (open, or sharper than `sharp_deg`) nearest `point` on a loaded model,
+     * as vertex indices in walking order (`surface::surface_path::edge_loop_near`; docs/requests/surface-path.md
+     * item 2). Throws BAD_INPUT, INVALID_HANDLE, or the refusal code: no-edge-near, edge-not-a-loop.
+     */
+    edge_loop_near(model: number, point: Float64Array, reach_mm: number, sharp_deg: number): Uint32Array;
+    /**
      * A policy with nothing in it, for a live edit call that does not use the policy (`reroute_support` with `allow_model_landing` false).
      */
     empty_policy(): PolicyHandle;

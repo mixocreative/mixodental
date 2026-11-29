@@ -2885,6 +2885,27 @@ export class GeometrySession {
         return Diagnosis.__wrap(ret[0]);
     }
     /**
+     * The closed loop of feature edges (open, or sharper than `sharp_deg`) nearest `point` on a loaded model,
+     * as vertex indices in walking order (`surface::surface_path::edge_loop_near`; docs/requests/surface-path.md
+     * item 2). Throws BAD_INPUT, INVALID_HANDLE, or the refusal code: no-edge-near, edge-not-a-loop.
+     * @param {number} model
+     * @param {Float64Array} point
+     * @param {number} reach_mm
+     * @param {number} sharp_deg
+     * @returns {Uint32Array}
+     */
+    edge_loop_near(model, point, reach_mm, sharp_deg) {
+        const ptr0 = passArrayF64ToWasm0(point, wasm.__wbindgen_malloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.geometrysession_edge_loop_near(this.__wbg_ptr, model, ptr0, len0, reach_mm, sharp_deg);
+        if (ret[3]) {
+            throw takeFromExternrefTable0(ret[2]);
+        }
+        var v2 = getArrayU32FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+        return v2;
+    }
+    /**
      * A policy with nothing in it, for a live edit call that does not use the policy (`reroute_support` with `allow_model_landing` false).
      * @returns {PolicyHandle}
      */
