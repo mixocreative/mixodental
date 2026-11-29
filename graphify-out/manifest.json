@@ -120,9 +120,9 @@
     "semantic_hash": ""
   },
   "scripts/walk.mjs": {
-    "mtime": 1795938999.920063,
-    "seen": 1795942351.0197003,
-    "ast_hash": "9eb1e13f6f136a0f81e46960e785be1e",
+    "mtime": 1795945954.2269645,
+    "seen": 1795948954.8439069,
+    "ast_hash": "aa0bb4fe4ffc28c703bfa9a2f14f3a57",
     "semantic_hash": ""
   },
   "src/App.tsx": {
@@ -354,9 +354,9 @@
     "semantic_hash": ""
   },
   "src/components/viewport/UnitObject.tsx": {
-    "mtime": 1795928630.5902152,
-    "seen": 1795932968.6941984,
-    "ast_hash": "4d8f86d51084a314237c5c2c3ee1ae17",
+    "mtime": 1795945809.7386832,
+    "seen": 1795948954.8449066,
+    "ast_hash": "8f5b52db08970a8d32255ee6f3845d91",
     "semantic_hash": ""
   },
   "src/components/viewport/cameras.tsx": {
@@ -2773,9 +2773,9 @@
     "semantic_hash": ""
   },
   "src/components/viewport/dentalLayers.tsx": {
-    "mtime": 1795085789.8149047,
-    "seen": 1795101935.8055215,
-    "ast_hash": "648891ce67cb910fd49d2a5adf516b5f",
+    "mtime": 1795945808.064676,
+    "seen": 1795948954.8449066,
+    "ast_hash": "0e2f37da253b3505237918040c23ab91",
     "semantic_hash": ""
   },
   "src/components/viewport/warmMaterials.ts": {
@@ -5749,9 +5749,9 @@
     "semantic_hash": ""
   },
   "src/components/BabylonObjectViewport.tsx": {
-    "mtime": 1795928647.2319157,
-    "seen": 1795932968.6941984,
-    "ast_hash": "3a57d9e794f3b91079f5e7013780bef3",
+    "mtime": 1795945803.3990386,
+    "seen": 1795948954.8439069,
+    "ast_hash": "d6c3ef7fc123e54911318bc7c9c08687",
     "semantic_hash": ""
   },
   "src/ui/assets/icons/language.svg": {
@@ -7411,9 +7411,9 @@
     "semantic_hash": ""
   },
   "docs/EDIT-WORKFLOW-PLAN.md": {
-    "mtime": 1795942674.4310038,
-    "seen": 1795945590.2420194,
-    "ast_hash": "d203cc1c08619b391cfb1901d9052f8f",
+    "mtime": 1795946228.973206,
+    "seen": 1795948954.8459065,
+    "ast_hash": "da19ea2af1c17e8354c39725af568825",
     "semantic_hash": ""
   },
   "docs/handoff/area-from-outline.md": {
@@ -7423,9 +7423,9 @@
     "semantic_hash": ""
   },
   "docs/handoff/geocore-area-from-outline.md": {
-    "mtime": 1795939821.1797657,
-    "seen": 1795942351.0217135,
-    "ast_hash": "2a591d90469015ded6facf4b572d2ee7",
+    "mtime": 1795946228.9742057,
+    "seen": 1795948954.8459065,
+    "ast_hash": "89a0d9726d98470e5f82658ac05267cd",
     "semantic_hash": ""
   },
   "src/components/EarlierChoices.tsx": {
@@ -7483,9 +7483,9 @@
     "semantic_hash": ""
   },
   "src/dental/rim/detectAgain.ts": {
-    "mtime": 1795942638.3487697,
-    "seen": 1795945590.241515,
-    "ast_hash": "7886a36326c88deaed8280fe4a25bcff",
+    "mtime": 1795946233.6002882,
+    "seen": 1795948954.8449066,
+    "ast_hash": "bee4d08001f758d2a6fc3b12bb0e155c",
     "semantic_hash": ""
   },
   "docs/handoff/geocore-drop-view-models.md": {
@@ -7495,9 +7495,9 @@
     "semantic_hash": ""
   },
   "docs/handoff/geocore-every-rim-loop.md": {
-    "mtime": 1795939794.7355351,
-    "seen": 1795942351.0217135,
-    "ast_hash": "132fd36497dca59e281e7efa0c89dd7e",
+    "mtime": 1795946228.9742057,
+    "seen": 1795948954.8459065,
+    "ast_hash": "2f842e9506c232a9604cbfaec7afa3a3",
     "semantic_hash": ""
   },
   "docs/handoff/geocore-surface-path.md": {

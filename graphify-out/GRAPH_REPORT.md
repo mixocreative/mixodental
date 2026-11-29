@@ -1,7 +1,7 @@
 # Graph Report - mixodental  (2026-11-29)
 
 ## Corpus Check
-- 1191 files · ~1,596,174 words
+- 1191 files · ~1,596,476 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 55 file(s) not represented in the graph (top: .stl 26, (none) 8, .css 6)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `c28eb92c`
+- Built from commit: `6b332cee`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -1992,7 +1992,7 @@ Nodes (12): 1. The rail is the order. There is no wizard., 2. The rim loop: thre
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `vitest` connect `vitest` to `SupportMeshClient`, `dentalKind.ts`, `dentureReviewLayers.ts`, `BabylonObjectViewport.tsx`, `editingMode.ts`, `react`, `dentalRustParity.test.ts`, `profileSelect.ts`, `SettingsPanel.tsx`, `fit.mjs`, `session.ts`, `rimStepText.ts`, `TriangleMesh`, `WorkerTask`, `history.ts`, `defaultGraph`, `jobActivity`, `check-no-duplicates.mjs`, `surfacePointer.ts`, `useDentalTuning.ts`, `probe-dental-orientation.ts`, `detectState.ts`, `built`, `ItemsPage.test.tsx`, `revisions.ts`, `stages.ts`, `t`, `dentureCore.ts`, `useProjectFile.ts`, `typeInForce.ts`, `third-party-notices.mjs`, `seedFromDetected.ts`, `serve.mjs`, `stageModel.ts`, `react`, `gizmoStyle.ts`, `referenceStep3.ts`, `supportRecipe.ts`, `scope`, `SurfacePath`, `peelReport.ts`, `spatialParity.test.ts`, `Workbench tabs - the owner's feedback of 2026-11-23, checked against the code and planned`, `Vector`, `reviewCase.ts`, `dentureProfiles.ts`, `islandReport.ts`, `TiltDial.tsx`, `path.ts`, `stepKind.test.ts`, `typeInForce.ts`, `exportBytes.test.ts`, `geometry-guard.mjs`, `sceneMap.ts`, `frame.ts`, `real-scan-gate.mjs`, `state/project.ts`, `shell-guard.mjs`, `babylonViewportPort.ts`, `targetMatch.mjs`, `useExport.ts`, `babylon/tipMove.ts`, `imports.test.ts`, `orientGraph.mjs`, `sceneColours.ts`, `package.json`, `2026-11-08 — EGM review — the job deck, the tool rail, and the revisions model`, `UnitObject.tsx`, `settings.ts`, `ref_node_path`, `UnitObject`, `ref_node_fs`, `App.tsx`, `stlSession.ts`, `detectStateOf`, `Files`, `resample.ts`, `useImportFiles.ts`, `rustImport.ts`, `uiStylingDoc.test.ts`, `rigidMove.ts`, `fitEvidence.mjs`, `glossary.test.ts`, `browserFloor.test.ts`, `renderer.ts`, `Art.tsx`, `printerProfiles.ts`, `contourLoop.ts`, `fit.mjs`, `noColourLiterals.test.ts`, `dialSync.ts`, `nodeGraph.mjs`, `ObjectViewport.tsx`, `releaseTrigger.test.ts`, `vendorCapabilities.test.ts`, `real-scan-tier.mjs`, `reviewSession.mjs`, `phaseStages.test.ts`, `QueueSkips`, `iconCatalogue.test.ts`, `unresolvedText.ts`, `orientLayers.ts`, `useDebugLayers.ts`, `useFreeTransform.ts`, `samples.mjs`, `arrange.test.ts`, `pkg-node/mixo_geometry_wasm.js`, `unitSupports.ts`, `tiltPreview.test.ts`, `KeyedQueue`, `surfaceStamps.test.ts`, `importOracleBoundary.test.ts`, `noBrandNames.test.ts`, `threeBoundary.test.ts`?**
-  _High betweenness centrality (0.145) - this node is a cross-community bridge._
+  _High betweenness centrality (0.144) - this node is a cross-community bridge._
 - **Are the 73 inferred relationships involving `$_` (e.g. with `al()` and `av()`) actually correct?**
   _`$_` has 73 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `memory`, `__wbg_asciistlsession_free`, `__wbg_binarystlsession_free` to the rest of the system?**
