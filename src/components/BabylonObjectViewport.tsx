@@ -564,6 +564,9 @@ export default function BabylonObjectViewport(props: ObjectViewportProps) {
        * drawing that says something the model does not.
        */
       const overlaysFit = shown === unit.source;
+      // Paint ON the model's surface goes with the model, as UnitObject hides it in three.js (UX sweep A9): with the
+      // model hidden, a tint, an area or risk marks floated in the air where the surface had been.
+      const surfaceFit = overlaysFit && modelVisible;
       const node = new TransformNode(`${unit.id}-unit`, scene);
       const { position, rotationQuaternion } = babylonPlacement(unit.transform);
       node.position = position;
@@ -620,7 +623,10 @@ export default function BabylonObjectViewport(props: ObjectViewportProps) {
        * operator checks a crowded model. `tipsOf` is geocore's and returns the tip geometry as a
        * mesh of its own, so the two views show the same subset rather than two similar ones.
        */
-      const built0 = supportMeshes.get(unit.id);
+      // No supports while the support AREA is the job (UX sweep A5), as three.js hands UnitObject none there: the old
+      // build, and the check's findings about it, described supports the area being edited is about to replace.
+      const areaStep = props.gesture.kind === 'dental-area' || props.dentalArea === true;
+      const built0 = areaStep ? undefined : supportMeshes.get(unit.id);
       const supports = built0 && props.tipsView ? tipsOf(built0) : built0;
       if (supports) drawnSupports.current.set(unit.id, supports);
       if (supports && supports.indices.length > 0) {
@@ -654,7 +660,7 @@ export default function BabylonObjectViewport(props: ObjectViewportProps) {
        * The denture's add-on parts, tinted on the model's own faces. Drawn from a mask and a
        * colour, which is why it can be drawn here at all: the prop used to carry an r3f element.
        */
-      if (overlaysFit && props.unitTint?.unitId === unit.id) {
+      if (surfaceFit && props.unitTint?.unitId === unit.id) {
         disposers.push(drawFaceTint(scene, {
           name: `${unit.id}-unit-tint`,
           mesh: unit.source,
@@ -697,7 +703,7 @@ export default function BabylonObjectViewport(props: ObjectViewportProps) {
        * policy kind -- a hand-drawn rim is always one, because a drawn loop claims no detection it
        * did not earn -- has its stamps and the rim outline.
        */
-      if (overlaysFit && area?.kind === 'two-contour') {
+      if (surfaceFit && area?.kind === 'two-contour') {
         disposers.push(drawDentalFace(scene, {
           name: `${unit.id}-dental-face`,
           mesh: unit.source,
@@ -779,7 +785,7 @@ export default function BabylonObjectViewport(props: ObjectViewportProps) {
       }
 
       // Support-check findings on this unit, and Step 1's evidence layers.
-      const found = props.problems.filter((problem) => problem.unitId === unit.id);
+      const found = areaStep ? [] : props.problems.filter((problem) => problem.unitId === unit.id);
       if (found.length > 0) {
         disposers.push(drawProblemMarks(scene, {
           name: `${unit.id}-problems`,
@@ -810,7 +816,7 @@ export default function BabylonObjectViewport(props: ObjectViewportProps) {
 
       // Overhang low points outside the permitted area. Display only: supports and export ignore it.
       const risks = props.dentalRisks?.unitId === unit.id ? props.dentalRisks.risks : undefined;
-      if (overlaysFit && risks && risks.length > 0) {
+      if (surfaceFit && risks && risks.length > 0) {
         disposers.push(drawDentalRisks(scene, {
           name: `${unit.id}-dental-risks`,
           mesh: unit.source,
@@ -843,7 +849,7 @@ export default function BabylonObjectViewport(props: ObjectViewportProps) {
     };
     // `props.selection` is deliberately NOT a dependency: the highlight is recoloured in place by
     // the effect below, and a stroke's preview changes it every frame.
-  }, [printScene, supportMeshes, colours, modelVisible, wireframe, props.gesture.kind, rimCaseNow, props.dentalAreaPreview, props.dentalRisks, props.dentalTips, props.tipsView, props.added, props.plate, props.problems, props.debugLayers, props.printAngle, props.unitTint, rimDrag]);
+  }, [printScene, supportMeshes, colours, modelVisible, wireframe, props.gesture.kind, rimCaseNow, props.dentalAreaPreview, props.dentalRisks, props.dentalTips, props.tipsView, props.added, props.plate, props.problems, props.debugLayers, props.printAngle, props.unitTint, props.dentalArea, rimDrag]);
 
   /*
    * Fit / Bottom / side, and "Show me". Keyed on `seq` exactly as the three.js view is: a REPEATED
@@ -1028,7 +1034,7 @@ export default function BabylonObjectViewport(props: ObjectViewportProps) {
       const node = unitNodes.current.get(unit.id);
       // The same gate the units effect applies: these overlays are built against the SOURCE mesh's
       // triangles, so they only fit a unit drawn at full detail.
-      if (!node || displayMesh(unit.source) !== unit.source) continue;
+      if (!node || displayMesh(unit.source) !== unit.source || !modelVisible) continue;
       const live = livePaint?.unitId === unit.id ? livePaint.stamps : undefined;
       const zoneKind = props.gesture.kind === 'zones';
       const zones = live && zoneKind ? [...unit.zones, ...live as typeof unit.zones] : unit.zones;
@@ -1059,7 +1065,7 @@ export default function BabylonObjectViewport(props: ObjectViewportProps) {
     }
     paintLayer.drawn.current = () => { for (const dispose of drawn) dispose(); };
   };
-  useEffect(() => paintLayer.redraw.current(), [livePaint, printScene.units, props.gesture.kind, props.dentalAreaPreview, colours]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => paintLayer.redraw.current(), [livePaint, printScene.units, props.gesture.kind, props.dentalAreaPreview, colours, modelVisible]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /*
    * DRAG OVER'S GHOST: the whole bodies of the supports the circle would change, see-through, red
