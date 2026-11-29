@@ -31,6 +31,7 @@ conventions converts at its boundary: a left-handed host (Babylon.js by default)
 | `surfacePath/path.ts` | A run of points the operator placed on a model's surface, open or closed: the anchor list and its pure edits (append, insert, move, remove, close, open), each returning a new path so one edit is one undo step |
 | `surfacePath/frame.ts` | A closed path's fitted plane and the 2D frame on it (centroid, normal, basis, plane-projected area, perimeter), and `facingNormal` to turn the normal to a side the CALLER names |
 | `surfacePath/validate.ts` | Why a drawn path cannot be used, as codes: `TOO_FEW_POINTS`, `COLLINEAR`, `DEGENERATE_AREA`, `SELF_INTERSECTING`. An open path is asked only for its two ends |
+| `surfacePath/spanSampler.ts` | ONE sampler for a drawn span, shared by the line, the pick and Done: `splineSpans` (the curve below) or `chainSpans`, the engine's on-mesh path (`surface_path`) between the two anchors, remembered per span and falling back to the spline where the engine refuses; `resamplePolyline` evenly re-spaces a chain |
 | `surfacePath/resample.ts` | The dense curve between the anchors, following the model: samples each segment and puts them back on the surface through a projection the caller passes in (the app's pick; a known function in tests) |
 | `analysis/types.ts` | `TriangleMesh`, placement settings and results |
 | `analysis/mesh.ts` | Downward-face classification, overhang limits, regions, labels |

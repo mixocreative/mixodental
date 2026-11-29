@@ -70,11 +70,13 @@ reading of it.
 | `seedFromDetected.ts` | A detected rim turned back into draggable handles: one every 12 mm of arc and one wherever the rim turns 45 degrees, capped at 48. A REPLACEMENT for the detected rim, not a lossless edit - the axis comes back about 5.6 degrees different - and the command says so. |
 | `rimStepText.ts` | The mode's sentences: what is wrong with the loop, and why Done is off. |
 | `rimDraftGeometry.ts` | Where the drawing sits for the viewport: the lift off the surface, the drawn line, and the two reach tests (pick up an anchor, close the loop). Pure. The line is the CURVE, sampled by the same `spanCurve` a press is measured against - drawn as chords it disagreed with the pick by over a millimetre at the seeded spacing, and a press on the visible line did nothing. |
+| `meshChain.ts` | The engine's `surface_path` as a chain finder for the rim: the rim's own preference numbers (edge discount, crease angle, 2 mm snap) and the detour guard (a chain past 3x the straight distance + 2 mm keeps the spline). |
 | `useRimDrawing.ts` | What the mode DOES: place an anchor, store a drag, and Done. The two edits are scene commands, so the app history undoes them; Done builds the rim and hands Step 1 back. |
 | `drawnRim.ts` | The drawn loop becoming a real `DentalRim`: resample along the surface, then `dental_rim_from_points` (engine 61) for the plane, the side and the 96×96 visibility mask. Our own refusals are answered here, in our own words, before the engine is troubled. |
 
-The viewport half is `src/components/viewport/RimDraftLayer.tsx` (it draws the anchors and the chord)
-and the pointer handling in `UnitObject.tsx`. The drawing itself is scene state — `rimDraft` on the
+The viewport half is `src/components/viewport/RimDraftLayer.tsx` (it draws the anchors and the line)
+and the pointer handling in `UnitObject.tsx`; Babylon's is `babylon/rimLayer.ts` and `babylon/rimDraw.ts`. Both get
+their on-mesh span sampler from `viewport/rimSpans.ts` and hand the SAME one to the line and the pick (2026-11-29). The drawing itself is scene state — `rimDraft` on the
 unit, set by the `rim/set` and `rim/clear` commands in `src/state/project.ts` — so the app's ordinary
 history undoes each edit, and one drag is one entry.
 

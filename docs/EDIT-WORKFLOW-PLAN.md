@@ -241,6 +241,12 @@ step where an area can be built from edited loops.
 2. ~~Geocore request: every rim loop~~ - WITHDRAWN: region detection already returns both loops (above); the
    display was the gap, fixed in the host.
 3. Geocore request: surface-bound segments with whole-loop snap; the host's draft becomes a list of paths.
+   **Segments BUILT 2026-11-29** (owner's "yes"; Fable and Codex voted to start): geocore `surface_path`
+   (c6ea381, wasm a0c0130, graph cached per mesh c15409c - 459 ms a call became 4 ms on the reference aligner,
+   `scripts/perf/surfacePathBench.ts`). The drawn line, the pick and Done share one on-mesh sampler
+   (`core/surfacePath/spanSampler.ts`, `dental/rim/meshChain.ts`, `components/viewport/rimSpans.ts`), in both
+   renderers: a segment follows the mesh and its creases and cannot cut through the model. Still to do: whole-loop
+   snap (`edge_loop_near`) and several lines / open lines (undo per path is not designed yet).
 4. Geocore request: an area from several loops (extends `docs/handoff/geocore-area-from-outline.md`); then the
    detected rim opens editable and `dental.rim.drawByHand` goes.
 
