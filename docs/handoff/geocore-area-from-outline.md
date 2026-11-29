@@ -29,3 +29,9 @@ detected-style area that follows the edited edge instead of emptying it.
 
 **Evidence to attach when picked up.** The test above (public fixture `docs/dental-reference/reference-aligner.stl`)
 and `scripts/test-support/contourLoop.ts`, which orders the outline segments into the loop.
+
+**Amended 2026-11-29 (mixodental docs/EDIT-WORKFLOW-PLAN.md section 7a, step 4; Fable's vote, Codex agreeing on the
+order).** The outline may be SEVERAL closed loops - an outer one and holes inside it (see `every-rim-loop.md`) -
+and the region is what the outer loop bounds minus what each hole bounds. Open lines are not part of this ask: the
+app refuses Done on them in words until the engine can validate one. When this lands, the app drops its explicit
+"Draw the rim by hand" choice and opens a detected rim editable.

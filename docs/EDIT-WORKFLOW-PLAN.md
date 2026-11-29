@@ -195,6 +195,10 @@ Everything in this section is agreed by both reviewers (round 1 where both agree
      Discard and Undo bring the detected area back. A geocore request asks for an engine call that turns an edited
      outline back into an area.
    - While Edit rim is open only the rim being edited is drawn, in both renderers.
+   - **Detect again is never a dead key** (owner, 2026-11-29, Fable's vote over Codex's "hide it"): on the detected
+     rim it runs detection in the worker and says whether it found the same rim, none, or a different one
+     (`src/dental/rim/detectAgain.ts`). A different rim is taken only from Step 1's detour; inside an Edit detour the
+     line names Change print angle, the way that takes it.
 3. **Settings for the selected supports** in Edit, shown only while supports are selected.
 4. **Earlier choices**, a short visible list: Edit rim; Edit support area (aligner and retainer); Change print angle
    (removes the supports and starts Prepare at Step 1, after a confirm). A rebuild replaces the supports only once
@@ -203,12 +207,44 @@ Everything in this section is agreed by both reviewers (round 1 where both agree
    confirm); Prepare's x says "Progress kept in this session"; a per-file chip "Not saved in a project" (against the
    last Save project) with "STL exported" shown apart and never clearing it.
 
+## 7a. Rim editing without gaps (owner's review 2026-11-29; Fable and Codex agree unless marked)
+
+The owner's report, on an aligner with a palatal hole: only the hole's edge was outlined, Detect again was greyed,
+a shape with holes has several rims, and drawing should snap to whole loops, follow the surface between points,
+allow open lines and several lines, keep its points editable, and offer Detect inside drawing.
+
+**Why it failed (read in the code, not guessed).** Engine `crates/geometry-core/src/dental/rim.rs` `trace_rim`
+finds every closed sharp loop at the lowest depth band, sorts the pair by radius and returns ONLY the smaller one;
+on this shape that is the hole, and the outer trim line is dropped. `DentalRim.points` is one loop. The drawn rim
+(`PrintUnit.rimDraft: SurfacePath`) is one path, its segments a Catmull-Rom curve projected by rays, and a missed
+projection keeps the straight-line position, so a segment can leave the surface; the line is drawn as chords.
+
+**The agreed model.** A rim is a list of paths - closed loops and open lines - each with its role explicit (outer,
+hole, open line). A segment is a chain on the mesh that prefers the edge and REFUSES rather than lift. Points stay
+draggable after drawing; Detect is offered inside drawing and keeps the drawing when it finds nothing; every change
+is one undo step. Done accepts only what the engine validates for the dental type and names the line that blocks it.
+
+**What must not move until the engine can carry it.** "Draw the rim by hand" stays the explicit, named choice
+before any edit of a detected rim: today a drawn rim's area is paint-only, so an edit that silently replaced the
+detected area would turn 14,141 faces into none - the contradiction both reviewers named. It is removed in the
+step where an area can be built from edited loops.
+
+**Order, each step shippable and tested on its own.**
+1. Host: Detect again never dead (built, above). Every boundary the detected area already has stays drawn - the
+   area's outer edge in ink, the opening in the rim colour (`DentalRegionLines`).
+2. Geocore request: detection returns every rim loop, classified outer / hole; checked on the reference shape.
+3. Geocore request: surface-bound segments with whole-loop snap; the host's draft becomes a list of paths.
+4. Geocore request: an area from several loops (extends `docs/handoff/geocore-area-from-outline.md`); then the
+   detected rim opens editable and `dental.rim.drawByHand` goes.
+
+Not designed yet: undo granularity per path; what replaces the projection-fallback detection path.
+
 ## 8. Build log
 
 | part | state | where |
 |---|---|---|
 | 1 Edit session | **built** 2026-11-28: `dentalEditing` set only by `openDentalSupports`; badge `Editing`, no Back / Add another / Export / OK; `EditEnds` (Discard changes, Done) in both supports panels; the floor holds across Edit's detours; Discard restores the floor directly after a question; Done, Discard and the x leave a line on the deck (`leaveFor` in App.tsx); Esc stops at Select; Adjust opens by default | `editingMode.ts`, `EditEnds.tsx`, `App.tsx`, `editSession.test.ts`, walk m12b / m12c |
-| 2 Edit rim | **built** 2026-11-28: one name, Edit rim (key, badge, panel); session `dentalRimCase` (`detected` / `by-hand` / `edit` / `none-found`) set by how the mode opened; a detected area opens on its edge, read-only, in both renderers, with Draw the rim by hand (its key names the cost) and Detect again (off: "This is the detected rim already."); a rim the operator drew opens as its own points, and a detected rim is never seeded; Cancel discards the drawing; Done on an untouched seed changes nothing; Detect again replaces a drawing only when detection finds a rim (aligner: Step 1 detection again; denture: the worker's rim) | `editingMode.ts`, `App.tsx` (`dental.rim.enter`, `detectRimAgain`), `useRimDrawing.ts`, `useDentureRim.ts`, `DentalRimStep.tsx`, `UnitObject.tsx`, `BabylonObjectViewport.tsx`, `rimStage.test.ts`, walk u9b and the renamed rim checks; geocore request `docs/handoff/geocore-area-from-outline.md` |
+| 2 Edit rim | **built** 2026-11-28: one name, Edit rim (key, badge, panel); session `dentalRimCase` (`detected` / `by-hand` / `edit` / `none-found`) set by how the mode opened; a detected area opens on its edge, read-only, in both renderers, with Draw the rim by hand (its key names the cost) and Detect again (since 2026-11-29 it runs and compares - section 7, `detectAgain.ts`; it was off with "This is the detected rim already."); a rim the operator drew opens as its own points, and a detected rim is never seeded; Cancel discards the drawing; Done on an untouched seed changes nothing; Detect again replaces a drawing only when detection finds a rim (aligner: Step 1 detection again; denture: the worker's rim) | `editingMode.ts`, `App.tsx` (`dental.rim.enter`, `detectRimAgain`), `useRimDrawing.ts`, `useDentureRim.ts`, `DentalRimStep.tsx`, `UnitObject.tsx`, `BabylonObjectViewport.tsx`, `rimStage.test.ts`, walk u9b and the renamed rim checks; geocore request `docs/handoff/geocore-area-from-outline.md` |
 | 3 per-support settings | **built** 2026-11-28: "Selected supports" in Edit only, only while supports are selected: the count, the selection's own Tip size (the one per-support key the dental panel shows; pillar thickness is shared, `SHAPE_KEYS`), a line when the selection is mixed, and "Use the file settings" for supports with their own. Writes through the bench's `onShapeChange`. Proved by component tests, not yet by a walk (the pane cannot drag-select). ja / zh-Hant written by hand on the glossary (Gemini was down): re-check with Gemini | `DentalReviewBlocks.tsx` `SelectedSupportsBlock`, `App.tsx`, `DentalReviewBlocks.test.tsx` |
 | 4 Earlier choices | **built** 2026-11-29: an "Earlier choices" list under Adjust, in Edit only: Edit support area and Edit rim (aligner and retainer; dentures left out of this build, Fable round 1) as DETOURS - badge without a number, Cancel and Done in words, Restore step hidden, the undo floor unmoved; Cancel restores the file as the detour found it (`detourStart`); Done rebuilds only when the scene changed, through the ordinary placement, which replaces the supports only when the area has tips; Edit rim's Done goes on to the area detour. Change print angle asks, runs Exit's commands and opens the file again, which is Prepare at Step 1 | `editingMode.ts` (`editDentalArea`, `detour()`), `App.tsx` (`detourStart`, `changeAngle`), `EarlierChoices.tsx`, `DentalBar.tsx`, `editSession.test.ts` |
 | 5 deck: Remove supports, chip | **done**, 2026-11-29 (UX sweep night batches 2-4): the deck card's Remove asks on a file with dental work - Remove supports / Remove file / Keep (Fable P5a; walk m12e, x18b, x18b2); the header Exit is gone from the dental screens, with `dental.exit`, its question and `leaveDentalFlow` (walk u1 asserts it); the bench is reached from the deck by Back, then Any model. The "Not saved" chip is built (P5b, walk m12f). "STL exported" is built too (night batch 7, walk x18c): the export reports what a full export wrote. | `App.tsx` `removeFileSupports`, `ItemRow.tsx` `saveState` |
