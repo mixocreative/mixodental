@@ -1,0 +1,453 @@
+/*
+ * THE FILE LIST (src/items/ItemsPage.tsx): its rows, cards, chips and the deck around them. Moved out of
+ * src/styles.css on 2026-11-30 so a designer changing the file list opens one file beside its screen (docs/STEPS.md;
+ * Fable and Codex both proposed splitting styles.css by screen). It is imported straight after styles.css
+ * (src/main.tsx, src/kit/main.tsx), so it still comes after every shared rule it builds on, and before the theme
+ * that recolours it - the order the cascade relied on when this was one file. Colours are names from :root, never hex.
+ */
+
+/* ---- Items page (src/items/ItemsPage.tsx) ----------------------------------------------------
+   One row per dropped file. Sized from --row-height so the page shares the app's list density
+   rather than inventing its own; the preview is TEXT (plan §7) because a thumbnail per row would be
+   this release's only new per-file memory cost. */
+/*
+ * THE DECK IS A WORKLIST, SO IT GETS TABLE WIDTH. It was capped at 560px - a column width, fine for
+ * the three-line rows it used to have and hopeless for a one-line row with a name, a size, two
+ * sentences and two controls on it. A stage case is 10-60 files; this is the screen they are read
+ * on. Owner, 2026-11-18: *"the deck looks awful, not compact enough."*
+ */
+/*
+ * THE PAGE FILLS THE WINDOW, which is what puts its footer at the BOTTOM of the window rather than
+ * wherever the list happens to stop. With one row on the deck the three blocks measured about 440px
+ * and the case keys sat in the middle of the screen with paper under them - owner, 2026-11-18:
+ * *"footer need to stay bottom, shouldnt shrink up."*
+ *
+ * `main` is already `display: flex; flex-direction: column; height: 100vh`, and `PanelBoundary`
+ * renders its children with no wrapper, so this IS a direct flex child of `main`: `flex: 1` makes it
+ * take the height left by the app's own header and status bar, with no number to guess at and no
+ * media query to keep in step. `min-height: 0` is the part everybody forgets - without it a flex
+ * item refuses to shrink below its content and the body scrolls the WINDOW instead of itself.
+ */
+.items-page {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  width: min(1100px, 100%);
+  margin: 0 auto;
+  /* A GUTTER, so the right-hand keys are not flush against the window edge. The page is capped at
+     1100px and centred, so on a wide screen this is invisible - but at the width a laptop actually
+     runs (around 875 CSS px) the cap does nothing and Remove, Export and Start all touched the
+     glass, which reads as a clipped page rather than as a full one. */
+  padding: 0 16px;
+}
+/*
+ * THE PAGE IS THREE BLOCKS: header, body, footer (owner, 2026-11-18). The body is the only one that
+ * scrolls, so the heading, the Back key and the case keys stay put while a case of thirty is read.
+ */
+/* The Back key sits IN the header beside the heading. It used to wear `.start-back`, which is
+   absolutely positioned at the window's top-left - written for the start screens, which have
+   nothing above them - so on the deck it landed on top of the app's own logo. */
+.items-head { display: flex; align-items: center; gap: 12px; padding: 4px 0 8px; }
+.items-back-key { width: 36px; height: 36px; min-height: 0; padding: 0; gap: 0; flex: none; }
+.items-head .screen-heading { margin: 0; }
+/* Set all is pushed to the far end: it acts on the rows, so it reads as a tool rather than a title. */
+.items-setall { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; }
+.items-setall-label { color: var(--muted); font-size: var(--small-size, 11.5px); }
+/* Saved types that could not load: a warning line that opens to the reasons; text left-aligned, never centred. */
+.items-refused-types { margin: 0 0 8px; color: var(--warning); font-size: var(--small-size, 11.5px); text-align: left; }
+.items-refused-types summary { cursor: pointer; }
+.items-refused-types ul { margin: 4px 0 0; padding-left: 18px; color: var(--ink); }
+/* How many rows are still unnamed - a count, not a demand: the screen works without answering it. */
+.items-unanswered { margin-right: auto; color: var(--muted); font-size: var(--small-size, 11.5px); }
+/*
+ * A GRID OF CARDS, not a column of rows. Owner, 2026-11-18: *"deck is cards, not rows. That way
+ * your preview 3d model can go larger but show more compact cars on screen?"* - and that is exactly
+ * the trade. A row spends the window's whole width on one model and stacks the next one below it,
+ * so a bigger picture costs scroll. A card spends ~230px and tiles, so the picture gets three times
+ * the area AND more models fit on a screen at once.
+ *
+ * `auto-fill` rather than a fixed count: the number across follows the window, which is the only
+ * honest answer when the same app runs on a laptop beside a chair and on a studio display.
+ */
+.items-list {
+  list-style: none;
+  margin: 0;
+  padding: 12px 0;
+  display: grid;
+  /*
+   * THE COLUMN IS CAPPED, not left to stretch. `minmax(228px, 1fr)` let every column take an equal
+   * share of whatever the window had - and the picture is SQUARE, so a wide window made a wide
+   * column, a tall picture and a 383px card. The owner's reason for cards was *"show more compact
+   * cards on screen"*, and a card that grows with the window is the opposite of that.
+   *
+   * 208px is a picture big enough to tell an upper arch from a lower one at a glance, which is all
+   * the tile has to do - and nearly four times the area of the 56px tile it replaced. At 240 the
+   * card measured 379px tall and seven fitted across a studio display; at 208 it is about 330 and
+   * eight do. A leftover strip at the right on some widths is the price, and it is a better price
+   * than a card that changes size as the window does.
+   */
+  grid-template-columns: repeat(auto-fill, minmax(176px, 208px));
+  gap: 12px;
+  align-content: start;
+}
+/*
+ * ONE LINE PER FILE, and that is the whole point of the row.
+ *
+ * It used to be a three-row grid - 'shot name preview remove' / 'shot verdict verdict verdict' /
+ * 'shot detect detect detect' - which measured 109px per row in the browser. A stage case is 10-30
+ * models, so that is 2,600px of scrolling to read a list, and the owner's verdict on 2026-11-18 was
+ * exactly right: *"the deck looks awful, not compact enough."* A worklist row is a LINE.
+ *
+ * The two sentences keep their own columns rather than being merged (`src/items/README.md`: the
+ * health verdict and the orientation result are two independent answers and collapsing them would
+ * mean choosing which fact to drop). They are given room to share, clipped with an ellipsis, and
+ * each carries its full text in `title`. What made the stack necessary was that EVERY row spoke;
+ * now a sound mesh says nothing (`ItemRow`), so most rows carry one short sentence or none.
+ */
+/*
+ * ONE CARD PER MODEL. The markup is unchanged from the row it replaced - the same children in the
+ * same order - and only the LAYOUT moved, which is why the gate's 37 `.items-row` selectors and
+ * every `data-ui="items-row-<id>"` still mean what they meant. The class keeps the old name for
+ * that reason; it is debt, written down here rather than paid with 70 mechanical edits across a
+ * gate script and the designers' own naming contract.
+ *
+ * Areas rather than a column count: the picture spans the card, the name and its warning share a
+ * line, the two answers sit beside the status, and the keys take the foot.
+ */
+.items-row {
+  display: grid;
+  grid-template-areas:
+    "shot    shot"
+    "name    verdict"
+    "meta    meta"
+    "purpose purpose"
+    "detect  detect"
+    "actions actions";
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 8px;
+  align-items: center;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.items-row .shot { grid-area: shot; }
+.items-row .name { grid-area: name; }
+.items-row .verdict { grid-area: verdict; }
+.items-row .preview { grid-area: meta; }
+.items-row .detect { grid-area: detect; }
+.items-row .row-purpose { grid-area: purpose; justify-self: start; }
+/* The card's foot: the action that opens it at one end, the one that destroys it at the other, so
+   a press at speed cannot land on the wrong one. */
+.items-row .row-actions { grid-area: actions; justify-self: stretch; justify-content: flex-end; }
+/*
+ * THE KEYS WRAP RATHER THAN SQUEEZE. A card is ~208px and a FAILED card carries three keys - Open,
+ * Retry, Remove. Held on one line they crushed the first label onto three lines and made that one
+ * card half as tall again as its neighbours. Wrapping costs a second row only on the cards that
+ * need one, and `nowrap` on the label is what stops a word breaking mid-air.
+ */
+.items-row .row-actions { flex-wrap: wrap; row-gap: 4px; }
+.row-open { margin-right: auto; min-height: 26px; padding: 0 10px; white-space: nowrap; font-size: var(--small-size, 11.5px); }
+.row-open:hover:not(:disabled) { border-color: var(--line-strong); background: var(--raised); }
+/*
+ * AUTO-GEN IS THE CARD'S PRIMARY ACT when it is offered, and it is offered only on a card that can
+ * use it (owner's ruling 4: absent, not greyed). It wears the accent so the one press that does the
+ * work is the one the eye lands on, and `margin-right: auto` moves to it - Open steps back to being
+ * the hand route it is.
+ */
+.row-autogen {
+  margin-right: auto; min-height: 26px; padding: 0 10px; white-space: nowrap;
+  font-size: var(--small-size, 11.5px);
+  border-color: var(--blue); color: var(--blue);
+}
+.row-autogen:hover:not(:disabled) { background: var(--raised); border-color: var(--blue-hover); }
+.items-row .row-autogen ~ .row-open { margin-right: 0; }
+/*
+ * THE RUN'S RESULT, ON THE CARD'S FOOT. It takes the whole first line of the action cell so it never
+ * squeezes a key: `flex-basis: 100%` makes the keys wrap under it rather than beside it, which is
+ * the same rule the three-key failed card already follows.
+ */
+.items-row .autogen {
+  flex-basis: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: var(--small-size, 11.5px); color: var(--muted);
+}
+.items-row .autogen--done { color: var(--success); }
+.items-row .autogen--stopped { color: var(--warning); }
+/* A finished run whose PRINT ANGLE is in doubt is not a success: it wears the warning colour. */
+.items-row .autogen--doubt { color: var(--warning); }
+/* Past the model cap: the readout looks different, because nothing else refuses. */
+.items-budget--over { color: var(--warning); }
+/*
+ * THE RECIPE CHIP: the name, with the native `<select>` laid invisibly over it so the list, the
+ * keyboard and the screen-reader announcement stay the platform's own - the same trick
+ * `.lang-select` uses, and for the reason its comment gives at length. The name is what the
+ * operator reads; the select is what they press.
+ */
+.recipe-chip {
+  position: relative; display: inline-flex; align-items: center; max-width: 100%;
+  min-height: 24px; padding: 0 6px; border: 1px solid var(--line); border-radius: 2px;
+  background: var(--surface); font-size: var(--small-size, 11.5px); color: var(--muted);
+}
+.recipe-chip:hover { border-color: var(--line-strong); }
+/* One line, clipped: a case of thirty cards cannot spend a second row on a name. */
+.recipe-chip-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.recipe-chip select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.recipe-chip:focus-within { outline: 2px solid var(--blue); outline-offset: 1px; }
+/*
+ * THE RECIPE ROW in Step 3, under the settings it saves. The keys wrap rather than squeeze: the
+ * step panel is narrow and five labels on one line crush the first one onto three, which is the
+ * same lesson the deck's card learned from its own three keys.
+ */
+.recipe-row { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.recipe-row-pick { display: flex; align-items: center; gap: 8px; font-size: var(--small-size, 11.5px); }
+.recipe-row-pick select { flex: 1; min-width: 0; min-height: 26px; padding: 0 8px; }
+.recipe-row-keys { display: flex; flex-wrap: wrap; gap: 4px; }
+.recipe-row-keys button { min-height: 26px; padding: 0 8px; white-space: nowrap; font-size: var(--small-size, 11.5px); }
+.recipe-row-name { flex: 1 1 100%; min-width: 0; min-height: 26px; padding: 0 8px; }
+.row-enlarge { min-height: 26px; padding: 0 10px; white-space: nowrap; font-size: var(--small-size, 11.5px); }
+.row-enlarge:hover:not(:disabled) { border-color: var(--line-strong); background: var(--raised); }
+/*
+ * ONE MODEL, FULL SIZE, OVER THE DECK (owner's ruling 7). It is a `CardShot` in a bigger box, so
+ * the SIZE is the whole of this rule and none of the behaviour: `liveCardView.paint()` reads the
+ * canvas's own box, so the model fills whatever is given to it.
+ *
+ * SQUARE AND BOUNDED BY THE SHORTER SIDE. The render is square (`THUMB_SIZE`), so sizing off the
+ * width alone would push the bottom of a wide window off screen - which is how a "full size" view
+ * ends up showing less of the model than the card did.
+ */
+.card-enlarge {
+  position: fixed; inset: 0; z-index: 60; display: grid; place-items: center;
+  background: var(--backdrop); padding: 24px;
+}
+.card-enlarge-sheet {
+  display: flex; flex-direction: column; gap: 8px;
+  /*
+   * SIZED OFF THE SHORTER SIDE, LESS THE CHROME. The picture is square, so `80vw` alone pushes the
+   * bottom of a wide window off screen; `80vh` alone forgets the head and the hint above and below
+   * it, which measured 100px and put the sheet 690px into a 768px window - fitting, but only just.
+   * 70vh leaves room for both at the shortest window a laptop has.
+   */
+  width: min(80vw, 70vh); max-width: 100%;
+  padding: 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
+}
+.card-enlarge-head { display: flex; align-items: center; gap: 12px; }
+.card-enlarge-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card-enlarge-hint { margin: 0; color: var(--muted); font-size: var(--small-size, 11.5px); text-align: center; }
+/* The picture needs no rule of its own here: `.shot` is square and fills its box wherever it sits. */
+/* Every sentence cell clips rather than wrapping: a wrapped line is what made the row three tall. */
+.items-row .verdict, .items-row .detect, .items-row .name, .items-row .preview {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0;
+}
+.items-row:hover { background: var(--sunken); }
+/* The row picture, spanning the row's three text lines. The frame is drawn whether or not a picture
+   has arrived, so the list does not jump as they fill in one at a time - and a refused file gets the
+   same empty frame, so its row lines up with the rest. */
+/*
+ * SQUARE, BECAUSE THE PICTURE IS. `drawThumbnail` renders a 160px SQUARE (`THUMB_SIZE`) of the real
+ * model, framed by its own box - so a 36x44 frame with `width/height: 100%` on the image was
+ * STRETCHING a 3D render by a fifth, which is exactly what makes a render stop looking like one.
+ * 56px square at 1:1, large enough to tell an upper arch from a lower one at a glance, which is the
+ * only thing the tile has to do. Owner, 2026-11-18: *"the preview thumbnail should be a 3d render
+ * and larger."* It always was a render; at 36px squashed, nobody could tell.
+ */
+/*
+ * THE PICTURE IS THE POINT OF A CARD. `drawThumbnail` renders a 160px SQUARE (`THUMB_SIZE`), so the
+ * frame is square too and the render is never stretched - the defect that made a real 3D view look
+ * like a bad icon when it was squeezed into 36x44. It fills the card's width and keeps 1:1.
+ */
+.shot {
+  width: 100%;
+  aspect-ratio: 1;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--sunken);
+  overflow: hidden;
+}
+/* `contain`, never a stretch: the render's own framing is the orientation the row is reporting. */
+.shot img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.items-row .name { font-weight: 500; }
+.items-row .preview { color: var(--muted); font-size: var(--small-size, 11.5px); }
+/*
+ * QUIET UNTIL REACHED FOR. Twenty-four red blocks down the right-hand edge made Remove the loudest
+ * thing on a screen whose job is to show which rows need a person. It keeps its word and its danger
+ * colour the moment the pointer is on it.
+ */
+.row-actions { display: inline-flex; align-items: center; gap: 6px; justify-content: flex-end; }
+.items-row .remove { min-height: 22px; padding: 0 8px; border-color: var(--line); background: transparent; color: var(--muted); font-size: var(--small-size, 11.5px); }
+.items-row .remove:hover { border-color: var(--danger); color: var(--danger); }
+/* The verdict wraps onto its own line, so a long sentence never clips the name or the size. */
+/* The health mark: a glyph, not a sentence. Empty when the mesh is sound, which is most rows. */
+.items-row .verdict { display: inline-flex; align-items: center; justify-content: center; color: var(--warning); }
+.verdict-mark { width: 14px; height: 14px; }
+/* What the batch found about THIS row's orientation — its own result, not the batch's. */
+/* The status chip: one or two words, the same width on every row so the column can be scanned. */
+/* Its own line under the type key (2026-11-27): beside it, the key with the type name and a chip like "Supports built -
+   review needed" overlapped on a ~208px card. */
+.items-row .detect { color: var(--muted); font-size: var(--small-size, 11.5px); text-align: left; }
+/* The state text gives way, never the chip: the line is one line with an ellipsis, and a chip after the text was clipped
+   off the end - in the DOM, never seen (found by looking, 2026-11-29). The text is its own span so it can shrink. */
+.items-row .detect { display: flex; align-items: center; }
+.items-row .detect-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+/* A row that needs the operator, and a row whose check could not run: not the same thing, and
+   neither is the muted grey of a row that is fine. */
+.items-row .detect--todo { color: var(--warning); }
+/* "Not saved" (Fable, P5b): a quiet hairline chip after the state, muted - information, not an alarm. */
+/* The STL chip is the quieter of the two: no border colour of its own, so "Not saved" stays the one that reads first. */
+.unsaved-chip--quiet { border-style: dashed; }
+.unsaved-chip { flex: none; display: inline-block; margin-left: 6px; padding: 0 5px; border: 1px solid var(--line); border-radius: 2px; color: var(--muted); font-size: var(--small-size, 11.5px); line-height: 1.5; white-space: nowrap; }
+.items-row .detect--bad { color: var(--danger); }
+/* Files waiting for a purpose press on the Drop page: the question, not a status. */
+.items-row--done { opacity: .55; }
+/* The row the rail is about. Sunken, no colour - the house rule for a selected row. */
+/* The row Start will open, marked so a press on a case of thirty is never a surprise. It was
+   `--on-rail` while a tool rail stood beside the list; the rail went, the mark stayed. */
+.items-row--next { background: var(--sunken); }
+/* How the drop is doing. The danger colour as TEXT, never a fill - the house rule for anything
+   refused or wrong - and it appears only when a row needs attention. */
+.items-tally { margin: 8px 0 4px; color: var(--danger); font-size: var(--small-size, 11.5px); }
+/*
+ * THE PURPOSE QUESTION ON THE DECK, asked about files that are already listed below it. Sunken
+ * rather than bordered: it is the one thing to do on the screen, and a box around it would read as
+ * one panel among several. It is the only block here that is centred as a block, because the three
+ * keys under it are a centred row (the house rule: the words stay ranged left inside it).
+ */
+/*
+ * THE PURPOSE CONTROL: the category's picture with a native select laid invisibly over it, and the
+ * type beside it when a category has more than one. Same construction as `.lang-select` above and
+ * for the same reason - the list, the keyboard behaviour and the announcement are the platform's.
+ * Owner, 2026-11-18: the deck gets this, not the entry screen's big keys.
+ */
+.purpose-select { display: inline-flex; align-items: center; gap: 6px; }
+/*
+ * THE PURPOSE MENUS. A hand-built listbox, because a native `<select>` popup is drawn by the
+ * operating system from `<option>` TEXT and can never show a picture - and the category IS a
+ * picture in this app (owner, 2026-11-18: *"can we also hv icon in dropdown of job category"*).
+ * `src/components/PurposeMenu.tsx` carries the full note on what that costs.
+ *
+ * FLAT, like everything else here: the list is told from the page by a border and the surface
+ * colour, never by a shadow.
+ */
+.purpose-menu { position: relative; display: inline-flex; }
+.purpose-menu-key {
+  min-height: 36px;
+  min-width: 42px;
+  padding: 2px 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+/* Nothing answered: a readable word, never a picture. A picture here would have to be SOME
+   category's, and whichever one it was would be a default nobody chose - the entry defect in
+   miniature. */
+.purpose-menu-key--empty { padding: 0 10px; color: var(--muted); font-size: 12px; }
+/* The type's name after its badge, giving way on a narrow card (the badge alone is the fallback). */
+.purpose-menu-name { max-width: 9em; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+.purpose-menu-empty { white-space: nowrap; }
+.purpose-menu-list {
+  /* `fixed`, with the coordinates set by the component: the deck's body scrolls, and an absolutely
+     positioned list is clipped by its scroll container on the last row of a case. */
+  position: fixed;
+  z-index: 40;
+  margin: 0;
+  padding: 4px;
+  min-width: 168px;
+  max-height: 60vh;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.purpose-menu-list:focus-visible { outline: 1px solid var(--ink); outline-offset: 2px; }
+.purpose-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  border-radius: 2px;
+  white-space: nowrap;
+  font-size: 12px;
+  cursor: pointer;
+}
+/* The keyboard's place in the list and the pointer's are the same mark: two highlights that mean
+   "here" would have the operator asking which one is about to happen. */
+.purpose-menu-item--active { background: var(--sunken); }
+/* What is already chosen, told apart from where the cursor is - weight, not colour. */
+.purpose-menu-item[aria-selected='true'] { font-weight: 600; }
+/*
+ * SQUARE. The art files are 48x48, and the old 30x24 squashed every one to five-eighths of its
+ * height - which is why the full-colour aligner read as a grey smudge rather than as the picture it
+ * is on the entry screen. Owner, 2026-11-18: *"the aligner icon should be full color."* It always
+ * was; it was being flattened. `geometricPrecision` is what lets pixel art off the 48-multiple rule.
+ */
+/*
+ * A TYPE'S BADGE: one letter in a rounded box. Owner, 2026-11-18, on the pixel G that was here
+ * before: *"its ugly, doesnt look like a G, u can just use a badge system, a round cornered badge,
+ * G for generic standard items."*
+ *
+ * Set in the number face so it reads as a MARK rather than as a word that got cut short, and sized
+ * in `em` off its own font-size so one rule serves the row, the case control and the menu list.
+ */
+.purpose-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* Grows with its text: a saved type's badge is up to 5 characters (owner, 2026-11-22); one letter stays square. */
+  min-width: 1.9em;
+  height: 1.9em;
+  padding: 0 0.35em;
+  box-sizing: border-box;
+  white-space: nowrap;
+  flex: none;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--sunken);
+  color: var(--ink);
+  font-family: var(--font-number);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  /* A letter is read as a shape, so it is centred on itself - the one case the house rule allows. */
+  text-align: center;
+  pointer-events: none;
+}
+.purpose-menu-item .purpose-badge { background: var(--surface); }
+.purpose-art { width: 28px; height: 28px; flex: none; pointer-events: none; shape-rendering: geometricPrecision; }
+/* On a row: a shade smaller, and the keys stay quiet until the pointer is on them, because thirty
+   rows of framed keys is a wall. */
+.row-purpose .purpose-menu-key { min-height: 32px; min-width: 38px; padding: 2px 6px; border-color: transparent; background: transparent; }
+.row-purpose .purpose-menu-key:hover:not(:disabled) { border-color: var(--line); background: var(--raised); }
+.row-purpose .purpose-art { width: 26px; height: 26px; }
+.items-case > .purpose-select { margin-right: auto; }
+/* The body takes the slack and is the only block that scrolls, so the heading above it and the case
+   keys below it stay where the operator left them while a case of thirty is read. */
+.items-body { display: flex; align-items: flex-start; gap: 14px; flex: 1; min-height: 0; overflow-y: auto; }
+.items-body .items-list { flex: 1; min-width: 0; }
+@media (max-width: 520px) {
+  .items-body { display: block; }
+}
+/* A file that never became a unit: named so the operator sees WHICH one, its verdict in the danger
+   colour as text. An outline, never a fill - the house rule for anything destructive or refused. */
+.items-row--refused .name { color: var(--danger); }
+.items-row--refused .verdict { color: var(--danger); }
+.items-foot { display: flex; align-items: center; justify-content: flex-end; gap: 14px; margin-top: 8px; padding-bottom: 6px; }
+/* The counts and the primary read as one line: nothing in the foot wraps. */
+.items-foot > * { white-space: nowrap; flex: none; }
+/*
+ * THE CASE'S OWN COSTS, at the left of the foot so they read before the keys at the right. Muted
+ * while there is room: this is a gauge, not a warning, and a line that shouts on every drop is a
+ * line nobody reads on the drop that matters.
+ */
+.items-budget, .items-memory { color: var(--muted); font-size: var(--small-size, 11.5px); font-family: var(--font-number); font-variant-numeric: tabular-nums; }
+.items-budget { margin-right: auto; }
+/*
+ * OVER THE ALLOWANCE. This rule was missing entirely for a while, so `overBudget` computed
+ * correctly, set its class, and rendered identically to the safe state - a warning with no
+ * appearance, which is the same as no warning. The danger colour as TEXT, never a fill: the house
+ * rule for anything refused, and the operator can still read the case and decide what to take off.
+ */
+.items-memory--over { color: var(--danger); font-weight: 600; }
+/* The operator's progress leads the footer and reads first (Fable + Codex review, 2026-11-27): ink, not muted. */
+.items-left { color: var(--ink); font-size: 13px; font-weight: 600; margin-right: 12px; }

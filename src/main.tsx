@@ -9,6 +9,8 @@ import { detectLanguage, setLanguage } from './i18n';
 import { startTheme } from './ui/theme';
 import './fonts.css';
 import './styles.css';
+// Straight after styles.css, as when it was a section of it: the file list's own rules (src/items/items.css).
+import './items/items.css';
 import './styles/layout.css';
 import './styles/theme.css';
 // The theme is worn before the first render, so no frame is drawn in the wrong colours.

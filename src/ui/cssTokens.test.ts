@@ -16,7 +16,7 @@ import { describe, expect, it } from 'vitest';
  * so this is cheap insurance against a class of fault that is invisible to every other test here.
  */
 const STYLESHEETS = [
-  'src/styles.css', 'src/styles/layout.css', 'src/styles/theme.css', 'src/fonts.css', 'src/kit/kit.css',
+  'src/styles.css', 'src/items/items.css', 'src/styles/layout.css', 'src/styles/theme.css', 'src/fonts.css', 'src/kit/kit.css',
   'typelab/tokens.css', 'typelab/base.css',
 ];
 // Comments stripped first: this very file's explanation of the fault names the deleted token, and a

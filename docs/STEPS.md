@@ -32,6 +32,8 @@ when you save a file.
    a translation is missing or uses a word the glossary rules out.
 2. **Change a colour, size or spacing.** There are three stylesheets, loaded in this order (`src/main.tsx`):
    - `src/styles.css` - every element's rules, and the plain "paper" set of colours in its top `:root` block;
+   - `src/items/items.css` - the file list's own rules, split out on 2026-11-30 as the first screen with its own
+     stylesheet (loaded straight after `styles.css`, so the order the rules rely on is unchanged);
    - `src/styles/layout.css` - the layout of the 3D view only (its columns and rows, from the numbers at its top);
    - `src/styles/theme.css` - **the colours you actually see.** The app wears its "instrument" theme by default
      (`src/ui/theme.ts`), and that theme's colours are the block at the top of this file,
@@ -65,7 +67,7 @@ requires before a push is in `CLAUDE.md` (`npm run vendor:check`, `npm test`, `n
 | Screen | Open first | Also involved |
 |---|---|---|
 | **First screen** (drop files, choose what to make) | `src/components/StartScreen.tsx` | `startDrop.ts` (what a drop does) |
-| **File list** (the cards, one per file) | `src/items/ItemsPage.tsx` | `src/items/` (its README lists each file), `src/deck/` |
+| **File list** (the cards, one per file) | `src/items/ItemsPage.tsx` | its look: `src/items/items.css`; `src/items/` (its README lists each file), `src/deck/` |
 | **Step 1 - Print angle** | `src/components/OrientationBar.tsx` | `useDentalFlow.ts` (what Next does), `src/dental/step1View.ts`, `orientationEvidence.ts`; a denture: `src/denture/steps/orient/` |
 | **Edit rim** (inside Step 1, or from Edit) | `src/dental/rim/DentalRimStep.tsx` | everything in `src/dental/rim/` - its README names each file; the drawn line in 3D: `src/components/viewport/RimDraftLayer.tsx` and `viewport/babylon/rimDraw.ts` |
 | **Step 2 - Support area** | `src/dental/area/DentalAreaStep.tsx` (the dock) | `src/dental/area/useAreaPainting.ts` (a paint stroke, the tool keys), `src/dental/manualArea.ts`, `areaRisk.ts`, `src/components/useAreaRisks.ts`, `useDentalPreview.ts`; the badge over the model is in `src/components/DentalBar.tsx` |
