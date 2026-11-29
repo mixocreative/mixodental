@@ -101,7 +101,8 @@ import { pathProblems } from './core/surfacePath/validate';
 import type { ExportKind } from '@mixo-geocore/host/supports/export';
 import type { SupportContact } from '@mixo-geocore/host/core/supports/mesh';
 import { type ZoneStamp } from '@mixo-geocore/host/core/supports/zones';
-import type { DentalAllowStamp, DentalPolicy } from '@mixo-geocore/host/dental/dentalPolicy';
+import type { DentalPolicy } from '@mixo-geocore/host/dental/dentalPolicy';
+import { useAreaPainting } from './dental/area/useAreaPainting';
 import { deleteCommands } from './supports/selection';
 import { canvasGesture, gesture, type GestureKind } from '@mixo-geocore/editing/gesture';
 import { TIPS_START, tipsButton, tipsCamera, tipsPress } from '@mixo-geocore/editing/view';
@@ -993,12 +994,8 @@ export default function App() {
     dispatch({ type: 'zones/add', unitId, stamps });
     setStatus(stamps[stamps.length - 1]!.kind === 'paint' ? 'Zone painted: automatic supports inside are hidden.' : 'Zone erased.');
   }, [dispatch, setStatus]);
-  /** One Dental surface stroke is one undo step and never shares no-support-zone commands. */
-  const onDentalStroke = useCallback((unitId: string, stamps: DentalAllowStamp[]) => {
-    if (sessionRef.current.mode !== 'dental' || sessionRef.current.dentalStage !== 'area' || unitId !== sceneRef.current.activeUnitId || stamps.length === 0) return;
-    dispatch({ type: 'dental/stamps/add', unitId, stamps });
-    setStatus(stamps[stamps.length - 1]!.kind === 'allow' ? 'Dental support area painted.' : 'Dental support area erased.');
-  }, [dispatch, setStatus]);
+  // Step 2's stroke and tool keys live in Step 2's folder (`src/dental/area/useAreaPainting.ts`).
+  const { onDentalStroke, onAreaCommand } = useAreaPainting({ session: sessionRef, scene: sceneRef, dispatch, send, setStatus });
   const clearActiveZones = useCallback(() => {
     const unitId = sceneRef.current.activeUnitId;
     if (!unitId || !sceneRef.current.units.find((unit) => unit.id === unitId)?.zones.length) return;
@@ -1375,10 +1372,7 @@ export default function App() {
       case 'mode.zones': return send({ type: 'enterZones' });
       case 'mode.exit': return send({ type: 'exit' });
       // `setDentalTool`, not `setTool`: a dental step opens with no tool in hand, and choosing one ARMS it.
-      case 'dental.tool.paint': return send({ type: 'setDentalTool', tool: 'paint' });
-      case 'dental.tool.erase': return send({ type: 'setDentalTool', tool: 'erase' });
-      case 'dental.tool.add': return send({ type: 'setDentalTool', tool: 'add' });
-      case 'dental.tool.select': return send({ type: 'setDentalTool', tool: 'select' });
+      case 'dental.tool.paint': case 'dental.tool.erase': case 'dental.tool.add': case 'dental.tool.select': return onAreaCommand(id);
       // Rim define mode. Place and Adjust only change what the next drag means; the drawing itself is
       // scene state, so Close and Clear go through scene commands and the ordinary history undoes them.
       /*
@@ -1486,7 +1480,7 @@ export default function App() {
       }
       case 'export.active-printable': case 'export.active-supports': case 'export.separate-printable': case 'export.separate-supports': case 'export.whole-printable': return void runExport(exportKindOf(id));
     }
-  }, [checkSupports, chooseProject, saveProject, clearActiveZones, clearManual, clearSelection, deleteSelected, deleteUnits, dentalPreview, dispatch, generate, generateDental, onRimCommand, removeSupports, requestView, resetSelected, runExport, selectCustomised, send, setStatus, undo]);
+  }, [checkSupports, chooseProject, saveProject, clearActiveZones, clearManual, clearSelection, deleteSelected, deleteUnits, dentalPreview, dispatch, generate, generateDental, onAreaCommand, onRimCommand, removeSupports, requestView, resetSelected, runExport, selectCustomised, send, setStatus, undo]);
 
   /** A start screen was reached. Back goes one step and removes nothing: the loaded aligner stays on the plate. */
   const [startKind, setStartKind] = useState<WordKind>('aligner');

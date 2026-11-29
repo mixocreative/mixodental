@@ -22,7 +22,7 @@ Written 2026-11-30. If a file named here has moved, search for the words on the 
 | **File list** (the cards, one per file) | `src/items/ItemsPage.tsx` | `src/items/` (its README lists each file), `src/deck/` |
 | **Step 1 - Print angle** | `src/components/OrientationBar.tsx` | `useDentalFlow.ts` (what Next does), `src/dental/step1View.ts`, `orientationEvidence.ts`; a denture: `src/denture/steps/orient/` |
 | **Edit rim** (inside Step 1, or from Edit) | `src/dental/rim/DentalRimStep.tsx` | everything in `src/dental/rim/` - its README names each file; the drawn line in 3D: `src/components/viewport/RimDraftLayer.tsx` and `viewport/babylon/rimDraw.ts` |
-| **Step 2 - Support area** | `src/components/DentalBar.tsx` (the panel at the end of the file) | `src/dental/manualArea.ts`, `areaRisk.ts`, `useAreaRisks.ts`, `useDentalPreview.ts` |
+| **Step 2 - Support area** | `src/dental/area/DentalAreaStep.tsx` (the dock) | `src/dental/area/useAreaPainting.ts` (a paint stroke, the tool keys), `src/dental/manualArea.ts`, `areaRisk.ts`, `src/components/useAreaRisks.ts`, `useDentalPreview.ts`; the badge over the model is in `src/components/DentalBar.tsx` |
 | **Step 3 - Supports** (and Edit) | `src/components/DentalSupports.tsx` | `DentalReviewBlocks.tsx`, `ReviewSummary.tsx`, `EditEnds.tsx` (Done / Discard changes); a denture: `src/denture/steps/supports/` |
 | **Export** | `src/components/useExport.ts` | `exportBatches.ts`, `exportOutcomeText.ts` |
 
