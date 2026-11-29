@@ -12,7 +12,8 @@ import { permittedFaces } from '../areaRisk';
 import { manualAreaPolicy } from '../manualArea';
 import { dentalStructureOf } from '../supportPreset';
 import { drawnRim } from './drawnRim';
-import { longestClosedLoop } from '../../../scripts/test-support/contourLoop';
+import { contourLoops, longestClosedLoop } from './contourLoop';
+import { snapToLoops } from './snapLoop';
 import { seedRimDraft } from './seedFromDetected';
 
 /*
@@ -71,5 +72,20 @@ describe('Edit rim on a detected aligner area (reference aligner)', () => {
     expect(outcome.kind).toBe('rim');
     if (outcome.kind !== 'rim') return;
     expect(count(permittedFaces(mesh, manualAreaPolicy(outcome.rim, false, REFERENCE_PROFILE), IDENTITY))).toBe(0);
+  }, 120000);
+
+  /*
+   * SNAP RIM ON A REAL SCAN takes the detected outline (round 13). The click lands a little off the line, as a person's
+   * does; what comes back is the whole loop round the shell, as handles, and Done can build a rim from it.
+   */
+  it('Snap rim near the detected outline takes the whole loop round the shell, and it builds a rim', () => {
+    const loops = [region.outerEdges, region.openingEdges].flatMap((pairs) => contourLoops(faceMaskContourSegments(mesh, pairs, nodeEngine as never)));
+    const on = longestClosedLoop(faceMaskContourSegments(mesh, region.outerEdges, nodeEngine as never))!.points;
+    const click: [number, number, number] = [on[0]! + 0.3, on[1]! + 0.3, on[2]!];
+    const outcome = snapToLoops(loops, click, orientation.rim.openingDirection);
+    expect(outcome?.kind).toBe('snapped');
+    if (outcome?.kind !== 'snapped') return;
+    expect(span(outcome.path.anchors)).toBeGreaterThan(50);
+    expect(withDentalMesh(mesh, (session, model) => drawnRim(session as never, model, outcome.path, REFERENCE_PROFILE)).kind).toBe('rim');
   }, 120000);
 });

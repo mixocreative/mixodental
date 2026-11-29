@@ -153,6 +153,16 @@
     "maxMath": 1,
     "why": "normalises the anchor normal to aim one projection ray; the geometry that matters - the plane, the side and the visibility mask - is all the engine's, which is the entire reason this call exists"
   },
+  "src/dental/rim/contourLoop.ts": {
+    "label": "host-math",
+    "maxMath": 1,
+    "why": "orders the ENGINE's outline segments (face_mask_contour_segments) into loops by exact endpoint match; the one hypot measures a loop's length to pick the longest - no geometry is made, only the engine's points ordered"
+  },
+  "src/dental/rim/snapLoop.ts": {
+    "label": "host-math",
+    "maxMath": 1,
+    "why": "Snap rim: the one hypot is a loop's perimeter for the 10 mm floor that refuses scan-noise triangles; the loop itself is the engine's (detected outline, or GeometrySession.edge_loop_near)"
+  },
   "src/dental/rim/meshChain.ts": {
     "label": "host-math",
     "maxMath": 2,

@@ -3,9 +3,11 @@
 /**
  * ONE JOB: turn an outline drawn as loose segments into its longest ordered loop - the shape `seedRimDraft` walks.
  *
- * TEST SUPPORT, not app code: it measures, in `src/dental/rim/seedFromContour.real.test.ts`, what seeding Edit rim
- * from the visible outline would do. Both reviewers then chose NOT to seed points from it (docs/EDIT-WORKFLOW-PLAN.md
- * section 7), because Done on any drawn rim empties a detected area. Move it back to src/ only with a caller there.
+ * APP CODE SINCE 2026-11-29, when it got its caller: Snap rim takes the detected outline loop nearest a click
+ * (`snapLoop.ts` `snapToLoops`, round 13 - on real scans the mesh's own creases branch and almost never close, so the
+ * detected loops are what an operator means). It was test support until then, measuring in
+ * `seedFromContour.real.test.ts` what seeding Edit rim from the visible outline would do; both reviewers chose NOT to
+ * seed the OPENING of Edit rim from it (docs/EDIT-WORKFLOW-PLAN.md section 7), and that choice still stands.
  *
  * WHY IT WAS WRITTEN. Edit rim was to open with the rim the operator SEES as draggable points. On an aligner that line is the
  * support area's outer contour (`DentalRegionLines`, `region.outerEdges`), which the engine hands back as unordered

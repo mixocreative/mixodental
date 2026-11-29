@@ -36,7 +36,9 @@ export type RimTarget =
   /** On bare model, loop still open: add a point at the end. */
   | { readonly kind: 'append' }
   /** On bare model, loop closed: nothing to do here, so the press turns the view instead. */
-  | { readonly kind: 'none' };
+  | { readonly kind: 'none' }
+  /** Snap rim is armed: the click takes the edge loop nearest it, whatever it lands on (`useRimDrawing`). */
+  | { readonly kind: 'snap' };
 
 /**
  * How far from the drawn line a press still counts as being ON it, mm.
@@ -129,7 +131,9 @@ export function rimTargetAt(path: SurfacePath, point: Vector,
  * click that travelled further than the house click tolerance does nothing, whatever it landed on.
  * The same rule means a view turn that starts on the model no longer drops a point on release.
  */
-export function rimTapAt(path: SurfacePath, point: Vector, travelPx: number, spans?: SpanSampler): RimTarget {
+export function rimTapAt(path: SurfacePath, point: Vector, travelPx: number, spans?: SpanSampler, snap = false): RimTarget {
   if (travelPx > CLICK_TOLERANCE) return { kind: 'none' };
+  // Armed, a click has one meaning: the drawing is about to be replaced, so no handle or line is aimed at.
+  if (snap) return { kind: 'snap' };
   return rimTargetAt(path, point, spans ? { spans } : {});
 }

@@ -28,7 +28,7 @@ no faces", ...). The app would then seed Edit rim's points from the detected out
 detected-style area that follows the edited edge instead of emptying it.
 
 **Evidence to attach when picked up.** The test above (public fixture `docs/dental-reference/reference-aligner.stl`)
-and `scripts/test-support/contourLoop.ts`, which orders the outline segments into the loop.
+and `src/dental/rim/contourLoop.ts`, which orders the outline segments into the loop.
 
 **Amended 2026-11-29 (mixodental docs/EDIT-WORKFLOW-PLAN.md section 7a, step 4; Fable's vote, Codex agreeing on the
 order).** The outline may be SEVERAL closed loops - an outer one and holes inside it (the two-contour region's `outer_edges` and `opening_edges` already are one such pair) -

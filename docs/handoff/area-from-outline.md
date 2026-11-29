@@ -28,4 +28,4 @@ no faces", ...). The app would then seed Edit rim's points from the detected out
 detected-style area that follows the edited edge instead of emptying it.
 
 **Evidence to attach when picked up.** The test above (public fixture `docs/dental-reference/reference-aligner.stl`)
-and `scripts/test-support/contourLoop.ts`, which orders the outline segments into the loop.
+and `src/dental/rim/contourLoop.ts`, which orders the outline segments into the loop.
