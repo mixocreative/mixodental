@@ -120,9 +120,9 @@
     "semantic_hash": ""
   },
   "scripts/walk.mjs": {
-    "mtime": 1795919051.2325003,
-    "seen": 1795921636.3709052,
-    "ast_hash": "61f7e02b6de56c7e61461ab6977bcbed",
+    "mtime": 1795925250.97655,
+    "seen": 1795928002.8784711,
+    "ast_hash": "b1dd0d66168fc7b3b81d928ad6b02046",
     "semantic_hash": ""
   },
   "src/App.tsx": {
@@ -6175,9 +6175,9 @@
     "semantic_hash": ""
   },
   "src/autoGen/useAutoGen.ts": {
-    "mtime": 1795921696.4747856,
-    "seen": 1795924538.7544239,
-    "ast_hash": "14cedc66e0d3632aa64fd0b6e6f97b9d",
+    "mtime": 1795925431.551275,
+    "seen": 1795928002.8784711,
+    "ast_hash": "e9688e1740c1778ce9fd3384838a2958",
     "semantic_hash": ""
   },
   "src/components/exportBatches.test.ts": {
@@ -7435,9 +7435,9 @@
     "semantic_hash": ""
   },
   "docs/UX-SWEEP-2026-11-29.md": {
-    "mtime": 1795921789.1443167,
-    "seen": 1795924538.791058,
-    "ast_hash": "ab5b839791cbd3ed47703bdd5cc8ed55",
+    "mtime": 1795925437.73714,
+    "seen": 1795928002.8799748,
+    "ast_hash": "8a911af76caddaade8de51d606064927",
     "semantic_hash": ""
   },
   "src/components/PurposeMenu.test.ts": {
