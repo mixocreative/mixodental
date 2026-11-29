@@ -2,6 +2,7 @@
 
 import { useCallback, useRef, useState, type MutableRefObject } from 'react';
 import { autoGenEligibility, failedRunAreaToUndo } from './eligibility';
+import { waitUntil } from './waitUntil';
 import { keepsManualArea, opensAtArea } from '../dental/flow';
 import { sameData } from '../state/history';
 import { runAutoGen, type AutoGenResult, type AutoGenStop } from './pipeline';
@@ -216,8 +217,8 @@ export function useAutoGen({ analysis, dispatch, sceneRef, purposes, detected, a
          * rendered the area commit, so the real unit still showed no area, the rule said "not ours" and Retry was lost.
          * Wait, briefly, for the render that shows it. A unit whose area really is gone just costs the wait.
          */
-        for (let tries = 0; tries < 20 && wrote?.dental !== undefined && realUnit()?.dental === undefined; tries += 1) {
-          await new Promise((resolve) => window.setTimeout(resolve, 25));
+        if (wrote?.dental !== undefined) {
+          await waitUntil(() => realUnit()?.dental !== undefined, 20, () => new Promise((resolve) => { window.setTimeout(resolve, 25); }));
         }
         const now = realUnit();
         if (failedRunAreaToUndo({ cancelled: generation.current !== mine, before: areaBefore, wrote: wrote?.dental, now: now?.dental, built: now?.supports !== undefined }, sameData)) {
