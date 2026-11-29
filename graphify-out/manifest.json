@@ -6175,9 +6175,9 @@
     "semantic_hash": ""
   },
   "src/autoGen/useAutoGen.ts": {
-    "mtime": 1795904718.5279756,
-    "seen": 1795911507.0804498,
-    "ast_hash": "23e7d0cb2c29da9ed6f0cc333bbeeb97",
+    "mtime": 1795921696.4747856,
+    "seen": 1795924538.7544239,
+    "ast_hash": "14cedc66e0d3632aa64fd0b6e6f97b9d",
     "semantic_hash": ""
   },
   "src/components/exportBatches.test.ts": {
@@ -6211,9 +6211,9 @@
     "semantic_hash": ""
   },
   "src/autoGen/README.md": {
-    "mtime": 1795898504.2837472,
-    "seen": 1795901692.5577655,
-    "ast_hash": "df9d5be02843a8796f7dd1614f10903b",
+    "mtime": 1795921802.5264585,
+    "seen": 1795924538.791058,
+    "ast_hash": "42c7eab9afe7d4876a2cbd491bb02ee6",
     "semantic_hash": ""
   },
   "src/recipes/RecipeChip.tsx": {
@@ -7435,9 +7435,9 @@
     "semantic_hash": ""
   },
   "docs/UX-SWEEP-2026-11-29.md": {
-    "mtime": 1795919058.4349225,
-    "seen": 1795921636.3724136,
-    "ast_hash": "12e17cd39ad533a59a496e29a4806244",
+    "mtime": 1795921789.1443167,
+    "seen": 1795924538.791058,
+    "ast_hash": "ab5b839791cbd3ed47703bdd5cc8ed55",
     "semantic_hash": ""
   },
   "src/components/PurposeMenu.test.ts": {
@@ -7456,6 +7456,18 @@
     "mtime": 1795918503.513228,
     "seen": 1795921636.3709052,
     "ast_hash": "22836f9fc05a32a54e1d54d6031081a9",
+    "semantic_hash": ""
+  },
+  "src/autoGen/waitUntil.test.ts": {
+    "mtime": 1795921687.7992468,
+    "seen": 1795924538.7544239,
+    "ast_hash": "4a8440f0cb5b34cd9c8fde8d804f4a49",
+    "semantic_hash": ""
+  },
+  "src/autoGen/waitUntil.ts": {
+    "mtime": 1795921684.7182057,
+    "seen": 1795924538.7544239,
+    "ast_hash": "c24c123ed1ca2c82a4992e9ed4c4e42e",
     "semantic_hash": ""
   }
 }
