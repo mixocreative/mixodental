@@ -157,7 +157,7 @@ export function useRimDrawing({ session, scene, dispatch, send, setStatus, recip
     if (session.current.dentalRimCase === 'detected') return;
     const replacesDetected = session.current.dentalRimCase === 'by-hand';
 
-    const outcome = withDentalMesh(unit.source, (engine, mesh) => drawnRim(engine as never, mesh, draft, profile));
+    const outcome = withDentalMesh(unit.source, (engine, mesh) => drawnRim(engine as never, mesh, draft, profile, false, unit.source.positions));
 
     if (outcome.kind === 'unusable') return setStatus(rimProblemText(outcome.problem));
     if (outcome.kind === 'empty') return setStatus('Place at least three points, then close the loop.');

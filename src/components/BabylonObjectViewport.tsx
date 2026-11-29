@@ -50,6 +50,7 @@ import { attachEditClicks } from './viewport/babylon/editClicks';
 import { attachRimDraw } from './viewport/babylon/rimDraw';
 import { attachTipMove } from './viewport/babylon/tipMove';
 import { drawRimDraft } from './viewport/babylon/rimLayer';
+import { rimSpansForMesh } from './viewport/rimSpans';
 import { attachCameraViews, type CameraViews } from './viewport/babylon/cameraViews';
 import { attachEditPreview } from './viewport/babylon/editPreview';
 import { createSurfacePointer, type SurfacePointer } from './viewport/babylon/surfacePointer';
@@ -407,7 +408,8 @@ export default function BabylonObjectViewport(props: ObjectViewportProps) {
         drawing: () => propsRef.current.gesture.kind === 'dental-rim',
         draft: () => {
           const active = propsRef.current.scene.units.find((unit) => unit.id === propsRef.current.scene.activeUnitId);
-          return active ? { unitId: active.id, path: active.rimDraft } : undefined;
+          // The SAME on-mesh sampler the drawn line uses, so a press lands on what is shown.
+          return active ? { unitId: active.id, path: active.rimDraft, spans: rimSpansForMesh(active.source) } : undefined;
         },
         onRimPoint: (unitId, point, normal) => propsRef.current.onRimPoint(unitId, point, normal),
         onRimPath: (unitId, path) => propsRef.current.onRimPath(unitId, path),
@@ -763,6 +765,8 @@ export default function BabylonObjectViewport(props: ObjectViewportProps) {
           path: drawnRim,
           ...(gestureNow.kind === 'dental-rim' && gestureNow.selected !== undefined ? { selected: gestureNow.selected } : {}),
           colour: colours.preview.remove,
+          // The SAME on-mesh sampler the presses are judged with (`attachRimDraw` below), so they agree.
+          spans: rimSpansForMesh(unit.source),
         }));
       }
 

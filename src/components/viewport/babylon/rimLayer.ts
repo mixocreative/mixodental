@@ -1,6 +1,7 @@
 import { Color3, Constants, MeshBuilder, StandardMaterial, Vector3, type LinesMesh, type Mesh, type Scene, type TransformNode } from '@babylonjs/core';
 import type { SurfaceAnchor, SurfacePath } from '../../../core/surfacePath/path';
 import { RIM_ANCHOR_RADIUS_MM, anchorCentre, anchorCentres, linePositions } from '../../../dental/rim/rimDraftGeometry';
+import type { SpanSampler } from '../../../core/surfacePath/spanSampler';
 import { SEE_THROUGH } from '../style';
 
 /*
@@ -45,6 +46,8 @@ export interface RimLayerInput {
   selected?: number | undefined;
   /** `--mark-remove`. */
   colour: string;
+  /** The on-mesh span sampler the presses are judged with (`rimSpans.ts`); absent = the spline. */
+  spans?: SpanSampler | undefined;
 }
 
 /** Draws the rim being drawn and returns its disposer. */
@@ -79,7 +82,7 @@ export function drawRimDraft(scene: Scene, input: RimLayerInput): () => void {
   };
 
   if (centres.length > 1) {
-    const lines = segments(linePositions(input.path));
+    const lines = segments(linePositions(input.path, undefined, input.spans));
     if (lines.length > 0) {
       const line = MeshBuilder.CreateLineSystem(`${input.name}-line`, { lines, updatable: false }, scene);
       line.color = colour;

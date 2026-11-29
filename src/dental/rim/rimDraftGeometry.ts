@@ -2,6 +2,7 @@ import type { Vector } from '@mixo-geocore/host/core/vec3';
 import type { SurfaceAnchor, SurfacePath } from '../../core/surfacePath/path';
 import { segments } from '../../core/surfacePath/path';
 import { SPAN_SAMPLES, spanCurve } from '../../core/surfacePath/spline';
+import type { SpanSampler } from '../../core/surfacePath/spanSampler';
 
 /*
  * The drawn rim's geometry, as plain numbers.
@@ -58,7 +59,17 @@ export const anchorCentres = (path: SurfacePath, liftMm = RIM_DRAFT_LIFT_MM): re
  * It is still NOT the finished rim: the rim is this curve resampled ONTO the surface (`resamplePath`),
  * which needs the mesh, so between the handles this runs through the model rather than over it.
  */
-export function linePositions(path: SurfacePath, liftMm = RIM_DRAFT_LIFT_MM): Float32Array {
+export function linePositions(path: SurfacePath, liftMm = RIM_DRAFT_LIFT_MM, onMesh?: SpanSampler): Float32Array {
+  // ON THE MESH (`chainSpans`): the samples are mesh vertices already, drawn as they are - the line is drawn
+  // with depth testing off, so it needs no lift to show, and lifting would take it off the surface it follows.
+  if (onMesh) {
+    const pairs: number[] = [];
+    for (const [from, to] of segments(path)) {
+      const curve = onMesh(path, from, to);
+      for (let step = 0; step + 1 < curve.length; step += 1) pairs.push(...curve[step]!, ...curve[step + 1]!);
+    }
+    return Float32Array.from(pairs);
+  }
   // The curve is taken through the lifted centres, so the drawn line meets the drawn markers exactly.
   const lifted: SurfacePath = {
     closed: path.closed,

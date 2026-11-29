@@ -1,7 +1,9 @@
 import type { DentalRim } from '@mixo-geocore/host/dental/dental';
 import { rimOf, type RimCarrier } from '@mixo-geocore/host/dental/dentalEngine';
 import type { SurfacePath } from '../../core/surfacePath/path';
-import { MIN_CLOSED_ANCHORS } from '../../core/surfacePath/path';
+import { MIN_CLOSED_ANCHORS, segments } from '../../core/surfacePath/path';
+import { chainSpans, resamplePolyline } from '../../core/surfacePath/spanSampler';
+import { meshChain, type ChainSession } from './meshChain';
 import { resamplePath, pathPointArray, type ProjectToSurface } from '../../core/surfacePath/resample';
 import { pathProblems, type SurfacePathProblem } from '../../core/surfacePath/validate';
 
@@ -49,6 +51,8 @@ export interface RimSession {
   pick(handle: number, rays: Float64Array, near: number, far: number, side: number): Float64Array;
   dental_rim_from_points(model: number, points: Float32Array, flip: boolean, profile: string):
   RimCarrier & { ok(): boolean; reason(): string; floor_offset(): number; flipped(): boolean };
+  /** The on-mesh path between two points (geocore c15409c). Optional so a stand-in engine can leave it out. */
+  surface_path?: ChainSession['surface_path'];
 }
 
 /** What the engine made of the drawing. */
@@ -99,14 +103,22 @@ export function projectOntoMesh(session: RimSession, mesh: number): ProjectToSur
  * is asked only about the things only it can answer: the plane, the side, and the mask.
  */
 export function drawnRim(session: RimSession, mesh: number, path: SurfacePath,
-  profile: string, flip = false): DrawnRimOutcome {
+  profile: string, flip = false, positions?: ArrayLike<number>): DrawnRimOutcome {
   if (!path.closed || path.anchors.length < MIN_CLOSED_ANCHORS) return { kind: 'empty' };
   const problem = pathProblems(path)[0];
   if (problem) return { kind: 'unusable', problem };
 
-  const resampled = resamplePath(path, RIM_SAMPLE_SPACING_MM, projectOntoMesh(session, mesh));
-  if (!resampled) return { kind: 'empty' };
-  const points = pathPointArray(resampled);
+  /*
+   * ON THE MESH when the engine can say where the mesh is (2026-11-29, docs/EDIT-WORKFLOW-PLAN.md 7a step 3):
+   * each span is the SAME on-mesh chain the line was drawn with (`spanSampler.chainSpans`), resampled every
+   * `RIM_SAMPLE_SPACING_MM` along it - every sample on a mesh edge, so none can sit off the surface. Without
+   * `surface_path` (a stand-in engine) it is the projected spline it always was.
+   */
+  const surface = session.surface_path;
+  const points = surface && positions
+    ? onMeshPoints(path, chainSpans(meshChain({ surface_path: surface.bind(session) }, mesh, positions)))
+    : splinePoints(session, mesh, path);
+  if (!points) return { kind: 'empty' };
   // The ABI throws INVALID_LENGTH below six points rather than returning a reason; never let it.
   if (points.length < 6 * 3) return { kind: 'empty' };
 
@@ -119,4 +131,24 @@ export function drawnRim(session: RimSession, mesh: number, path: SurfacePath,
     floorOffset: result.floor_offset(),
     flipped: result.flipped(),
   };
+}
+
+/** The drawn loop sampled along the mesh: every span's chain joined, then evenly resampled. */
+function onMeshPoints(path: SurfacePath, spans: ReturnType<typeof chainSpans>): Float32Array {
+  const joined: [number, number, number][] = [];
+  for (const [from, to] of segments(path)) {
+    const span = spans(path, from, to);
+    // Each span starts on the anchor the previous one ended on; keep that point once.
+    joined.push(...(joined.length > 0 ? span.slice(1) : span));
+  }
+  // A closed loop ends where it began; `DentalRim.points` does not repeat the first point.
+  const even = resamplePolyline(joined, RIM_SAMPLE_SPACING_MM);
+  if (path.closed && even.length > 1) even.pop();
+  return Float32Array.from(even.flat());
+}
+
+/** The projected spline (`resamplePath`), the path the rim took before the engine had `surface_path`. */
+function splinePoints(session: RimSession, mesh: number, path: SurfacePath): Float32Array | undefined {
+  const resampled = resamplePath(path, RIM_SAMPLE_SPACING_MM, projectOntoMesh(session, mesh));
+  return resampled ? pathPointArray(resampled) : undefined;
 }

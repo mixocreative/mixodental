@@ -2,6 +2,7 @@ import type { ArcRotateCamera } from '@babylonjs/core';
 import type { Vector } from '@mixo-geocore/host/core/vec3';
 import { insertAnchor, moveAnchor, type SurfacePath } from '../../../core/surfacePath/path';
 import { rimTapAt, rimTargetAt } from '../../../dental/rim/rimTarget';
+import type { SpanSampler } from '../../../core/surfacePath/spanSampler';
 import { beginDrag } from '../dragSession';
 import { attachOrbit } from './orbit';
 import type { SurfacePointer } from './surfacePointer';
@@ -42,7 +43,7 @@ export interface RimDrawInput {
   /** True only while rim define mode has the pointer. */
   drawing: () => boolean;
   /** The unit being drawn on, and its draft, or undefined when neither applies. */
-  draft: () => { unitId: string; path: SurfacePath | undefined } | undefined;
+  draft: () => { unitId: string; path: SurfacePath | undefined; spans?: SpanSampler | undefined } | undefined;
   onRimPoint: (unitId: string, point: Vector, normal: Vector) => void;
   onRimPath: (unitId: string, path: SurfacePath) => void;
   onRimSelect: (at: number | undefined) => void;
@@ -98,7 +99,7 @@ export function attachRimDraw(input: RimDrawInput): () => void {
     if (!draft?.path) return;
     const hit = pointer.hitAt(event.offsetX, event.offsetY);
     if (!hit || hit.unitId !== draft.unitId) return;
-    const target = rimTargetAt(draft.path, hit.point);
+    const target = rimTargetAt(draft.path, hit.point, draft.spans ? { spans: draft.spans } : {});
     // Append and close are TAPS, not drags; the click handler does those.
     if (target.kind !== 'handle' && target.kind !== 'insert') return;
     const held = target.kind === 'insert'
@@ -144,7 +145,7 @@ export function attachRimDraw(input: RimDrawInput): () => void {
     const hit = pointer.hitAt(event.offsetX, event.offsetY);
     if (!hit || hit.unitId !== draft.unitId) return;
     const travel = start ? Math.hypot(event.clientX - start.x, event.clientY - start.y) : 0;
-    const tapped = rimTapAt(draft.path ?? EMPTY_RIM, hit.point, travel).kind;
+    const tapped = rimTapAt(draft.path ?? EMPTY_RIM, hit.point, travel, draft.spans).kind;
     // `onRimPoint` already tells extending an open line from closing it apart.
     if (tapped === 'append' || tapped === 'close') {
       input.onRimPoint(draft.unitId, hit.world.point, hit.world.normal);

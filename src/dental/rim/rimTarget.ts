@@ -2,7 +2,7 @@
 
 import { distance, type Vector } from '@mixo-geocore/host/core/vec3';
 import { CLICK_TOLERANCE } from '@mixo-geocore/editing/pick';
-import { spanCurve } from '../../core/surfacePath/spline';
+import { splineSpans, type SpanSampler } from '../../core/surfacePath/spanSampler';
 import { segments, type SurfacePath } from '../../core/surfacePath/path';
 import { RIM_ANCHOR_RADIUS_MM, RIM_GRAB_REACH_MM, grabAnchor } from './rimDraftGeometry';
 
@@ -62,14 +62,15 @@ export const RIM_INSERT_CLEAR_MM = 2;
 /**
  * The nearest point on the drawn curve: which span, where along it, and how far the press was.
  *
- * Walks `spanCurve`, which is the SAME sampler `rimDraftGeometry.linePositions` draws with. That is
+ * Walks `spans` - the SAME sampler `rimDraftGeometry.linePositions` draws with (the spline, or the
+ * on-mesh chain once a session can give one; `core/surfacePath/spanSampler.ts`). That is
  * not tidiness: a press is judged on exactly the points the operator was shown, so the two cannot
  * drift apart the way a chord drawn against a measured curve did (see `SPAN_SAMPLES`).
  */
-function nearestOnCurve(path: SurfacePath, point: Vector): { span: [number, number]; position: Vector; away: number } | undefined {
+function nearestOnCurve(path: SurfacePath, point: Vector, spans: SpanSampler): { span: [number, number]; position: Vector; away: number } | undefined {
   let best: { span: [number, number]; position: Vector; away: number } | undefined;
   for (const [from, to] of segments(path)) {
-    for (const along of spanCurve(path, from, to)) {
+    for (const along of spans(path, from, to)) {
       const away = distance(along, point);
       if (!best || away < best.away) best = { span: [from, to], position: along, away };
     }
@@ -86,7 +87,11 @@ function nearestOnCurve(path: SurfacePath, point: Vector): { span: [number, numb
  * is joined.
  */
 export function rimTargetAt(path: SurfacePath, point: Vector,
-  { grabMm = RIM_GRAB_REACH_MM, lineMm = RIM_LINE_REACH_MM, clearMm = RIM_INSERT_CLEAR_MM } = {}): RimTarget {
+  { grabMm = RIM_GRAB_REACH_MM, lineMm = RIM_LINE_REACH_MM, clearMm = RIM_INSERT_CLEAR_MM, spans = splineSpans }: {
+    grabMm?: number; lineMm?: number; clearMm?: number;
+    /** The SAME sampler the line was drawn with (`rimDraftGeometry.linePositions`), or a press misses it. */
+    spans?: SpanSampler;
+  } = {}): RimTarget {
   const anchors = path.anchors.length;
   if (anchors === 0) return path.closed ? { kind: 'none' } : { kind: 'append' };
 
@@ -96,7 +101,7 @@ export function rimTargetAt(path: SurfacePath, point: Vector,
     && distance(path.anchors[0]!.position, point) <= RIM_ANCHOR_RADIUS_MM * 1.6) return { kind: 'close' };
   if (held !== undefined) return { kind: 'handle', at: held };
 
-  const onLine = nearestOnCurve(path, point);
+  const onLine = nearestOnCurve(path, point, spans);
   if (onLine && onLine.away <= lineMm) {
     const [from, to] = onLine.span;
     // Too near a handle to be a new one: the operator was reaching for that handle, so hand it over.
@@ -124,7 +129,7 @@ export function rimTargetAt(path: SurfacePath, point: Vector,
  * click that travelled further than the house click tolerance does nothing, whatever it landed on.
  * The same rule means a view turn that starts on the model no longer drops a point on release.
  */
-export function rimTapAt(path: SurfacePath, point: Vector, travelPx: number): RimTarget {
+export function rimTapAt(path: SurfacePath, point: Vector, travelPx: number, spans?: SpanSampler): RimTarget {
   if (travelPx > CLICK_TOLERANCE) return { kind: 'none' };
-  return rimTargetAt(path, point);
+  return rimTargetAt(path, point, spans ? { spans } : {});
 }

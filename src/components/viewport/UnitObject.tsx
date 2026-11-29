@@ -38,6 +38,7 @@ const EMPTY_RIM: SurfacePath = { anchors: [], closed: false };
 import { insertAnchor, moveAnchor, type SurfacePath } from '../../core/surfacePath/path';
 import type { ObjectViewportProps } from './types';
 import { MODEL_MESH, SUPPORT_MESH, useScreenBrush } from './useScreenBrush';
+import { rimSpansForGeometry } from './rimSpans';
 
 function toVector(vector: THREE.Vector3): Vector {
   return [vector.x, vector.y, vector.z];
@@ -96,6 +97,8 @@ export function UnitObject(props: UnitObjectProps) {
   const dentalPainting = editing && gesture.kind === 'dental-area';
   /** Rim define mode: the model is a surface to draw a loop on, and nothing else this object does applies. */
   const rimDrawing = gesture.kind === 'dental-rim';
+  // The drawn rim's spans ON THE MESH, one sampler for the line AND every press (`rimSpans.ts`); the spline until the engine is ready.
+  const rimSpans = useMemo(() => (rimDrawing ? rimSpansForGeometry(model) : undefined), [rimDrawing, model]);
   /** Step 2's area layers and tip markers show under every tool. */
   const areaShown = editing && (stepTwo || stepOne);
   const surfacePainting = zoning || dentalPainting;
@@ -410,7 +413,7 @@ export function UnitObject(props: UnitObjectProps) {
      */
     if (rimDrawing && gesture.kind === 'dental-rim' && unit.rimDraft) {
       const local = event.object.worldToLocal(event.point.clone());
-      const target = rimTargetAt(unit.rimDraft, [local.x, local.y, local.z]);
+      const target = rimTargetAt(unit.rimDraft, [local.x, local.y, local.z], rimSpans ? { spans: rimSpans } : {});
       // Append and close are taps, not drags, and the click handler below still does them.
       if (target.kind !== 'handle' && target.kind !== 'insert') return;
       const normal = (event.face?.normal.clone() ?? new THREE.Vector3(0, -1, 0)).normalize();
@@ -557,7 +560,7 @@ export function UnitObject(props: UnitObjectProps) {
         const local = event.object.worldToLocal(event.point.clone());
         // An empty drawing is an OPEN path with no anchors, so the first press appends. Guarding on
         // `unit.rimDraft` here meant the first point of a rim could never be placed at all.
-        const tapped = rimTapAt(unit.rimDraft ?? EMPTY_RIM, [local.x, local.y, local.z], event.delta).kind;
+        const tapped = rimTapAt(unit.rimDraft ?? EMPTY_RIM, [local.x, local.y, local.z], event.delta, rimSpans).kind;
         // Extending an open loop, or joining it: `onRimPoint` already tells those two apart.
         if (tapped === 'append' || tapped === 'close') {
           props.onRimPoint(unit.id, [event.point.x, event.point.y, event.point.z], surfaceNormal(event));
@@ -668,6 +671,7 @@ export function UnitObject(props: UnitObjectProps) {
       The preview anchor appears only in Place, and only with the pointer on the model.
     */}
     {(rimDrag?.path ?? unit.rimDraft) && <RimDraftLayer path={rimDrag?.path ?? unit.rimDraft!}
+      {...(rimSpans ? { spans: rimSpans } : {})}
       {...(rimPicked === undefined ? {} : { selected: rimPicked })}
       {...(() => {
         /*
@@ -682,7 +686,7 @@ export function UnitObject(props: UnitObjectProps) {
         const path = unit.rimDraft;
         const normal = toVector(hover.normal.clone().normalize());
         if (!path || path.anchors.length === 0) return { preview: { position: toVector(hover.point), normal } };
-        const target = rimTargetAt(path, toVector(hover.point));
+        const target = rimTargetAt(path, toVector(hover.point), rimSpans ? { spans: rimSpans } : {});
         if (target.kind === 'insert') return { preview: { position: target.position, normal } };
         if (target.kind === 'append') return { preview: { position: toVector(hover.point), normal } };
         return {};

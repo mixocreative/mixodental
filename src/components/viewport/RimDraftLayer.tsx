@@ -2,6 +2,7 @@ import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import type { SurfaceAnchor, SurfacePath } from '../../core/surfacePath/path';
 import { RIM_ANCHOR_RADIUS_MM, anchorCentre, anchorCentres, linePositions } from '../../dental/rim/rimDraftGeometry';
+import type { SpanSampler } from '../../core/surfacePath/spanSampler';
 import { SEE_THROUGH } from './style';
 import { usePreviewColours } from './sceneColours';
 
@@ -21,8 +22,10 @@ import { usePreviewColours } from './sceneColours';
  * tool any more), not from which marker the ray happened to touch, so a marker that caught clicks would
  * steal them from the surface.
  */
-export function RimDraftLayer({ path, preview, selected }: {
+export function RimDraftLayer({ path, preview, selected, spans }: {
   path: SurfacePath;
+  /** The on-mesh span sampler the presses are judged with (`rimSpans.ts`); absent = the spline. */
+  spans?: SpanSampler | undefined;
   /** The anchor that would be placed if the operator clicked now; absent when the pointer is off the model. */
   preview?: SurfaceAnchor | undefined;
   /** The anchor being moved or picked out, drawn ringed so Delete point has a visible subject. */
@@ -34,9 +37,9 @@ export function RimDraftLayer({ path, preview, selected }: {
   // same samples a press is measured against (`rimDraftGeometry.linePositions`), not a chord run.
   const line = useMemo(() => {
     const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', new THREE.BufferAttribute(linePositions(path), 3));
+    geometry.setAttribute('position', new THREE.BufferAttribute(linePositions(path, undefined, spans), 3));
     return geometry;
-  }, [path]);
+  }, [path, spans]);
   useEffect(() => () => line.dispose(), [line]);
   const previewCentre = useMemo(() => (preview ? anchorCentre(preview) : undefined), [preview]);
 
