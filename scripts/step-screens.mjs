@@ -192,8 +192,18 @@ SCREENS.push(...AREA_SCREENS);
 
 SCREENS.push(...RIM_SCREENS);
 
-// The app's own order (src/main.tsx): layout.css is what makes the dental docks a grid, badge included.
-const css = ['src/fonts.css', 'src/styles.css', 'src/styles/layout.css', 'src/styles/theme.css']
+/*
+ * THE APP'S OWN STYLESHEETS, IN THE APP'S OWN ORDER - read from src/main.tsx's imports, not listed here. The list
+ * used to be typed out, and it went stale the day the file list's rules moved to src/items/items.css (2026-11-30):
+ * these pages would have been drawn without them and nothing would have said so. layout.css is what makes the dental
+ * docks a grid, badge included; theme.css last is what recolours everything.
+ */
+const MAIN = readFileSync(join(ROOT, 'src', 'main.tsx'), 'utf8');
+const STYLESHEETS = [...MAIN.matchAll(/^import '\.\/(.+\.css)';$/gm)].map((match) => `src/${match[1]}`);
+if (!STYLESHEETS.includes('src/styles.css') || !STYLESHEETS.includes('src/styles/theme.css')) {
+  throw new Error(`step-screens: could not read the stylesheets from src/main.tsx (found ${STYLESHEETS.join(', ') || 'none'})`);
+}
+const css = STYLESHEETS
   .map((file) => readFileSync(join(ROOT, file), 'utf8')).join('\n')
   // The faces live in node_modules; a standalone file cannot reach them, and the system stack behind them
   // is what a reader without the bundle sees anyway.
