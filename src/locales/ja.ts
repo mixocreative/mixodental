@@ -926,7 +926,7 @@ export const ja: Dictionary = {
   'Progress kept in this session.': 'このセッションでの作業内容が保持されています。',
   'Discard your changes to {name}? It goes back to the way it was when you opened it.': '{name} への変更を破棄しますか？ 開いた時の状態に戻ります。',
   'Keep editing': '編集を続ける',
-  "STL exported": "STLエクスポート済み",
+  "STL exported": "STL書き出し済み",
   "Written to an STL file, and not changed since.": "STLファイルに書き出され、それ以降変更されていません。",
   'Not saved': '未保存',
   'Not in a saved project yet.': 'まだ保存済みのプロジェクトに含まれていません。',
