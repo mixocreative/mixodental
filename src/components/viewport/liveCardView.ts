@@ -1,7 +1,7 @@
 // Copyright (c) Mixo Creative.
 
 import * as THREE from 'three';
-import { toGeometry } from './geometry';
+import { placedModel } from './drawThumbnail';
 import { deckRig, sizeRig } from './deckRig';
 import { NO_TURN, orbitPosition, turnedBy, type Orbit } from '../../items/orbit';
 import { thumbFraming } from '../../items/thumbnail';
@@ -32,8 +32,9 @@ import type { Vector } from '@mixo-geocore/host/core/vec3';
  */
 interface Live {
   readonly canvas: HTMLCanvasElement;
-  readonly geometry: THREE.BufferGeometry;
   readonly object: THREE.Mesh;
+  /** Frees the model's geometry and its supports' (`placedModel`). */
+  readonly dispose: () => void;
   readonly framing: { position: Vector; target: Vector };
   orbit: Orbit;
 }
@@ -77,23 +78,21 @@ export function openLiveCard(
   canvas: HTMLCanvasElement,
   mesh: TriangleMesh,
   transform: { position: readonly number[]; rotation: readonly number[] },
+  /** The card's supports, drawn with it when it has them - the same object the still shows. */
+  supports?: TriangleMesh,
 ): boolean {
   closeLiveCard();
   const rig = deckRig();
   if (rig === null) return false;
 
-  const geometry = toGeometry(mesh);
-  const object = new THREE.Mesh(geometry, rig.material);
-  object.position.set(transform.position[0]!, transform.position[1]!, transform.position[2]!);
-  object.rotation.set(transform.rotation[0]!, transform.rotation[1]!, transform.rotation[2]!);
-  object.updateMatrixWorld(true);
+  const { object, dispose } = placedModel(mesh, supports, rig.material, transform);
   const box = new THREE.Box3().setFromObject(object);
   if (box.isEmpty()) {
-    geometry.dispose();
+    dispose();
     return false;
   }
   live = {
-    canvas, geometry, object, orbit: NO_TURN,
+    canvas, object, dispose, orbit: NO_TURN,
     framing: thumbFraming({ min: box.min.toArray() as unknown as Vector, max: box.max.toArray() as unknown as Vector }),
   };
   paint(live);
@@ -110,7 +109,7 @@ export function turnLiveCard(dxPixels: number, dyPixels: number): void {
 /** Give the GPU the model back. The card's canvas keeps its last frame until the card hides it. */
 export function closeLiveCard(): void {
   if (!live) return;
-  live.geometry.dispose();
+  live.dispose();
   live = undefined;
 }
 

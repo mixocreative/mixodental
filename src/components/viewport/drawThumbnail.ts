@@ -21,13 +21,45 @@ import type { TriangleMesh } from '@mixo-geocore/host/core/analysis/types';
  */
 
 /**
+ * ONE MODEL AS PLACED, WITH ITS SUPPORTS WHEN IT HAS THEM - the object both the still and the live
+ * card draw. Owner, 2026-11-30: a generated card has to LOOK generated; the deck showed the bare
+ * scan whether or not supports had been placed on it.
+ *
+ * The supports go in as a CHILD of the model, because the build is in the unit's own frame - the
+ * viewport parents them to the unit node the same way (`BabylonObjectViewport.tsx`). Placing them
+ * separately would need the transform applied twice and would drift the day one of the two changes.
+ *
+ * `dispose` frees both geometries; the caller removes the object from the scene first.
+ */
+export function placedModel(
+  mesh: TriangleMesh,
+  supports: TriangleMesh | undefined,
+  material: THREE.Material,
+  transform: { position: readonly number[]; rotation: readonly number[] },
+): { readonly object: THREE.Mesh; readonly dispose: () => void } {
+  const geometry = toGeometry(mesh);
+  const object = new THREE.Mesh(geometry, material);
+  object.position.set(transform.position[0]!, transform.position[1]!, transform.position[2]!);
+  object.rotation.set(transform.rotation[0]!, transform.rotation[1]!, transform.rotation[2]!);
+  // An empty build (no supports placed) has no triangles, and an empty geometry only costs a buffer.
+  const supportGeometry = supports && supports.indices.length > 0 ? toGeometry(supports) : undefined;
+  if (supportGeometry) object.add(new THREE.Mesh(supportGeometry, material));
+  object.updateMatrixWorld(true);
+  return { object, dispose: () => { geometry.dispose(); supportGeometry?.dispose(); } };
+}
+
+/**
  * A PNG data URL for one model, or `undefined` where there is no WebGL to draw it with.
  *
  * `transform` is the unit's placement, so the picture shows the model AS PLACED — a model the flow
  * turned upright looks upright on its row. Framing it in the file's own frame would undo the very
  * work the row is reporting.
  */
-export function drawThumbnail(mesh: TriangleMesh, transform: { position: readonly number[]; rotation: readonly number[] }): string | undefined {
+export function drawThumbnail(
+  mesh: TriangleMesh,
+  transform: { position: readonly number[]; rotation: readonly number[] },
+  supports?: TriangleMesh,
+): string | undefined {
   const rig = deckRig();
   if (rig === null) return undefined;
   const { renderer, scene, camera, material } = rig;
@@ -37,13 +69,9 @@ export function drawThumbnail(mesh: TriangleMesh, transform: { position: readonl
   // ratio, so `THUMB_SIZE` here is CSS pixels and not a pixel count.
   sizeRig(rig, THUMB_SIZE);
 
-  const geometry = toGeometry(mesh);
-  const object = new THREE.Mesh(geometry, material);
-  object.position.set(transform.position[0]!, transform.position[1]!, transform.position[2]!);
-  object.rotation.set(transform.rotation[0]!, transform.rotation[1]!, transform.rotation[2]!);
+  const { object, dispose } = placedModel(mesh, supports, material, transform);
   scene.add(object);
   try {
-    object.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(object);
     if (box.isEmpty()) return undefined;
     const framing = thumbFraming({ min: box.min.toArray(), max: box.max.toArray() });
@@ -54,6 +82,6 @@ export function drawThumbnail(mesh: TriangleMesh, transform: { position: readonl
   } finally {
     // The model leaves the rig whatever happened: the next row must not photograph this one too.
     scene.remove(object);
-    geometry.dispose();
+    dispose();
   }
 }

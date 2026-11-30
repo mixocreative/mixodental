@@ -601,7 +601,7 @@ export default function App() {
    * Same gate as the batch above and for the same reason: the dental flow shows no rows, so drawing
    * for it would spend time and GPU on pictures nobody sees.
    */
-  const thumbnails = useThumbnails(scene.units, startScreen === 'items');
+  const thumbnails = useThumbnails(scene.units, startScreen === 'items', supportMeshes);
   const importer = useCallback(() => (workers.current.importer ??= new ImportClient(createImportWorker)), []);
   useEffect(() => () => {
     // An import worker lives only while its import runs.
@@ -2080,6 +2080,7 @@ export default function App() {
        */
       autoGen={autoGen.cards}
       autoGenReady={(unitId) => autoGen.eligible(unitId).ready}
+      supportMeshes={supportMeshes}
       heldWords={(unitId) => {
         const said = autoGen.eligible(unitId);
         if (said.ready) return undefined;

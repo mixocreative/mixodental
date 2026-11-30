@@ -720,7 +720,7 @@ export const ja: Dictionary = {
   'Any model': '任意のモデル',
   'Drag to turn this model.': 'ドラッグしてこのモデルを回転',
   'Nothing to arrange: no model has been added yet.': '配置できません：モデルがまだ追加されていません。',
-  'Open this model': 'モデルを開く',
+  'Adjust this model': 'モデルを調整',
   'Orient it and place its supports by hand.': '手動で向きを調整し、サポートを配置します。',
   'Open a saved project': '保存したプロジェクトを開く',
 

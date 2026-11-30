@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import { CardShot } from './CardShot';
 import { t } from '../i18n';
 import type { PrintUnit } from '../state/project';
+import type { TriangleMesh } from '@mixo-geocore/host/core/analysis/types';
 
 /**
  * ONE MODEL, FULL SIZE, TO LOOK AT. Owner's ruling 7, 2026-11-18: *"when user inspect model preview
@@ -24,8 +25,10 @@ import type { PrintUnit } from '../state/project';
  * because two components each believing they are live would upload two models and the second would
  * silently win - a fault that only shows on a slow machine.
  */
-export function CardEnlarge({ unit, shot, onClose, onOpen }: {
+export function CardEnlarge({ unit, supports, shot, onClose, onOpen }: {
   readonly unit: PrintUnit;
+  /** Its supports, when built: the enlarged model shows what will print (owner, 2026-11-30). */
+  readonly supports?: TriangleMesh;
   /** The cached still, so the box is never empty while the model uploads. */
   readonly shot: string | undefined;
   readonly onClose: () => void;
@@ -82,7 +85,7 @@ export function CardEnlarge({ unit, shot, onClose, onOpen }: {
         */}
         <button type="button" className="primary card-enlarge-open" data-ui="card-enlarge-open"
           title={built ? t('Open the Supports step to add, move or remove its supports.') : t('Orient it and place its supports by hand.')}
-          onClick={onOpen}>{built ? t('Edit supports') : t('Open this model')}</button>
+          onClick={onOpen}>{built ? t('Edit supports') : t('Adjust this model')}</button>
         <button type="button" className="card-enlarge-close" data-ui="card-enlarge-close"
           onClick={onClose}>{t('Close')}</button>
       </div>
@@ -90,7 +93,7 @@ export function CardEnlarge({ unit, shot, onClose, onOpen }: {
         `live` IS FORCED AND THE RELEASE IS A NO-OP: this box holds the renderer for as long as it is
         open, so there is no dwell to wait out and nothing to hand back until it closes.
       */}
-      <CardShot unit={unit} shot={shot} live onLive={() => {}} onRelease={() => {}} />
+      <CardShot unit={unit} supports={supports} shot={shot} live onLive={() => {}} onRelease={() => {}} />
       <p className="card-enlarge-hint">{t('Drag to turn this model.')}</p>
     </div>
   </div>;

@@ -38,7 +38,13 @@ import type { PrintUnit } from '../state/project';
  * row stayed uncached `nextThumbnailToDraw` would hand it over again on every pass — a draw loop that
  * never settles. The same shape of bug cost this release a 600 ms re-check that ran for ever.
  */
-export interface Thumbnail { readonly mesh: TriangleMesh; readonly rotation: Vector; readonly url?: string }
+export interface Thumbnail {
+  readonly mesh: TriangleMesh;
+  readonly rotation: Vector;
+  /** The support build drawn with it, or undefined for a bare model - so a card redraws when supports land or go. */
+  readonly supports?: TriangleMesh;
+  readonly url?: string;
+}
 
 export type ThumbCache = ReadonlyMap<string, Thumbnail>;
 
@@ -97,11 +103,21 @@ const sameRotation = (a: Vector, b: Vector): boolean => a[0] === b[0] && a[1] ==
  * line beneath it read "Turned upright." and the rail called the orient step done. This file's own
  * `thumbFraming` says why that matters: the camera frames the model AS PLACED, so the picture is
  * one of the row's three statements about orientation, and it was the one that lied.
+ *
+ * THE SUPPORTS ARE COMPARED TOO, by identity like the model (owner, 2026-11-30: a generated card must
+ * show its supports). Auto-gen lands them on a card that has already been photographed, so without
+ * this the still kept showing the bare scan next to a line saying the supports were placed. A rebuild
+ * hands back a new mesh object, so identity is again the honest "this changed" test.
  */
-export function nextThumbnailToDraw(units: readonly PrintUnit[], cache: ThumbCache): PrintUnit | undefined {
+export function nextThumbnailToDraw(
+  units: readonly PrintUnit[],
+  cache: ThumbCache,
+  supportsOf: (unitId: string) => TriangleMesh | undefined = () => undefined,
+): PrintUnit | undefined {
   return units.find((unit) => {
     const drawn = cache.get(unit.id);
-    return drawn === undefined || drawn.mesh !== unit.source || !sameRotation(drawn.rotation, unit.transform.rotation);
+    return drawn === undefined || drawn.mesh !== unit.source || !sameRotation(drawn.rotation, unit.transform.rotation)
+      || drawn.supports !== supportsOf(unit.id);
   });
 }
 

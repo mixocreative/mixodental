@@ -205,7 +205,24 @@
 .recipe-row-keys { display: flex; flex-wrap: wrap; gap: 4px; }
 .recipe-row-keys button { min-height: 26px; padding: 0 8px; white-space: nowrap; font-size: var(--small-size, 11.5px); }
 .recipe-row-name { flex: 1 1 100%; min-width: 0; min-height: 26px; padding: 0 8px; }
-.row-enlarge { min-height: 26px; padding: 0 10px; white-space: nowrap; font-size: var(--small-size, 11.5px); }
+/* The magnifier: a square key in the picture's bottom-right corner (owner, 2026-11-30). It shares the
+   picture's grid cell instead of sitting inside it - see the note in `ItemRow.tsx` on pointer capture. */
+.items-row .row-enlarge {
+  grid-area: shot;
+  align-self: end;
+  justify-self: end;
+  z-index: 1;
+  width: 30px;
+  height: 30px;
+  min-height: 0;
+  margin: 6px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface);
+}
+.items-row .row-enlarge svg { width: 18px; height: 18px; }
 .row-enlarge:hover:not(:disabled) { border-color: var(--line-strong); background: var(--raised); }
 /*
  * ONE MODEL, FULL SIZE, OVER THE DECK (owner's ruling 7). It is a `CardShot` in a bigger box, so
@@ -420,6 +437,18 @@
 .row-purpose .purpose-menu-key { min-height: 32px; min-width: 38px; padding: 2px 6px; border-color: transparent; background: transparent; }
 .row-purpose .purpose-menu-key:hover:not(:disabled) { border-color: var(--line); background: var(--raised); }
 .row-purpose .purpose-art { width: 26px; height: 26px; }
+/* AN UNNAMED CARD WAITS ON THE OPERATOR, AND HAS TO LOOK IT (owner, 2026-11-30): a muted "Choose..."
+   read as the app still working, so people sat waiting for it. Until a type is picked nothing on the
+   card can run, so this key is the card's one primary - the same fill as every primary key. */
+.row-purpose .purpose-menu-key--empty,
+.row-purpose .purpose-menu-key--empty:hover:not(:disabled) {
+  min-height: 32px;
+  padding: 0 14px;
+  border-color: var(--red, #7f0019);
+  background: var(--red, #7f0019);
+  color: var(--on-red, #fff);
+  font-weight: 700;
+}
 .items-case > .purpose-select { margin-right: auto; }
 /* The body takes the slack and is the only block that scrolls, so the heading above it and the case
    keys below it stay where the operator left them while a case of thirty is read. */

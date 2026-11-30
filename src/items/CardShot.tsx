@@ -7,6 +7,7 @@ import { t } from '../i18n';
 import { ProgressIndicator } from '../progress/Progress';
 import { THUMB_SIZE } from './thumbnail';
 import type { PrintUnit } from '../state/project';
+import type { TriangleMesh } from '@mixo-geocore/host/core/analysis/types';
 
 /**
  * A CARD'S PICTURE: the still, and the live model over it while this is the card being looked at.
@@ -32,8 +33,10 @@ import type { PrintUnit } from '../state/project';
  * model for every card the pointer passes over on its way somewhere else. 150 ms means the operator
  * stopped at this one.
  */
-export function CardShot({ unit, shot, busy, live, onLive, onRelease }: {
+export function CardShot({ unit, supports, shot, busy, live, onLive, onRelease }: {
   readonly unit: PrintUnit;
+  /** Its support build, when it has one: the live view turns the model WITH its supports, as the still shows it. */
+  readonly supports?: TriangleMesh;
   /**
    * Work is running ON THIS CARD, with its fraction when the job reports one. The overlay sits over
    * the picture because that is where the operator is already looking, and it is the SAME surface
@@ -80,7 +83,7 @@ export function CardShot({ unit, shot, busy, live, onLive, onRelease }: {
 
   useEffect(() => {
     if (!live || !canvas.current) return undefined;
-    const opened = openLiveCard(canvas.current, displayMesh(unit.source), unit.transform);
+    const opened = openLiveCard(canvas.current, displayMesh(unit.source), unit.transform, supports);
     // No WebGL, or a model with no extent: the still stays and nothing claims to be live.
     if (!opened) {
       setUnavailable(true);
@@ -89,7 +92,7 @@ export function CardShot({ unit, shot, busy, live, onLive, onRelease }: {
     return () => closeLiveCard();
     // `unit.transform` by identity: the scene replaces it on every write, so a model the flow just
     // turned re-opens at its new pose rather than keeping the pose it went live at.
-  }, [live, unit.source, unit.transform]);
+  }, [live, unit.source, unit.transform, supports]);
 
   useEffect(() => () => window.clearTimeout(dwell.current), []);
 

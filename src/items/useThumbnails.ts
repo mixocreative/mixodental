@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { PrintUnit } from '../state/project';
+import type { TriangleMesh } from '@mixo-geocore/host/core/analysis/types';
 import { displayMesh } from '../state/meshExtras';
 import { drawThumbnail } from '../components/viewport/drawThumbnail';
 import { onRigReset } from '../components/viewport/deckRig';
@@ -15,8 +16,10 @@ import { nextThumbnailToDraw, prunedThumbnails, type ThumbCache } from './thumbn
  *
  * `enabled` is the deck being on screen. There is no point drawing pictures for a list nobody is
  * looking at, and it keeps the cost off the dental flow, which never shows a row.
+ *
+ * `supportMeshes` is the held support build per unit: a card with supports is photographed WITH them.
  */
-export function useThumbnails(units: readonly PrintUnit[], enabled: boolean): ThumbCache {
+export function useThumbnails(units: readonly PrintUnit[], enabled: boolean, supportMeshes: ReadonlyMap<string, TriangleMesh>): ThumbCache {
   const [cache, setCache] = useState<ThumbCache>(() => new Map());
 
   // A closed model keeps no bitmap. `prunedThumbnails` returns the SAME map when nothing was closed,
@@ -33,7 +36,8 @@ export function useThumbnails(units: readonly PrintUnit[], enabled: boolean): Th
 
   useEffect(() => {
     if (!enabled) return;
-    const unit = nextThumbnailToDraw(units, cache);
+    const supportsOf = (unitId: string) => supportMeshes.get(unitId);
+    const unit = nextThumbnailToDraw(units, cache, supportsOf);
     if (!unit) return;
     const handle = window.setTimeout(() => {
       /*
@@ -56,9 +60,10 @@ export function useThumbnails(units: readonly PrintUnit[], enabled: boolean): Th
         * The entry is recorded with no `url`, which is exactly what that field is optional for:
         * the card was DRAWN, there is no picture, and nobody asks again.
         */
+      const supports = supportsOf(unit.id);
       let url: string | undefined;
       try {
-        url = drawThumbnail(displayMesh(unit.source), unit.transform);
+        url = drawThumbnail(displayMesh(unit.source), unit.transform, supports);
       } catch {
         url = undefined;
       }
@@ -66,10 +71,10 @@ export function useThumbnails(units: readonly PrintUnit[], enabled: boolean): Th
       // next pass for ever.
       // The ROTATION it was drawn at goes in beside the mesh: the batch turns a row after the deck
       // has drawn it, and without this the picture would never follow (`thumbnail.ts`).
-      setCache((current) => new Map(current).set(unit.id, { mesh: unit.source, rotation: unit.transform.rotation, ...(url ? { url } : {}) }));
+      setCache((current) => new Map(current).set(unit.id, { mesh: unit.source, rotation: unit.transform.rotation, ...(supports ? { supports } : {}), ...(url ? { url } : {}) }));
     }, 0);
     return () => window.clearTimeout(handle);
-  }, [units, cache, enabled]);
+  }, [units, cache, enabled, supportMeshes]);
 
   return cache;
 }

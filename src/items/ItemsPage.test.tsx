@@ -23,7 +23,7 @@ const unit = (id: string, name: string, diagnosis?: ImportDiagnosis) =>
  * the wrong thing and have the test agree with the mistake.
  */
 const noAutoGen = {
-  autoGen: new Map(), autoGenReady: () => false, onAutoGen: () => {},
+  autoGen: new Map(), autoGenReady: () => false, supportMeshes: new Map(), onAutoGen: () => {},
   onAutoGenAll: () => {}, autoGenBusy: false, onAutoGenStop: () => {},
   // A device with nothing saved: Type default and nothing else, which is every test here but the chip's own.
   recipes: { book: emptyBook(), problem: false, chosen: new Map<string, string>(), onChoose: () => {}, edited: () => false, ranName: () => undefined },

@@ -11,6 +11,7 @@ import { sizeSummary, triangleSummary } from './itemSummary';
 import { verdictOfDiagnosis } from './rowState';
 import { rowSentence } from './rowText';
 import type { ThumbCache } from './thumbnail';
+import type { TriangleMesh } from '@mixo-geocore/host/core/analysis/types';
 import { formatBytes } from './deckBudget';
 import { PurposeSelect } from '../components/PurposeSelect';
 import { CardShot } from './CardShot';
@@ -31,8 +32,10 @@ import type { Lang } from '../i18n';
  * Every part is named for the UNIT, never for the row's position: `items-row-3` would re-point every
  * later row the moment one is removed.
  */
-export function ItemRow({ unit, done, reviewed = false, willOpen, detected, thumbnails, purpose, onPurpose, lang, live, onLive, onRelease, onSelect, onOpen, onRemove, onRetry, autoGen, autoGenReady, heldWords, onAutoGen, onEnlarge, recipe, saveState, exported = false }: {
+export function ItemRow({ unit, supports, done, reviewed = false, willOpen, detected, thumbnails, purpose, onPurpose, lang, live, onLive, onRelease, onSelect, onOpen, onRemove, onRetry, autoGen, autoGenReady, heldWords, onAutoGen, onEnlarge, recipe, saveState, exported = false }: {
   unit: PrintUnit;
+  /** Its held support build, drawn on its picture once generated (owner, 2026-11-30). */
+  supports?: TriangleMesh;
   /**
    * WHAT THIS CARD IS: its own answer, absent until somebody gives one.
    *
@@ -222,9 +225,18 @@ export function ItemRow({ unit, done, reviewed = false, willOpen, detected, thum
       BUSY IS DRAWN FROM THE ROW'S OWN STATE, so one card can be working while the rest sit still -
       which is exactly what a serial queue looks like and is the honest picture of it.
     */}
-    <CardShot unit={unit} shot={shot} live={live} onLive={onLive} onRelease={onRelease}
+    <CardShot unit={unit} supports={supports} shot={shot} live={live} onLive={onLive} onRelease={onRelease}
       busy={detected?.kind === 'running' ? { label: translateMessage({ key: 'Checking…' }) }
         : generating ? { label: translateMessage(autoGenSaid ?? { key: 'Generating supports…' }) } : undefined} />
+    {/*
+      ENLARGE IS A MAGNIFIER ON THE PICTURE'S CORNER (owner, 2026-11-30), not a word among the keys.
+      It is a SIBLING of the picture placed in the same grid cell, never a child of it: `CardShot`
+      takes pointer capture on press to turn the model, so a key inside it would start a drag
+      instead of opening anything. The corner keeps it out of the model's middle, where drags start.
+    */}
+    <button type="button" className="row-enlarge" data-ui={`items-enlarge-${unit.id}`}
+      aria-label={t('Enlarge')} title={t('Look at this model on its own, full size.')}
+      onClick={(event) => { event.stopPropagation(); onEnlarge(); }}><Icon name="zoom" /></button>
     {/*
       THE NAME. It was deleted by accident when the shot became `CardShot` - the edit that replaced
       the picture took the span after it as well - and for an hour the deck identified every
@@ -380,18 +392,10 @@ export function ItemRow({ unit, done, reviewed = false, willOpen, detected, thum
     */}
     {purpose !== undefined && !generating ? <button type="button" className="row-open" data-ui={`items-open-${unit.id}`}
       title={built ? t('Open the Supports step to add, move or remove its supports.') : t('Orient it and place its supports by hand.')}
-      onClick={(event) => { event.stopPropagation(); onOpen(); }}>{built ? t('Edit supports') : t('Open this model')}</button> : null}
+      onClick={(event) => { event.stopPropagation(); onOpen(); }}>{built ? t('Edit supports') : t('Adjust this model')}</button> : null}
     {detected?.kind === 'failed' ? <button type="button" className="retry" data-ui={`items-retry-${unit.id}`}
       title={t('Check this file again.')}
       onClick={(event) => { event.stopPropagation(); onRetry(); }}>{t('Retry')}</button> : null}
-    {/*
-      ENLARGE SITS WITH THE KEYS, not on the picture. A control drawn over the model would be in the
-      way of the drag that turns it - and the picture is already a control, so a second one inside it
-      would be two targets in one place.
-    */}
-    <button type="button" className="row-enlarge" data-ui={`items-enlarge-${unit.id}`}
-      title={t('Look at this model on its own, full size.')}
-      onClick={(event) => { event.stopPropagation(); onEnlarge(); }}>{t('Enlarge')}</button>
     <button type="button" className="danger remove" data-ui={`items-remove-${unit.id}`}
       title={t(worked ? 'Remove its supports, or take the file off the list.' : 'Take this file off the list.')}
       onClick={(event) => { event.stopPropagation(); onRemove(); }}>{t('Remove')}</button>

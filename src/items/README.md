@@ -283,8 +283,8 @@ Five, and never all at once:
 | Key | When | What it does |
 |---|---|---|
 | **Auto-gen** | the card may be generated unattended | Steps 1–3 without opening it (`src/autoGen/`) |
-| **Open this model** / **Edit supports** | the card has been named | opens the flow — at Step 1, or at **Step 3** once it has supports |
-| **Enlarge** | always | the model alone, full size, turnable, with its own way into the flow |
+| **Adjust this model** / **Edit supports** | the card has been named | opens the flow — at Step 1, or at **Step 3** once it has supports. Called *Open this model* until 2026-11-30; the owner found "Open" did not say you would change anything |
+| **Enlarge** (magnifier) | always | a square key on the picture's bottom-right corner: the model alone, full size, turnable, with its supports once built, and its own way into the flow |
 | **Retry** | the check failed | queues its detection again |
 | **Remove** | always | takes the file off the list |
 

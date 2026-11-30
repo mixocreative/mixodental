@@ -724,7 +724,7 @@ export const zhHant: Dictionary = {
   'Any model': '任意模型',
   'Drag to turn this model.': '拖曳以旋轉此模型。',
   'Nothing to arrange: no model has been added yet.': '無法排列：尚未新增模型。',
-  'Open this model': '開啟模型',
+  'Adjust this model': '調整模型',
   'Orient it and place its supports by hand.': '手動調整擺向並放置支撐。',
   'Open a saved project': '開啟已儲存的專案',
 

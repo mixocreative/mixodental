@@ -27,6 +27,20 @@ describe('which row needs a picture', () => {
     expect(nextThumbnailToDraw([unit('a', a), unit('b', b)], cacheOf([['a', a]]))?.id).toBe('b');
   });
 
+  /*
+   * AND A CARD WHOSE SUPPORTS LANDED OR WENT (owner, 2026-11-30): auto-gen places supports on a card
+   * that was photographed bare, and the picture has to follow - by identity, like the model.
+   */
+  it('is a card whose supports were built, rebuilt or removed since its picture', () => {
+    const a = box(0, 1), built = box(0, 3), rebuilt = box(0, 3);
+    const bare = cacheOf([['a', a]]);
+    const withSupports: ThumbCache = new Map([['a', { mesh: a, rotation: [0, 0, 0], supports: built, url: 'drawn:a' }]]);
+    expect(nextThumbnailToDraw([unit('a', a)], bare, () => built)?.id).toBe('a');
+    expect(nextThumbnailToDraw([unit('a', a)], withSupports, () => built)).toBeUndefined();
+    expect(nextThumbnailToDraw([unit('a', a)], withSupports, () => rebuilt)?.id).toBe('a');
+    expect(nextThumbnailToDraw([unit('a', a)], withSupports)?.id).toBe('a');
+  });
+
   it('is a row whose model was REPLACED, even though it has a picture under that id', () => {
     const before = box(0, 1);
     const after = box(0, 1); // same numbers, a different mesh: the scene replaced `source`.

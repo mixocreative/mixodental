@@ -9,6 +9,7 @@ import type { DetectState } from './detectState';
 import type { AutoGenCard } from '../autoGen/useAutoGen';
 import type { RecipeBook } from '../recipes/recipeBook';
 import type { ThumbCache } from './thumbnail';
+import type { TriangleMesh } from '@mixo-geocore/host/core/analysis/types';
 import { ItemRow } from './ItemRow';
 import { CardEnlarge } from './CardEnlarge';
 import { RefusedRow } from './RefusedRow';
@@ -37,7 +38,7 @@ import { deckUsage, formatBytes } from './deckBudget';
  * looked at the first of a set of identically-named elements and reported the rest as missing — a
  * false gap that cost a round of investigation.
  */
-export function ItemsPage({ saveState, exportedNow, units, refused, detected, thumbnails, finished, lang, selectedUnitId, purposes, onPurpose, onPurposeAll, onAnyModel, activity, onSelect, onStart, onRemove, onFiles, onUnsupported, onBack, onArrange, onExport, onRetry, autoGen, autoGenReady, heldWords, onAutoGen, onAutoGenAll, autoGenBusy, onAutoGenStop, recipes }: {
+export function ItemsPage({ saveState, exportedNow, units, refused, detected, thumbnails, finished, lang, selectedUnitId, purposes, onPurpose, onPurposeAll, onAnyModel, activity, onSelect, onStart, onRemove, onFiles, onUnsupported, onBack, onArrange, onExport, onRetry, autoGen, autoGenReady, supportMeshes, heldWords, onAutoGen, onAutoGenAll, autoGenBusy, onAutoGenStop, recipes }: {
   units: readonly PrintUnit[];
   /**
    * Files that never became units. They are rows too (§3's first table): drop eight, one is broken,
@@ -126,6 +127,8 @@ export function ItemsPage({ saveState, exportedNow, units, refused, detected, th
   autoGen: ReadonlyMap<string, AutoGenCard>;
   /** Whether this card may be auto-generated: one function, shared with the queue (`src/autoGen/eligibility.ts`). */
   autoGenReady: (unitId: string) => boolean;
+  /** Each card's held support build, so a generated card's picture shows its supports (owner, 2026-11-30). */
+  supportMeshes: ReadonlyMap<string, TriangleMesh>;
   /** Why Auto-gen will not run over this card's own work, in words (UX sweep D5, D6); undefined when it may. */
   heldWords?: (unitId: string) => string | undefined;
   onAutoGen: (unitId: string) => void;
@@ -367,6 +370,7 @@ export function ItemsPage({ saveState, exportedNow, units, refused, detected, th
           purpose={purposes.get(unit.id)}
           onPurpose={(profile) => onPurpose(unit.id, profile)}
           lang={lang}
+          supports={supportMeshes.get(unit.id)}
           live={liveId === unit.id}
           onLive={() => setLiveId(unit.id)}
           onRelease={() => release(unit.id)}
@@ -392,7 +396,7 @@ export function ItemsPage({ saveState, exportedNow, units, refused, detected, th
     </section>
 
     {/* A model on its own, full size, over the deck. Unmounted when closed, so it holds nothing. */}
-    {enlarged ? <CardEnlarge unit={enlarged} shot={thumbnails.get(enlarged.id)?.url}
+    {enlarged ? <CardEnlarge unit={enlarged} supports={supportMeshes.get(enlarged.id)} shot={thumbnails.get(enlarged.id)?.url}
       onClose={() => setEnlargedId(undefined)}
       /* The card's own Open, so the overlay cannot land somewhere the card would not. */
       onOpen={() => { setEnlargedId(undefined); onStart(enlarged); }} /> : null}
