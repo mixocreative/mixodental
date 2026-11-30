@@ -120,15 +120,15 @@
     "semantic_hash": ""
   },
   "scripts/walk.mjs": {
-    "mtime": 1796046096.8875835,
-    "seen": 1796049088.1250317,
-    "ast_hash": "d74cb8fb6f59cdfc955dce6c08e9a653",
+    "mtime": 1796058001.8540838,
+    "seen": 1796061075.9176366,
+    "ast_hash": "e91bf520b05bf0c050c43e9b64c03a75",
     "semantic_hash": ""
   },
   "src/App.tsx": {
-    "mtime": 1796046141.4822404,
-    "seen": 1796049088.1250317,
-    "ast_hash": "048d47ebce064f30c4d00eaeada6c860",
+    "mtime": 1796058320.5994468,
+    "seen": 1796061075.9176366,
+    "ast_hash": "5c54d4cbeab9dc1de38b321a97d633a5",
     "semantic_hash": ""
   },
   "src/components/BrandLogo.tsx": {
@@ -6043,9 +6043,9 @@
     "semantic_hash": ""
   },
   "src/components/purposes.ts": {
-    "mtime": 1796028295.462515,
-    "seen": 1796035017.8741765,
-    "ast_hash": "e64da86006295dd73ba63a8caef1f658",
+    "mtime": 1796058002.9114938,
+    "seen": 1796061075.9176366,
+    "ast_hash": "ae81268614f11b2e98e3d5e932a76b02",
     "semantic_hash": ""
   },
   "src/items/rowPurpose.test.ts": {
@@ -6169,9 +6169,9 @@
     "semantic_hash": ""
   },
   "src/autoGen/useAutoGen.ts": {
-    "mtime": 1796025614.0421634,
-    "seen": 1796028227.2406096,
-    "ast_hash": "9d255d52fdeb6753361c817651a4fc6f",
+    "mtime": 1796057753.3296025,
+    "seen": 1796061075.9176366,
+    "ast_hash": "a84a35657a9b6eb70792686a649c78d0",
     "semantic_hash": ""
   },
   "src/components/exportBatches.test.ts": {
@@ -6205,9 +6205,9 @@
     "semantic_hash": ""
   },
   "src/autoGen/README.md": {
-    "mtime": 1795921802.5264585,
-    "seen": 1795924538.791058,
-    "ast_hash": "42c7eab9afe7d4876a2cbd491bb02ee6",
+    "mtime": 1796057882.2213132,
+    "seen": 1796061075.9191396,
+    "ast_hash": "c3f062151674cafbac0b6ed08863a224",
     "semantic_hash": ""
   },
   "src/recipes/RecipeRow.tsx": {
@@ -6337,9 +6337,9 @@
     "semantic_hash": ""
   },
   "docs/design.md": {
-    "mtime": 1796052561.815578,
-    "seen": 1796055397.6805933,
-    "ast_hash": "82f132b682d891d811e58686d3dc136c",
+    "mtime": 1796057512.9249015,
+    "seen": 1796061075.9191396,
+    "ast_hash": "1c8f21884090a5d863c10dc515a7765c",
     "semantic_hash": ""
   },
   "docs/handoff-records.md": {
@@ -7723,9 +7723,9 @@
     "semantic_hash": ""
   },
   "src/anyModel/README.md": {
-    "mtime": 1796046197.5639567,
-    "seen": 1796049088.1275344,
-    "ast_hash": "f1a63318bfd1706d9e0b7ccf4b347175",
+    "mtime": 1796057873.697074,
+    "seen": 1796061075.9191396,
+    "ast_hash": "b97233e752528cf4ce25bba971fd960e",
     "semantic_hash": ""
   },
   "scripts/perf/tiltStabilityProbe.ts": {
@@ -7738,6 +7738,30 @@
     "mtime": 1796052569.5600803,
     "seen": 1796055397.678593,
     "ast_hash": "2a30b9328d4fb5305f49e81600dedd85",
+    "semantic_hash": ""
+  },
+  "scripts/perf/repairOrientProbe.ts": {
+    "mtime": 1796055861.7640538,
+    "seen": 1796061075.9176366,
+    "ast_hash": "965ca2be3121043edbf5e9d7ba362046",
+    "semantic_hash": ""
+  },
+  "scripts/perf/repairSupportProbe.ts": {
+    "mtime": 1796056139.7620797,
+    "seen": 1796061075.9176366,
+    "ast_hash": "cea7f003799589846f6dbcc987c944a9",
+    "semantic_hash": ""
+  },
+  "scripts/perf/sharpAngleReviewProbe.ts": {
+    "mtime": 1796056907.1828165,
+    "seen": 1796061075.9176366,
+    "ast_hash": "f6f05842a73a930e4592b96933a8834e",
+    "semantic_hash": ""
+  },
+  "scripts/perf/trimThresholdProbe.ts": {
+    "mtime": 1796056684.4012694,
+    "seen": 1796061075.9176366,
+    "ast_hash": "3a7925d1bb52c48c36df198d790af751",
     "semantic_hash": ""
   }
 }
