@@ -717,6 +717,7 @@ export const zhHant: Dictionary = {
   'Aligner': '牙套',
   'Retainer': '維持器',
   'Any model': '任意模型',
+  'This model is set to Any model. Choose a type on its card to make aligner supports.': '此模型設為「任意模型」。若要製作牙套支撐，請先在它的卡片上選擇類型。',
   'Drag to turn this model.': '拖曳以旋轉此模型。',
   'Adjust this model': '調整模型',
   'Orient it and place its supports by hand.': '手動調整擺向並放置支撐。',

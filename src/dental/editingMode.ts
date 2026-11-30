@@ -259,6 +259,8 @@ declare module '@mixo-geocore/editing/commands' {
     dentalPreviewReady?: boolean;
     /** Dental Step 1: an aligner is read and oriented (or orientation failed), so Next may go on. */
     dentalAlignerReady?: boolean;
+    /** The active model is an "Any model" card (no type, `src/anyModel/README.md`). */
+    anyModel?: boolean;
     /** Step 1: the print-angle search or its confirm is still running (Next waits for it). */
     dentalTiltBusy?: boolean;
     /** Dental Step 1: the detector proposed an orientation (Auto orientation can re-apply it). */
@@ -701,8 +703,11 @@ export const reviewWayOn = (): 'dental.finish' | 'dental.export' => (flowEndsAtE
 registerCommands({
   'supports.dentalAuto': {
     role: 'secondary', label: () => 'Aligner Support Production', hint: () => 'Detect an aligner lower opening, review orientation, then limit supports to its approved lower area',
-    visible: always, enabled: (s) => onBench(s) && !s.generating,
-    disabledReason: (s) => (s.generating ? generatingReason : s.mode !== 'off' ? entryReason(s) : undefined),
+    // OFF ON AN ANY MODEL UNIT (round 32, Fable D over Codex E): run here it left dental work under the Any model marker,
+    // which its card could not reopen. The card's type question is the one way into dental work, with its Undo.
+    visible: always, enabled: (s) => onBench(s) && !s.generating && !s.anyModel,
+    disabledReason: (s) => (s.generating ? generatingReason : s.mode !== 'off' ? entryReason(s)
+      : s.anyModel ? { key: 'This model is set to Any model. Choose a type on its card to make aligner supports.' } : undefined),
   },
   'dental.useDetected': {
     // NOT primary (Fable + Codex review, 2026-11-27): Next is Step 1's one primary; a second red key in the same dock

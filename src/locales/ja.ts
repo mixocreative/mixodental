@@ -713,6 +713,7 @@ export const ja: Dictionary = {
   'Aligner': 'アライナー',
   'Retainer': 'リテーナー',
   'Any model': '任意のモデル',
+  'This model is set to Any model. Choose a type on its card to make aligner supports.': 'このモデルは「任意のモデル」に設定されています。アライナーのサポートを作るには、カードで種類を選択してください。',
   'Drag to turn this model.': 'ドラッグしてこのモデルを回転',
   'Adjust this model': 'モデルを調整',
   'Orient it and place its supports by hand.': '手動で向きを調整し、サポートを配置します。',

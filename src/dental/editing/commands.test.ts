@@ -236,6 +236,11 @@ describe('the left panel commands', () => {
     expect(resolve('supports.dentalAuto', at({ mode: 'dental' })).enabled).toBe(false);
   });
 
+  it('is off on an Any model unit, and says to choose a type on its card (round 32)', () => {
+    expect(resolve('supports.dentalAuto', at({ anyModel: true }))).toMatchObject({ enabled: false,
+      disabledReason: { key: 'This model is set to Any model. Choose a type on its card to make aligner supports.' } });
+  });
+
   it('Step 1 Next waits for an aligner; Back and Exit are offered in every step', () => {
     expect(resolve('dental.next', at({ mode: 'dental', dentalStage: 'aligner' }))).toMatchObject({ enabled: false, disabledReason: { key: 'Add an aligner first.' } });
     expect(resolve('dental.next', at({ mode: 'dental', dentalStage: 'aligner', dentalAlignerReady: true })).enabled).toBe(true);
