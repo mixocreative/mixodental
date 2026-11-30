@@ -2,6 +2,11 @@
   "scripts/dental-region-review/build.ts": {
     "label": "host-adapter"
   },
+  "src/anyModel/layFlat.ts": {
+    "label": "host-math",
+    "maxMath": 10,
+    "why": "Lay flat: turns the ENGINE's answer into a model rotation - the pose's up and lean (from geocore's flat-base Orient graph, which decides the largest flat face) made perpendicular, crossed into a right-handed frame, and read out as XYZ Euler angles the way three.js reads a rotation matrix. It decides nothing about the mesh: which face is the base, its area and whether it can stand, are all the engine's (surface/flat_regions.rs, orient_graph.rs setBottom). Written out because three.js stays in the view layer (threeBoundary.test.ts); tested in layFlat.test.ts and on the real engine in flatBaseJob.test.ts"
+  },
   "src/App.tsx": {
     "label": "host-adapter"
   },
