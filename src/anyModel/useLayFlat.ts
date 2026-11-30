@@ -47,6 +47,11 @@ export function useLayFlat(host: {
       ] });
       setStatusMessage({ key: 'Laid {name} on its largest flat face ({area} mm²). Undo puts it back.', vars: { name, area: Math.round(base.areaMm2) } });
       return true;
+    }).catch(() => {
+      // A cancel from the background-work list, or a worker error, REJECTS: unanswered, it left "Looking for the largest
+      // flat face…" on the line for good and an unhandled rejection (review 2026-12-01). The model was never turned.
+      setStatusMessage({ key: 'Lay flat could not run on {name}. The model is unchanged.', vars: { name } });
+      return false;
     });
   }, [analysis, dispatch, sceneRef, setStatusMessage]);
 }

@@ -646,6 +646,8 @@ export default function App() {
   }, [applyAnyModel, applyPurpose, sceneRef]);
   const setRowPurpose = useCallback((unitId: string, profile: string) => askOrApplyPurpose([unitId], profile), [askOrApplyPurpose]);
   const cardAnyModel = useCallback((unitId: string) => askOrApplyPurpose([unitId], ANY_MODEL.value), [askOrApplyPurpose]);
+  /** Any model cards whose Auto-gen lay-flat job is in flight (`onAnyAutoGen`). */
+  const layingFlat = useRef(new Set<string>());
   /**
    * THE ROW PICTURES (plan §0b increment C), drawn one row at a time while the deck is on screen.
    * Same gate as the batch above and for the same reason: the dental flow shows no rows, so drawing
@@ -1659,6 +1661,18 @@ export default function App() {
     setExportAfter(undefined);
     void runExport('active-printable');
   }, [exportAfter, scene.activeUnitId, runExport]);
+  /*
+   * AN ANY MODEL CARD'S AUTO-GEN GENERATES AFTER THE RENDER THAT SHOWS THE TURN, the way the card's export does: called
+   * straight from Lay flat's answer, `generate` read the scene ref a render behind, placed on the old pose, saw the turn
+   * and placed again under a "rotated while" line (review 2026-12-01). The state update and the turn land in one render.
+   */
+  const [generateAfter, setGenerateAfter] = useState<string>();
+  useEffect(() => {
+    if (generateAfter === undefined) return;
+    setGenerateAfter(undefined);
+    // Only if the card is STILL Any model: a type picked while the lay-flat job ran must not get generic supports.
+    if (scene.units.find((unit) => unit.id === generateAfter)?.anyModel) generate([generateAfter]);
+  }, [generateAfter, scene.units, generate]);
   const changeAngle = () => {
     setAngleAsk(false);
     const unit = sceneRef.current.units.find((candidate) => candidate.id === sessionRef.current.dentalUnitId);
@@ -1831,7 +1845,8 @@ export default function App() {
     ...(activeUnit && !denture.active ? { recipes: {
       book: recipes.book,
       problem: recipes.problem !== undefined,
-      selectedId: recipes.chosen.get(activeUnit.id) ?? recipes.book.defaultId,
+      // An unreadable book has no default to stand on: nothing is shown chosen, so Built-in settings can be picked (`RecipeRow`).
+      selectedId: recipes.chosen.get(activeUnit.id) ?? (recipes.problem !== undefined ? '' : recipes.book.defaultId),
       onChoose: (recipeId: string) => {
         recipes.choose(activeUnit.id, recipeId);
         const picked = recipes.book.recipes.find((entry) => entry.id === recipeId);
@@ -2206,10 +2221,13 @@ export default function App() {
       onStage={openStage}
       onAnyModelCard={cardAnyModel}
       /* An Any model card's Auto-gen: lay it flat, and only then place supports over the whole model (the editor's Generate). */
-      onAnyAutoGen={(unitId) => void layFlat(unitId).then((flat) => {
-        // Only if the card is STILL Any model: a type picked while the lay-flat job ran must not get generic supports (review 2026-12-01).
-        if (flat && sceneRef.current.units.find((unit) => unit.id === unitId)?.anyModel) generate([unitId]);
-      })}
+      onAnyAutoGen={(unitId) => {
+        // One lay-flat per card at a time: a second press replaced the first job, which then said "could not run" (review 2026-12-01).
+        if (layingFlat.current.has(unitId)) return;
+        layingFlat.current.add(unitId);
+        void layFlat(unitId).then((flat) => { if (flat) setGenerateAfter(unitId); })
+          .finally(() => layingFlat.current.delete(unitId));
+      }}
       /* Its Adjust: the plain 3D editor, on this model. */
       onAnyOpen={(unitId) => { dispatch({ type: 'selection/set', unitIds: [unitId], activeUnitId: unitId }); closeStart(); }}
       recipes={{
