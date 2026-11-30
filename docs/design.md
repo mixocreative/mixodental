@@ -7795,6 +7795,24 @@ behaviour change) tested whether the engine picks the wrong part: **refuted.** E
 (`eachPartAlone`): the largest part (about 64 x 12 x 47 mm, 304k / 334k triangles) is the aligner and fails `no-trim` by
 itself; the other is a 3 mm, 1628-triangle piece. So the trim detector (`contour::outer_contour`: no long sharp chain
 closes into a loop) misses on these two aligners' own surface - a detector or profile-threshold question, not a part one.
+**Round 27 (Fable C-local, Codex C-local: prototype an engine repair) - premise overturned before any engine edit.**
+geocore already ships the repair (`host/core/repairMesh.ts`, the non-manifold split among its steps); only the app's
+press is cut (§8 step 9, "a release of its own"). `scripts/perf/repairOrientProbe.ts` runs it (no fill) then orients,
+on all 16: **3 of the 4 refusals orient after it (dae3a95d56, 538308737e, 6969105a32), none of the 16 gets worse**,
+1.0-2.4 s per scan, 0-6 triangles removed. The 4th (4d3c901b6f) has its 2 edges split but keeps 1 open loop and stays
+refused even with a 2 mm fill - why is not read. So no engine change is needed for 3 of them; what is needed is the
+app-side decision to bring the cut repair back (or run it automatically on a refused aligner) - and that reverses a
+recorded cut. Step 9's costs stand (`docs/design.md` "One open item": a worker message, a `SceneCommand` replacing
+`unit.source`, a 4x import memory peak); what is new is the benefit: 3 of 16 real aligner scans.
+
+**Round 28 (Fable R2, Codex R2): build nothing; this proposal waits for the owner,** because it reverses a recorded cut.
+*Proposal - repair on refusal only.* When an aligner's orientation fails with `non-manifold-or-degenerate-mesh`, run
+`repairMesh` (0 mm fill) on that one unit in the analysis worker, replace its source, orient again; never on a scan that
+oriented. Touch points: a worker message, a `SceneCommand` replacing `unit.source` (undo and a saved project must carry
+it), a walk check on one refused fixture. Benefit: 3 of 16 local scans - and the 16 hold fewer distinct cases (two look
+like re-exports of the reference). Cost NOT MEASURED for this path: the 4x peak was quoted for import-time repair, not
+for one unit in the worker. Before building, measure that peak on the largest scan, and whether a repaired mesh changes
+support output. Open: why 4d3c901b6f stays refused after the split.
 Also seen: 78dabb0775 and 37978abed8 have the reference's exact size
 and triangle count with different bytes - likely re-exports of it, so the 16 hold fewer distinct cases than 16.
 
