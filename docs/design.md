@@ -7784,12 +7784,19 @@ engine's own reason for each, scans by content hash:
 | `non-manifold-or-degenerate-mesh` | 4d3c901b6f, dae3a95d56, 538308737e, 6969105a32 | the engine judged the mesh unsound (`mesh_ok()` false) and refused before looking for the rim |
 | `no-trim` | b65c27bb25, c41699153a | the mesh is sound; the detector found no trim line |
 
-None has an open edge. **CANDIDATE, not settled:** the probe's own counts (edges on more than two triangles, zero-area
-triangles) do NOT explain the refusal - 76ec63fbbe carries the same 2 + 2 and orients, 10f40a069c carries 447 + 6 and
-orients, while 4d3c901b6f fails with 2 + 0. So the engine's `mesh_ok()` tests something these counts do not see; read it
-in geocore before proposing a repair step. Also seen: 78dabb0775 and 37978abed8 have the reference's exact size and
-triangle count with different bytes - likely re-exports of the same scan, so the 16 hold fewer distinct cases than 16.
-The 2 `no-trim` scans are the detector's misses on good meshes; the 4 refusals may be a repair the app could offer.
+None has an open edge. **The refusal rule, read in geocore:** `Context::build` (`surface/edge_topology.rs`) gives up
+on ANY zero-area face or ANY edge not on exactly two faces - one bad edge is enough. And `orient_dental` checks only the
+aligner PART of a several-part file (`dental/aligner_parts.rs`). The probe's part count settles it: each of the 4
+refused scans is ONE part carrying exactly 2 bad edges, while the scans that orient despite defects (76ec63fbbe 2 + 2,
+10f40a069c 447 + 6) are 3-part files whose defects all sit outside the largest part. So the 4 refusals are 2-edge
+blemishes inside the aligner itself - a local repair (or a tolerance in that one check) would very likely let them through,
+and that is an engine change (geocore). Both `no-trim` scans are 2-part files, so round 25 (Fable D, Codex D: a probe, no
+behaviour change) tested whether the engine picks the wrong part: **refuted.** Each part oriented on its own
+(`eachPartAlone`): the largest part (about 64 x 12 x 47 mm, 304k / 334k triangles) is the aligner and fails `no-trim` by
+itself; the other is a 3 mm, 1628-triangle piece. So the trim detector (`contour::outer_contour`: no long sharp chain
+closes into a loop) misses on these two aligners' own surface - a detector or profile-threshold question, not a part one.
+Also seen: 78dabb0775 and 37978abed8 have the reference's exact size
+and triangle count with different bytes - likely re-exports of it, so the 16 hold fewer distinct cases than 16.
 
 **After this, "Generic" names the aligner type, so the "Any model" type of round 21 is named "Any model".**
 
