@@ -21,6 +21,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
  */
 const PROJECT_VERSION = Number(/PROJECT_VERSION = (\d+)/.exec(readFileSync(path.join(ROOT, 'src', 'state', 'projectFile.ts'), 'utf8'))?.[1]);
 const FIXTURE = path.join(ROOT, 'scripts', 'fixtures', 'knot.stl');
+/** A slab standing on its thin edge, for Lay flat (a12); written by `scripts/fixtures/make-slab.mjs`. */
+const SLAB_ON_EDGE = path.join(ROOT, 'scripts', 'fixtures', 'slab-on-edge.stl');
 /**
  * The aligner the dental sections walk: DENTAL_WALK_FIXTURE when the caller names one (read in place,
  * never copied into the repository), otherwise the approved public reference that ships with the repo.
@@ -1618,6 +1620,34 @@ async function walk(url, scratch, dentalFixture) {
       await (await chooser3).setFiles(wrong);
       await d.idle(1000);
       check('i6 a newer file is refused with a message and the plate stays', /newer version/.test(await d.status()) && (await page.locator('footer').innerText()).includes('1 object'), `status "${await d.status()}"`);
+
+      /*
+       * a12 / a13: LAY FLAT ("Any model", owner 2026-11-30: "detect largest face as bottom"; rounds 21-23). A slab
+       * standing on its thin edge must be laid on a big 40 x 20 mm face - the status names the area, 800 mm2 - and the
+       * curved knot, which has no flat face to stand on, must be refused in words and left exactly as it was. Both
+       * reviewers named the risk this guards: the turn is the engine's guess, so it must be said, and a wrong or
+       * missing base must never turn the model silently.
+       */
+      await page.setInputFiles('.drop input[type=file]', SLAB_ON_EDGE);
+      // Waits for the IMPORT, not `d.settled()`: the knot's build is left failed by i6's refused file, and a failed
+      // build never settles - which hung this check for five minutes the first time it ran.
+      await page.waitForFunction(() => /2 objects/.test(document.querySelector('footer')?.innerText ?? ''), null, { timeout: 60000 }).catch(() => {});
+      await page.locator('[data-ui="transform-lay-flat"]').click();
+      await page.waitForFunction(() => /Laid slab-on-edge|No flat face of slab-on-edge|Lay flat could not run/.test(document.body.innerText), null, { timeout: 60000 }).catch(() => {});
+      const laid = await d.status();
+      const slabTurn = (await d.props()).activeRotation ?? [0, 0, 0];
+      check('a12 Lay flat stands a slab on its largest flat face and says which (800 mm²)',
+        /Laid slab-on-edge on its largest flat face \(800 mm²\)/.test(laid) && slabTurn.some((angle) => Math.abs(angle) > 0.1),
+        `status "${laid}", rotation ${JSON.stringify(slabTurn)}`);
+      await page.locator('.units li button', { hasText: 'knot' }).first().click();
+      const knotBefore = (await d.props()).activeRotation;
+      await page.locator('[data-ui="transform-lay-flat"]').click();
+      await page.waitForFunction(() => /Laid knot|No flat face of knot|Lay flat could not run on knot/.test(document.body.innerText), null, { timeout: 60000 }).catch(() => {});
+      const refused = await d.status();
+      const knotAfter = (await d.props()).activeRotation;
+      check('a13 Lay flat refuses a model with no flat base in words, and leaves it as it was',
+        /No flat face of knot can stand on the plate/.test(refused) && JSON.stringify(knotBefore) === JSON.stringify(knotAfter),
+        `status "${refused}", rotation ${JSON.stringify(knotBefore)} -> ${JSON.stringify(knotAfter)}`);
 
     }
 
@@ -5683,7 +5713,7 @@ if (unknownProbes.length) {
  * It applies only to a COMPLETE run. `--only`, `--probes`, `--locales` and a crash resume each walk
  * less by design, and each already says so in the verdict line.
  */
-const EXPECTED_CHECKS = 218;   // 218 on 2026-11-30 with m12b2, Detect again pressed inside the Edit rim detour (was registry-only); 217 on 2026-11-29 with u5c2, u5c3 and u9b3, Snap rim refused on a cube and taking the detected loop on a real aligner; 214 with u9b2, Detect again running on the detected rim; 188 until 2026-11-14, when g and g-pre retired to mixo-geocore editing/strokeQueue.test.ts; 187 on 2026-11-17 with u5m, the bench's way back to the case; 190 on 2026-11-18 with m11b, the deck's purpose question; 191 with s9a, the preselect; 188 when the deck's tool rail left and m4d became one measured check in place of m4d/m4e/m9/m10; 190 on 2026-11-18 with m12 and m12b, the deck's auto-gen queue end to end; 191 on 2026-11-19 with x0p, the editor-versus-auto-gen parity comparison; 195 on 2026-11-19 with u5p and u5q, an area made BY HAND carried through to Step 3 - the one dental path no walk had ever reached - plus the two-check hole in u8's own skip, which `note` printed and nothing counted; 197 with a4m and a4n, the support-tip drag (build-order item 7), which no unit test and no preview pane can see; 199 with u5r and u5s, Escape abandoning an anchor drag - the shared `viewport/dragSession.ts` rule, whose failure is that the key reaches App.tsx instead and steps the operator out of the mode mid-drag; 200 on 2026-11-21 with u5t, the step card's close - the only way to the files inside a dental step once the header key went; 201 on 2026-11-21 with h0, the outside-request detector shown to catch before its silence is believed (cia MD-04); 202 on 2026-11-28 with m4l (m4e is a retired id); 203 with m12c, Edit saying what Done and Discard changes did to the work, and doing it; 204 with m12d, the deck taking a drop after Done (UX sweep D1); 205 with f0, the Step 1 note above the canvas (A1); 206 with u10r, a file left at Step 2 reopening there (D3); 207 with m12e, Remove on a built card asking (P5a); 208 with m12f, the "Not saved" chip (P5b), the live card and the enlarge view actually on screen - a canvas clipped below its hidden still had hidden both for ten days; 209 on 2026-11-29 with f3b, a hand-chosen print angle kept through a reopen (D6); 210 with f3a, a file started from the bench keeping its type on the deck (A12); 211 with x18c, the deck's "STL exported" chip (P5b); 212 with f3c, a hand angle kept through a FRESH scan (D6's real path); 213 with m12g, a FAILED Auto-gen run giving its area back (D5 / R7), on the per-job lever `__faultJobKind`
+const EXPECTED_CHECKS = 220;   // 220 on 2026-11-30 with a12 and a13, Lay flat on a slab and its refusal on the knot ("Any model", round 23); 218 on 2026-11-30 with m12b2, Detect again pressed inside the Edit rim detour (was registry-only); 217 on 2026-11-29 with u5c2, u5c3 and u9b3, Snap rim refused on a cube and taking the detected loop on a real aligner; 214 with u9b2, Detect again running on the detected rim; 188 until 2026-11-14, when g and g-pre retired to mixo-geocore editing/strokeQueue.test.ts; 187 on 2026-11-17 with u5m, the bench's way back to the case; 190 on 2026-11-18 with m11b, the deck's purpose question; 191 with s9a, the preselect; 188 when the deck's tool rail left and m4d became one measured check in place of m4d/m4e/m9/m10; 190 on 2026-11-18 with m12 and m12b, the deck's auto-gen queue end to end; 191 on 2026-11-19 with x0p, the editor-versus-auto-gen parity comparison; 195 on 2026-11-19 with u5p and u5q, an area made BY HAND carried through to Step 3 - the one dental path no walk had ever reached - plus the two-check hole in u8's own skip, which `note` printed and nothing counted; 197 with a4m and a4n, the support-tip drag (build-order item 7), which no unit test and no preview pane can see; 199 with u5r and u5s, Escape abandoning an anchor drag - the shared `viewport/dragSession.ts` rule, whose failure is that the key reaches App.tsx instead and steps the operator out of the mode mid-drag; 200 on 2026-11-21 with u5t, the step card's close - the only way to the files inside a dental step once the header key went; 201 on 2026-11-21 with h0, the outside-request detector shown to catch before its silence is believed (cia MD-04); 202 on 2026-11-28 with m4l (m4e is a retired id); 203 with m12c, Edit saying what Done and Discard changes did to the work, and doing it; 204 with m12d, the deck taking a drop after Done (UX sweep D1); 205 with f0, the Step 1 note above the canvas (A1); 206 with u10r, a file left at Step 2 reopening there (D3); 207 with m12e, Remove on a built card asking (P5a); 208 with m12f, the "Not saved" chip (P5b), the live card and the enlarge view actually on screen - a canvas clipped below its hidden still had hidden both for ten days; 209 on 2026-11-29 with f3b, a hand-chosen print angle kept through a reopen (D6); 210 with f3a, a file started from the bench keeping its type on the deck (A12); 211 with x18c, the deck's "STL exported" chip (P5b); 212 with f3c, a hand angle kept through a FRESH scan (D6's real path); 213 with m12g, a FAILED Auto-gen run giving its area back (D5 / R7), on the per-job lever `__faultJobKind`
 const complete = ONLY.size === 0 && PROBES.size === 0 && !LOCALES && resumed.length === 0;
 if (complete && results.length + skippedByDesign !== EXPECTED_CHECKS) {
   check('walk check count', false,

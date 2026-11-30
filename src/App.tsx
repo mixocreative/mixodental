@@ -127,6 +127,7 @@ import { isTypeDefault } from './recipes/supportRecipe';
 import { deckUsage } from './items/deckBudget';
 import { holdsTypedWork, profileToOpen, purposeOfUnit, purposesOf } from './items/rowPurpose';
 import { stageDoor } from './items/stageDoor';
+import { useLayFlat } from './anyModel/useLayFlat';
 import type { Stage } from './items/stageMarks';
 import { categoryAnswer } from './components/purposes';
 import type { ToolId } from './state/tools';
@@ -472,6 +473,8 @@ export default function App() {
   const preview = useCallback(() => (workers.current.preview ??= new SupportMeshClient({ create: createMeshWorker, gate: HEAVY_JOBS })), []);
   const exporter = useCallback(() => (workers.current.export ??= new SupportMeshClient({ create: createMeshWorker, mode: 'per-job', gate: HEAVY_JOBS })), []);
   const analysis = useCallback(() => (workers.current.analysis ??= new AnalysisClient(createAnalysisWorker, undefined, undefined, HEAVY_JOBS)), []);
+  /** "Any model": turn the active model onto its largest flat face (`src/anyModel/`, round 23). */
+  const layFlat = useLayFlat({ analysis, sceneRef, dispatch, setStatusMessage });
   /**
    * THE BATCH (plan §0b step 3): one orientation detection per row once the purpose is pressed. Runs
    * only while the Items page is up — a batch for a list nobody is looking at would spend the
@@ -2302,6 +2305,16 @@ export default function App() {
             const { label, hint: text, shortcut } = command(id);
             return { value, label: t(label), hint: text, ...(shortcut ? { shortcut } : {}) };
           })} />
+          {/*
+            LAY FLAT (owner, 2026-11-30: "detect largest face as bottom"): the active model onto its largest flat face,
+            by the engine's flat-base graph (`src/anyModel/`). A plain key beside the gizmo, because it is the same kind
+            of act - a turn - and one Undo puts it back. ABSENT, not greyed, with no model to turn: a greyed button here
+            would have to come from the command registry to say why (`hints.test.ts`), and "select a model" is already
+            what the whole Transform panel says.
+          */}
+          {activeUnit ? <button type="button" className="lay-flat" data-ui="transform-lay-flat"
+            title={t('Turn the model onto its largest flat face, so that face sits on the plate.')}
+            onClick={() => layFlat(activeUnit.id)}>{t('Lay flat')}</button> : null}
         </section>
         <section {...(locked('supports') ? { inert: '' } : {})}>
           <h3>{t('Supports for {scope}', { scope: scopeLabel })}</h3>

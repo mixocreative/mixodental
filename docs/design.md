@@ -7746,6 +7746,19 @@ translations** - 73 found by a one-off script, 10 more (double-quoted, from the 
 guard `src/locales/unusedKeys.test.ts` on its first run, which now fails on any entry nothing in the app says. The
 Japanese subset font was recut to match. Kept on purpose: the arranging itself (`plate.arrange`) and the plate panel.
 
+### Round 23 — "Any model" has NO type (Fable N, Codex N), and milestone 1a landed
+
+Round 21 designed "Any model" as a new type (category, type file, Type Lab proof, `isGenericJob` at 16 dental forks). The
+owner's words were "a generic model WITHOUT A TYPE", so both were asked again: **N, no type** (Fable: what was asked, and
+the dental forks stay untouched; Codex: what was asked, and it uses the existing editor). Risks named: the engine call had
+no app wiring and no walk coverage (Fable); the largest flat face may be the wrong bottom on irregular models (Codex).
+
+**Milestone 1a, built:** `src/anyModel/` (README there) - the engine's flat-base Orient graph run in the analysis worker
+(`flat-base` job), its pose turned into the model rotation (pure, tested), and a **Lay flat** key in the plain editor's
+Transform panel; whole-model supports are that editor's existing Generate. Both risks answered: walk `a12` / `a13` cover
+it end to end, and every turn is said with its area, one Undo away, while a refusal leaves the model as it was.
+**Milestone 1b, next:** "Any model" cards on the file list with Auto-gen = lay flat + supports.
+
 ### Round 22 — one aligner profile, density 1 for now (Fable A, Codex A)
 
 Owner: *"if I only want one profile ... use that one [1.5] as the single generic profile ... rename as generic for

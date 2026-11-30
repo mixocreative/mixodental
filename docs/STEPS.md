@@ -72,6 +72,7 @@ requires before a push is in `CLAUDE.md` (`npm run vendor:check`, `npm test`, `n
 | **Edit rim** (inside Step 1, or from Edit) | `src/dental/rim/DentalRimStep.tsx` | everything in `src/dental/rim/` - its README names each file; the drawn line in 3D: `src/components/viewport/RimDraftLayer.tsx` and `viewport/babylon/rimDraw.ts` |
 | **Step 2 - Support area** | `src/dental/area/DentalAreaStep.tsx` (the dock) | `src/dental/area/useAreaPainting.ts` (a paint stroke, the tool keys), `src/dental/manualArea.ts`, `areaRisk.ts`, `src/components/useAreaRisks.ts`, `useDentalPreview.ts`; the badge over the model is in `src/components/DentalBar.tsx` |
 | **Step 3 - Supports** (and Edit) | `src/dental/supports/DentalSupportsStep.tsx` | `src/dental/supports/useSupportsStep.ts` (OK, Add another, Export STL), `src/components/DentalReviewBlocks.tsx` and `ReviewSummary.tsx` (shared with the denture), `EditEnds.tsx` (Done / Discard changes); a denture: `src/denture/steps/supports/` |
+| **Any model** (the plain 3D editor) | the Transform panel in `src/App.tsx` (search `transform-lay-flat`) | Lay flat: `src/anyModel/` (its README); supports: the editor's Generate |
 | **Export** | `src/components/useExport.ts` | `exportBatches.ts`, `exportOutcomeText.ts` |
 
 ## What is the same on every screen
