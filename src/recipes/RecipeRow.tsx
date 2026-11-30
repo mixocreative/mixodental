@@ -55,6 +55,12 @@ export function RecipeRow({ book, problem, selectedId, onChoose, onSaveAs, onUpd
     <label className="recipe-row-pick">
       <span>{t('Support recipe')}</span>
       <select data-ui="recipe-row-select" value={selectedId} onChange={(event) => onChoose(event.target.value)}>
+        {/*
+          TRAP (review 2026-12-01): with an unreadable book the only option is Built-in settings, and it was already
+          shown chosen - so choosing it fired no change, and Auto-gen stayed stopped with "choose one" on every card.
+          The caller passes '' then, and this empty first option makes Built-in settings a real choice.
+        */}
+        {selected === undefined ? <option value="" disabled>{t('Choose…')}</option> : null}
         {book.recipes.map((recipe) => (
           <option key={recipe.id} value={recipe.id}>{isTypeDefault(recipe) ? t('Built-in settings') : recipe.name}{recipe.id === book.defaultId ? ` (${t('my default')})` : ''}</option>
         ))}
@@ -71,7 +77,12 @@ export function RecipeRow({ book, problem, selectedId, onChoose, onSaveAs, onUpd
         onChange={(event) => setName(event.target.value)} />
       <button type="button" data-ui="recipe-row-save" disabled={problem || name.trim() === ''}
         title={problem ? t('Your saved support recipes could not be read on this device, so nothing can be saved.') : t('Save these settings under this name, and use it for this model.')}
-        onClick={() => { attempt(() => onSaveAs(name)); setName(''); }}>{t('Save as new')}</button>
+        onClick={() => attempt(() => {
+          // The name is kept when the save did not stick, so the operator does not type it again (review 2026-12-01).
+          const saved = onSaveAs(name);
+          if (saved) setName('');
+          return saved;
+        })}>{t('Save as new')}</button>
       <button type="button" data-ui="recipe-row-update" disabled={problem || builtIn}
         title={builtIn ? t('The built-in settings cannot be changed. Save these settings as a new recipe instead.') : t('Replace the settings in this recipe with the ones on screen.')}
         onClick={() => attempt(() => onUpdate(selectedId))}>{t('Update recipe')}</button>

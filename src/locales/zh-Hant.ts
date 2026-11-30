@@ -1232,6 +1232,7 @@ export const zhHant: Dictionary = {
   'Save these settings under this name, and use it for this model.': '將這些設定以此名稱儲存，並套用於此模型。',
   'The built-in settings cannot be changed. Save these settings as a new recipe instead.': '內建設定無法修改。請改為將這些設定儲存為新配方。',
   'Replace the settings in this recipe with the ones on screen.': '以螢幕上的設定取代此配方中的設定。',
+  'Save as new': '儲存為新配方',
   'Update recipe': '更新配方',
   'The built-in settings cannot be removed.': '內建設定無法移除。',
   'Remove this recipe from this device.': '從此裝置移除此配方。',

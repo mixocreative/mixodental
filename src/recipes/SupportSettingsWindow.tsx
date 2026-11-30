@@ -65,6 +65,8 @@ export function SupportSettingsWindow({ name, door, selectedId, book, problem, o
         ? <label className="settings-window-pick">
           <span>{t('Recipe for this model')}</span>
           <select value={selectedId} data-ui="settings-window-recipe" onChange={(event) => onChoose(event.target.value)}>
+            {/* An unreadable book: nothing chosen yet, so Built-in settings is a real choice (`RecipeRow`'s trap). */}
+            {book.recipes.some((recipe) => recipe.id === selectedId) ? null : <option value="" disabled>{t('Choose…')}</option>}
             {book.recipes.map((recipe) => <option key={recipe.id} value={recipe.id}>
               {isTypeDefault(recipe) ? t('Built-in settings') : recipe.name}{recipe.id === book.defaultId ? ` (${t('my default')})` : ''}</option>)}
           </select>

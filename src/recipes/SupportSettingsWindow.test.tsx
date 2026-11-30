@@ -40,4 +40,21 @@ describe('the Support settings window', () => {
     expect(step).toContain('data-ui="settings-window-reset"');
     expect(step).toContain('data-ui="settings-window-edited"');
   });
+
+  /*
+   * AN UNREADABLE BOOK (review 2026-12-01): Built-in settings is its only recipe and every card stops until it is chosen.
+   * If it is already shown chosen, choosing it fires no change - so nothing may look chosen, from either door.
+   */
+  it('shows nothing chosen when the book could not be read, so Built-in settings can be picked', () => {
+    const lost = emptyBook();
+    const selectedValue = (html: string, select: string) => html.match(new RegExp(`data-ui="${select}"[\\s\\S]*?</select>`))?.[0]
+      .match(/<option[^>]*selected[^>]*value="([^"]*)"|<option[^>]*value="([^"]*)"[^>]*selected/)?.slice(1).find((v) => v !== undefined);
+    const card = renderToStaticMarkup(<SupportSettingsWindow door="card" name="a.stl" selectedId="" book={lost} problem
+      onChoose={() => {}} valuesOf={() => undefined} onClose={() => {}} />);
+    const step = renderToStaticMarkup(<SupportSettingsWindow door="step" name="a.stl" selectedId="" book={lost} problem
+      onChoose={() => {}} valuesOf={() => undefined} row={{ ...row, book: lost, problem: true, selectedId: '' }} onReset={() => {}}
+      onClose={() => {}} />);
+    expect(selectedValue(card, 'settings-window-recipe')).toBe('');
+    expect(selectedValue(step, 'recipe-row-select')).toBe('');
+  });
 });

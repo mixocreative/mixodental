@@ -390,7 +390,7 @@ export function ItemsPage({ saveState, exportedNow, units, refused, detected, th
 
     {/* The gear's window, the card's door: choose this model's recipe and read its numbers (round 20). */}
     {settingsUnit ? <SupportSettingsWindow door="card" name={settingsUnit.name}
-      selectedId={recipes.chosen.get(settingsUnit.id) ?? recipes.book.defaultId} book={recipes.book} problem={recipes.problem}
+      selectedId={recipes.chosen.get(settingsUnit.id) ?? (recipes.problem ? '' : recipes.book.defaultId)} book={recipes.book} problem={recipes.problem}
       onChoose={(recipeId) => recipes.onChoose(settingsUnit.id, recipeId)}
       valuesOf={(recipeId) => recipes.valuesOf(settingsUnit, recipeId)}
       onClose={() => setSettingsId(undefined)} /> : null}

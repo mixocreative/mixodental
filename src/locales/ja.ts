@@ -1227,6 +1227,7 @@ export const ja: Dictionary = {
   'Save these settings under this name, and use it for this model.': 'これらの設定をこの名前で保存し、このモデルに使用します。',
   'The built-in settings cannot be changed. Save these settings as a new recipe instead.': '標準設定は変更できません。代わりにこれらの設定を新しいレシピとして保存してください。',
   'Replace the settings in this recipe with the ones on screen.': 'このレシピの設定を画面上の設定に置き換えます。',
+  'Save as new': '新しいレシピとして保存',
   'Update recipe': 'レシピを更新',
   'The built-in settings cannot be removed.': '標準設定は削除できません。',
   'Remove this recipe from this device.': 'このデバイスからこのレシピを削除します。',
