@@ -128,6 +128,7 @@ import { deckUsage } from './items/deckBudget';
 import { holdsTypedWork, profileToOpen, purposeOfUnit, purposesOf } from './items/rowPurpose';
 import { stageDoor } from './items/stageDoor';
 import { useLayFlat } from './anyModel/useLayFlat';
+import { ANY_MODEL } from './components/purposes';
 import type { Stage } from './items/stageMarks';
 import type { ToolId } from './state/tools';
 import type { ImportRefusal } from './items/rowState';
@@ -545,6 +546,15 @@ export default function App() {
   const [typeAsk, setTypeAsk] = useState<{ unitIds: string[]; profile: string; worked: number } | null>(null);
   /** The rows a type-change toast's Undo gives back: their detection verdict is the new type's, so they detect again. */
   const typeUndo = useRef<{ toastId: number; unitIds: string[] }>();
+  /** The Undo toast for work a type change (or Any model) just removed; `unitIds` detect again if it is pressed. */
+  const offerLostUndo = useCallback((lost: number, unitIds: string[]) => {
+    if (lost === 0) return;
+    // Its own kind (geocore 5ad4c23), not removeSupports: that one says "manual edits are kept", and exitCommands takes those too.
+    const action: UndoAction = { kind: 'changeType', count: lost };
+    setStatusMessage(undoToast(0, action).message);
+    offerUndo(action);
+    typeUndo.current = { toastId: toastSeq.current, unitIds };
+  }, [offerUndo]);
   const applyPurpose = useCallback((unitIds: readonly string[], profile: string) => {
     const changing = sceneRef.current.units.filter((unit) => unitIds.includes(unit.id) && holdsTypedWork(unit) && purposeOfUnit(unit, undefined) !== profile);
     // EVERY row whose type changes stops its auto-gen, worked or not: a card still in its first step holds no work yet,
@@ -552,6 +562,8 @@ export default function App() {
     for (const unitId of unitIds) if (resolvedPurposes.get(unitId) !== profile) autoGen.cancelIfRunning(unitId);
     for (const unit of changing) if (unit.denture) denture.supports.leave(unit.id);
     const commands: SceneCommand[] = changing.flatMap((unit) => exitCommands(unit));
+    // Any model cards whose supports this removes: they count as lost work for the Undo, like a typed row's (review 2026-12-01).
+    const anyExited: PrintUnit[] = [];
     // A hand-chosen print angle belongs to the type it was chosen for, worked file or not (Codex R10, D6): a Step 1 file
     // holds no typed work, so `exitCommands` never reached it and the new type kept the old one's pose and its block.
     for (const unit of sceneRef.current.units) {
@@ -563,7 +575,10 @@ export default function App() {
        * whole model, which belong to the answer being replaced - through the same exit as a typed row's work.
        */
       if (unitIds.includes(unit.id) && unit.anyModel) {
-        if (unit.supports && !changing.includes(unit)) commands.push(...exitCommands(unit));
+        if (unit.supports && !changing.includes(unit)) {
+          commands.push(...exitCommands(unit));
+          if (exitNeedsConfirm(unit)) anyExited.push(unit);
+        }
         commands.push({ type: 'unit/anyModel', unitId: unit.id, anyModel: undefined });
       }
     }
@@ -572,15 +587,8 @@ export default function App() {
       // The deck has no Ctrl+Z (the keyboard handler stands down on a start screen), so the undo is OFFERED here - the
       // confirmation's "Undo brings it back" must be a control the operator can press. Offered for exactly the rows the
       // confirm asked about (`exitNeedsConfirm`): a row painted but not yet built lost work too (Fable, 2026-11-23).
-      const lost = changing.filter((unit) => exitNeedsConfirm(unit)).length;
-      if (lost > 0) {
-        // Its own kind (geocore 5ad4c23), not removeSupports: that one says "manual edits are kept", and exitCommands
-        // takes those too.
-        const action: UndoAction = { kind: 'changeType', count: lost };
-        setStatusMessage(undoToast(0, action).message);
-        offerUndo(action);
-        typeUndo.current = { toastId: toastSeq.current, unitIds: changing.map((unit) => unit.id) };
-      }
+      offerLostUndo(changing.filter((unit) => exitNeedsConfirm(unit)).length + anyExited.length,
+        [...changing, ...anyExited].map((unit) => unit.id));
     }
     setUnitPurposes((current) => {
       const next = new Map(current);
@@ -589,31 +597,55 @@ export default function App() {
     });
     for (const unitId of unitIds) retryDetect(unitId);
     setTypeAsk(null);
-  }, [autoGen.cancelIfRunning, denture.supports.leave, dispatch, offerUndo, resolvedPurposes, retryDetect, sceneRef]);
-  const askOrApplyPurpose = useCallback((unitIds: string[], profile: string) => {
-    // Ask only when something the operator would miss goes - supports or hand edits (`exitNeedsConfirm`, as Remove supports asks).
-    // A policy straight from detection is still cleared, silently, so the row can take the new type.
-    const worked = sceneRef.current.units.filter((unit) => unitIds.includes(unit.id) && holdsTypedWork(unit) && purposeOfUnit(unit, undefined) !== profile && exitNeedsConfirm(unit)).length;
-    if (worked > 0) setTypeAsk({ unitIds, profile, worked });
-    else applyPurpose(unitIds, profile);
-  }, [applyPurpose, sceneRef]);
-  const setRowPurpose = useCallback((unitId: string, profile: string) => askOrApplyPurpose([unitId], profile), [askOrApplyPurpose]);
+  }, [autoGen.cancelIfRunning, denture.supports.leave, dispatch, offerLostUndo, resolvedPurposes, retryDetect, sceneRef]);
   /*
    * "ANY MODEL" ON ONE CARD (owner, 2026-11-30; round 23, `src/anyModel/README.md`): no type, so the card's type answer
    * is dropped and the unit says Any model. The orientation batch and the dental queue then leave it alone by
    * construction (`purposesOf` skips it). Its own keys: Auto-gen lays it flat and supports it anywhere; Adjust opens it
    * in the plain editor.
+   *
+   * TRAP (review, 2026-12-01): the select offers Any model on EVERY card, worked ones too, and this used to set the
+   * marker only - a card with dental supports kept its policy and supports under "Any model", and its Auto-gen then
+   * placed through the dental job. It leaves its typed work the way a type change does, through the same question
+   * and the same Undo.
    */
-  const cardAnyModel = useCallback((unitId: string) => {
-    autoGen.cancelIfRunning(unitId);
+  const applyAnyModel = useCallback((unitIds: readonly string[]) => {
+    const units = sceneRef.current.units.filter((unit) => unitIds.includes(unit.id) && !unit.anyModel);
+    const commands: SceneCommand[] = [];
+    for (const unit of units) {
+      autoGen.cancelIfRunning(unit.id);
+      if (unit.denture) denture.supports.leave(unit.id);
+      if (holdsTypedWork(unit) || unit.supports) commands.push(...exitCommands(unit));
+      // A hand-chosen print angle belongs to the type it was chosen for (Codex R10, D6), as in `applyPurpose`.
+      else if (unit.orientChosen) commands.push({ type: 'unit/orientChosen', unitId: unit.id, hand: false });
+      commands.push({ type: 'unit/anyModel', unitId: unit.id, anyModel: 'any' });
+    }
     setUnitPurposes((current) => {
-      if (!current.has(unitId)) return current;
+      if (!unitIds.some((unitId) => current.has(unitId))) return current;
       const next = new Map(current);
-      next.delete(unitId);
+      for (const unitId of unitIds) next.delete(unitId);
       return next;
     });
-    dispatch({ type: 'unit/anyModel', unitId, anyModel: 'any' });
-  }, [autoGen.cancelIfRunning, dispatch]);
+    if (commands.length > 0) {
+      dispatch({ type: 'batch', commands });
+      offerLostUndo(units.filter((unit) => exitNeedsConfirm(unit)).length, units.map((unit) => unit.id));
+    }
+    setTypeAsk(null);
+  }, [autoGen.cancelIfRunning, denture.supports.leave, dispatch, offerLostUndo, sceneRef]);
+  const askOrApplyPurpose = useCallback((unitIds: string[], profile: string) => {
+    // Ask only when something the operator would miss goes - supports or hand edits (`exitNeedsConfirm`, as Remove supports asks).
+    // A policy straight from detection is still cleared, silently, so the row can take the new type. An Any model
+    // card's supports count too (review, 2026-12-01): they went with no question and no Undo.
+    const anyModel = profile === ANY_MODEL.value;
+    const worked = sceneRef.current.units.filter((unit) => unitIds.includes(unit.id) && exitNeedsConfirm(unit) && (anyModel
+      ? !unit.anyModel && (holdsTypedWork(unit) || unit.supports !== undefined)
+      : (holdsTypedWork(unit) && purposeOfUnit(unit, undefined) !== profile) || (unit.anyModel !== undefined && unit.supports !== undefined))).length;
+    if (worked > 0) setTypeAsk({ unitIds, profile, worked });
+    else if (anyModel) applyAnyModel(unitIds);
+    else applyPurpose(unitIds, profile);
+  }, [applyAnyModel, applyPurpose, sceneRef]);
+  const setRowPurpose = useCallback((unitId: string, profile: string) => askOrApplyPurpose([unitId], profile), [askOrApplyPurpose]);
+  const cardAnyModel = useCallback((unitId: string) => askOrApplyPurpose([unitId], ANY_MODEL.value), [askOrApplyPurpose]);
   /**
    * THE ROW PICTURES (plan §0b increment C), drawn one row at a time while the deck is on screen.
    * Same gate as the batch above and for the same reason: the dental flow shows no rows, so drawing
@@ -2090,7 +2122,7 @@ export default function App() {
       <div className="confirm-modal-row">
         <button type="button" data-ui="type-ask-cancel" title={t('Cancel')} onClick={() => setTypeAsk(null)}>{t('Cancel')}</button>
         <button type="button" className="danger" data-ui="type-ask-confirm" title={t('Change type')}
-          onClick={() => applyPurpose(typeAsk.unitIds, typeAsk.profile)}>{t('Change type')}</button>
+          onClick={() => (typeAsk.profile === ANY_MODEL.value ? applyAnyModel(typeAsk.unitIds) : applyPurpose(typeAsk.unitIds, typeAsk.profile))}>{t('Change type')}</button>
       </div>
     </ConfirmModal> : null}
     {removeAsk ? <ConfirmModal label={t('Remove')} onCancel={() => setRemoveAsk(undefined)}>
@@ -2174,7 +2206,10 @@ export default function App() {
       onStage={openStage}
       onAnyModelCard={cardAnyModel}
       /* An Any model card's Auto-gen: lay it flat, and only then place supports over the whole model (the editor's Generate). */
-      onAnyAutoGen={(unitId) => void layFlat(unitId).then((flat) => { if (flat) generate([unitId]); })}
+      onAnyAutoGen={(unitId) => void layFlat(unitId).then((flat) => {
+        // Only if the card is STILL Any model: a type picked while the lay-flat job ran must not get generic supports (review 2026-12-01).
+        if (flat && sceneRef.current.units.find((unit) => unit.id === unitId)?.anyModel) generate([unitId]);
+      })}
       /* Its Adjust: the plain 3D editor, on this model. */
       onAnyOpen={(unitId) => { dispatch({ type: 'selection/set', unitIds: [unitId], activeUnitId: unitId }); closeStart(); }}
       recipes={{

@@ -39,9 +39,17 @@ the editor's only door, which the walk's sections `a`, `s`, `u` and `x` use.
   lay flat; **Adjust this model** = the plain editor on it; **Export STL** once it has supports. Every mark opens the
   editor too. It is never faded: it has no dental "finished" step.
 - **Leaving it:** choosing a dental type on the card clears the marker and the whole-model supports (`App.tsx`
-  `applyPurpose`).
-- Walk `m13` covers it end to end.
+  `applyPurpose`); if it has supports, the same "Change type" question as a typed row asks first, and the toast offers
+  Undo.
+- **Entering it on a worked card** (`App.tsx` `applyAnyModel`): a card with dental work leaves it the way a type change
+  does - the same question, the same Undo - so no dental policy or support rides under "Any model".
+- Its Auto-gen generates only if the card is still Any model when Lay flat returns (a type picked meanwhile wins).
+- Walk `m13` covers it end to end, `m13c` the question before its supports go.
 
 **Debt, written down:** the card's Auto-gen shows no percentage or Cancel like a dental run (the editor's Generate runs
 it, which reports in the status line and the background-work list). Round 24 split on it - Fable LATER (polish; upgrade
-when a whole-model Generate on a real scan runs past ~5 s), Codex YES - so it is not done.
+when a whole-model Generate on a real scan runs past ~5 s), Codex YES - so it is not done. Round 29 split again.
+Two smaller gaps from the 2026-12-01 review, both self-healing and left: pressing Auto-gen twice replaces the first
+lay-flat job, so its card briefly says "Lay flat could not run"; and `generate` right after Lay flat reads the scene a
+render behind, places once on the old pose, sees the turn and places again (one wasted placement, a "rotated while"
+status line). A busy flag on the card (the % + Cancel above) would close both.

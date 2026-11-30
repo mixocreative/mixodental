@@ -97,7 +97,7 @@ export const typesOf = (category: TypeCategory): readonly string[] =>
 export const purposeCategories = (): readonly PurposeCategory[] =>
   (Object.keys(CATEGORY_TABLE) as TypeCategory[]).flatMap((category) => {
     const { kind, label, icon } = CATEGORY_TABLE[category];
-    // The app's own default for the kind (`appDefaults.ts`: the aligner starts on the saved Generic, density 1.5).
+    // The app's own default for the kind (`appDefaults.ts`: the aligner starts on the saved Generic, density 1).
     const builtIn = category === kind ? appDefaultProfile(kind) : undefined;
     const id = builtIn ?? typesOf(category)[0];
     return id ? [{ category, kind, id, label, icon }] : [];
