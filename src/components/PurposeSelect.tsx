@@ -91,7 +91,7 @@ export function PurposeSelect({ value, lang, ui, onChange, onCategory, onAnyMode
   const types: readonly PurposeOption[] = typeList.map((id) => ({ value: id, label: typeName(id), badge: typeBadge(id) }));
 
   return <span className="purpose-select" data-ui={ui}>
-    <PurposeMenu options={categories} value={value === undefined ? undefined : category?.id}
+    <PurposeMenu options={categories} value={value === ANY_MODEL.value ? ANY_MODEL.value : value === undefined ? undefined : category?.id}
       ui={`${ui}-category`} label={t('What are you making?')} onChoose={choose} />
     {/*
       WHICH PROFILE IS IN FORCE. Drawn whenever a category is - see the header: one option is a

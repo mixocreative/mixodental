@@ -41,7 +41,7 @@ import { deckUsage, formatBytes } from './deckBudget';
  * looked at the first of a set of identically-named elements and reported the rest as missing — a
  * false gap that cost a round of investigation.
  */
-export function ItemsPage({ saveState, exportedNow, units, refused, detected, thumbnails, finished, lang, selectedUnitId, purposes, onPurpose, onPurposeAll, onAnyModel, activity, onSelect, onStart, onRemove, onFiles, onUnsupported, onBack, onExport, onRetry, autoGen, autoGenReady, supportMeshes, heldWords, onAutoGen, onCancelAutoGen, onStage, onExportCard, exporting, recipes, onAutoGenAll, autoGenBusy, onAutoGenStop }: {
+export function ItemsPage({ saveState, exportedNow, units, refused, detected, thumbnails, finished, lang, selectedUnitId, purposes, onPurpose, onPurposeAll, onAnyModel, activity, onSelect, onStart, onRemove, onFiles, onUnsupported, onBack, onExport, onRetry, autoGen, autoGenReady, supportMeshes, heldWords, onAutoGen, onCancelAutoGen, onStage, onExportCard, exporting, recipes, onAnyModelCard, onAnyAutoGen, onAnyOpen, onAutoGenAll, autoGenBusy, onAutoGenStop }: {
   units: readonly PrintUnit[];
   /**
    * Files that never became units. They are rows too (§3's first table): drop eight, one is broken,
@@ -148,6 +148,12 @@ export function ItemsPage({ saveState, exportedNow, units, refused, detected, th
     onChoose: (unitId: string, recipeId: string) => void;
     valuesOf: (unit: PrintUnit, recipeId: string) => ReturnType<ComponentProps<typeof SupportSettingsWindow>['valuesOf']>;
   };
+  /** "Any model" chosen on ONE card (round 23): no type, laid flat and supported anywhere. */
+  onAnyModelCard: (unitId: string) => void;
+  /** An Any model card's Auto-gen: lay flat, then supports over the whole model. */
+  onAnyAutoGen: (unitId: string) => void;
+  /** An Any model card's Adjust: the plain editor on that model. */
+  onAnyOpen: (unitId: string) => void;
   /** A card's stage mark was pressed (`stageDoor.ts`). */
   onStage: (unit: PrintUnit, stage: Stage) => void;
   /** Every card that may go, in the order they are drawn here. */
@@ -164,7 +170,8 @@ export function ItemsPage({ saveState, exportedNow, units, refused, detected, th
    */
   const purposeOf = (unit: PrintUnit | undefined) => (unit && purposes.get(unit.id)) || undefined;
   /** Rows nobody has said anything about yet: what `Set all` is for, and what the hint counts. */
-  const unanswered = units.filter((unit) => !purposes.has(unit.id)).length;
+  // An Any model card HAS its answer - it just has no type - so it does not count as one still to name.
+  const unanswered = units.filter((unit) => !purposes.has(unit.id) && !unit.anyModel).length;
   const next = nextItem(units, finished, undefined);
   const left = itemsLeft(units, finished);
   /*
@@ -390,6 +397,9 @@ export function ItemsPage({ saveState, exportedNow, units, refused, detected, th
           onAutoGen={() => onAutoGen(unit.id)}
           onCancelAutoGen={() => onCancelAutoGen(unit.id)}
           onStage={(stage) => onStage(unit, stage)}
+          onAnyModel={() => onAnyModelCard(unit.id)}
+          onAnyAutoGen={() => onAnyAutoGen(unit.id)}
+          onAnyOpen={() => onAnyOpen(unit.id)}
           onExport={() => onExportCard(unit)}
           onSettings={() => setSettingsId(unit.id)}
           exporting={exporting}

@@ -19,6 +19,7 @@ import type { ThumbCache } from './thumbnail';
 import type { TriangleMesh } from '@mixo-geocore/host/core/analysis/types';
 import { formatBytes } from './deckBudget';
 import { PurposeSelect } from '../components/PurposeSelect';
+import { ANY_MODEL } from '../components/purposes';
 import { CardShot } from './CardShot';
 import type { Lang } from '../i18n';
 
@@ -37,7 +38,7 @@ import type { Lang } from '../i18n';
  * Every part is named for the UNIT, never for the row's position: `items-row-3` would re-point every
  * later row the moment one is removed.
  */
-export function ItemRow({ unit, supports, done, reviewed = false, willOpen, detected, thumbnails, purpose, onPurpose, lang, live, onLive, onRelease, onSelect, onOpen, onRemove, onRetry, autoGen, autoGenReady, heldWords, onAutoGen, onCancelAutoGen, onStage, onExport, exporting, onSettings, onEnlarge, saveState, exported = false }: {
+export function ItemRow({ unit, supports, done, reviewed = false, willOpen, detected, thumbnails, purpose, onPurpose, lang, live, onLive, onRelease, onSelect, onOpen, onRemove, onRetry, autoGen, autoGenReady, heldWords, onAutoGen, onCancelAutoGen, onStage, onExport, exporting, onSettings, onAnyModel, onAnyAutoGen, onAnyOpen, onEnlarge, saveState, exported = false }: {
   unit: PrintUnit;
   /** Its held support build, drawn on its picture once generated (owner, 2026-11-30). */
   supports?: TriangleMesh;
@@ -104,6 +105,12 @@ export function ItemRow({ unit, supports, done, reviewed = false, willOpen, dete
   onAutoGen: () => void;
   /** Stop this card's run, queued or running, and put the card back as it was (`useAutoGen.cancelCard`). */
   onCancelAutoGen: () => void;
+  /** "Any model" chosen on this card (round 23). */
+  onAnyModel: () => void;
+  /** This Any model card's Auto-gen: lay flat, then supports anywhere. */
+  onAnyAutoGen: () => void;
+  /** This Any model card's Adjust: the plain editor. */
+  onAnyOpen: () => void;
   /** Open this card's Support settings window (round 20). */
   onSettings: () => void;
   /** Write this card's model and supports to one STL file. */
@@ -208,7 +215,8 @@ export function ItemRow({ unit, supports, done, reviewed = false, willOpen, dete
    * Step 3 now has a panel for such a card: `reviewStructure` in `App.tsx` was widened in the same
    * breath, because until it was, this door opened onto a step with a badge and no tools.
    */
-  const built = unit.supports !== undefined && unit.dental !== undefined;
+  // An Any model card is built by its supports alone: it has no dental area to need (round 23).
+  const built = unit.supports !== undefined && (unit.dental !== undefined || unit.anyModel !== undefined);
   // Remove asks on a file with dental work (App.tsx `hasDentalWork`), and its tooltip says so (Fable, P5a).
   const worked = Boolean(unit.supports || unit.dental || unit.denture || unit.dentureRim);
   /*
@@ -222,7 +230,7 @@ export function ItemRow({ unit, supports, done, reviewed = false, willOpen, dete
   /** Where the card stands, stage by stage (`stageMarks.ts`); undefined on a quiet card and during its own run. */
   const marks = stageMarks({
     detected, superseded, kind, named: purpose !== undefined, autoGen: outlived ? undefined : autoGen,
-    hasArea: unit.dental !== undefined, built, reviewed,
+    hasArea: unit.dental !== undefined, built, reviewed, ...(unit.anyModel ? { anyModel: unit.anyModel } : {}),
   });
   /** The first stage that needs the operator, whose reason is said in words under the marks. */
   const reasonMark = marks ? STAGES.map((stage) => marks[stage]).find((mark) => mark.reason !== undefined) : undefined;
@@ -233,7 +241,8 @@ export function ItemRow({ unit, supports, done, reviewed = false, willOpen, dete
       happens"). `done` counts any card with supports, so an auto-generated card dimmed to half opacity at the very
       moment its line said "review needed" - the one card that needed the operator looked switched off.
     */
-    className={`items-row${done && !awaitingReview ? ' items-row--done' : ''}${willOpen ? ' items-row--next' : ''}`}
+    /* An Any model card has no dental "finished" step to mark it done, so it is never faded either (round 23). */
+    className={`items-row${done && !awaitingReview && !unit.anyModel ? ' items-row--done' : ''}${willOpen ? ' items-row--next' : ''}`}
     data-ui={`items-row-${unit.id}`}
     onClick={onSelect}
   >
@@ -322,7 +331,7 @@ export function ItemRow({ unit, supports, done, reviewed = false, willOpen, dete
     */}
     <span className={`detect${toneOf(reasonMark?.state)}`} data-ui={`items-detect-${unit.id}`}
       title={found ? translateMessage(found) : undefined}>
-      {marks ? <span className="stages">{STAGES.map((stage) => {
+      {marks ? <span className="stages">{STAGES.filter((stage) => !(unit.anyModel && stage === 'area')).map((stage) => {
         const mark = marks[stage];
         const label = t(STAGE_LABEL[stage]);
         /*
@@ -395,7 +404,8 @@ export function ItemRow({ unit, supports, done, reviewed = false, willOpen, dete
       pipeline that is still writing this card.
     */}
     <fieldset className="row-purpose" disabled={generating}>
-      <PurposeSelect value={purpose} lang={lang} ui={`items-purpose-${unit.id}`} onChange={onPurpose} />
+      {/* "Any model" is offered on every card now (round 23): an answer about ONE file, with no type of its own. */}
+      <PurposeSelect value={unit.anyModel ? ANY_MODEL.value : purpose} lang={lang} ui={`items-purpose-${unit.id}`} onChange={onPurpose} onAnyModel={onAnyModel} />
       {/*
         THE GEAR BESIDE THE TYPE (owner, 2026-11-30; Fable + Codex, round 20): this model's recipe and its numbers, in
         the same Support settings window the Supports step's gear opens. Only once the card has a type (a recipe is per
@@ -449,6 +459,16 @@ export function ItemRow({ unit, supports, done, reviewed = false, willOpen, dete
       supports belong to a pose that no longer exists. The footer's Start key can still reach the
       card, which is why `startItem` cancels as well: this is the half that stops it being offered.
     */}
+    {/*
+      AN "ANY MODEL" CARD'S OWN KEYS (round 23): Auto-gen lays it on its largest flat face and supports it anywhere it
+      needs; Adjust opens it in the plain editor (where Lay flat and Generate are). It has no dental steps to open.
+    */}
+    {unit.anyModel && !unit.supports ? <button type="button" className="row-autogen" data-ui={`items-any-autogen-${unit.id}`}
+      title={t('Lay it on its largest flat face and place supports wherever it needs them, without opening it.')}
+      onClick={(event) => { event.stopPropagation(); onAnyAutoGen(); }}>{t('Auto-gen')}</button> : null}
+    {unit.anyModel ? <button type="button" className="row-open" data-ui={`items-any-open-${unit.id}`}
+      title={t('Open it in the 3D editor to turn it, lay it flat, or add and remove supports.')}
+      onClick={(event) => { event.stopPropagation(); onAnyOpen(); }}>{t('Adjust this model')}</button> : null}
     {purpose !== undefined && !generating ? <button type="button" className="row-open" data-ui={`items-open-${unit.id}`}
       title={built ? t('Open the Supports step to add, move or remove its supports.') : t('Orient it and place its supports by hand.')}
       onClick={(event) => { event.stopPropagation(); onOpen(); }}>{built ? t('Edit supports') : t('Adjust this model')}</button> : null}

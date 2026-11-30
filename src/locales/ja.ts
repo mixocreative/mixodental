@@ -38,6 +38,8 @@ export const ja: Dictionary = {
   'Generating supports… {percent}%': 'サポートを生成中… {percent}%',
   'Angle': '角度',
   'Lay flat': '平らに置く',
+  'Lay it on its largest flat face and place supports wherever it needs them, without opening it.': '開かずに、最も大きい平らな面で置き、必要な場所にサポートを付けます。',
+  'Open it in the 3D editor to turn it, lay it flat, or add and remove supports.': '3D エディタで開き、回転・平らに置く・サポートの追加と削除を行います。',
   'Turn the model onto its largest flat face, so that face sits on the plate.': 'モデルを最も大きい平らな面で置き、その面をプレートに接地させます。',
   'Looking for the largest flat face of {name}…': '{name} の最も大きい平らな面を探しています…',
   'Laying {name} flat': '{name} を平らに置いています',

@@ -7757,7 +7757,7 @@ no app wiring and no walk coverage (Fable); the largest flat face may be the wro
 (`flat-base` job), its pose turned into the model rotation (pure, tested), and a **Lay flat** key in the plain editor's
 Transform panel; whole-model supports are that editor's existing Generate. Both risks answered: walk `a12` / `a13` cover
 it end to end, and every turn is said with its area, one Undo away, while a refusal leaves the model as it was.
-**Milestone 1b, next:** "Any model" cards on the file list with Auto-gen = lay flat + supports.
+**Milestone 1b, built:** "Any model" on every card (`PrintUnit.anyModel`, kept out of the type-answer map), Angle + Supports marks, Auto-gen = lay flat then Generate, Adjust = the plain editor; walk `m13`. Details and the debt left in `src/anyModel/README.md`.
 
 ### Round 22 — one aligner profile, density 1 for now (Fable A, Codex A)
 

@@ -293,6 +293,7 @@ Never all at once. Since the owner's review (2026-11-30, `docs/design.md`, round
 | **Export STL** | the keys row | built | this model and its supports, one STL file |
 | **Retry** | the keys row | the check failed | queues its detection again |
 | **Cancel** | over the picture | while generating | stops this card's run and takes back what it wrote; the card is locked otherwise |
+| **Auto-gen** / **Adjust this model** (Any model) | the keys row | an "Any model" card | lay flat then supports anywhere / the plain editor on it (`src/anyModel/README.md`) |
 
 **Auto-gen is absent, not greyed, on a card that may not use it** — owner's ruling 4, and the whole
 of what "may" means is one function (`src/autoGen/eligibility.ts`), which the queue asks as well. A

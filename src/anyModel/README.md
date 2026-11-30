@@ -24,4 +24,23 @@ pick a face nobody would print on. So the turn is always said (the status names 
 refusal leaves the model untouched and says to turn it by hand. Walk checks `a12` (a slab on its edge laid on its
 800 mm2 face) and `a13` (the knot refused, unturned) hold both; `flatBaseJob.test.ts` runs the real engine.
 
-**Not built yet (milestone 1b):** "Any model" cards staying on the file list, with Auto-gen doing lay flat + supports.
+## On the file list (milestone 1b)
+
+"Any model" is offered on **every card** (an answer about one file, with no type) - not only on Set all and the entry
+screen, which still send a whole drop to the plain editor.
+
+- **Where the answer lives:** `PrintUnit.anyModel` (`'any'`, or `'flat'` once laid flat), saved with the project. NOT in
+  the deck's per-card answers: those are type ids every dental consumer reads, and `purposesOf` (`items/rowPurpose.ts`)
+  leaves an Any model card out of that one map - which is what keeps the orientation batch, the dental Auto-gen queue
+  and Start off it, by construction rather than by a guard at each.
+- **Its marks** (`items/stageMarks.ts`): **Angle** = laid flat, **Supports**; no Area mark - there is no zone.
+- **Its keys** (`items/ItemRow.tsx`): **Auto-gen** = Lay flat, then the editor's Generate for that one model, only if it
+  lay flat; **Adjust this model** = the plain editor on it; **Export STL** once it has supports. Every mark opens the
+  editor too. It is never faded: it has no dental "finished" step.
+- **Leaving it:** choosing a dental type on the card clears the marker and the whole-model supports (`App.tsx`
+  `applyPurpose`).
+- Walk `m13` covers it end to end.
+
+**Debt, written down:** the card's Auto-gen shows no percentage or Cancel like a dental run (the editor's Generate runs
+it, which reports in the status line and the background-work list); and the entry screen's and Set all's "Any model"
+still send the whole drop to the editor instead of marking every card.

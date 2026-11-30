@@ -23,7 +23,7 @@ const unit = (id: string, name: string, diagnosis?: ImportDiagnosis) =>
  * the wrong thing and have the test agree with the mistake.
  */
 const noAutoGen = {
-  autoGen: new Map(), autoGenReady: () => false, supportMeshes: new Map(), onAutoGen: () => {}, onCancelAutoGen: () => {}, onStage: () => {}, onExportCard: () => {}, exporting: false,
+  autoGen: new Map(), autoGenReady: () => false, supportMeshes: new Map(), onAutoGen: () => {}, onCancelAutoGen: () => {}, onStage: () => {}, onExportCard: () => {}, exporting: false, onAnyModelCard: () => {}, onAnyAutoGen: () => {}, onAnyOpen: () => {},
   recipes: { book: emptyBook(), problem: false, chosen: new Map<string, string>(), onChoose: () => {}, valuesOf: () => undefined },
   onAutoGenAll: () => {}, autoGenBusy: false, onAutoGenStop: () => {},
 };

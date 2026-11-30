@@ -10,7 +10,8 @@ import { rotationFromPose } from './layFlat';
  * "LAY FLAT": one model turned onto its largest flat face, from the plain editor's Transform panel. One job: run the
  * engine's flat-base graph in the analysis worker and turn the model by its answer.
  *
- * It hands back ONE function from four things handed in, which is why it is a module and not lines in `App.tsx`.
+ * It hands back ONE function from four things handed in, which is why it is a module and not lines in `App.tsx`. The
+ * function answers whether the model was laid flat, so a caller (the card's Auto-gen) goes on only when it was.
  *
  * THE TURN IS AN ORDINARY ROTATION, so it is one Undo like a turn of the rotate gizmo, and it does to supports exactly
  * what that does (`transform/set`). The answer is applied to the unit AS IT IS WHEN THE ANSWER ARRIVES, read from the
@@ -24,22 +25,28 @@ export function useLayFlat(host: {
   sceneRef: MutableRefObject<PrintScene>;
   dispatch: (command: SceneCommand) => void;
   setStatusMessage: (message: Message) => void;
-}): (unitId: string) => void {
+}): (unitId: string) => Promise<boolean> {
   const { analysis, sceneRef, dispatch, setStatusMessage } = host;
-  return useCallback((unitId: string) => {
+  return useCallback((unitId: string): Promise<boolean> => {
     const unit = sceneRef.current.units.find((candidate) => candidate.id === unitId);
-    if (!unit) return;
+    if (!unit) return Promise.resolve(false);
     const name = unit.name;
     setStatusMessage({ key: 'Looking for the largest flat face of {name}…', vars: { name } });
-    void analysis().flatBase(`flat-base:${unitId}`, unit.source, { key: 'Laying {name} flat', vars: { name } }).then((base) => {
+    return analysis().flatBase(`flat-base:${unitId}`, unit.source, { key: 'Laying {name} flat', vars: { name } }).then((base) => {
       const now = sceneRef.current.units.find((candidate) => candidate.id === unitId);
-      if (!now) return;
-      if (!base) return setStatusMessage({ key: 'Lay flat could not run on {name}. The model is unchanged.', vars: { name } });
+      if (!now) return false;
+      if (!base) { setStatusMessage({ key: 'Lay flat could not run on {name}. The model is unchanged.', vars: { name } }); return false; }
       if (base.kind === 'refused') {
-        return setStatusMessage({ key: 'No flat face of {name} can stand on the plate. The model is unchanged; turn it by hand.', vars: { name } });
+        setStatusMessage({ key: 'No flat face of {name} can stand on the plate. The model is unchanged; turn it by hand.', vars: { name } });
+        return false;
       }
-      dispatch({ type: 'transform/set', unitId, transform: { ...now.transform, rotation: rotationFromPose(base) } });
+      // An "Any model" card records that it was laid flat, in the SAME step as the turn: one Undo takes back both.
+      dispatch({ type: 'batch', commands: [
+        { type: 'transform/set', unitId, transform: { ...now.transform, rotation: rotationFromPose(base) } },
+        ...(now.anyModel ? [{ type: 'unit/anyModel' as const, unitId, anyModel: 'flat' as const }] : []),
+      ] });
       setStatusMessage({ key: 'Laid {name} on its largest flat face ({area} mm²). Undo puts it back.', vars: { name, area: Math.round(base.areaMm2) } });
+      return true;
     });
   }, [analysis, dispatch, sceneRef, setStatusMessage]);
 }

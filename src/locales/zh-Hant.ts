@@ -39,6 +39,8 @@ export const zhHant: Dictionary = {
   'Generating supports… {percent}%': '正在產生支撐… {percent}%',
   'Angle': '角度',
   'Lay flat': '平放',
+  'Lay it on its largest flat face and place supports wherever it needs them, without opening it.': '不必開啟，直接以最大的平面平放，並在需要的地方加上支撐。',
+  'Open it in the 3D editor to turn it, lay it flat, or add and remove supports.': '在 3D 編輯器中開啟，可旋轉、平放，或新增與移除支撐。',
   'Turn the model onto its largest flat face, so that face sits on the plate.': '將模型轉到最大的平面朝下，讓該面貼在底板上。',
   'Looking for the largest flat face of {name}…': '正在尋找 {name} 最大的平面…',
   'Laying {name} flat': '正在平放 {name}',

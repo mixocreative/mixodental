@@ -559,6 +559,14 @@ export default function App() {
       if (unitIds.includes(unit.id) && unit.orientChosen && !changing.includes(unit) && resolvedPurposes.get(unit.id) !== profile) {
         commands.push({ type: 'unit/orientChosen', unitId: unit.id, hand: false });
       }
+      /*
+       * A TYPE ON AN "ANY MODEL" CARD ENDS ITS ANY MODEL (round 23): the marker goes, and so do supports placed over the
+       * whole model, which belong to the answer being replaced - through the same exit as a typed row's work.
+       */
+      if (unitIds.includes(unit.id) && unit.anyModel) {
+        if (unit.supports && !changing.includes(unit)) commands.push(...exitCommands(unit));
+        commands.push({ type: 'unit/anyModel', unitId: unit.id, anyModel: undefined });
+      }
     }
     if (commands.length > 0) {
       dispatch({ type: 'batch', commands });
@@ -591,6 +599,22 @@ export default function App() {
     else applyPurpose(unitIds, profile);
   }, [applyPurpose, sceneRef]);
   const setRowPurpose = useCallback((unitId: string, profile: string) => askOrApplyPurpose([unitId], profile), [askOrApplyPurpose]);
+  /*
+   * "ANY MODEL" ON ONE CARD (owner, 2026-11-30; round 23, `src/anyModel/README.md`): no type, so the card's type answer
+   * is dropped and the unit says Any model. The orientation batch and the dental queue then leave it alone by
+   * construction (`purposesOf` skips it). Its own keys: Auto-gen lays it flat and supports it anywhere; Adjust opens it
+   * in the plain editor.
+   */
+  const cardAnyModel = useCallback((unitId: string) => {
+    autoGen.cancelIfRunning(unitId);
+    setUnitPurposes((current) => {
+      if (!current.has(unitId)) return current;
+      const next = new Map(current);
+      next.delete(unitId);
+      return next;
+    });
+    dispatch({ type: 'unit/anyModel', unitId, anyModel: 'any' });
+  }, [autoGen.cancelIfRunning, dispatch]);
   /**
    * SET ALL: the same answer onto every row that is on the plate right now. It is what keeps a stage
    * case of thirty same-kind models to one press, and it is deliberately an ACTION rather than a
@@ -1583,6 +1607,8 @@ export default function App() {
    */
   const [stageAfter, setStageAfter] = useState<{ readonly unitId: string; readonly command: CommandId; readonly at: 'review' | 'area' }>();
   const openStage = (unit: PrintUnit, stage: Stage) => {
+    // An Any model card has no dental steps: every mark opens the plain editor on it (round 23).
+    if (unit.anyModel) { dispatch({ type: 'selection/set', unitIds: [unit.id], activeUnitId: unit.id }); return closeStart(); }
     const profile = profileToOpen(unit.id, resolvedPurposes, sessionRef.current.dentalProfile, appDefaultProfile('aligner'));
     const door = stageDoor(stage, {
       built: opensAtSupports(unit, profile),
@@ -2161,6 +2187,11 @@ export default function App() {
       onAutoGenStop={autoGen.cancel}
       onCancelAutoGen={autoGen.cancelCard}
       onStage={openStage}
+      onAnyModelCard={cardAnyModel}
+      /* An Any model card's Auto-gen: lay it flat, and only then place supports over the whole model (the editor's Generate). */
+      onAnyAutoGen={(unitId) => void layFlat(unitId).then((flat) => { if (flat) generate([unitId]); })}
+      /* Its Adjust: the plain 3D editor, on this model. */
+      onAnyOpen={(unitId) => { dispatch({ type: 'selection/set', unitIds: [unitId], activeUnitId: unitId }); closeStart(); }}
       recipes={{
         book: recipes.book,
         problem: recipes.problem !== undefined,
@@ -2314,7 +2345,7 @@ export default function App() {
           */}
           {activeUnit ? <button type="button" className="lay-flat" data-ui="transform-lay-flat"
             title={t('Turn the model onto its largest flat face, so that face sits on the plate.')}
-            onClick={() => layFlat(activeUnit.id)}>{t('Lay flat')}</button> : null}
+            onClick={() => void layFlat(activeUnit.id)}>{t('Lay flat')}</button> : null}
         </section>
         <section {...(locked('supports') ? { inert: '' } : {})}>
           <h3>{t('Supports for {scope}', { scope: scopeLabel })}</h3>
