@@ -7776,6 +7776,21 @@ it on 3 scans (the reference among them) and never gave a band density 1 did not
 identical. 6 scans orient under neither. So 1.5 does NOT hold, and the single aligner stays density 1. Re-run the probe
 after any change to the type's numbers or the engine's tilt rule.
 
+**Why those 6 do not orient (2026-11-30, `scripts/perf/orientFailProbe.ts`, evidence only - nothing changed).** The
+engine's own reason for each, scans by content hash:
+
+| reason | scans | what it means |
+|---|---|---|
+| `non-manifold-or-degenerate-mesh` | 4d3c901b6f, dae3a95d56, 538308737e, 6969105a32 | the engine judged the mesh unsound (`mesh_ok()` false) and refused before looking for the rim |
+| `no-trim` | b65c27bb25, c41699153a | the mesh is sound; the detector found no trim line |
+
+None has an open edge. **CANDIDATE, not settled:** the probe's own counts (edges on more than two triangles, zero-area
+triangles) do NOT explain the refusal - 76ec63fbbe carries the same 2 + 2 and orients, 10f40a069c carries 447 + 6 and
+orients, while 4d3c901b6f fails with 2 + 0. So the engine's `mesh_ok()` tests something these counts do not see; read it
+in geocore before proposing a repair step. Also seen: 78dabb0775 and 37978abed8 have the reference's exact size and
+triangle count with different bytes - likely re-exports of the same scan, so the 16 hold fewer distinct cases than 16.
+The 2 `no-trim` scans are the detector's misses on good meshes; the 4 refusals may be a repair the app could offer.
+
 **After this, "Generic" names the aligner type, so the "Any model" type of round 21 is named "Any model".**
 
 ### Round 21 — "Any model" as a Generic type (designed; build waits on the owner's go)
