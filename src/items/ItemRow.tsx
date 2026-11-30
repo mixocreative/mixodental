@@ -21,6 +21,7 @@ import { formatBytes } from './deckBudget';
 import { PurposeSelect } from '../components/PurposeSelect';
 import { ANY_MODEL } from '../components/purposes';
 import { CardShot } from './CardShot';
+import { ANY_RUN_STEPS } from '../anyModel/layFlat';
 import type { Lang } from '../i18n';
 
 /**
@@ -38,7 +39,7 @@ import type { Lang } from '../i18n';
  * Every part is named for the UNIT, never for the row's position: `items-row-3` would re-point every
  * later row the moment one is removed.
  */
-export function ItemRow({ unit, supports, done, reviewed = false, willOpen, detected, thumbnails, purpose, onPurpose, lang, live, onLive, onRelease, onSelect, onOpen, onRemove, onRetry, autoGen, autoGenReady, heldWords, onAutoGen, onCancelAutoGen, onStage, onExport, exporting, onSettings, onAnyModel, onAnyAutoGen, onAnyOpen, onEnlarge, saveState, exported = false }: {
+export function ItemRow({ unit, supports, done, reviewed = false, willOpen, detected, thumbnails, purpose, onPurpose, lang, live, onLive, onRelease, onSelect, onOpen, onRemove, onRetry, autoGen, autoGenReady, heldWords, onAutoGen, onCancelAutoGen, onStage, onExport, exporting, onSettings, onAnyModel, onAnyAutoGen, onAnyOpen, anyRun, onCancelAny, onEnlarge, saveState, exported = false }: {
   unit: PrintUnit;
   /** Its held support build, drawn on its picture once generated (owner, 2026-11-30). */
   supports?: TriangleMesh;
@@ -111,6 +112,10 @@ export function ItemRow({ unit, supports, done, reviewed = false, willOpen, dete
   onAnyAutoGen: () => void;
   /** This Any model card's Adjust: the plain editor. */
   onAnyOpen: () => void;
+  /** An Any model card's Auto-gen while it runs: its step, 0 laying flat, 1 placing (`ANY_RUN_STEPS` in all). */
+  anyRun?: number | undefined;
+  /** Stop that run: the card goes back to how it was before the press, except a turn already made (one Undo). */
+  onCancelAny: () => void;
   /** Open this card's Support settings window (round 20). */
   onSettings: () => void;
   /** Write this card's model and supports to one STL file. */
@@ -175,9 +180,11 @@ export function ItemRow({ unit, supports, done, reviewed = false, willOpen, dete
    * named row that says nothing is indistinguishable from one nobody has named. It is oriented by
    * its own step when opened, so "needs orienting" is exactly true.
    */
-  const generating = autoGen?.kind === 'running' || autoGen?.kind === 'queued';
+  // An Any model card's own Auto-gen (lay flat, then place) locks the card the same way (round 29, Fable B).
+  const generating = autoGen?.kind === 'running' || autoGen?.kind === 'queued' || anyRun !== undefined;
   /** How far the run is, by finished engine steps; undefined while queued or before its first step. */
-  const runFraction = autoGen?.kind === 'running' && autoGen.step !== undefined ? autoGen.step / AUTOGEN_STEPS : undefined;
+  const runFraction = anyRun !== undefined ? anyRun / ANY_RUN_STEPS
+    : autoGen?.kind === 'running' && autoGen.step !== undefined ? autoGen.step / AUTOGEN_STEPS : undefined;
   /*
    * NO CHIP WHILE THIS CARD'S OWN RUN IS GOING. The picture already says "Generating supports...", and the
    * chip beside it said "Ready" - the ORIENTATION's verdict, true and beside the point, read as the
@@ -256,7 +263,7 @@ export function ItemRow({ unit, supports, done, reviewed = false, willOpen, dete
           label: runFraction === undefined ? translateMessage(autoGenSaid ?? { key: 'Generating supports…' })
             : translateMessage({ key: 'Generating supports… {percent}%', vars: { percent: Math.round(runFraction * 100) } }),
           ...(runFraction === undefined ? {} : { fraction: runFraction }),
-          onCancel: onCancelAutoGen,
+          onCancel: anyRun !== undefined ? onCancelAny : onCancelAutoGen,
         } : undefined} />
     {/*
       ENLARGE IS A MAGNIFIER ON THE PICTURE'S CORNER (owner, 2026-11-30), not a word among the keys.
@@ -463,10 +470,10 @@ export function ItemRow({ unit, supports, done, reviewed = false, willOpen, dete
       AN "ANY MODEL" CARD'S OWN KEYS (round 23): Auto-gen lays it on its largest flat face and supports it anywhere it
       needs; Adjust opens it in the plain editor (where Lay flat and Generate are). It has no dental steps to open.
     */}
-    {unit.anyModel && !unit.supports ? <button type="button" className="row-autogen" data-ui={`items-any-autogen-${unit.id}`}
+    {unit.anyModel && !unit.supports && !generating ? <button type="button" className="row-autogen" data-ui={`items-any-autogen-${unit.id}`}
       title={t('Lay it on its largest flat face and place supports wherever it needs them, without opening it.')}
       onClick={(event) => { event.stopPropagation(); onAnyAutoGen(); }}>{t('Auto-gen')}</button> : null}
-    {unit.anyModel ? <button type="button" className="row-open" data-ui={`items-any-open-${unit.id}`}
+    {unit.anyModel && !generating ? <button type="button" className="row-open" data-ui={`items-any-open-${unit.id}`}
       title={t('Open it in the 3D editor to turn it, lay it flat, or add and remove supports.')}
       onClick={(event) => { event.stopPropagation(); onAnyOpen(); }}>{t('Adjust this model')}</button> : null}
     {purpose !== undefined && !generating ? <button type="button" className="row-open" data-ui={`items-open-${unit.id}`}

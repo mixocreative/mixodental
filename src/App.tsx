@@ -646,8 +646,18 @@ export default function App() {
   }, [applyAnyModel, applyPurpose, sceneRef]);
   const setRowPurpose = useCallback((unitId: string, profile: string) => askOrApplyPurpose([unitId], profile), [askOrApplyPurpose]);
   const cardAnyModel = useCallback((unitId: string) => askOrApplyPurpose([unitId], ANY_MODEL.value), [askOrApplyPurpose]);
-  /** Any model cards whose Auto-gen lay-flat job is in flight (`onAnyAutoGen`). */
-  const layingFlat = useRef(new Set<string>());
+  /*
+   * AN ANY MODEL CARD'S AUTO-GEN, AS THE CARD SEES IT (round 29, Fable B over Codex N): the step it is on - 0 laying
+   * flat, 1 placing - drawn as the dental card's percentage and Cancel, and nothing at all when it is not running. The
+   * ref answers "already running?" at once; the state redraws the card.
+   */
+  const anyRunsRef = useRef(new Map<string, number>());
+  const [anyRuns, setAnyRuns] = useState<ReadonlyMap<string, number>>(() => new Map());
+  const setAnyRun = useCallback((unitId: string, step: number | undefined) => {
+    if (step === undefined) anyRunsRef.current.delete(unitId);
+    else anyRunsRef.current.set(unitId, step);
+    setAnyRuns(new Map(anyRunsRef.current));
+  }, []);
   /**
    * THE ROW PICTURES (plan §0b increment C), drawn one row at a time while the deck is on screen.
    * Same gate as the batch above and for the same reason: the dental flow shows no rows, so drawing
@@ -1670,9 +1680,34 @@ export default function App() {
   useEffect(() => {
     if (generateAfter === undefined) return;
     setGenerateAfter(undefined);
-    // Only if the card is STILL Any model: a type picked while the lay-flat job ran must not get generic supports.
-    if (scene.units.find((unit) => unit.id === generateAfter)?.anyModel) generate([generateAfter]);
-  }, [generateAfter, scene.units, generate]);
+    // Only if the card is STILL Any model, and its run was not cancelled: a type picked while the lay-flat job ran must
+    // not get generic supports.
+    if (anyRunsRef.current.get(generateAfter) !== 0 || !scene.units.find((unit) => unit.id === generateAfter)?.anyModel) {
+      setAnyRun(generateAfter, undefined);
+      return;
+    }
+    // Step 1 is set in the SAME flush as `generate` raises `generating`, so the effect below never sees one without the other.
+    setAnyRun(generateAfter, 1);
+    generate([generateAfter]);
+  }, [generateAfter, scene.units, generate, setAnyRun]);
+  // Placing ends when no placement is running (landed, failed or refused): the card's run is over.
+  useEffect(() => {
+    if (generating) return;
+    for (const [unitId, step] of anyRunsRef.current) if (step === 1) setAnyRun(unitId, undefined);
+  }, [generating, anyRuns, setAnyRun]);
+  /** The card's Cancel: stop the step it is on. A turn already made stays (one Undo), like a dental card's (useAutoGen.ts). */
+  const cancelAnyRun = useCallback((unitId: string) => {
+    const step = anyRunsRef.current.get(unitId);
+    if (step === undefined) return;
+    setAnyRun(unitId, undefined);
+    if (step === 0) analysis().cancel(`flat-base:${unitId}`);
+    else {
+      invalidatePlacements([unitId]);
+      analysis().cancel(`place:${unitId}`);
+    }
+    const name = sceneRef.current.units.find((unit) => unit.id === unitId)?.name ?? '';
+    setStatusMessage({ key: '{label}: cancelled. Supports unchanged.', vars: { label: name } });
+  }, [analysis, invalidatePlacements, sceneRef, setAnyRun, setStatusMessage]);
   const changeAngle = () => {
     setAngleAsk(false);
     const unit = sceneRef.current.units.find((candidate) => candidate.id === sessionRef.current.dentalUnitId);
@@ -1781,7 +1816,7 @@ export default function App() {
     mode: editMode, activeName: activeUnit?.name, supported: scene.units.some((unit) => unit.supports), zones: activeUnit?.zones.length ?? 0, exporting, active: Boolean(activeUnit), heavy: activeHeavy, units: scene.units.length, selectedObjects: selectedCount, tool: session.tool, addAction: session.addAction, method: session.selectStyle, dragAction: effectiveBrushMode(session.brushMode, session.shiftHeld),
     selection: selection.size, customisedActive, customisedSelected, customisedTargeted: bandCounts.customised, customisedOthers: Math.max(0, bandCounts.customised - customisedActive), activeSupported: Boolean(activeUnit?.supports), generating, dentalPreviewReady: Boolean(dentalPreview?.result.points.length), dentalReviewReady: Boolean(activeUnit?.supports && built.get(activeUnit.id)?.unit === activeUnit), dentalBuildFailed: Boolean(activeUnit && failedBuilds.get(activeUnit.id) === activeUnit), dentalStage: session.dentalStage, dentalEditing: session.dentalEditing, dentalRimCase: session.dentalRimCase, ...(session.dentalRimSelected === undefined ? {} : { dentalRimSelected: session.dentalRimSelected }), ...(session.dentalRimSnap ? { dentalRimSnap: true } : {}),
     dentalRimAnchors: activeUnit?.rimDraft?.anchors.length ?? 0, dentalRimClosed: activeUnit?.rimDraft?.closed ?? false,
-    ...(activeUnit?.rimDraft && pathProblems(activeUnit.rimDraft)[0] ? { dentalRimProblem: pathProblems(activeUnit.rimDraft)[0] } : {}), dentalAlignerReady: session.dentalAligner === 'ready', dentalTiltBusy: orientFlow.tilt?.unitId === activeUnit?.id && (orientFlow.tilt?.status === 'scanning' || (orientFlow.tilt?.status === 'ready' && orientFlow.tilt.confirming)), dentalProposed: Boolean(session.dentalProposal) || (denture.active && denture.orient.proposed), ...(activeUnit?.dentureFlip ? { dentalFlip: activeUnit.dentureFlip } : {}), ...(denture.active && !typeHasSides(activeUnit?.dental?.profileId ?? session.dentalProfile) ? { dentalNoSides: true } : {}), dentalKind: wordKindOf(session.dentalProfile), dentureResolvable: activeMesh?.unresolved?.filter(denture.supports.resolvable).length ?? 0, canUndo, canRedo: history.future.length > 0, undoStep, redoStep, modelsVisible: true, wireframe, generated: scopeGenerated,
+    ...(activeUnit?.rimDraft && pathProblems(activeUnit.rimDraft)[0] ? { dentalRimProblem: pathProblems(activeUnit.rimDraft)[0] } : {}), dentalAlignerReady: session.dentalAligner === 'ready', ...(activeUnit?.anyModel ? { anyModel: true } : {}), dentalTiltBusy: orientFlow.tilt?.unitId === activeUnit?.id && (orientFlow.tilt?.status === 'scanning' || (orientFlow.tilt?.status === 'ready' && orientFlow.tilt.confirming)), dentalProposed: Boolean(session.dentalProposal) || (denture.active && denture.orient.proposed), ...(activeUnit?.dentureFlip ? { dentalFlip: activeUnit.dentureFlip } : {}), ...(denture.active && !typeHasSides(activeUnit?.dental?.profileId ?? session.dentalProfile) ? { dentalNoSides: true } : {}), dentalKind: wordKindOf(session.dentalProfile), dentureResolvable: activeMesh?.unresolved?.filter(denture.supports.resolvable).length ?? 0, canUndo, canRedo: history.future.length > 0, undoStep, redoStep, modelsVisible: true, wireframe, generated: scopeGenerated,
   };
   const command = (id: CommandId) => resolve(id, ui);
   // Denture Step 2: the add-on parts of a multi-part file, tinted on the model (src/denture/parts).
@@ -2226,13 +2261,21 @@ export default function App() {
       /* An Any model card's Auto-gen: lay it flat, and only then place supports over the whole model (the editor's Generate). */
       onAnyAutoGen={(unitId) => {
         // One lay-flat per card at a time: a second press replaced the first job, which then said "could not run" (review 2026-12-01).
-        if (layingFlat.current.has(unitId)) return;
-        layingFlat.current.add(unitId);
-        void layFlat(unitId).then((flat) => { if (flat) setGenerateAfter(unitId); })
-          .finally(() => layingFlat.current.delete(unitId));
+        if (anyRunsRef.current.has(unitId)) return;
+        setAnyRun(unitId, 0);
+        void layFlat(unitId).then((flat) => {
+          // A cancelled run already said so; its "could not run" line is replaced by the cancel's own.
+          if (anyRunsRef.current.get(unitId) !== 0) {
+            const name = sceneRef.current.units.find((unit) => unit.id === unitId)?.name ?? '';
+            setStatusMessage({ key: '{label}: cancelled. Supports unchanged.', vars: { label: name } });
+          } else if (flat) setGenerateAfter(unitId);
+          else setAnyRun(unitId, undefined);
+        });
       }}
       /* Its Adjust: the plain 3D editor, on this model. */
       onAnyOpen={(unitId) => { dispatch({ type: 'selection/set', unitIds: [unitId], activeUnitId: unitId }); closeStart(); }}
+      anyRuns={anyRuns}
+      onCancelAny={cancelAnyRun}
       recipes={{
         book: recipes.book,
         problem: recipes.problem !== undefined,

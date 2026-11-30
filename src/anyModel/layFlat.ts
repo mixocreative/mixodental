@@ -28,6 +28,12 @@ export const FLAT_BASE_GRAPH = {
   outputs: { frame: 'FR', pose: 'POSE' },
 } as const;
 
+/**
+ * An Any model card's Auto-gen in steps, for its percentage: lay flat, then place. The dental card counts its engine
+ * steps the same way (`autoGen/pipeline.ts` `AUTOGEN_STEPS`); neither job reports a fraction of its own.
+ */
+export const ANY_RUN_STEPS = 2;
+
 /** The engine's answer, reduced to what a turn needs: the pose, and how good a base the face is. */
 export type FlatBase =
   | {

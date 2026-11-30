@@ -46,16 +46,15 @@ the editor's only door, which the walk's sections `a`, `s`, `u` and `x` use.
 - Its Auto-gen generates only if the card is still Any model when Lay flat returns (a type picked meanwhile wins).
 - Walk `m13` covers it end to end, `m13c` the question before its supports go.
 
-**Debt, written down:** the card's Auto-gen shows no percentage or Cancel like a dental run (the editor's Generate runs
-it, which reports in the status line and the background-work list). Round 24 split on it - Fable LATER (polish; upgrade
-when a whole-model Generate on a real scan runs past ~5 s), Codex YES - so it is not done. Round 29 split again.
-A second Auto-gen press while that card is laying flat is ignored (`App.tsx` `layingFlat`; it used to replace the first
-job, which then said "Lay flat could not run"). Its Generate runs from an effect after the render that shows the turn
-(`App.tsx` `generateAfter`): called straight from Lay flat's answer it read the scene a render behind, placed on the old
-pose and placed again. A lay-flat that is cancelled or fails says "could not run" instead of leaving "Looking for…".
+**Its run on the card** (round 29: Fable B over Codex N - on a split, Fable's vote decides, owner 2026-12-01): while
+its Auto-gen runs the card locks like a dental card's and shows **Generating supports… 0%** laying flat, **50%** placing,
+with **Cancel** (`App.tsx` `anyRuns` / `cancelAnyRun`, `layFlat.ts` `ANY_RUN_STEPS`). Neither job reports a fraction,
+so the percentage counts steps, as the dental card's does. Cancel stops the step it is on (the lay-flat job, or the
+placement - dropped by `invalidatePlacements`); a turn already made stays, one Undo, as a dental cancel keeps its turns.
+A second press while it runs is ignored. Its Generate runs from an effect after the render that shows the turn
+(`generateAfter`): called straight from Lay flat's answer it read the scene a render behind, placed on the old pose and
+placed again. A lay-flat that fails says "could not run" instead of leaving "Looking for…".
 
-**Not fixed, the owner's call:** Adjust this model opens the plain editor, where Aligner Support Production still runs on
-an Any model unit; the unit then carries dental work under the Any model marker, and its card cannot reopen that work.
-Whether that command should end Any model (as a type does) or be off for it is a design choice, not a bug fix.
-Round 32 split: Codex E (end Any model - the command is an explicit choice of dental work), Fable D (switch it off -
-E clears the marker but sets no type, so the card would hold dental work under no answer). Not done.
+**Aligner Support Production is off on an Any model unit** (round 32: Fable D over Codex E). Run from the plain editor
+it left dental work under the Any model marker, which the card could not reopen; its hint now says to choose a type on
+the card, whose question and Undo are the one way into dental work (`dental/editingMode.ts`).

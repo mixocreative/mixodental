@@ -23,7 +23,7 @@ const unit = (id: string, name: string, diagnosis?: ImportDiagnosis) =>
  * the wrong thing and have the test agree with the mistake.
  */
 const noAutoGen = {
-  autoGen: new Map(), autoGenReady: () => false, supportMeshes: new Map(), onAutoGen: () => {}, onCancelAutoGen: () => {}, onStage: () => {}, onExportCard: () => {}, exporting: false, onAnyModelCard: () => {}, onAnyAutoGen: () => {}, onAnyOpen: () => {},
+  autoGen: new Map(), autoGenReady: () => false, supportMeshes: new Map(), onAutoGen: () => {}, onCancelAutoGen: () => {}, onStage: () => {}, onExportCard: () => {}, exporting: false, onAnyModelCard: () => {}, onAnyAutoGen: () => {}, onAnyOpen: () => {}, anyRuns: new Map(), onCancelAny: () => {},
   recipes: { book: emptyBook(), problem: false, chosen: new Map<string, string>(), onChoose: () => {}, valuesOf: () => undefined },
   onAutoGenAll: () => {}, autoGenBusy: false, onAutoGenStop: () => {},
 };
@@ -613,5 +613,26 @@ describe('what a card shows about its own auto-gen run', () => {
     } as unknown as PrintUnit));
 
     expect(withQueue(heavy, new Map())).toContain('items-overbudget');
+  });
+});
+
+/*
+ * AN ANY MODEL CARD'S AUTO-GEN SHOWS ITS STEP AND A CANCEL (round 29, Fable B): like a dental card's run, it locks the
+ * card - no Auto-gen key, no type picker - and its picture says how far it is, 0% laying flat and 50% placing.
+ */
+describe('an Any model card while its Auto-gen runs', () => {
+  const slab = { ...unit('u-any', 'slab.stl'), anyModel: 'any' } as PrintUnit;
+  const at = (step: number | undefined) => renderToStaticMarkup(<ItemsPage {...noAutoGen}
+    anyRuns={step === undefined ? new Map() : new Map([['u-any', step]])} purposes={new Map()} onPurpose={() => {}}
+    units={[slab]} refused={[]} detected={new Map()} thumbnails={new Map()} finished={[]} lang="en" onSelect={() => {}}
+    onStart={() => {}} onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onExport={() => {}} onRetry={() => {}} />);
+
+  it('shows its percentage and a Cancel, and hides its Auto-gen key', () => {
+    expect(at(undefined)).toContain('data-ui="items-any-autogen-u-any"');
+    expect(at(undefined)).not.toContain('items-autogen-cancel-u-any');
+    expect(at(0)).toContain('Generating supports… 0%');
+    expect(at(1)).toContain('Generating supports… 50%');
+    expect(at(1)).toContain('data-ui="items-autogen-cancel-u-any"');
+    expect(at(1)).not.toContain('data-ui="items-any-autogen-u-any"');
   });
 });
