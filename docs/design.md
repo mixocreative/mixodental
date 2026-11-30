@@ -7853,6 +7853,11 @@ the print angle changes on 76ec63fbbe, 006a279ebb, 92442c7105, 479d20d1a7, and s
 (4 identical of 15). So the sharp angle also steers the print-angle search, not just the trim. Not worth taking as it
 stands; a per-scan fallback (retry at 69 only after `no-trim`) would keep today's results and gain the 2 - an engine or
 Orient-graph question for the owner.
+**Round 31 (Codex OWNER; Fable not asked - a build needs both and one had said no):** with every cost measured, still
+not built tonight - replacing saved geometry reverses the step-9 cut, which is the owner's scope call. Both fallbacks
+(repair on refusal, sharp angle 69 retried only after `no-trim`) would take the local aligners from 10/16 oriented to
+14/16, all four with supports; the last two (4d3c901b6f `fill-crack`, dae3a95d56 `surface-region-not-isolated`) are
+not reached by either.
 Also seen: 78dabb0775 and 37978abed8 have the reference's exact size
 and triangle count with different bytes - likely re-exports of it, so the 16 hold fewer distinct cases than 16.
 
