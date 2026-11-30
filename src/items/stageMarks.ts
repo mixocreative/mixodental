@@ -1,0 +1,110 @@
+// Copyright (c) Mixo Creative.
+
+import type { Message } from '../i18n';
+import type { DentalKind } from '@mixo-geocore/host/dental/dentalKind';
+import type { AutoGenCard } from '../autoGen/useAutoGen';
+import { autoGenSentence } from '../autoGen/autoGenText';
+import { detectSentence, type DetectState } from './detectState';
+
+/**
+ * WHERE A CARD STANDS, STAGE BY STAGE: the three marks on a card (Angle, Area, Supports), each pass, warn,
+ * fail or not-yet, with the reason in words when it is not a pass. Pure: no React, no strings of its own
+ * beyond the keys it already shares with the old chip and the auto-gen line.
+ *
+ * Owner's suggestion, 2026-11-30, agreed by Fable and Codex (round 19, `docs/design.md`): the card used
+ * to say where it stood in up to three voices - the orientation chip, the auto-gen line and the health
+ * mark - and the operator had to read all three to know which step to open. The marks REPLACE the chip
+ * and carry what the auto-gen line said once a run has ended; mesh health stays its own mark, because a
+ * mesh is not a stage.
+ *
+ * LATER WORK IMPLIES EARLIER PASSED. A card with a support area had its angle accepted, and a card with
+ * supports had its area; a stage the card has gone past is never shown as not-yet. Bad news from a run
+ * (the print-angle check that held nothing) still overrides that - it is exactly the case where the
+ * downstream work exists and the upstream answer is in doubt.
+ */
+export type Stage = 'angle' | 'area' | 'supports';
+export const STAGES: readonly Stage[] = ['angle', 'area', 'supports'];
+export type MarkState = 'pass' | 'warn' | 'fail' | 'none';
+export interface StageMark {
+  readonly state: MarkState;
+  /** Why it is not a pass, in the words the old chip or auto-gen line used. Absent on pass and none. */
+  readonly reason?: Message;
+}
+export type StageMarks = Readonly<Record<Stage, StageMark>>;
+
+const NONE: StageMark = { state: 'none' };
+const PASS: StageMark = { state: 'pass' };
+
+export interface CardFacts {
+  /** The batch's orientation answer for this card, or undefined when nothing has run. */
+  readonly detected: DetectState | undefined;
+  /** The answer was given for a type the card no longer has: it says nothing now. */
+  readonly superseded: boolean;
+  readonly kind: DentalKind;
+  /** A type has been chosen. */
+  readonly named: boolean;
+  /** This sitting's auto-gen run for the card. */
+  readonly autoGen: AutoGenCard | undefined;
+  /** The unit carries an accepted support area. */
+  readonly hasArea: boolean;
+  /** The unit carries supports. */
+  readonly built: boolean;
+  /** The operator has looked at the auto-generated supports in the flow. */
+  readonly reviewed: boolean;
+}
+
+/**
+ * The three marks, or `undefined` when the card has nothing to say yet (a quiet card shows no strip) or
+ * while its own auto-gen run is queued or running (the picture says "Generating supports..." - one voice).
+ */
+export function stageMarks(card: CardFacts): StageMarks | undefined {
+  const run = card.autoGen;
+  if (run?.kind === 'queued' || run?.kind === 'running') return undefined;
+  const said = run ? autoGenSentence(run) : undefined;
+
+  let angle = angleFromDetect(card);
+  let area: StageMark = card.hasArea ? PASS : NONE;
+  let supports: StageMark = card.built ? PASS : NONE;
+  if (angle.state === 'none' && (card.hasArea || card.built)) angle = PASS;
+  if (area.state === 'none' && card.built) area = PASS;
+
+  if (run?.kind === 'done') {
+    if (run.angleCheck !== undefined) angle = { state: 'warn', ...(said ? { reason: said } : {}) };
+    if (card.built && !card.reviewed) supports = { state: 'warn', reason: { key: 'Supports built - review needed' } };
+  }
+  if (run?.kind === 'stopped') {
+    const reason = said ? { reason: said } : {};
+    switch (run.stop.because) {
+      case 'needs-attention': case 'no-rim': angle = { state: 'warn', ...reason }; break;
+      case 'no-area': area = { state: 'warn', ...reason }; break;
+      case 'no-tips': case 'missing': supports = { state: 'warn', ...reason }; break;
+      case 'failed':
+        if (run.stop.at === 'orient') angle = { state: 'fail', ...reason };
+        else if (run.stop.at === 'area') area = { state: 'fail', ...reason };
+        else supports = { state: 'fail', ...reason };
+        break;
+      default: break;
+    }
+  }
+  if (angle.state === 'none' && area.state === 'none' && supports.state === 'none') return undefined;
+  return { angle, area, supports };
+}
+
+function angleFromDetect(card: CardFacts): StageMark {
+  const { detected } = card;
+  if (detected === undefined || card.superseded) {
+    // A denture is oriented by its own step and never batch-checked, so a named one is honestly "to do".
+    return card.named && card.kind === 'denture' && detected === undefined
+      ? { state: 'warn', reason: { key: 'Needs orienting' } } : NONE;
+  }
+  const reason = detectSentence(detected, card.kind);
+  const why = reason ? { reason } : {};
+  switch (detected.kind) {
+    case 'waiting': case 'running': return NONE;
+    case 'oriented': return PASS;
+    // An unusable mesh is a fault nothing in the flow answers; every other doubt is answered by looking.
+    case 'check': return { state: detected.doubts[0] === 'mesh' ? 'fail' : 'warn', ...why };
+    case 'no-rim': return { state: 'warn', ...why };
+    case 'failed': return { state: 'fail', ...why };
+  }
+}

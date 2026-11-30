@@ -1,0 +1,61 @@
+import { describe, expect, it } from 'vitest';
+import { stageMarks, type CardFacts } from './stageMarks';
+
+const base: CardFacts = {
+  detected: undefined, superseded: false, kind: 'aligner', named: true,
+  autoGen: undefined, hasArea: false, built: false, reviewed: false,
+};
+const states = (facts: Partial<CardFacts>) => {
+  const marks = stageMarks({ ...base, ...facts });
+  return marks ? [marks.angle.state, marks.area.state, marks.supports.state] : undefined;
+};
+
+describe('the three stage marks on a card', () => {
+  it('say nothing on a card where nothing has run - a quiet card has no strip', () => {
+    expect(states({ named: false })).toBeUndefined();
+    expect(states({ detected: { kind: 'waiting' } })).toBeUndefined();
+    expect(states({ detected: { kind: 'running' } })).toBeUndefined();
+  });
+
+  it('pass the angle once the check agrees with itself, and leave the rest not yet', () => {
+    expect(states({ detected: { kind: 'oriented', turned: true } })).toEqual(['pass', 'none', 'none']);
+  });
+
+  it('warn on a doubt, fail on an unusable mesh or a check that could not run, each with its reason', () => {
+    const doubt = stageMarks({ ...base, detected: { kind: 'check', doubts: ['pose'] } });
+    expect(doubt?.angle.state).toBe('warn');
+    expect(doubt?.angle.reason).toBeDefined();
+    expect(states({ detected: { kind: 'check', doubts: ['mesh'] } })).toEqual(['fail', 'none', 'none']);
+    expect(states({ detected: { kind: 'no-rim' } })).toEqual(['warn', 'none', 'none']);
+    expect(states({ detected: { kind: 'failed' } })).toEqual(['fail', 'none', 'none']);
+  });
+
+  it('treat later work as proof the earlier stages passed', () => {
+    expect(states({ hasArea: true })).toEqual(['pass', 'pass', 'none']);
+    expect(states({ hasArea: true, built: true, reviewed: true })).toEqual(['pass', 'pass', 'pass']);
+  });
+
+  it('hide the strip while the card’s own run is queued or running - the picture says so', () => {
+    expect(states({ detected: { kind: 'oriented', turned: false }, autoGen: { kind: 'running' } })).toBeUndefined();
+    expect(states({ detected: { kind: 'oriented', turned: false }, autoGen: { kind: 'queued' } })).toBeUndefined();
+  });
+
+  it('flag supports Auto-gen built that nobody has looked at, and the run’s angle doubt', () => {
+    const done = { kind: 'done', tips: 94, recipeName: 'Type default', recipeId: 'type-default' } as const;
+    expect(states({ hasArea: true, built: true, autoGen: done })).toEqual(['pass', 'pass', 'warn']);
+    expect(states({ hasArea: true, built: true, reviewed: true, autoGen: { ...done, angleCheck: 'none-held' } }))
+      .toEqual(['warn', 'pass', 'pass']);
+  });
+
+  it('put a stopped run’s reason on the stage it stopped at', () => {
+    const at = (stop: object) => states({ detected: { kind: 'oriented', turned: false }, autoGen: { kind: 'stopped', stop } as never });
+    expect(at({ at: 'area', because: 'no-area' })).toEqual(['pass', 'warn', 'none']);
+    expect(at({ at: 'area', because: 'failed' })).toEqual(['pass', 'fail', 'none']);
+    expect(at({ at: 'supports', because: 'no-tips' })).toEqual(['pass', 'none', 'warn']);
+    expect(at({ at: 'orient', because: 'failed' })).toEqual(['fail', 'none', 'none']);
+  });
+
+  it('call a named denture "needs orienting": it is never batch-checked, so the honest mark is to do', () => {
+    expect(states({ kind: 'denture' })).toEqual(['warn', 'none', 'none']);
+  });
+});
