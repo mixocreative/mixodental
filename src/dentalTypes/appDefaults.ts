@@ -11,8 +11,8 @@ import { shippedCategory } from './typesReady';
  * repo. The owner first asked for density 1.5 (`aligner-density-1-5`, the fit's winner: 94.3% of his hand-supported
  * areas against 89.6%), but the full walk then showed that at 1.5 the reference aligner has NO stable print angle -
  * every tilt breaks "Supports would cross the model" - and the fit never scores print angle. Fable and Codex both voted
- * (round 22, `docs/design.md`): density 1 now, INTERIM; 1.5 is the recorded target once a Type Lab check over all 16
- * scans shows its print angle holds.
+ * (round 22, `docs/design.md`): density 1, with 1.5 to follow only if a check over all 16 scans showed its print angle
+ * holds. It did not (`scripts/perf/tiltStabilityProbe.ts`, 2026-11-30): a stable band on 10/16 at density 1, 7/16 at 1.5.
  *
  * NOT OFFERED, NOT REMOVED: a project saved on the built-in or on 1.5 still opens on it, and the picker still shows the
  * one a model already carries - they are only no longer offered for new work. If `aligner-generic` ever fails to load,
@@ -23,7 +23,7 @@ export const ALIGNER_TYPE_ID = 'aligner-generic';
 /** Types kept for opening older work and not offered for new work, each with why. */
 export const NOT_OFFERED: ReadonlyMap<string, string> = new Map([
   ['reference-aligner', 'the engine built-in; the saved "Generic" is its renamed copy'],
-  ['aligner-density-1-5', 'density 1.5 loses the stable print angle on the reference aligner (round 22); the target once proved'],
+  ['aligner-density-1-5', 'density 1.5 loses the stable print angle on 3 of the 10 scans density 1 keeps it on (tiltStabilityProbe.ts)'],
 ]);
 
 /** The type a new model of this kind starts on. */

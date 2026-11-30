@@ -19,8 +19,9 @@ section 7).
 workbench under the name **"Generic"** (badge G, 汎用 / 通用), because the built-in cannot be renamed from this repo.
 The owner first chose density 1.5 (`aligner-density-1-5`, the fit's winner on support coverage); the full walk then
 showed that at 1.5 the reference aligner has no stable print angle, which the fit never scores. Fable and Codex
-(round 22, `docs/design.md`) kept density 1 for now: **the target is 1.5, once a workbench check of print-angle
-stability over all 16 scans holds.** The app starts new aligners on Generic and no longer offers the built-in or 1.5
+(round 22, `docs/design.md`) kept density 1 for now: **the target was 1.5, once a check of print-angle
+stability over all 16 scans held - and it did not:** `scripts/perf/tiltStabilityProbe.ts` (2026-11-30) found a stable
+band on 10/16 scans at density 1 and only 7/16 at 1.5, which never kept a band density 1 lacked. Density 1 stays. The app starts new aligners on Generic and no longer offers the built-in or 1.5
 for new work; projects saved on either still open (`src/dentalTypes/appDefaults.ts`, `NOT_OFFERED`).
 
 **How a file gets here - the review workbench** (`npm run review`, or `view-batch-review.bat`;

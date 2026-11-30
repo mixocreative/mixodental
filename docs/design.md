@@ -7770,6 +7770,12 @@ stability over all 16 scans holds** (Fable: write that switch condition down; Co
 Fable's caution, kept: if f1-f5 come from a rule threshold tuned on density 1 rather than real collisions, the case
 weakens - the workbench check settles it. The 1.5 type is kept, not offered (`appDefaults.ts` `NOT_OFFERED`).
 
+**The switch condition, measured (2026-11-30):** `scripts/perf/tiltStabilityProbe.ts` ran the app's print-angle scan
+on all 16 local aligner scans under both types. A stable band: density 1 on **10/16**, density 1.5 on **7/16** - 1.5 lost
+it on 3 scans (the reference among them) and never gave a band density 1 did not; where both had one, the bands were
+identical. 6 scans orient under neither. So 1.5 does NOT hold, and the single aligner stays density 1. Re-run the probe
+after any change to the type's numbers or the engine's tilt rule.
+
 **After this, "Generic" names the aligner type, so the "Any model" type of round 21 is named "Any model".**
 
 ### Round 21 — "Any model" as a Generic type (designed; build waits on the owner's go)
