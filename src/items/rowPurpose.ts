@@ -50,6 +50,12 @@ export function profileToOpen(unitId: string, purposes: ReadonlyMap<string, stri
 export function purposesOf(units: readonly PrintUnit[], chosen: ReadonlyMap<string, string>): ReadonlyMap<string, string> {
   const out = new Map<string, string>();
   for (const unit of units) {
+    /*
+     * AN "ANY MODEL" CARD HAS NO TYPE, so it has no entry here (round 23, `src/anyModel/`). This map is a TYPE id per
+     * card and every dental consumer reads it - the orientation batch, Auto-gen's queue, Start - so leaving the card out
+     * of this one map is what keeps all of them off it, rather than a guard at each.
+     */
+    if (unit.anyModel) continue;
     const purpose = purposeOfUnit(unit, chosen.get(unit.id));
     if (purpose !== undefined) out.set(unit.id, purpose);
   }

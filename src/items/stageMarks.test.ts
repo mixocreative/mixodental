@@ -55,6 +55,14 @@ describe('the three stage marks on a card', () => {
     expect(at({ at: 'orient', because: 'failed' })).toEqual(['fail', 'none', 'none']);
   });
 
+  it('give an "Any model" card two stages - laid flat, supported - and never an area', () => {
+    expect(states({ named: false, anyModel: 'any' })).toBeUndefined();
+    expect(states({ named: false, anyModel: 'flat' })).toEqual(['pass', 'none', 'none']);
+    expect(states({ named: false, anyModel: 'flat', built: true })).toEqual(['pass', 'none', 'pass']);
+    // Supports on a model never laid flat (turned by hand in the editor) still count as stood.
+    expect(states({ named: false, anyModel: 'any', built: true })).toEqual(['pass', 'none', 'pass']);
+  });
+
   it('call a named denture "needs orienting": it is never batch-checked, so the honest mark is to do', () => {
     expect(states({ kind: 'denture' })).toEqual(['warn', 'none', 'none']);
   });

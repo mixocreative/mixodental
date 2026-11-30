@@ -60,6 +60,13 @@ describe('what a row is', () => {
     expect(map.has('u-a')).toBe(false);
     expect(map.get('u-b')).toBe('reference-aligner');
   });
+
+  /* Round 23: an "Any model" card has no type, so no dental consumer of this map may see one for it. */
+  it('leaves an "Any model" card out of the map, even with a type said for it earlier', () => {
+    const map = purposesOf([unit({ id: 'u-a', anyModel: 'any' }), unit({ id: 'u-b', anyModel: 'flat' })],
+      new Map([['u-a', 'reference-aligner']]));
+    expect(map.size).toBe(0);
+  });
 });
 
 describe('the type a row opens with', () => {

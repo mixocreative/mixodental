@@ -51,6 +51,8 @@ export interface CardFacts {
   readonly built: boolean;
   /** The operator has looked at the auto-generated supports in the flow. */
   readonly reviewed: boolean;
+  /** An "Any model" card (`PrintUnit.anyModel`, round 23): no type, no area - laid flat or not. */
+  readonly anyModel?: 'any' | 'flat';
 }
 
 /**
@@ -58,6 +60,16 @@ export interface CardFacts {
  * while its own auto-gen run is queued or running (the picture says "Generating supports..." - one voice).
  */
 export function stageMarks(card: CardFacts): StageMarks | undefined {
+  /*
+   * AN "ANY MODEL" CARD HAS TWO STAGES, NOT THREE (round 23): Angle is "laid on its largest flat face" and Supports is
+   * whether it has them; there is no support AREA to stand for - it is supported anywhere it needs. Its Area mark is
+   * always not-yet, and the card does not draw it. A model with supports counts as stood, as a dental one does.
+   */
+  if (card.anyModel) {
+    const angle = card.anyModel === 'flat' || card.built ? PASS : NONE;
+    const supports = card.built ? PASS : NONE;
+    return angle.state === 'none' && supports.state === 'none' ? undefined : { angle, area: NONE, supports };
+  }
   const run = card.autoGen;
   if (run?.kind === 'queued' || run?.kind === 'running') return undefined;
   const said = run ? autoGenSentence(run) : undefined;
