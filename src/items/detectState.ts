@@ -171,35 +171,8 @@ export function detectSentence(state: DetectState, kind: DentalKind = 'aligner')
   }
 }
 
-/**
- * THE SAME ANSWER IN ONE OR TWO WORDS, for the row in a list of thirty.
- *
- * `detectSentence` above teaches - it names the next thing to do, which is right for the row being
- * worked on and for a tooltip. It is wrong as the only form: two full sentences on every line turned
- * the deck into a spreadsheet 109px tall per file, and the owner's standard for this app is
- * *"neat, compact, and as simple as a game interface"* (2026-11-18).
- *
- * So the row shows the CHIP and carries the SENTENCE in its `title`. Nothing is lost and nothing is
- * collapsed: the health verdict keeps its own mark beside this one (`src/items/README.md`), and the
- * instruction is still one hover - or one glance at the rail, which states it in full for the row
- * being worked on.
+/*
+ * THE ONE-WORD CHIP (`detectChip`) IS GONE (2026-11-30): the card's Angle / Area / Supports marks replaced it
+ * (`stageMarks.ts`, round 19), and its one rule - an unusable mesh is a fault, every other doubt is a job - is the marks'
+ * fail-versus-warn, tested in `stageMarks.test.ts`. `detectSentence` above is still the reason in words.
  */
-export function detectChip(state: DetectState, kind: DentalKind = 'aligner'): Message | undefined {
-  switch (state.kind) {
-    // A row merely queued says nothing: the footer counts those once for the whole case.
-    case 'waiting': return undefined;
-    case 'running': return { key: 'Checking…' };
-    // "Oriented", not "Ready" (Fable + Codex, 2026-11-27): the chip only says the orientation check passed; beside
-    // "Supports built - review needed", "Ready" read as ready to print.
-    case 'oriented': return { key: 'Oriented' };
-    /*
-     * TWO CHIPS, BECAUSE THEY SEND THE OPERATOR TO DIFFERENT PLACES. An unusable mesh is not an
-     * orientation problem and "Check orientation" would be the wrong instruction on it; every other
-     * doubt is settled by looking at which way the model is standing.
-     */
-    case 'check': return state.doubts[0] === 'mesh' ? { key: 'Check mesh' } : { key: 'Check orientation' };
-    // Named for THIS job's next step: a denture has no Rim tool to send anyone to.
-    case 'no-rim': return kind === 'denture' ? { key: 'Needs orienting' } : { key: 'Needs rim' };
-    case 'failed': return { key: 'Failed' };
-  }
-}

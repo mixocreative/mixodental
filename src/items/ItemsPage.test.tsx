@@ -554,7 +554,7 @@ describe('what a card shows about its own auto-gen run', () => {
   // An area as well as supports: the card counts as built only with both (`ItemRow`'s `built`).
   const built = [{ ...unit('unit-a', 'a.stl'), supports: { kind: 'live', data: {} }, dental: { kind: 'legacy' } } as unknown as PrintUnit];
   const done = (over: Partial<AutoGenCard & { kind: 'done' }> = {}): AutoGenCard =>
-    ({ kind: 'done', tips: 94, recipeName: 'Type default', recipeId: 'type-default', ...over } as AutoGenCard);
+    ({ kind: 'done', tips: 94, ...over } as AutoGenCard);
 
   // The count is the Supports mark's name since round 19 - it did not fit as the mark's label on a 208px card.
   it('counts the tips a finished run placed', () => {

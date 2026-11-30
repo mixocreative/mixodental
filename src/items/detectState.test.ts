@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { detectChip, detectSentence, detectStateOf, type DetectState, type OrientDoubt } from './detectState';
+import { detectSentence, detectStateOf, type DetectState, type OrientDoubt } from './detectState';
 import type { DentalOrientation } from '@mixo-geocore/host/dental/dentalOrient';
 import { translateMessage } from '../i18n';
 import { ja } from '../locales/ja';
@@ -94,14 +94,6 @@ describe('what a row shows about its own orientation', () => {
     expect(say({ kind: 'oriented', turned: false })).toBe('Already upright.');
   });
 
-  it('sends a mesh doubt to the mesh and every other doubt to the orientation', () => {
-    // The chip's words are the instruction. "Check orientation" on an unusable mesh is the wrong one.
-    expect(detectChip(EVERY_DOUBT.mesh)!.key).toBe('Check mesh');
-    for (const [doubt, state] of Object.entries(EVERY_DOUBT)) {
-      if (doubt !== 'mesh') expect(detectChip(state)!.key, doubt).toBe('Check orientation');
-    }
-  });
-
   /*
    * A TIMEOUT IS NOT A GENERIC FAILURE, and the operator's next move is not the same: Retry on a
    * model that ran past its deadline will run past it again. The batch used to throw the reason
@@ -112,13 +104,10 @@ describe('what a row shows about its own orientation', () => {
     expect(say({ kind: 'failed', because: 'timeout' })).not.toBe(say({ kind: 'failed' }));
   });
 
-  it('translates every sentence and chip it can produce, into both languages', () => {
+  it('translates every sentence it can produce, into both languages', () => {
     const states = [...Object.values(EVERY_KIND), ...Object.values(EVERY_DOUBT),
       { kind: 'oriented', turned: false } as DetectState, { kind: 'failed', because: 'timeout' } as DetectState];
-    const keys = [
-      ...states.map((state) => detectSentence(state)!.key),
-      ...states.flatMap((state) => { const chip = detectChip(state); return chip ? [chip.key] : []; }),
-    ];
+    const keys = states.map((state) => detectSentence(state)!.key);
 
     // Twelve distinct sentences: six states, five doubts inside one of them, and the timeout a
     // failure can carry. A shared sentence would hide one of them behind another.

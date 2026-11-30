@@ -206,18 +206,14 @@ fieldset.row-purpose { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
 .row-autogen:hover:not(:disabled) { background: var(--raised); border-color: var(--blue-hover); }
 .items-row .row-autogen ~ .row-open { margin-right: 0; }
 /*
- * THE RUN'S RESULT, ON THE CARD'S FOOT. It takes the whole first line of the action cell so it never
- * squeezes a key: `flex-basis: 100%` makes the keys wrap under it rather than beside it, which is
- * the same rule the three-key failed card already follows.
+ * A HELD CARD'S LINE ("Step 2 in progress" and kin), on the card's foot. It takes the whole first line of the action
+ * cell so it never squeezes a key. The run's own result line and its three colours left on 2026-11-30: a run now
+ * speaks through the stage marks (`stageMarks.ts`).
  */
 .items-row .autogen {
   flex-basis: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   font-size: var(--small-size, 11.5px); color: var(--muted);
 }
-.items-row .autogen--done { color: var(--success); }
-.items-row .autogen--stopped { color: var(--warning); }
-/* A finished run whose PRINT ANGLE is in doubt is not a success: it wears the warning colour. */
-.items-row .autogen--doubt { color: var(--warning); }
 /* Past the model cap: the readout looks different, because nothing else refuses. */
 .items-budget--over { color: var(--warning); }
 /*

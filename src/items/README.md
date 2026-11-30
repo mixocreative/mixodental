@@ -114,7 +114,7 @@ is what will make repair safe to write.
 | `itemSummary.ts` | the row's text preview: triangle count and size in mm |
 | `dropGrain.ts` | whether a drop is one file or many, and which of its files are importable |
 | `refusalOf.ts` | which refusal an import error is, so a refused file can be a row |
-| `detectState.ts` | what a row shows about ITS OWN orientation, in ITS OWN job's words: `detectChip` for the line, `detectSentence` for the tooltip and the rail |
+| `detectState.ts` | what a row's orientation check found (`detectStateOf`), and the reason in words in ITS OWN job's terms (`detectSentence`); the card shows it through the stage marks |
 | `useBatchDetect.ts` | the batch itself: one detection per row, one at a time, each row's own result, under the case's answer or that row's own override |
 | `thumbnail.ts` | WHICH row needs a picture and WHERE its camera goes — no GL in it |
 | `useThumbnails.ts` | the cache, and drawing one row per task so the list paints between them |

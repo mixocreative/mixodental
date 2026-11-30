@@ -27,8 +27,8 @@ describe('what a card says while it runs', () => {
 
 describe('what it says when it finishes', () => {
   it('counts the tips, in the singular and the plural', () => {
-    expect(say({ kind: 'done', tips: 1, recipeName: 'Type default', recipeId: 'type-default' })).toBe('1 support placed');
-    expect(say({ kind: 'done', tips: 94, recipeName: 'Type default', recipeId: 'type-default' })).toBe('94 supports placed');
+    expect(say({ kind: 'done', tips: 1 })).toBe('1 support placed');
+    expect(say({ kind: 'done', tips: 94 })).toBe('94 supports placed');
   });
 });
 
@@ -77,7 +77,7 @@ describe('what it says when it stops', () => {
    */
   it('carries the print-angle verdict onto a finished card, distinctly for each outcome', () => {
     const done = (angleCheck?: 'none-held' | 'failed' | 'not-scanned') =>
-      say({ kind: 'done', tips: 94, recipeName: 'Type default', recipeId: 'type-default', ...(angleCheck ? { angleCheck } : {}) });
+      say({ kind: 'done', tips: 94, ...(angleCheck ? { angleCheck } : {}) });
 
     expect(done()).toBe('94 supports placed');
     expect(done('none-held')).toMatch(/no print angle held/i);

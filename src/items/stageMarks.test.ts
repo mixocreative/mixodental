@@ -41,7 +41,7 @@ describe('the three stage marks on a card', () => {
   });
 
   it('flag supports Auto-gen built that nobody has looked at, and the run’s angle doubt', () => {
-    const done = { kind: 'done', tips: 94, recipeName: 'Type default', recipeId: 'type-default' } as const;
+    const done = { kind: 'done', tips: 94 } as const;
     expect(states({ hasArea: true, built: true, autoGen: done })).toEqual(['pass', 'pass', 'warn']);
     expect(states({ hasArea: true, built: true, reviewed: true, autoGen: { ...done, angleCheck: 'none-held' } }))
       .toEqual(['warn', 'pass', 'pass']);

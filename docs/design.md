@@ -7738,6 +7738,14 @@ rebuild. Owner: *"let's not have that function first, we do not have a 3D workpl
 in future."* The key and its prop are gone from `ItemsPage.tsx`; the arranging (`plate.arrange`, pure, and the plate
 panel's press) is kept for that future plate view.
 
+### Clean-up after the review (owner: "with that, a lot can be cleaned up?")
+
+Less than "a lot", and measured rather than guessed: `detectChip` and its test (replaced by the stage marks); the run
+line's three CSS colours; a finished run's `recipeName` / `recipeId` (read only by the deleted chip); and **83 orphaned
+translations** - 73 found by a one-off script, 10 more (double-quoted, from the old plate packing) found by the new
+guard `src/locales/unusedKeys.test.ts` on its first run, which now fails on any entry nothing in the app says. The
+Japanese subset font was recut to match. Kept on purpose: the arranging itself (`plate.arrange`) and the plate panel.
+
 ### Round 21 — "Any model" as a Generic type (designed; build waits on the owner's go)
 
 Owner, 2026-11-30: *"any model should be a generic model without a type, but detect largest face as bottom rim, and
