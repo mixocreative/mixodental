@@ -7817,8 +7817,20 @@ support output. Open: why 4d3c901b6f stays refused after the split.
 used 362 MB after import + orient and 371 MB after the repair (`REPAIR_MEMORY=10f40a069c`): **the repair's own peak is
 about +9 MB on top of orientation**, nowhere near 4x - in Node, with orientation and repair sharing one engine; the app's
 worker split is not measured. 4d3c901b6f: the split leaves one open loop the fill step names `fill-crack` and refuses by
-design (a crack is two copies of an edge meeting, a weld's job, not a fill's), so it stays refused. Still unmeasured:
-whether a repaired mesh changes support output.
+design (a crack is two copies of an edge meeting, a weld's job, not a fill's), so it stays refused.
+*Support output (round 29: Fable B, Codex N - they agreed only on measuring this; `scripts/perf/repairSupportProbe.ts`,
+the review CLI's flow: print angle, area, tips, build):*
+
+| scan | raw | repaired |
+|---|---|---|
+| 76ec63fbbe (oriented both ways) | angle #22, 104 tips, 661 supports | identical |
+| 10f40a069c (oriented both ways) | angle #2 confirmed, 150 tips, 677 supports | angle #2 NOT confirmed, 149 tips, 673 supports |
+| 538308737e (refused raw) | - | angle #3 confirmed, 68 tips, 0 left out |
+| 6969105a32 (refused raw) | - | angle #9 confirmed, 73 tips, 0 left out |
+| dae3a95d56 (refused raw) | - | orients, then `surface-region-not-isolated` at the area |
+
+So the benefit is **2 of 16 aligners reach supports**, not 3; and repair is not neutral on a good scan (10f40a069c lost
+its angle confirm and one tip), which is why the proposal says repair on refusal ONLY and never on a scan that orients.
 Also seen: 78dabb0775 and 37978abed8 have the reference's exact size
 and triangle count with different bytes - likely re-exports of it, so the 16 hold fewer distinct cases than 16.
 
