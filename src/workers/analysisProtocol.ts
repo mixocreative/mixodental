@@ -9,6 +9,7 @@ import type { TiltScan, TiltScanSettings } from '@mixo-geocore/host/dental/denta
 import type { DentalBuildInput } from '../dental/confirmTilt';
 import type { Vector } from '@mixo-geocore/host/core/vec3';
 import type { AreaRisk, AreaRiskJob } from '../dental/areaRisk';
+import type { FlatBase } from '../anyModel/layFlat';
 
 /** One analysis job: automatic placement or a support check (the mesh arrives as a transferred copy). */
 export type AnalysisTask =
@@ -24,6 +25,8 @@ export type AnalysisTask =
   | { kind: 'dental-confirm-tilt'; job: DentalBuildInput & { rotations: Vector[] } }
   /** Step 2: the overhang low points outside the permitted area (PD.1). */
   | { kind: 'dental-risk'; job: AreaRiskJob }
+  /** "Any model": the largest flat face, to lay the model on (`src/anyModel/layFlat.ts`). */
+  | { kind: 'flat-base'; job: { mesh: TriangleMesh } }
   | { kind: 'check'; job: CheckJob };
 
 export type AnalysisResult =
@@ -36,4 +39,5 @@ export type AnalysisResult =
   | { kind: 'dental-tilt-scanned'; scan: TiltScan }
   | { kind: 'dental-tilt-confirmed'; confirmed: number | undefined; tried: number }
   | { kind: 'dental-risks'; risks: AreaRisk[] }
+  | { kind: 'flat-base-result'; base: FlatBase }
   | { kind: 'checked'; problems: SupportProblem[] };

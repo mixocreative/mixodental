@@ -1,3 +1,4 @@
+import type { FlatBase } from '../anyModel/layFlat';
 import type { SupportProblem } from '@mixo-geocore/host/core/analysis/supportCheck';
 import type { DentalRegionProposal } from '@mixo-geocore/host/dental/dentalRegion';
 import type { DentalTuning } from '@mixo-geocore/host/dental/dentalTuning';
@@ -75,6 +76,12 @@ export class AnalysisClient {
   dentalOrient(key: string, mesh: TriangleMesh, profile: string, label: JobLabel, timeoutMs?: number): Promise<DentalOrientation | undefined> {
     return this.submit(key, { kind: 'dental-orient', job: { mesh, profile } }, label, undefined, timeoutMs).then((result) =>
       result?.kind === 'dental-orient-result' ? result.orientation : undefined);
+  }
+
+  /** "Any model": the model's largest flat face as a pose to lay it on, or the engine's refusal. */
+  flatBase(key: string, mesh: TriangleMesh, label: JobLabel): Promise<FlatBase | undefined> {
+    return this.submit(key, { kind: 'flat-base', job: { mesh } }, label).then((result) =>
+      result?.kind === 'flat-base-result' ? result.base : undefined);
   }
 
   /** Step 2: the two contours and the strip at the profile's default tuning. */

@@ -42,6 +42,8 @@ const VOCABULARY: { readonly [K in AnalysisTask['kind']]: ErrorContext | typeof 
   'dental-region': DETECT_CONTEXT,
   'dental-tilt-scan': DETECT_CONTEXT,
   'dental-confirm-tilt': DETECT_CONTEXT,
+  // It looks at the model itself (its flat faces), so a failure reads as a detection that did not finish.
+  'flat-base': DETECT_CONTEXT,
 };
 
 /**

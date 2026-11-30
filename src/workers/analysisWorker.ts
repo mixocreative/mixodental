@@ -7,6 +7,7 @@ import { defaultDentalTuning } from '@mixo-geocore/host/dental/tuning';
 import { scanDentalTilts } from '@mixo-geocore/host/dental/dentalTilt';
 import { confirmPick } from '../dental/confirmTilt';
 import { areaRisks } from '../dental/areaRisk';
+import { flatBase } from '../anyModel/flatBaseJob';
 import type { AnalysisResult, AnalysisTask } from './analysisProtocol';
 import { typesReady } from '../dentalTypes/typesReady';
 import { serveTask, transferable } from '@mixo-geocore/host/workers/serveTask';
@@ -25,6 +26,7 @@ serveTask<AnalysisTask, AnalysisResult>((task, { progress: post }) => runAfterGe
   };
   if (task.kind === 'check') return { kind: 'checked', problems: runCheckJob(task.job, progress) };
   if (task.kind === 'dental-risk') return { kind: 'dental-risks', risks: areaRisks(task.job) };
+  if (task.kind === 'flat-base') return { kind: 'flat-base-result', base: flatBase(task.job.mesh) };
   if (task.kind === 'dental-orient') {
     progress(0, 'Checking and orienting the aligner');
     const orientation = orientDentalAligner(task.job.mesh, task.job.profile);
@@ -82,3 +84,4 @@ serveTask<AnalysisTask, AnalysisResult>((task, { progress: post }) => runAfterGe
   }
   return transferable({ kind: 'placed', result }, [result.contactPositions.buffer, result.contactNormals.buffer]);
 }));
+
