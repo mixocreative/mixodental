@@ -1677,6 +1677,9 @@ export default function App() {
     setAngleAsk(false);
     const unit = sceneRef.current.units.find((candidate) => candidate.id === sessionRef.current.dentalUnitId);
     if (!unit) return;
+    // A regenerate still queued from a setting changed a moment ago would land supports on the file now back at Step 1:
+    // the same guard as `removeFileSupports` and `discardEdit` (review 2026-12-01).
+    invalidatePlacements([unit.id]);
     dispatch({ type: 'batch', commands: exitCommands(unit) });
     // `sceneRef` catches up only on render, so the door is handed the unit as the batch leaves it - no supports, no
     // policy - or `opensAtSupports` would read the old supports and reopen Edit.

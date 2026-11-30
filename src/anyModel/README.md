@@ -57,3 +57,5 @@ pose and placed again. A lay-flat that is cancelled or fails says "could not run
 **Not fixed, the owner's call:** Adjust this model opens the plain editor, where Aligner Support Production still runs on
 an Any model unit; the unit then carries dental work under the Any model marker, and its card cannot reopen that work.
 Whether that command should end Any model (as a type does) or be off for it is a design choice, not a bug fix.
+Round 32 split: Codex E (end Any model - the command is an explicit choice of dental work), Fable D (switch it off -
+E clears the marker but sets no type, so the card would hold dental work under no answer). Not done.
