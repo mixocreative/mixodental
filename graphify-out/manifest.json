@@ -6337,9 +6337,9 @@
     "semantic_hash": ""
   },
   "docs/design.md": {
-    "mtime": 1796049329.4631405,
-    "seen": 1796052145.6535416,
-    "ast_hash": "7b69d4d381c5db63c76b6b8b87d64ee9",
+    "mtime": 1796052561.815578,
+    "seen": 1796055397.6805933,
+    "ast_hash": "82f132b682d891d811e58686d3dc136c",
     "semantic_hash": ""
   },
   "docs/handoff-records.md": {
@@ -7732,6 +7732,12 @@
     "mtime": 1796049174.3712766,
     "seen": 1796052145.6525428,
     "ast_hash": "59b3920bea254ca3aebdf414a9ab7196",
+    "semantic_hash": ""
+  },
+  "scripts/perf/orientFailProbe.ts": {
+    "mtime": 1796052569.5600803,
+    "seen": 1796055397.678593,
+    "ast_hash": "2a30b9328d4fb5305f49e81600dedd85",
     "semantic_hash": ""
   }
 }
