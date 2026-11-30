@@ -1,5 +1,6 @@
 // Copyright (c) Mixo Creative.
 
+import { offeredType } from '../dentalTypes/appDefaults';
 import { ANY_MODEL, categoryAnswer, categoryOf, purposeCategories, typeBadge, typesOf } from './purposes';
 import { PurposeMenu, type PurposeOption } from './PurposeMenu';
 import { t } from '../i18n';
@@ -67,7 +68,8 @@ export function PurposeSelect({ value, lang, ui, onChange, onCategory, onAnyMode
   onAnyModel?: () => void;
 }) {
   const category = categoryOf(value);
-  const typeList = category ? typesOf(category.category) : [];
+  // A retired built-in is listed only on a model that already carries it (`appDefaults.ts`).
+  const typeList = category ? typesOf(category.category).filter((id) => offeredType(id, value)) : [];
   /** A profile's own name, in the reader's language, for the type list. */
   const typeName = (id: string): string => {
     const names = category?.kind === 'denture' ? dentureProfileData(id).name : profileData(id).name;

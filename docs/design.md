@@ -7746,6 +7746,19 @@ translations** - 73 found by a one-off script, 10 more (double-quoted, from the 
 guard `src/locales/unusedKeys.test.ts` on its first run, which now fails on any entry nothing in the app says. The
 Japanese subset font was recut to match. Kept on purpose: the arranging itself (`plate.arrange`) and the plate panel.
 
+### Round 22 — one aligner profile, density 1 for now (Fable A, Codex A)
+
+Owner: *"if I only want one profile ... use that one [1.5] as the single generic profile ... rename as generic for
+aligner"*. Density 1.5 was renamed and made the default; the full walk then failed f1-f5: on the reference aligner at
+1.5 Step 1 reads "No stable angle" - every tilt breaks "Supports would cross the model" - and the fit that chose 1.5
+never scores print angle. Both voted **A**: the single "Generic" aligner is density 1 (`aligner-generic`, a saved copy of
+the built-in, renamed through the workbench), INTERIM; **1.5 is the target once a workbench check of print-angle
+stability over all 16 scans holds** (Fable: write that switch condition down; Codex: check all 16 before switching).
+Fable's caution, kept: if f1-f5 come from a rule threshold tuned on density 1 rather than real collisions, the case
+weakens - the workbench check settles it. The 1.5 type is kept, not offered (`appDefaults.ts` `NOT_OFFERED`).
+
+**After this, "Generic" names the aligner type, so the "Any model" type of round 21 is named "Any model".**
+
 ### Round 21 — "Any model" as a Generic type (designed; build waits on the owner's go)
 
 Owner, 2026-11-30: *"any model should be a generic model without a type, but detect largest face as bottom rim, and

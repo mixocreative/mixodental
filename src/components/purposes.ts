@@ -1,7 +1,8 @@
 // Copyright (c) Mixo Creative.
 
-import { defaultProfileId, kindOfProfile, profileIdsOf, type DentalKind } from '@mixo-geocore/host/dental/dentalKind';
+import { kindOfProfile, profileIdsOf, type DentalKind } from '@mixo-geocore/host/dental/dentalKind';
 import { shippedBadge, shippedCategory } from '../dentalTypes/typesReady';
+import { appDefaultProfile } from '../dentalTypes/appDefaults';
 import type { TypeCategory } from '../dentalTypes/typeFile';
 
 /**
@@ -96,7 +97,8 @@ export const typesOf = (category: TypeCategory): readonly string[] =>
 export const purposeCategories = (): readonly PurposeCategory[] =>
   (Object.keys(CATEGORY_TABLE) as TypeCategory[]).flatMap((category) => {
     const { kind, label, icon } = CATEGORY_TABLE[category];
-    const builtIn = category === kind ? defaultProfileId(kind) : undefined;
+    // The app's own default for the kind (`appDefaults.ts`: the aligner starts on the saved Generic, density 1.5).
+    const builtIn = category === kind ? appDefaultProfile(kind) : undefined;
     const id = builtIn ?? typesOf(category)[0];
     return id ? [{ category, kind, id, label, icon }] : [];
   });

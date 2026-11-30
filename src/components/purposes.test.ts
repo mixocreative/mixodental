@@ -75,8 +75,11 @@ describe('the retainer category', () => {
 
 describe('picking a category', () => {
   it('keeps the type in force when its own category is picked again, and answers the default otherwise', () => {
-    expect(categoryAnswer('reference-aligner', 'reference-aligner')).toBeUndefined();
+    // The aligner category starts on the app's own default (`appDefaults.ts`), the saved Generic, not the built-in.
+    const aligner = categoryOf('reference-aligner')!.id;
+    expect(categoryAnswer(aligner, 'reference-aligner')).toBeUndefined();
+    expect(categoryAnswer(aligner, aligner)).toBeUndefined();
     expect(categoryAnswer('reference-denture', 'reference-aligner')).toBe('reference-denture');
-    expect(categoryAnswer('reference-aligner', undefined)).toBe('reference-aligner');
+    expect(categoryAnswer(aligner, undefined)).toBe(aligner);
   });
 });

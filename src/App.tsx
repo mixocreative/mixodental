@@ -134,7 +134,7 @@ import type { ImportRefusal } from './items/rowState';
 import { hasGeometry, type HeldBuild } from './plate/releasedBuild';
 import { useSupportBuilds } from './components/useSupportBuilds';
 import { isBuilding, meshesOf, rimGap, withGeometry } from './plate/buildViews';
-import { DEFAULT_PROFILE_ID } from '@mixo-geocore/host/dental/alignerProfiles';
+import { appDefaultProfile } from './dentalTypes/appDefaults';
 import { measuredDockInset, stepPanelInset } from './dental/stepPanelInset';
 import { backCommands, backEntersOrient, backLosesWork, backNeedsConfirm, exitCommands, keptDentalWork, exitNeedsConfirm, keepsManualArea, manualEditCounts, opensAtArea, opensAtSupports, startsDentalStep } from './dental/flow';
 import { alignerSettings, applyRecipeCommands, matchesApplied, recipeStructure, reviewStructureOf } from './dental/stages';
@@ -1222,7 +1222,7 @@ export default function App() {
           // RESOLVED, not this sitting's answers: a reopened unit built with a saved type has no answer here, and
           // starting it under the default rewrote its work with no question (Fable, 2026-11-23).
           const own = activeUnit ? resolvedPurposes.get(activeUnit.id) : undefined;
-          return own && !isDentureJob(own) ? own : DEFAULT_PROFILE_ID;
+          return own && !isDentureJob(own) ? own : appDefaultProfile('aligner');
         })() });
       case 'dental.useDetected': return orientRef.current.useDetected();
       case 'denture.resolveAll': {
@@ -1499,7 +1499,7 @@ export default function App() {
      * owner's call and is not decided here.
      */
     // The row's OWN type decides, never the last row's (rowPurpose `profileToOpen`; Fable's audit, 2026-11-23).
-    const profile = profileToOpen(unit.id, resolvedPurposes, live.dentalProfile, DEFAULT_PROFILE_ID);
+    const profile = profileToOpen(unit.id, resolvedPurposes, live.dentalProfile, appDefaultProfile('aligner'));
     const rimPressed = tool === 'rim' && batchDetected.get(unit.id)?.kind === 'no-rim' && !isDentureJob(profile);
     /*
      * ONE PATH IN, WHATEVER THE SESSION WAS DOING. This used to fork on `mode !== 'dental'`, and the
@@ -1580,7 +1580,7 @@ export default function App() {
    */
   const [stageAfter, setStageAfter] = useState<{ readonly unitId: string; readonly command: CommandId; readonly at: 'review' | 'area' }>();
   const openStage = (unit: PrintUnit, stage: Stage) => {
-    const profile = profileToOpen(unit.id, resolvedPurposes, sessionRef.current.dentalProfile, DEFAULT_PROFILE_ID);
+    const profile = profileToOpen(unit.id, resolvedPurposes, sessionRef.current.dentalProfile, appDefaultProfile('aligner'));
     const door = stageDoor(stage, {
       built: opensAtSupports(unit, profile),
       areaHeld: opensAtArea(unit, profile),

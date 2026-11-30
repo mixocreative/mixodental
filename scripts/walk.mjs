@@ -547,7 +547,15 @@ async function leaveToBench(page) {
  * is the convenience that names every row at once. The big keys still exist on the ENTRY screen and
  * section `s` still reads them there.
  */
-async function answerCase(page, profileId = 'reference-aligner') {
+/*
+ * THE ALIGNER THE APP STARTS ON (2026-11-30): the saved "Generic" type - the owner's single aligner profile, density 1,
+ * a renamed copy of the engine's `reference-aligner` (`src/dentalTypes/appDefaults.ts`). The category's option is named
+ * by the type it starts on, so this is the id the walk presses. Density 1.5 was tried first and this walk is what showed
+ * it loses the reference aligner's stable print angle (f1-f5); round 22 kept density 1 until that is proved otherwise.
+ */
+const ALIGNER_TYPE_ID = 'aligner-generic';
+
+async function answerCase(page, profileId = ALIGNER_TYPE_ID) {
   await page.waitForSelector('.items-page', { timeout: 120000 });
   /*
    * IT IS A LISTBOX NOW, NOT A SELECT. The category control became a hand-built menu on 2026-11-18
@@ -2453,15 +2461,15 @@ async function walk(url, scratch, dentalFixture) {
        * check. A replay test that never replayed is a vacuous pass and has to be able to say so.
        */
       await page.locator('[data-ui="items-set-all-category-key"]').click();
-      await page.waitForSelector('[data-ui="items-set-all-category-option-reference-aligner"]', { timeout: 20000 });
-      const pressedTwice = await page.evaluate(() => {
-        const option = document.querySelector('[data-ui="items-set-all-category-option-reference-aligner"]');
+      await page.waitForSelector(`[data-ui="items-set-all-category-option-${ALIGNER_TYPE_ID}"]`, { timeout: 20000 });
+      const pressedTwice = await page.evaluate((id) => {
+        const option = document.querySelector(`[data-ui="items-set-all-category-option-${id}"]`);
         if (!option) return 0;
         const fire = () => option.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
         fire();
         fire();
         return 2;
-      });
+      }, ALIGNER_TYPE_ID);
       await page.waitForFunction(() => document.querySelector('[data-ui="items-start"]') !== null, null, { timeout: 180000 }).catch(() => {});
       await d.idle(3000);
       const replayRows = await page.locator('.items-row').count();
