@@ -34,11 +34,11 @@ const named = (units: PrintUnit[]) => new Map(units.map((unit) => [unit.id, 'ref
 const namedIds = (...ids: string[]) => new Map(ids.map((id) => [id, 'reference-aligner']));
 
 const render = (units: PrintUnit[], finished: string[] = [], refused: { name: string; refusal: ImportRefusal }[] = []) =>
-  renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={named(units)} onPurpose={() => {}} onPurposeAll={() => {}} onAnyModel={() => {}} units={units} refused={refused} detected={new Map()} thumbnails={new Map()} finished={finished} lang="en" onSelect={() => {}} onStart={() => {}} onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onExport={() => {}} onRetry={() => {}} />);
+  renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={named(units)} onPurpose={() => {}} units={units} refused={refused} detected={new Map()} thumbnails={new Map()} finished={finished} lang="en" onSelect={() => {}} onStart={() => {}} onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onExport={() => {}} onRetry={() => {}} />);
 
 /** The deck as a drop lands on it: files in hand, nobody has said what they are yet. */
 const unasked = (units: PrintUnit[]) =>
-  renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={new Map()} onPurpose={() => {}} onPurposeAll={() => {}} onAnyModel={() => {}} units={units} refused={[]} detected={new Map()} thumbnails={new Map()} finished={[]} lang="en" onSelect={() => {}} onStart={() => {}} onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onExport={() => {}} onRetry={() => {}} />);
+  renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={new Map()} onPurpose={() => {}} units={units} refused={[]} detected={new Map()} thumbnails={new Map()} finished={[]} lang="en" onSelect={() => {}} onStart={() => {}} onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onExport={() => {}} onRetry={() => {}} />);
 
 /*
  * The <li> tag for one row, so a class can be checked against the RIGHT row. It is a helper because
@@ -76,20 +76,9 @@ describe('the Items page', () => {
     expect(html).not.toContain('data-ui="items-start"');
   });
 
-  /*
-   * SET ALL IS THE CONVENIENCE, NOT THE QUESTION. A stage case is 10-30 models of one kind, so
-   * naming each would be twenty-four presses to say one word. It is offered only when there is more
-   * than one row, because on a single file it would be the same press twice over.
-   */
-  it('offers Set all for a case, and not for one file', () => {
-    expect(unasked([unit('u-a', 'a.stl'), unit('u-b', 'b.stl')])).toContain('data-ui="items-set-all"');
-    expect(unasked([unit('u-a', 'a.stl')])).not.toContain('data-ui="items-set-all"');
-  });
-
-  it('shows Set all a type list when every row is on one type, and the category alone otherwise', () => {
-    // Thirty rows onto a saved type took thirty picks while Set all had no type list.
-    expect(render([unit('u-a', 'a.stl'), unit('u-b', 'b.stl')])).toContain('data-ui="items-set-all-type"');
-    expect(unasked([unit('u-a', 'a.stl'), unit('u-b', 'b.stl')])).not.toContain('data-ui="items-set-all-type"');
+  /* NO "SET ALL TO" (owner, 2026-11-30: "pick one by one"): a case of several files has no case-wide picker. */
+  it('offers no Set all, even for a case of several files', () => {
+    expect(unasked([unit('u-a', 'a.stl'), unit('u-b', 'b.stl')])).not.toContain('items-set-all');
   });
 
   /*
@@ -103,7 +92,7 @@ describe('the Items page', () => {
     const units = [unit('u-a', 'upper.stl', verdict()), unit('u-b', 'base.stl', verdict())];
 
     // Two rows of the same drop, named differently - the mixed case the per-file answer exists for.
-    const html = renderToStaticMarkup(<ItemsPage {...noAutoGen} onPurpose={() => {}} onPurposeAll={() => {}} onAnyModel={() => {}}
+    const html = renderToStaticMarkup(<ItemsPage {...noAutoGen} onPurpose={() => {}}
       purposes={new Map([['u-a', 'reference-aligner'], ['u-b', 'reference-denture']])}
       units={units} refused={[]} detected={new Map()} thumbnails={new Map()} finished={[]} lang="en"
       onSelect={() => {}} onStart={() => {}} onRemove={() => {}} onFiles={() => {}} onBack={() => {}}
@@ -207,7 +196,7 @@ describe('the Items page', () => {
   describe('a case too big to read row by row', () => {
     const detecting = (states: [string, DetectState][]) => renderToStaticMarkup(
       <ItemsPage {...noAutoGen} purposes={new Map([['a', 'reference-aligner'], ['b', 'reference-aligner'], ['c', 'reference-aligner']])}
-        onPurpose={() => {}} onPurposeAll={() => {}} onAnyModel={() => {}} units={[unit('a', 'a.stl'), unit('b', 'b.stl'), unit('c', 'c.stl')]}
+        onPurpose={() => {}} units={[unit('a', 'a.stl'), unit('b', 'b.stl'), unit('c', 'c.stl')]}
         refused={[]} detected={new Map(states)} thumbnails={new Map()} finished={[]} lang="en"
         onSelect={() => {}} onStart={() => {}} onRemove={() => {}} onFiles={() => {}} onBack={() => {}}
         onExport={() => {}} onRetry={() => {}} />);
@@ -309,12 +298,12 @@ describe('the Items page', () => {
    */
   it('names the chosen row on the Start button, not "the first file"', () => {
     const units = [unit('u-a', 'first.stl', verdict()), unit('u-b', 'second.stl', verdict())];
-    const asList = renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={named(units)} onPurpose={() => {}} onPurposeAll={() => {}} onAnyModel={() => {}} units={units} refused={[]} detected={new Map()}
+    const asList = renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={named(units)} onPurpose={() => {}} units={units} refused={[]} detected={new Map()}
       thumbnails={new Map()} finished={[]} lang="en" onSelect={() => {}} onStart={() => {}}
       onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onExport={() => {}} onRetry={() => {}} />);
 
     expect(asList).toContain('Start with the first file');
-    const chosen = renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={named(units)} onPurpose={() => {}} onPurposeAll={() => {}} onAnyModel={() => {}} units={units} refused={[]} detected={new Map()}
+    const chosen = renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={named(units)} onPurpose={() => {}} units={units} refused={[]} detected={new Map()}
       thumbnails={new Map()} finished={[]} lang="en" selectedUnitId="u-b" onSelect={() => {}} onStart={() => {}}
       onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onExport={() => {}} onRetry={() => {}} />);
 
@@ -323,7 +312,7 @@ describe('the Items page', () => {
     // A FINISHED row IS what the press means when it is the one picked out (owner's ruling,
     // 2026-11-18). This used to fall back to the next unfinished row, so choosing a done model and
     // pressing Start quietly opened someone else's.
-    const finishedPick = renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={named(units)} onPurpose={() => {}} onPurposeAll={() => {}} onAnyModel={() => {}} units={units} refused={[]} detected={new Map()}
+    const finishedPick = renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={named(units)} onPurpose={() => {}} units={units} refused={[]} detected={new Map()}
       thumbnails={new Map()} finished={['u-b']} lang="en" selectedUnitId="u-b" onSelect={() => {}} onStart={() => {}}
       onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onExport={() => {}} onRetry={() => {}} />);
 
@@ -338,7 +327,7 @@ describe('the Items page', () => {
    * since drawn by hand still told them to draw it, disagreeing with the rail beside it.
    */
   it('marks a row that needs the operator differently from one that is fine', () => {
-    const html = renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={namedIds('u-a', 'u-b', 'u-c')} onPurpose={() => {}} onPurposeAll={() => {}} onAnyModel={() => {}}
+    const html = renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={namedIds('u-a', 'u-b', 'u-c')} onPurpose={() => {}}
       units={[unit('u-a', 'ok.stl', verdict()), unit('u-b', 'norim.stl', verdict()), unit('u-c', 'bad.stl', verdict())]}
       refused={[]} finished={[]} lang="en" thumbnails={new Map()}
       detected={new Map([['u-a', { kind: 'oriented', turned: true }], ['u-b', { kind: 'no-rim' }], ['u-c', { kind: 'failed' }]])}
@@ -352,13 +341,13 @@ describe('the Items page', () => {
 
   it('stops telling a row to draw a rim once the rim is drawn', () => {
     const drawn = { ...unit('u-b', 'norim.stl', verdict()), rimDraft: { anchors: [], closed: true } } as unknown as PrintUnit;
-    const html = renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={namedIds('u-b')} onPurpose={() => {}} onPurposeAll={() => {}} onAnyModel={() => {}} units={[drawn]} refused={[]} finished={[]}
+    const html = renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={namedIds('u-b')} onPurpose={() => {}} units={[drawn]} refused={[]} finished={[]}
       lang="en" thumbnails={new Map()} detected={new Map([['u-b', { kind: 'no-rim' }]])}
       onSelect={() => {}} onStart={() => {}} onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onExport={() => {}} onRetry={() => {}} />);
 
     expect(html).not.toContain('Draw one to continue');
     // "Already upright." is NOT superseded by progress, so only the instructions are withdrawn.
-    const upright = renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={namedIds('u-b')} onPurpose={() => {}} onPurposeAll={() => {}} onAnyModel={() => {}} units={[drawn]} refused={[]} finished={[]}
+    const upright = renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={namedIds('u-b')} onPurpose={() => {}} units={[drawn]} refused={[]} finished={[]}
       lang="en" thumbnails={new Map()} detected={new Map([['u-b', { kind: 'oriented', turned: false }]])}
       onSelect={() => {}} onStart={() => {}} onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onExport={() => {}} onRetry={() => {}} />);
 
@@ -366,7 +355,7 @@ describe('the Items page', () => {
   });
 
   it('shows each row its own detection result, not one answer for the list', () => {
-    const html = renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={namedIds('u-a', 'u-b')} onPurpose={() => {}} onPurposeAll={() => {}} onAnyModel={() => {}}
+    const html = renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={namedIds('u-a', 'u-b')} onPurpose={() => {}}
       units={[unit('u-a', 'upper.stl', verdict()), unit('u-b', 'lower.stl', verdict())]}
      
       refused={[]} detected={new Map([['u-a', { kind: 'oriented', turned: true }], ['u-b', { kind: 'no-rim' }]])}
@@ -399,7 +388,7 @@ describe('the Items page', () => {
   it('puts a drawn picture on its own row and leaves the others framed but empty', () => {
     const a = unit('u-a', 'upper.stl', verdict());
     const b = unit('u-b', 'lower.stl', verdict());
-    const html = renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={namedIds('u-a', 'u-b')} onPurpose={() => {}} onPurposeAll={() => {}} onAnyModel={() => {}}
+    const html = renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={namedIds('u-a', 'u-b')} onPurpose={() => {}}
       units={[a, b]} refused={[]} detected={new Map()}
       thumbnails={new Map([['u-a', { mesh: a.source, rotation: [0, 0, 0] as Vector, url: 'data:image/png;base64,AAA' }]])}
       finished={[]} lang="en" onSelect={() => {}} onStart={() => {}} onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onExport={() => {}} onRetry={() => {}} />);
@@ -420,7 +409,7 @@ describe('the Items page', () => {
 
   it('gives the picture an empty alt, because the name and the sentences already say it in words', () => {
     const a = unit('u-a', 'upper.stl', verdict());
-    const html = renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={namedIds('u-a')} onPurpose={() => {}} onPurposeAll={() => {}} onAnyModel={() => {}}
+    const html = renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={namedIds('u-a')} onPurpose={() => {}}
       units={[a]} refused={[]} detected={new Map()}
       thumbnails={new Map([['u-a', { mesh: a.source, rotation: [0, 0, 0] as Vector, url: 'data:image/png;base64,AAA' }]])}
       finished={[]} lang="en" onSelect={() => {}} onStart={() => {}} onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onExport={() => {}} onRetry={() => {}} />);
@@ -448,7 +437,7 @@ describe('the Items page', () => {
   });
 
   it('marks the row Start will open as the selected one', () => {
-    const html = renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={namedIds('u-a', 'u-b')} onPurpose={() => {}} onPurposeAll={() => {}} onAnyModel={() => {}}
+    const html = renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={namedIds('u-a', 'u-b')} onPurpose={() => {}}
       units={[unit('u-a', 'a.stl', verdict()), unit('u-b', 'b.stl', verdict())]}
      
       refused={[]} detected={new Map()} thumbnails={new Map()} finished={[]} lang="en"
@@ -462,7 +451,7 @@ describe('the Items page', () => {
 
   it('falls back to where work resumes, not to the first row', () => {
     // u-a is finished, so the next item is u-b: that is the row the rail should be about.
-    const html = renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={namedIds('u-a', 'u-b')} onPurpose={() => {}} onPurposeAll={() => {}} onAnyModel={() => {}}
+    const html = renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={namedIds('u-a', 'u-b')} onPurpose={() => {}}
       units={[unit('u-a', 'a.stl', verdict()), unit('u-b', 'b.stl', verdict())]}
      
       refused={[]} detected={new Map()} thumbnails={new Map()} finished={['u-a']} lang="en"
@@ -474,7 +463,7 @@ describe('the Items page', () => {
   });
 
   it('draws no rail when there is no row to be about', () => {
-    const html = renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={new Map()} onPurpose={() => {}} onPurposeAll={() => {}} onAnyModel={() => {}}
+    const html = renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={new Map()} onPurpose={() => {}}
       units={[]} refused={[]} detected={new Map()} thumbnails={new Map()} finished={[]} lang="en"
       onSelect={() => {}} onStart={() => {}} onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onExport={() => {}} onRetry={() => {}} />);
 
@@ -488,7 +477,7 @@ describe('the Items page', () => {
    */
   it('says how many files need a look, counting the rows it is shown beside', () => {
     const holed = { ...verdict(), watertight: false, boundaryLoops: 2, longestRimMm: 9 };
-    const html = renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={namedIds('u-a', 'u-b')} onPurpose={() => {}} onPurposeAll={() => {}} onAnyModel={() => {}}
+    const html = renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={namedIds('u-a', 'u-b')} onPurpose={() => {}}
       units={[unit('u-a', 'a.stl', verdict()), unit('u-b', 'b.stl', holed)]}
       refused={[{ name: 'bad.stl', refusal: { kind: 'unreadable', code: 'stl-empty' } }]}
       detected={new Map()} thumbnails={new Map()} finished={[]} lang="en"
@@ -501,7 +490,7 @@ describe('the Items page', () => {
   });
 
   it('stays silent about a drop where every row is sound', () => {
-    const html = renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={namedIds('u-a')} onPurpose={() => {}} onPurposeAll={() => {}} onAnyModel={() => {}}
+    const html = renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={namedIds('u-a')} onPurpose={() => {}}
       units={[unit('u-a', 'a.stl', verdict())]} refused={[]}
       detected={new Map()} thumbnails={new Map()} finished={[]} lang="en"
       onSelect={() => {}} onStart={() => {}} onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onExport={() => {}} onRetry={() => {}} />);
@@ -519,7 +508,7 @@ describe('the Items page', () => {
   it('still marks a row on a page whose every row is finished, rather than marking none', () => {
     // `nextItem` is undefined once nothing is left, and a page of rows with none of them marked
     // reads as a fault rather than as "nothing left to do" - so it falls back to the last row.
-    const html = renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={namedIds('u-a', 'u-b')} onPurpose={() => {}} onPurposeAll={() => {}} onAnyModel={() => {}}
+    const html = renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={namedIds('u-a', 'u-b')} onPurpose={() => {}}
       units={[unit('u-a', 'a.stl', verdict()), unit('u-b', 'b.stl', verdict())]} refused={[]}
       detected={new Map()} thumbnails={new Map()} finished={['u-a', 'u-b']} lang="en"
       onSelect={() => {}} onStart={() => {}} onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onExport={() => {}} onRetry={() => {}} />);
@@ -540,7 +529,7 @@ describe('the Items page', () => {
 describe('what a card shows about its own auto-gen run', () => {
   const withQueue = (units: PrintUnit[], autoGen: Map<string, AutoGenCard>, over: Record<string, unknown> = {}) =>
     renderToStaticMarkup(<ItemsPage {...noAutoGen} autoGen={autoGen} autoGenReady={() => false}
-      purposes={named(units)} onPurpose={() => {}} onPurposeAll={() => {}} onAnyModel={() => {}}
+      purposes={named(units)} onPurpose={() => {}}
       units={units} refused={[]} detected={new Map()} thumbnails={new Map()} finished={[]} lang="en"
       onSelect={() => {}} onStart={() => {}} onRemove={() => {}} onFiles={() => {}} onBack={() => {}}
       onExport={() => {}} onRetry={() => {}} {...over} />);

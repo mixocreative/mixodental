@@ -126,7 +126,7 @@ is what will make repair safe to write.
 | `ItemsPage.tsx` | LAYOUT ONLY: the grid of cards, which card's picture is live, the budget line and the tally underneath. It holds no state about a card except that |
 | `stageMarks.ts` | pure: the three stage marks (Angle, Area, Supports) - pass, warn, fail or not yet, with the reason in words |
 | `stageDoor.ts` | pure: where a stage mark opens, and the rule that a built card's Angle goes through Edit's confirm |
-| `rowPurpose.ts` | pure: what a card IS - the type its work was built with, else the operator's answer; which type a row opens with; whether it holds typed work (a type change on it asks first); the rows' common type, for Set all's type list |
+| `rowPurpose.ts` | pure: what a card IS - the type its work was built with, else the operator's answer; which type a row opens with; whether it holds typed work (a type change on it asks first); an Any model card is left out of the type answers |
 
 `drawThumbnail.ts` is **not** in this folder: it lives in `src/components/viewport/` because
 `threeBoundary.test.ts` keeps three.js in the view layer, and they are the three files of the feature that

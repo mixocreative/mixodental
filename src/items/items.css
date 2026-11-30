@@ -82,9 +82,6 @@ fieldset.row-purpose { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
 .items-head { display: flex; align-items: center; gap: 12px; padding: 4px 0 8px; }
 .items-back-key { width: 36px; height: 36px; min-height: 0; padding: 0; gap: 0; flex: none; }
 .items-head .screen-heading { margin: 0; }
-/* Set all is pushed to the far end: it acts on the rows, so it reads as a tool rather than a title. */
-.items-setall { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; }
-.items-setall-label { color: var(--muted); font-size: var(--small-size, 11.5px); }
 /* Saved types that could not load: a warning line that opens to the reasons; text left-aligned, never centred. */
 .items-refused-types { margin: 0 0 8px; color: var(--warning); font-size: var(--small-size, 11.5px); text-align: left; }
 .items-refused-types summary { cursor: pointer; }

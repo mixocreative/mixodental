@@ -737,7 +737,6 @@ export const zhHant: Dictionary = {
   'Changed the type of 1 model and removed its work.': '已變更 1 個模型的類型並移除其作業。',
   'Changed the type of {n} models and removed their work.': '已變更 {n} 個模型的類型並移除其作業。',
   'Could not stand this upright. Open it to orient by hand.': '無法將此模型直立。請開啟後手動調整方向。',
-  'Set all to': '全部套用',
   '1 file still needs a category': '尚有 1 個檔案需要分類',
   '{n} files still need a category': '尚有 {n} 個檔案需要分類',
   // The row status chips on the deck (2026-11-18): the short form of the detect sentence.

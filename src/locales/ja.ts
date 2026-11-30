@@ -732,7 +732,6 @@ export const ja: Dictionary = {
   'Changed the type of 1 model and removed its work.': '1 個のモデルの種類を変更し、その作業を削除しました。',
   'Changed the type of {n} models and removed their work.': '{n} 個のモデルの種類を変更し、その作業を削除しました。',
   'Could not stand this upright. Open it to orient by hand.': 'このモデルを直立させることができませんでした。開いて手動で向きを調整してください。',
-  'Set all to': 'すべてに適用',
   '1 file still needs a category': '1つのファイルにカテゴリが未設定です',
   '{n} files still need a category': '{n}つのファイルにカテゴリが未設定です',
   // The row status chips on the deck (2026-11-18): the short form of the detect sentence.

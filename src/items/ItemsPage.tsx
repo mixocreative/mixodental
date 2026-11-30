@@ -19,8 +19,6 @@ import { RefusedRow } from './RefusedRow';
 import { jobSentence, jobTally } from '../deck/jobSummary';
 import { isModelFile } from '../components/startDrop';
 import { hint } from '../components/hint';
-import { PurposeSelect } from '../components/PurposeSelect';
-import { commonPurpose } from './rowPurpose';
 import { refusedTypes } from '../dentalTypes/typesReady';
 import { deckUsage, formatBytes } from './deckBudget';
 
@@ -41,7 +39,7 @@ import { deckUsage, formatBytes } from './deckBudget';
  * looked at the first of a set of identically-named elements and reported the rest as missing — a
  * false gap that cost a round of investigation.
  */
-export function ItemsPage({ saveState, exportedNow, units, refused, detected, thumbnails, finished, lang, selectedUnitId, purposes, onPurpose, onPurposeAll, onAnyModel, activity, onSelect, onStart, onRemove, onFiles, onUnsupported, onBack, onExport, onRetry, autoGen, autoGenReady, supportMeshes, heldWords, onAutoGen, onCancelAutoGen, onStage, onExportCard, exporting, recipes, onAnyModelCard, onAnyAutoGen, onAnyOpen, onAutoGenAll, autoGenBusy, onAutoGenStop }: {
+export function ItemsPage({ saveState, exportedNow, units, refused, detected, thumbnails, finished, lang, selectedUnitId, purposes, onPurpose, activity, onSelect, onStart, onRemove, onFiles, onUnsupported, onBack, onExport, onRetry, autoGen, autoGenReady, supportMeshes, heldWords, onAutoGen, onCancelAutoGen, onStage, onExportCard, exporting, recipes, onAnyModelCard, onAnyAutoGen, onAnyOpen, onAutoGenAll, autoGenBusy, onAutoGenStop }: {
   units: readonly PrintUnit[];
   /**
    * Files that never became units. They are rows too (§3's first table): drop eight, one is broken,
@@ -81,13 +79,6 @@ export function ItemsPage({ saveState, exportedNow, units, refused, detected, th
   purposes: ReadonlyMap<string, string>;
   /** Name one row, and re-detect it under that answer. */
   onPurpose: (unitId: string, profile: string) => void;
-  /**
-   * Put one answer on every row now on the plate - the `Set all` convenience, not a question. `pick` says what was
-   * picked: a 'category' leaves rows already on a type of it alone; a 'type' puts every row on that type.
-   */
-  onPurposeAll: (profile: string, pick: 'category' | 'type') => void;
-  /** "Any model": these are plain models, take them to the bench. The deck's third answer. */
-  onAnyModel: () => void;
   /** The background-work panel, drawn IN the footer above the case keys (see the footer below). */
   activity?: ReactNode;
   /**
@@ -312,21 +303,10 @@ export function ItemsPage({ saveState, exportedNow, units, refused, detected, th
       </button>
       <ScreenHeading>{t('Your files')}</ScreenHeading>
       {/*
-        SET ALL - an ACTION on the rows, not a question about "the case".
-
-        The screen used to open with a question gating everything on one answer, until the owner saw
-        it: *"each file has a category and type, but it ask me what i am making for all files, which
-        is wrong."* A category and a type belong to a MODEL, and an upper aligner, a lower aligner
-        and a denture base arrive in one drop. So every row carries its own control and this is only
-        the convenience that keeps a stage case of thirty same-kind models to one press.
+        NO "SET ALL TO" (owner, 2026-11-30: "set all to should not exist, it is prone to issues and it makes more sense
+        to user pick one by one"). Every card is answered on its own card. It was a convenience for a case of thirty
+        same-kind models, and the owner judged the risk of one press re-typing a mixed drop not worth that.
       */}
-      {units.length > 1 ? <span className="items-setall" data-ui="items-set-all-row">
-        <span className="items-setall-label">{t('Set all to')}</span>
-        {/* The rows' common type when they all agree, so its type list is there (thirty rows onto a saved type took
-            thirty picks); mixed rows show the category alone - no one type would be true there. */}
-        <PurposeSelect value={commonPurpose(units, purposes)} lang={lang} ui="items-set-all"
-          onChange={(profile) => onPurposeAll(profile, 'type')} onCategory={(profile) => onPurposeAll(profile, 'category')} onAnyModel={onAnyModel} />
-      </span> : null}
     </div>
     {/*
       SAVED TYPES THAT COULD NOT LOAD (docs/TYPE-PIPELINE.md section 8a): once per page, not on every row, and never

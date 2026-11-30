@@ -26,8 +26,9 @@ refusal leaves the model untouched and says to turn it by hand. Walk checks `a12
 
 ## On the file list (milestone 1b)
 
-"Any model" is offered on **every card** (an answer about one file, with no type) - not only on Set all and the entry
-screen, which still send a whole drop to the plain editor.
+"Any model" is offered on **every card** - an answer about one file, with no type. There is no "Set all to" (owner,
+2026-11-30: "pick one by one"). The entry screen's "Any model", pressed before any file exists, opens the EMPTY editor -
+the editor's only door, which the walk's sections `a`, `s`, `u` and `x` use.
 
 - **Where the answer lives:** `PrintUnit.anyModel` (`'any'`, or `'flat'` once laid flat), saved with the project. NOT in
   the deck's per-card answers: those are type ids every dental consumer reads, and `purposesOf` (`items/rowPurpose.ts`)
@@ -42,5 +43,5 @@ screen, which still send a whole drop to the plain editor.
 - Walk `m13` covers it end to end.
 
 **Debt, written down:** the card's Auto-gen shows no percentage or Cancel like a dental run (the editor's Generate runs
-it, which reports in the status line and the background-work list); and the entry screen's and Set all's "Any model"
-still send the whole drop to the editor instead of marking every card.
+it, which reports in the status line and the background-work list). Round 24 split on it - Fable LATER (polish; upgrade
+when a whole-model Generate on a real scan runs past ~5 s), Codex YES - so it is not done.

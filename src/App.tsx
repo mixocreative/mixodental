@@ -129,7 +129,6 @@ import { holdsTypedWork, profileToOpen, purposeOfUnit, purposesOf } from './item
 import { stageDoor } from './items/stageDoor';
 import { useLayFlat } from './anyModel/useLayFlat';
 import type { Stage } from './items/stageMarks';
-import { categoryAnswer } from './components/purposes';
 import type { ToolId } from './state/tools';
 import type { ImportRefusal } from './items/rowState';
 import { hasGeometry, type HeldBuild } from './plate/releasedBuild';
@@ -615,17 +614,6 @@ export default function App() {
     });
     dispatch({ type: 'unit/anyModel', unitId, anyModel: 'any' });
   }, [autoGen.cancelIfRunning, dispatch]);
-  /**
-   * SET ALL: the same answer onto every row that is on the plate right now. It is what keeps a stage
-   * case of thirty same-kind models to one press, and it is deliberately an ACTION rather than a
-   * question - it says what it will do to the rows, instead of asking something about "the case"
-   * that a mixed drop has no single answer to.
-   */
-  // A CATEGORY pick leaves a row already on a type of that category alone - the same rule as re-picking a row's
-  // category (`categoryAnswer`); it moved unworked rows off a saved type with no word. A TYPE pick (Set all shows the
-  // type list when the rows agree) puts every row on it.
-  const setAllPurposes = useCallback((profile: string, pick: 'category' | 'type') => askOrApplyPurpose(sceneRef.current.units
-    .filter((unit) => pick === 'type' || categoryAnswer(profile, resolvedPurposes.get(unit.id)) !== undefined).map((unit) => unit.id), profile), [askOrApplyPurpose, resolvedPurposes, sceneRef]);
   /**
    * THE ROW PICTURES (plan §0b increment C), drawn one row at a time while the deck is on screen.
    * Same gate as the batch above and for the same reason: the dental flow shows no rows, so drawing
@@ -2164,9 +2152,6 @@ export default function App() {
        */
       purposes={resolvedPurposes}
       onPurpose={setRowPurpose}
-      onPurposeAll={setAllPurposes}
-      /* "Any model" from the deck: the files are already units, so this only leaves for the bench. */
-      onAnyModel={closeStart}
       onStart={startItem}
       /*
        * THE QUEUE, PASSED WHOLE. The page decides which cards the Auto-gen all press covers (it

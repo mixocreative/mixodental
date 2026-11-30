@@ -575,7 +575,6 @@ async function answerCase(page, profileId = ALIGNER_TYPE_ID) {
    * the app. So this names whatever is there: Set all when the case has one, each row otherwise, and
    * nothing at all when nothing arrived.
    */
-  if (await page.locator('[data-ui="items-set-all-category-key"]').count()) return pick('items-set-all-category');
   const rows = await page.locator('[data-ui^="items-purpose-"][data-ui$="-category"]').all();
   for (const row of rows) {
     const ui = await row.getAttribute('data-ui');
@@ -2480,7 +2479,7 @@ async function walk(url, scratch, dentalFixture) {
       await page.goto(url);
       await page.waitForSelector('.start-screen', { timeout: 60000 });
       await dropOnStart([{ name: 'r-one.stl', text: qCube }, { name: 'r-two.stl', text: qCube }, { name: 'r-three.stl', text: qCube }]);
-      await page.waitForSelector('[data-ui="items-set-all-category-key"]', { timeout: 120000 });
+      await page.waitForSelector('[data-ui^="items-purpose-"][data-ui$="-category-key"]', { timeout: 120000 });
       /*
        * WHAT THIS CHECK IS NOW ABOUT, because the fault it was written for cannot happen any more.
        *
@@ -2511,23 +2510,30 @@ async function walk(url, scratch, dentalFixture) {
        * their label - so it reported `presses 0` and failed a check about the app on a fault in the
        * check. A replay test that never replayed is a vacuous pass and has to be able to say so.
        */
-      await page.locator('[data-ui="items-set-all-category-key"]').click();
-      await page.waitForSelector(`[data-ui="items-set-all-category-option-${ALIGNER_TYPE_ID}"]`, { timeout: 20000 });
-      const pressedTwice = await page.evaluate((id) => {
-        const option = document.querySelector(`[data-ui="items-set-all-category-option-${id}"]`);
+      /*
+       * ON THE FIRST CARD'S OWN PICKER since "Set all to" was removed (owner, 2026-11-30: "pick one by one"). The fault
+       * is the same: one answer delivered twice in a tick must queue that card's detection once, not twice.
+       */
+      const cardKey = page.locator('[data-ui^="items-purpose-"][data-ui$="-category-key"]').first();
+      const cardUi = (await cardKey.getAttribute('data-ui')) ?? '';
+      await cardKey.click();
+      const optionUi = cardUi.replace(/-key$/, `-option-${ALIGNER_TYPE_ID}`);
+      await page.waitForSelector(`[data-ui="${optionUi}"]`, { timeout: 20000 });
+      const pressedTwice = await page.evaluate((ui) => {
+        const option = document.querySelector(`[data-ui="${ui}"]`);
         if (!option) return 0;
         const fire = () => option.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
         fire();
         fire();
         return 2;
-      }, ALIGNER_TYPE_ID);
+      }, optionUi);
       await page.waitForFunction(() => document.querySelector('[data-ui="items-start"]') !== null, null, { timeout: 180000 }).catch(() => {});
       await d.idle(3000);
       const replayRows = await page.locator('.items-row').count();
       const replayNames = await page.locator('.items-row .name').allInnerTexts();
       // One detect line per row: a row queued twice settles twice and would show more.
       const detectLines = await page.locator('.items-row .detect').count();
-      check('q3 G2 the purpose pressed twice detects each row once',
+      check('q3 G2 a card\u2019s type pressed twice in one tick detects it once',
         pressedTwice === 2 && replayRows === 3 && detectLines === 3 && new Set(replayNames).size === replayNames.length,
         `presses ${pressedTwice}, rows ${replayRows}, detect lines ${detectLines}, names ${JSON.stringify(replayNames)}`);
       }
@@ -5734,7 +5740,7 @@ if (unknownProbes.length) {
  * It applies only to a COMPLETE run. `--only`, `--probes`, `--locales` and a crash resume each walk
  * less by design, and each already says so in the verdict line.
  */
-const EXPECTED_CHECKS = 221;   // 221 on 2026-11-30 with m13, an Any model card laid flat and supported by its Auto-gen; 220 with a12 and a13, Lay flat on a slab and its refusal on the knot ("Any model", round 23); 218 on 2026-11-30 with m12b2, Detect again pressed inside the Edit rim detour (was registry-only); 217 on 2026-11-29 with u5c2, u5c3 and u9b3, Snap rim refused on a cube and taking the detected loop on a real aligner; 214 with u9b2, Detect again running on the detected rim; 188 until 2026-11-14, when g and g-pre retired to mixo-geocore editing/strokeQueue.test.ts; 187 on 2026-11-17 with u5m, the bench's way back to the case; 190 on 2026-11-18 with m11b, the deck's purpose question; 191 with s9a, the preselect; 188 when the deck's tool rail left and m4d became one measured check in place of m4d/m4e/m9/m10; 190 on 2026-11-18 with m12 and m12b, the deck's auto-gen queue end to end; 191 on 2026-11-19 with x0p, the editor-versus-auto-gen parity comparison; 195 on 2026-11-19 with u5p and u5q, an area made BY HAND carried through to Step 3 - the one dental path no walk had ever reached - plus the two-check hole in u8's own skip, which `note` printed and nothing counted; 197 with a4m and a4n, the support-tip drag (build-order item 7), which no unit test and no preview pane can see; 199 with u5r and u5s, Escape abandoning an anchor drag - the shared `viewport/dragSession.ts` rule, whose failure is that the key reaches App.tsx instead and steps the operator out of the mode mid-drag; 200 on 2026-11-21 with u5t, the step card's close - the only way to the files inside a dental step once the header key went; 201 on 2026-11-21 with h0, the outside-request detector shown to catch before its silence is believed (cia MD-04); 202 on 2026-11-28 with m4l (m4e is a retired id); 203 with m12c, Edit saying what Done and Discard changes did to the work, and doing it; 204 with m12d, the deck taking a drop after Done (UX sweep D1); 205 with f0, the Step 1 note above the canvas (A1); 206 with u10r, a file left at Step 2 reopening there (D3); 207 with m12e, Remove on a built card asking (P5a); 208 with m12f, the "Not saved" chip (P5b), the live card and the enlarge view actually on screen - a canvas clipped below its hidden still had hidden both for ten days; 209 on 2026-11-29 with f3b, a hand-chosen print angle kept through a reopen (D6); 210 with f3a, a file started from the bench keeping its type on the deck (A12); 211 with x18c, the deck's "STL exported" chip (P5b); 212 with f3c, a hand angle kept through a FRESH scan (D6's real path); 213 with m12g, a FAILED Auto-gen run giving its area back (D5 / R7), on the per-job lever `__faultJobKind`
+const EXPECTED_CHECKS = 221;   // 221 on 2026-11-30 with m13 (m13b, Set all -> Any model, came and went with Set all itself the same day), an Any model card laid flat and supported by its Auto-gen; 220 with a12 and a13, Lay flat on a slab and its refusal on the knot ("Any model", round 23); 218 on 2026-11-30 with m12b2, Detect again pressed inside the Edit rim detour (was registry-only); 217 on 2026-11-29 with u5c2, u5c3 and u9b3, Snap rim refused on a cube and taking the detected loop on a real aligner; 214 with u9b2, Detect again running on the detected rim; 188 until 2026-11-14, when g and g-pre retired to mixo-geocore editing/strokeQueue.test.ts; 187 on 2026-11-17 with u5m, the bench's way back to the case; 190 on 2026-11-18 with m11b, the deck's purpose question; 191 with s9a, the preselect; 188 when the deck's tool rail left and m4d became one measured check in place of m4d/m4e/m9/m10; 190 on 2026-11-18 with m12 and m12b, the deck's auto-gen queue end to end; 191 on 2026-11-19 with x0p, the editor-versus-auto-gen parity comparison; 195 on 2026-11-19 with u5p and u5q, an area made BY HAND carried through to Step 3 - the one dental path no walk had ever reached - plus the two-check hole in u8's own skip, which `note` printed and nothing counted; 197 with a4m and a4n, the support-tip drag (build-order item 7), which no unit test and no preview pane can see; 199 with u5r and u5s, Escape abandoning an anchor drag - the shared `viewport/dragSession.ts` rule, whose failure is that the key reaches App.tsx instead and steps the operator out of the mode mid-drag; 200 on 2026-11-21 with u5t, the step card's close - the only way to the files inside a dental step once the header key went; 201 on 2026-11-21 with h0, the outside-request detector shown to catch before its silence is believed (cia MD-04); 202 on 2026-11-28 with m4l (m4e is a retired id); 203 with m12c, Edit saying what Done and Discard changes did to the work, and doing it; 204 with m12d, the deck taking a drop after Done (UX sweep D1); 205 with f0, the Step 1 note above the canvas (A1); 206 with u10r, a file left at Step 2 reopening there (D3); 207 with m12e, Remove on a built card asking (P5a); 208 with m12f, the "Not saved" chip (P5b), the live card and the enlarge view actually on screen - a canvas clipped below its hidden still had hidden both for ten days; 209 on 2026-11-29 with f3b, a hand-chosen print angle kept through a reopen (D6); 210 with f3a, a file started from the bench keeping its type on the deck (A12); 211 with x18c, the deck's "STL exported" chip (P5b); 212 with f3c, a hand angle kept through a FRESH scan (D6's real path); 213 with m12g, a FAILED Auto-gen run giving its area back (D5 / R7), on the per-job lever `__faultJobKind`
 const complete = ONLY.size === 0 && PROBES.size === 0 && !LOCALES && resumed.length === 0;
 if (complete && results.length + skippedByDesign !== EXPECTED_CHECKS) {
   check('walk check count', false,
