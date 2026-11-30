@@ -94,6 +94,14 @@ export interface PrintUnit {
    */
   orientChosen?: 'hand';
   /**
+   * "ANY MODEL" - NOT DENTAL WORK, AND NO TYPE (owner, 2026-11-30; Fable and Codex round 23, `src/anyModel/README.md`).
+   * `'any'` is the card's answer; `'flat'` says the model has also been laid on its largest flat face, which is the
+   * card's Angle mark. It is ON THE UNIT, not in the deck's per-card answers, because those are type ids that the dental
+   * steps read (`isDentureJob` throws on one it does not know) - and so a reopened project still knows the answer.
+   * Absent means a dental card or an unanswered one, which is what every project saved before it reads as.
+   */
+  anyModel?: 'any' | 'flat';
+  /**
    * The draft is a TRACE OF THE DETECTED RIM THAT NOBODY HAS TOUCHED, not the operator's own drawing.
    *
    * WHY THIS HAD TO BE RECORDED RATHER THAN GUESSED. Draw the rim seeds the draft from detection, and
@@ -200,6 +208,8 @@ export type SceneCommand =
   | { type: 'rim/clear'; unitId: string }
   /** Records whether the unit's print angle is the operator's own choice (`orientChosen`). */
   | { type: 'unit/orientChosen'; unitId: string; hand: boolean }
+  /** "Any model" on this card (`'any'`), laid flat too (`'flat'`), or not (`undefined`) - see `PrintUnit.anyModel`. */
+  | { type: 'unit/anyModel'; unitId: string; anyModel: 'any' | 'flat' | undefined }
   /** A denture unit's policy (Step 1 accept, the model-landing allow list, the denture settings). */
   | { type: 'denture/set'; unitId: string; denture: DentureState }
   | { type: 'denture/clear'; unitId: string }
@@ -409,6 +419,8 @@ export function reduceScene(scene: PrintScene, command: SceneCommand): PrintScen
     }
     case 'unit/orientChosen':
       return updateUnit(scene, command.unitId, ({ orientChosen: _was, ...unit }) => (command.hand ? { ...unit, orientChosen: 'hand' as const } : unit));
+    case 'unit/anyModel':
+      return updateUnit(scene, command.unitId, ({ anyModel: _was, ...unit }) => (command.anyModel ? { ...unit, anyModel: command.anyModel } : unit));
     case 'rim/clear':
       return updateUnit(scene, command.unitId, ({ rimDraft: _rimDraft, rimDraftSeeded: _seeded, ...unit }) => unit);
     case 'denture/set':
@@ -613,7 +625,7 @@ function normalizeUnit(unit: PrintUnit, copyMesh = true): PrintUnit {
   // reject a value that is present has to be removed first: `...(ok ? { x } : {})` adds nothing on
   // the reject branch, so the bad value `...unit` already copied in would survive. Every other
   // optional field here is safe only because its `{}` branch means "the key was absent anyway".
-  const { diagnosis, revisions, rimDraftSeeded, file, orientChosen, ...rest } = unit;
+  const { diagnosis, revisions, rimDraftSeeded, file, orientChosen, anyModel, ...rest } = unit;
   return migrateRemovals({
     ...rest,
     source: copyMesh ? cloneMesh(unit.source, 'source') : checkedMesh(unit.source, 'source'),
@@ -648,6 +660,8 @@ function normalizeUnit(unit: PrintUnit, copyMesh = true): PrintUnit {
     ...(unit.rimDraft && rimDraftSeeded === true ? { rimDraftSeeded: true as const } : {}),
     // Gated like the flag above: it grants a reopen permission to keep the pose, so only exactly 'hand' is carried.
     ...(orientChosen === 'hand' ? { orientChosen: 'hand' as const } : {}),
+    // Gated the same way: only a value this version knows is carried; anything else reads as an unanswered card.
+    ...(anyModel === 'any' || anyModel === 'flat' ? { anyModel } : {}),
     ...(unit.supports === undefined ? {} : { supports: normalizeSupportMesh(unit.supports) }),
     ...(unit.placement === undefined ? {} : { placement: normalizePlacement(unit.placement) }),
     manual: cloneJsonValue(unit.manual ?? []) as unknown as SupportPoint[],

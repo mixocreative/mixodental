@@ -540,6 +540,20 @@ describe('stamping a tool revision as work is accepted', () => {
     expect(deserializeScene(JSON.stringify(tampered)).units[0]!.orientChosen).toBeUndefined();
   });
 
+  /* "Any model" (round 23): the card's answer lives on the unit so a reopened project still knows it. */
+  it('records "Any model" on the unit, laid flat or not, clears it, and carries it through a save', () => {
+    const any = reduceScene(added(), { type: 'unit/anyModel', unitId: 'unit-a', anyModel: 'any' });
+    expect(any.units[0]!.anyModel).toBe('any');
+    const flat = reduceScene(any, { type: 'unit/anyModel', unitId: 'unit-a', anyModel: 'flat' });
+    expect(flat.units[0]!.anyModel).toBe('flat');
+    expect(reduceScene(flat, { type: 'unit/anyModel', unitId: 'unit-a', anyModel: undefined }).units[0]!.anyModel).toBeUndefined();
+    expect(deserializeScene(serializeScene(flat)).units[0]!.anyModel).toBe('flat');
+    // A value this version does not know reads as an unanswered card, never as Any model.
+    const tampered = JSON.parse(serializeScene(flat)) as { units: { anyModel?: unknown }[] };
+    tampered.units[0]!.anyModel = 'everything';
+    expect(deserializeScene(JSON.stringify(tampered)).units[0]!.anyModel).toBeUndefined();
+  });
+
   it('remembers that a draft is an untouched seed, and forgets the moment it is edited', () => {
     const loop = { anchors: [anchor, anchor, anchor], closed: true };
     const seeded = reduceScene(added(), { type: 'rim/set', unitId: 'unit-a', path: loop, seeded: true });
