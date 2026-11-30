@@ -7737,3 +7737,34 @@ every move made each built model rebuild - so on this screen it changed nothing 
 rebuild. Owner: *"let's not have that function first, we do not have a 3D workplace for now, although it can be added
 in future."* The key and its prop are gone from `ItemsPage.tsx`; the arranging (`plate.arrange`, pure, and the plate
 panel's press) is kept for that future plate view.
+
+### Round 21 — "Any model" as a Generic type (designed; build waits on the owner's go)
+
+Owner, 2026-11-30: *"any model should be a generic model without a type, but detect largest face as bottom rim, and
+support without predefined support zone."* This reverses ROADMAP **D16** (2026-10-28: "mixoDental becomes dental-only;
+mixomesh becomes the generic 3D tool"), so it is put to the owner before any code.
+
+**What already exists:** the engine's orient graph `flatRegion -> boxFrame -> setBottom` is "largest flat area down"
+(tested; `boxFrame` needs no arch; `setBottom` refuses an area something protrudes past by > 0.5 mm, a cup floor); the
+zone graph's `flatEdge` rim is that area's outer edge; `placeGeneric` places supports over a whole model by overhang with
+no zone; a denture already skips Step 2.
+
+**Agreed by Fable and Codex (both "yes, modified"):**
+1. A `generic` category with one shipped type "Generic", riding the denture engine kind ONLY to run the orient graph;
+   its denture profile numbers are an inert schema carrier and say so; `zoneGraph: null`.
+2. A single `isGenericJob` (via `shippedCategory`) tested BEFORE `isDentureJob` at every fork (16 sites) - without it a
+   generic model silently takes the denture rim and build paths.
+3. Step 2 skipped; Step 3 routed explicitly to `placeGeneric`, never writing `unit.denture`; the flat face's edge shown
+   as information only (an engine request only if the orient result cannot expose it).
+4. Card: Angle = the graph's result, which needs a NEW batch path (batch detect skips denture-kind rows today); Area =
+   not needed; a refused flat area -> orient by hand INSIDE Step 1 (the bench has no door). Auto-gen: a new
+   orient -> place pipeline of its own.
+5. A persisted marker on the unit, or a reopened project forgets the model was Generic (`purposeOfUnit` only knows
+   `dental` / `denture`).
+6. Traps: "largest" can lay a slender part on its side (the engine's own cone test); denture wording, tilt, rim tips and
+   readouts must not leak in; `kindText` needs a `generic` word kind.
+7. The bench stays in code, no door (owner: "can be added in future"); D16 reworded in the same commit.
+
+**Scale.** `typelab`'s skill classes this as a new KIND, not a rule change. Milestones: (1) the type opened by hand -
+category, type file, `isGenericJob`, Step 1 by the graph, Step 2 skipped, Step 3 whole-model supports, the persisted
+marker; (2) the card's Angle mark and Auto-gen; (3) proof on real non-dental models through typelab.
