@@ -126,9 +126,9 @@
     "semantic_hash": ""
   },
   "src/App.tsx": {
-    "mtime": 1796061547.0840683,
-    "seen": 1796064715.3806694,
-    "ast_hash": "d49bf6c83ab0fbb2fc6bd2629759cc0d",
+    "mtime": 1796064857.35517,
+    "seen": 1796067616.2304838,
+    "ast_hash": "c9ec731f978c66df2cd23ccb6a35fdda",
     "semantic_hash": ""
   },
   "src/components/BrandLogo.tsx": {
@@ -7723,9 +7723,9 @@
     "semantic_hash": ""
   },
   "src/anyModel/README.md": {
-    "mtime": 1796061556.3086166,
-    "seen": 1796064715.3826692,
-    "ast_hash": "87b93fe5379310e22f962dded0757dfe",
+    "mtime": 1796064816.7457879,
+    "seen": 1796067616.2324834,
+    "ast_hash": "b59228415f833e4de9f0c271513671e4",
     "semantic_hash": ""
   },
   "scripts/perf/tiltStabilityProbe.ts": {

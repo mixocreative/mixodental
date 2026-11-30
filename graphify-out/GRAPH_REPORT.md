@@ -1,7 +1,7 @@
 # Graph Report - mixodental  (2026-12-01)
 
 ## Corpus Check
-- 1229 files · ~1,628,892 words
+- 1229 files · ~1,628,970 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 57 file(s) not represented in the graph (top: .stl 27, (none) 8, .css 7)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `10fc1ee2`
+- Built from commit: `ddcec6a5`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
