@@ -7846,6 +7846,13 @@ thresholds only `sharpAngleDeg` moves them. Today 60:
 So a window exists at about 69 and it is narrow: 1.5 degrees from the first loss. "Orients" is not "orients correctly",
 and print angle and supports were not run under 69. A profile number is the owner's (Type Lab, `/typelab`), so nothing
 changed; if wanted, the next step is a Type Lab draft at 69 with the full review on all scans.
+*That full review, done (`scripts/perf/sharpAngleReviewProbe.ts`, the review CLI's flow under in-process copies at 60
+and 69, 15 sample scans): 69 is a TRADE, not a free win.* Gains: b65c27bb25 and c41699153a reach supports (angle #9
+confirmed, 83 / 86 tips, 0 left out). Loss: 10f40a069c goes from 0 to **5 tips left out** (angle #2 -> #16). Moves:
+the print angle changes on 76ec63fbbe, 006a279ebb, 92442c7105, 479d20d1a7, and support counts shift on most scans
+(4 identical of 15). So the sharp angle also steers the print-angle search, not just the trim. Not worth taking as it
+stands; a per-scan fallback (retry at 69 only after `no-trim`) would keep today's results and gain the 2 - an engine or
+Orient-graph question for the owner.
 Also seen: 78dabb0775 and 37978abed8 have the reference's exact size
 and triangle count with different bytes - likely re-exports of it, so the 16 hold fewer distinct cases than 16.
 
