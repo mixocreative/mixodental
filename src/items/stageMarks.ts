@@ -113,7 +113,8 @@ function angleFromDetect(card: CardFacts): StageMark {
   const why = reason ? { reason } : {};
   switch (detected.kind) {
     case 'waiting': case 'running': return NONE;
-    case 'oriented': return PASS;
+    // A pass that SAYS something: its mesh was cleaned before it would orient, and the line under the marks shows it.
+    case 'oriented': return detected.cleaned ? { ...PASS, ...why } : PASS;
     // An unusable mesh is a fault nothing in the flow answers; every other doubt is answered by looking.
     case 'check': return { state: detected.doubts[0] === 'mesh' ? 'fail' : 'warn', ...why };
     case 'no-rim': return { state: 'warn', ...why };

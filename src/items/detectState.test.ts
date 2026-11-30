@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { detectSentence, detectStateOf, type DetectState, type OrientDoubt } from './detectState';
+import { detectSentence, detectStateOf, refusedAsUnsound, type DetectState, type OrientDoubt } from './detectState';
 import type { DentalOrientation } from '@mixo-geocore/host/dental/dentalOrient';
 import { translateMessage } from '../i18n';
 import { ja } from '../locales/ja';
@@ -117,5 +117,27 @@ describe('what a row shows about its own orientation', () => {
       // Present is not translated: an entry equal to its key is the commonest way this ships undone.
       expect(keys.filter((key) => dictionary[key] === key), `${lang}: untranslated`).toEqual([]);
     }
+  });
+});
+
+/*
+ * REPAIR ON REFUSAL ONLY (round 33): the one answer worth a cleaning try is an UNSOUND mesh refusal. A sound mesh with
+ * no rim, an orientation, and no answer at all are never touched - a repair is not neutral on a good scan.
+ */
+describe('which refusals are worth one cleaning try', () => {
+  const failed = (reason: string, meshOk: boolean) => ({ kind: 'failed', reason, meshOk } as DentalOrientation);
+  it('takes only an unsound-mesh refusal', () => {
+    expect(refusedAsUnsound(failed('non-manifold-or-degenerate-mesh', false))).toBe(true);
+    expect(refusedAsUnsound(failed('no-trim', true))).toBe(false);
+    expect(refusedAsUnsound(failed('invalid-mesh', false))).toBe(false);
+    expect(refusedAsUnsound(undefined)).toBe(false);
+  });
+
+  it('says so on the card, in every language, when the mesh was cleaned', () => {
+    const line = detectSentence({ kind: 'oriented', turned: true, cleaned: 2 });
+    expect(translateMessage(line!)).toBe('Turned upright after removing zero-area triangles from the mesh (2).');
+    expect(ja[line!.key]).toBeDefined();
+    expect(zhHant[line!.key]).toBeDefined();
+    expect(detectSentence({ kind: 'oriented', turned: false })).toEqual({ key: 'Already upright.' });
   });
 });

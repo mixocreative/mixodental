@@ -751,6 +751,8 @@ export const zhHant: Dictionary = {
   'Checking the orientation…': '正在確認方向…',
   'Turned upright.': '已轉至正立。',
   'Already upright.': '已為正立。',
+  'Turned upright after removing zero-area triangles from the mesh ({n}).': '已從網格移除面積為零的三角形（{n} 個），並轉至正立。',
+  'Already upright, after removing zero-area triangles from the mesh ({n}).': '已從網格移除面積為零的三角形（{n} 個）；已為正立。',
   'Orient': '方向',
   'Rim': '邊緣',
   'Area': '區域',

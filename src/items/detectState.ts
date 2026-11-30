@@ -46,7 +46,11 @@ export type DetectState =
    * false when the file was already upright - which now means the pose it returned was the identity,
    * not that it could not decide on one (see `doubt` below).
    */
-  | { readonly kind: 'oriented'; readonly turned: boolean }
+  /**
+   * `cleaned`: how many collapsed (zero-area) triangles were taken out before it would orient - round 33's "repair on
+   * refusal" (`useBatchDetect.ts`). Absent when the file oriented as it came.
+   */
+  | { readonly kind: 'oriented'; readonly turned: boolean; readonly cleaned?: number }
   /**
    * The check RAN and produced something the operator must settle before this model is generated.
    *
@@ -91,6 +95,14 @@ function orientDoubts(result: Extract<DentalOrientation, { kind: 'oriented' }>):
   if (result.opening === 'ambiguous') doubts.push('opening');
   return doubts;
 }
+
+/**
+ * REPAIR ON REFUSAL ONLY (round 33, Fable over Codex; docs/design.md "Round 33"): an aligner the engine refused AS AN
+ * UNSOUND MESH is worth one try with its collapsed triangles taken out - on the local scans that is what three of the
+ * four refusals were. Nothing else qualifies: a sound mesh that found no rim, or a file that oriented, is never touched.
+ */
+export const refusedAsUnsound = (result: DentalOrientation | undefined): boolean =>
+  result?.kind === 'failed' && !result.meshOk && result.reason === 'non-manifold-or-degenerate-mesh';
 
 /** What the worker's answer means for a row. `undefined` is a job that produced nothing. */
 export function detectStateOf(result: DentalOrientation | undefined): DetectState {
@@ -144,7 +156,11 @@ export function detectSentence(state: DetectState, kind: DentalKind = 'aligner')
     case 'running': return { key: 'Checking the orientation…' };
     // "Turned" is the fact an operator checks against the model in front of them; "already upright"
     // tells them the file arrived that way, which is worth knowing when a batch is inconsistent.
-    case 'oriented': return { key: state.turned ? 'Turned upright.' : 'Already upright.' };
+    // A cleaned file SAYS so: its mesh is no longer the bytes that were dropped, and the operator must be able to know.
+    case 'oriented': return state.cleaned
+      ? { key: state.turned ? 'Turned upright after removing zero-area triangles from the mesh ({n}).'
+        : 'Already upright, after removing zero-area triangles from the mesh ({n}).', vars: { n: state.cleaned } }
+      : { key: state.turned ? 'Turned upright.' : 'Already upright.' };
     // The worst doubt names the problem; the rest are the same instruction - open it and look.
     case 'check': return { key: DOUBT_SENTENCE[state.doubts[0] ?? 'pose'] };
     /*

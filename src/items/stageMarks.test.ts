@@ -21,6 +21,12 @@ describe('the three stage marks on a card', () => {
     expect(states({ detected: { kind: 'oriented', turned: true } })).toEqual(['pass', 'none', 'none']);
   });
 
+  it('pass a cleaned mesh with its line, so the card says the file was changed (round 33)', () => {
+    expect(stageMarks({ ...base, detected: { kind: 'oriented', turned: true } })?.angle.reason).toBeUndefined();
+    expect(stageMarks({ ...base, detected: { kind: 'oriented', turned: true, cleaned: 2 } })?.angle)
+      .toEqual({ state: 'pass', reason: { key: 'Turned upright after removing zero-area triangles from the mesh ({n}).', vars: { n: 2 } } });
+  });
+
   it('warn on a doubt, fail on an unusable mesh or a check that could not run, each with its reason', () => {
     const doubt = stageMarks({ ...base, detected: { kind: 'check', doubts: ['pose'] } });
     expect(doubt?.angle.state).toBe('warn');

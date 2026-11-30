@@ -746,6 +746,8 @@ export const ja: Dictionary = {
   'Checking the orientation…': '方向を確認中…',
   'Turned upright.': '直立に回転しました。',
   'Already upright.': '既に直立しています。',
+  'Turned upright after removing zero-area triangles from the mesh ({n}).': 'メッシュから面積が0の三角形（{n} 個）を削除してから、直立に回転しました。',
+  'Already upright, after removing zero-area triangles from the mesh ({n}).': 'メッシュから面積が0の三角形（{n} 個）を削除しました。既に直立しています。',
   'Orient': '向き',
   'Rim': '縁',
   'Area': '領域',
