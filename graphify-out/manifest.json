@@ -6337,9 +6337,9 @@
     "semantic_hash": ""
   },
   "docs/design.md": {
-    "mtime": 1796046197.5664623,
-    "seen": 1796049088.1275344,
-    "ast_hash": "37e5db42be78faf17a83bc9c0bac05d3",
+    "mtime": 1796049329.4631405,
+    "seen": 1796052145.6535416,
+    "ast_hash": "7b69d4d381c5db63c76b6b8b87d64ee9",
     "semantic_hash": ""
   },
   "docs/handoff-records.md": {
@@ -6469,9 +6469,9 @@
     "semantic_hash": ""
   },
   "types/README.md": {
-    "mtime": 1796032580.5326982,
-    "seen": 1796035017.8761764,
-    "ast_hash": "a3dfebeb0d65ec7f61139e6c52a39e31",
+    "mtime": 1796049334.842819,
+    "seen": 1796052145.6535416,
+    "ast_hash": "3e041be4be8bd0b8c1f51de0477ff62d",
     "semantic_hash": ""
   },
   "src/components/SceneLegend.test.tsx": {
@@ -7675,9 +7675,9 @@
     "semantic_hash": ""
   },
   "src/dentalTypes/appDefaults.ts": {
-    "mtime": 1796032564.7246969,
-    "seen": 1796035017.8741765,
-    "ast_hash": "8e67b2ccb16bc600841e136d9a4fdb67",
+    "mtime": 1796049338.57864,
+    "seen": 1796052145.6525428,
+    "ast_hash": "570b3f825878da8d499562d1c80b4988",
     "semantic_hash": ""
   },
   "types/aligner/aligner-generic.20261130-095551.type.json": {
@@ -7726,6 +7726,12 @@
     "mtime": 1796046197.5639567,
     "seen": 1796049088.1275344,
     "ast_hash": "f1a63318bfd1706d9e0b7ccf4b347175",
+    "semantic_hash": ""
+  },
+  "scripts/perf/tiltStabilityProbe.ts": {
+    "mtime": 1796049174.3712766,
+    "seen": 1796052145.6525428,
+    "ast_hash": "59b3920bea254ca3aebdf414a9ab7196",
     "semantic_hash": ""
   }
 }
