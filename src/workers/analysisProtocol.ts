@@ -10,6 +10,7 @@ import type { DentalBuildInput } from '../dental/confirmTilt';
 import type { Vector } from '@mixo-geocore/host/core/vec3';
 import type { AreaRisk, AreaRiskJob } from '../dental/areaRisk';
 import type { FlatBase } from '../anyModel/layFlat';
+import type { ImportDiagnosis } from '../state/diagnosis';
 
 /** One analysis job: automatic placement or a support check (the mesh arrives as a transferred copy). */
 export type AnalysisTask =
@@ -27,6 +28,8 @@ export type AnalysisTask =
   | { kind: 'dental-risk'; job: AreaRiskJob }
   /** "Any model": the largest flat face, to lay the model on (`src/anyModel/layFlat.ts`). */
   | { kind: 'flat-base'; job: { mesh: TriangleMesh } }
+  /** An aligner refused as an unsound mesh: take out its collapsed triangles (round 33, `useBatchDetect.ts`). */
+  | { kind: 'drop-collapsed'; job: { mesh: TriangleMesh } }
   | { kind: 'check'; job: CheckJob };
 
 export type AnalysisResult =
@@ -40,4 +43,6 @@ export type AnalysisResult =
   | { kind: 'dental-tilt-confirmed'; confirmed: number | undefined; tried: number }
   | { kind: 'dental-risks'; risks: AreaRisk[] }
   | { kind: 'flat-base-result'; base: FlatBase }
+  /** The triangles kept (positions are unchanged, so only indices come back), how many went, and the new health. */
+  | { kind: 'collapsed-dropped'; indices: Uint32Array; removed: number; diagnosis: ImportDiagnosis }
   | { kind: 'checked'; problems: SupportProblem[] };

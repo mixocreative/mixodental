@@ -8,6 +8,9 @@ import { scanDentalTilts } from '@mixo-geocore/host/dental/dentalTilt';
 import { confirmPick } from '../dental/confirmTilt';
 import { areaRisks } from '../dental/areaRisk';
 import { flatBase } from '../anyModel/flatBaseJob';
+import { removeDegenerateTriangles } from '@mixo-geocore/host/core/removeDegenerate';
+import { geometryNow } from '@mixo-geocore/host/workers/geometryClient';
+import { diagnoseImported } from './prepareImport';
 import type { AnalysisResult, AnalysisTask } from './analysisProtocol';
 import { typesReady } from '../dentalTypes/typesReady';
 import { serveTask, transferable } from '@mixo-geocore/host/workers/serveTask';
@@ -27,6 +30,14 @@ serveTask<AnalysisTask, AnalysisResult>((task, { progress: post }) => runAfterGe
   if (task.kind === 'check') return { kind: 'checked', problems: runCheckJob(task.job, progress) };
   if (task.kind === 'dental-risk') return { kind: 'dental-risks', risks: areaRisks(task.job) };
   if (task.kind === 'flat-base') return { kind: 'flat-base-result', base: flatBase(task.job.mesh) };
+  if (task.kind === 'drop-collapsed') {
+    // The same step Type Lab runs at load: collapsed triangles only - no vertex moves, nothing added (round 33).
+    const engine = geometryNow()!;
+    const { mesh } = task.job;
+    const cleaned = removeDegenerateTriangles(engine, mesh.positions, mesh.indices);
+    const diagnosis = diagnoseImported({ positions: mesh.positions, indices: cleaned.indices }, engine);
+    return transferable({ kind: 'collapsed-dropped', indices: cleaned.indices, removed: cleaned.removed, diagnosis }, [cleaned.indices.buffer]);
+  }
   if (task.kind === 'dental-orient') {
     progress(0, 'Checking and orienting the aligner');
     const orientation = orientDentalAligner(task.job.mesh, task.job.profile);

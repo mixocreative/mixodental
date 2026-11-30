@@ -18,6 +18,7 @@ import { createHash } from 'node:crypto';
 import type { TriangleMesh } from '@mixo-geocore/host/core/analysis/types';
 import { nodeEngine, parseStl, useNodeEngine } from '../node-engine';
 import { repairMesh } from '@mixo-geocore/host/core/repairMesh';
+import { removeDegenerateTriangles } from '@mixo-geocore/host/core/removeDegenerate';
 import { buildDentalReview, pickPrintAngle } from '../dental-region-review/build';
 import { alignerRules } from '../../typelab/profileSelect';
 // @ts-expect-error - a plain .mjs module with no type declarations
@@ -43,8 +44,10 @@ for (const path of sampleScans('aligner') as string[]) {
   const print = createHash('sha256').update(bytes).digest('hex').slice(0, 10);
   if (!CHANGED.has(print) && !FIXED.has(print)) continue;
   const mesh = parseStl(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer, `${print}.stl`);
-  const repaired = repairMesh(nodeEngine as never, mesh.positions, mesh.indices, 0);
-  const fixedMesh = { positions: repaired.positions, indices: repaired.indices };
+  // `CLEAN=collapsed`: only the collapsed-triangle step, which is what the app runs on a refusal (round 33).
+  const fixedMesh = process.env.CLEAN === 'collapsed'
+    ? { positions: mesh.positions, indices: removeDegenerateTriangles(nodeEngine as never, mesh.positions, mesh.indices).indices }
+    : (({ positions, indices }) => ({ positions, indices }))(repairMesh(nodeEngine as never, mesh.positions, mesh.indices, 0));
   console.log(JSON.stringify(CHANGED.has(print)
     ? { scan: print, group: 'changed', raw: run(mesh), repaired: run(fixedMesh) }
     : { scan: print, group: 'fixed', repaired: run(fixedMesh) }));

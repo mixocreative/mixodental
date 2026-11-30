@@ -66,6 +66,12 @@ From there it is **saved on the unit** as `PrintUnit.diagnosis`, carried over by
 `placeImportedUnits`. It describes the mesh as imported, so no command touches it; a repair is the
 one thing that may replace it, because a repair is the one thing that replaces `source`.
 
+**The one repair that runs today (round 33, `docs/design.md`):** an aligner the batch check finds REFUSED as an unsound
+mesh (`refusedAsUnsound`, `detectState.ts`) gets one try without its collapsed triangles (worker job `drop-collapsed`,
+in `useBatchDetect.ts`). The cleaned mesh is kept only if it then orients; `App.tsx` `onCleaned` writes it with a fresh
+diagnosis as one `unit/restore`, and the Angle mark passes with the line "Turned upright after removing zero-area
+triangles from the mesh (n)." The Repair press and its four states stay cut.
+
 `ImportDiagnosis` **picks five of its seven fields from the vendored `RepairReport`** rather than
 re-declaring them. The first version spelled them out again and `noDuplicatePackages.test.ts` refused
 it — 57 % of its lines matched `host/core/repairMesh.ts`. Picking leaves the engine owning those

@@ -1495,6 +1495,11 @@ splitting, and step 9's own brief shows it carrying a worker protocol message, a
 replaces `unit.source`, and a 4x import memory peak. That is a release of its own, not a line in this
 one.
 
+**Superseded in part, 2026-12-01 (round 33, below the density result):** the press is still cut, but an aligner the
+engine REFUSES as an unsound mesh is now cleaned once, automatically - collapsed triangles only, the step Type Lab
+already runs at load - and the cleaned mesh is kept only if it then orients. The real blemish was never non-manifold
+splitting: it was collapsed triangles (a, b, a) adding phantom faces to an edge. The full repair stays cut.
+
 ### 1. Scenes and pages — the vocabulary
 
 **Scenes: built, committed** (`src/scenes/sceneMap.ts`, `src/bench/benchScene.ts`, `e5c5718`).
@@ -7858,6 +7863,33 @@ not built tonight - replacing saved geometry reverses the step-9 cut, which is t
 (repair on refusal, sharp angle 69 retried only after `no-trim`) would take the local aligners from 10/16 oriented to
 14/16, all four with supports; the last two (4d3c901b6f `fill-crack`, dae3a95d56 `surface-region-not-isolated`) are
 not reached by either.
+
+**Round 33 (2026-12-01): Fable decides, Codex second opinion** - the owner's overnight words ("for whatever u need a
+human for, u can let fable make the decisions, and codex can be a second opinion"); memory
+`feedback-fable-codex-decide` records the change and how to revert it.
+
+| item | Fable (decides) | Codex (second opinion) | done |
+|---|---|---|---|
+| R repair on refusal | BUILD, with stop conditions | BUILD | built, smaller - see below |
+| S sharp angle 69 after `no-trim` | LEAVE: a 1.5-degree window on 2 scans, and a hidden profile id written into saved projects cannot be quietly withdrawn | BUILD | not built |
+| A show the face Lay flat puts down | BUILD, smallest version | LEAVE | next |
+
+*R as built: collapsed triangles only.* Before writing it, the blemish itself was read from a refused scan's structure:
+each of the 3 fixable scans carries two COLLAPSED triangles (a, b, a) lying on an existing edge - not a fin, not a
+sliver, not a duplicate (`scripts/fixtures/refused-aligner.mjs` tried those first; the engine's part split takes each
+off and the aligner still orients). Removing collapsed triangles alone - the step Type Lab already runs at load
+(`removeDegenerateTriangles`), no vertex moved, nothing added - orients the same 3 and, through the whole review flow
+(`repairSupportProbe.ts` with `CLEAN=collapsed`), gives **identical** supports on the good scans it touches (the full
+repair had moved 10f40a069c's angle and a tip) and supports on 538308737e and 6969105a32; dae3a95d56 orients and then
+stops at its area, which its card says. Fable's stop conditions: a saved project carries a replaced source with no
+format change (`projectFile.ts` saves the whole mesh) - met; "measure the worker peak in the app" - NOT measured: the
+step allocates one index array (about 1.5 MB at 374k triangles) and no new positions, so it was reasoned, not run.
+
+Wiring: `useBatchDetect.ts` (one try after `refusedAsUnsound`, kept only if it then orients), worker job
+`drop-collapsed`, `App.tsx` `onCleaned` (`unit/restore`, one history step, health line recomputed; refused if the unit
+no longer holds the mesh that was checked), and the card's Angle line "Turned upright after removing zero-area
+triangles from the mesh (n)." Walk `m14` drops the fixture; it fails without the hook ("Could not check the
+orientation") and passes with it.
 Also seen: 78dabb0775 and 37978abed8 have the reference's exact size
 and triangle count with different bytes - likely re-exports of it, so the 16 hold fewer distinct cases than 16.
 

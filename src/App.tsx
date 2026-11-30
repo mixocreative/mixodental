@@ -505,6 +505,17 @@ export default function App() {
     purposes: resolvedPurposes,
     analysis,
     unitName,
+    /*
+     * A REFUSED ALIGNER, CLEANED AND ORIENTED (round 33): its mesh without collapsed triangles replaces the dropped one
+     * as one history step, with the health line recomputed for it - only if the unit still holds the mesh that was
+     * checked, so a file re-dropped or edited meanwhile is never overwritten by an answer about its old self.
+     */
+    onCleaned: (checked, source, diagnosis) => {
+      const unit = sceneRef.current.units.find((candidate) => candidate.id === checked.id);
+      if (!unit || unit.source !== checked.source) return false;
+      dispatch({ type: 'unit/restore', unit: { ...unit, source, diagnosis } });
+      return true;
+    },
   });
   /*
    * THE DECK'S AUTO-GEN QUEUE (`src/autoGen/README.md`). It sits here, beside the detector whose

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PrintUnit } from '../state/project';
 import type { AnalysisClient } from '../workers/analysisClient';
-import { detectStateOf, type DetectState } from './detectState';
+import { detectStateOf, refusedAsUnsound, type DetectState } from './detectState';
+import type { ImportDiagnosis } from '../state/diagnosis';
 import { isDentureJob } from '../denture/jobKind';
 import { codedJobError } from '../workers/jobErrors';
 
@@ -34,7 +35,7 @@ const ORIENT_TIMEOUT_MS = 2 * 60_000;
  * Each row keeps its OWN result. Upper and lower arches in one drop orient differently, so a single
  * answer imposed on the list would be wrong for half of it.
  */
-export function useBatchDetect({ units, purposes, analysis, unitName }: {
+export function useBatchDetect({ units, purposes, analysis, unitName, onCleaned }: {
   units: readonly PrintUnit[];
   /**
    * WHAT EACH FILE IS (`unitId` -> dental profile). A unit with no entry has not been answered and
@@ -49,7 +50,15 @@ export function useBatchDetect({ units, purposes, analysis, unitName }: {
   purposes: ReadonlyMap<string, string>;
   analysis: () => AnalysisClient;
   unitName: (id: string) => string;
+  /**
+   * Put the cleaned mesh on the unit (round 33). Answers false when the unit is gone or no longer holds the mesh that
+   * was checked - then nothing is written and the row keeps its refusal.
+   */
+  onCleaned: (unit: PrintUnit, source: PrintUnit['source'], diagnosis: ImportDiagnosis) => boolean;
 }) {
+  // Read through a ref: the drain loop outlives the render that started it.
+  const onCleanedRef = useRef(onCleaned);
+  onCleanedRef.current = onCleaned;
   const [states, setStates] = useState<ReadonlyMap<string, DetectState>>(new Map());
   /** Units a job has already been queued for, so a re-render never submits twice. */
   const started = useRef(new Set<string>());
@@ -127,8 +136,23 @@ export function useBatchDetect({ units, purposes, analysis, unitName }: {
             timedOut = (codedJobError(error) as { code?: string } | undefined)?.code === 'timeout';
             return undefined;
           });
-        setStates((current) => new Map(current).set(unit.id,
-          timedOut ? { kind: 'failed', because: 'timeout' } : detectStateOf(result)));
+        /*
+         * REFUSED AS AN UNSOUND MESH: ONE TRY WITHOUT ITS COLLAPSED TRIANGLES (round 33). The cleaned mesh is kept ONLY
+         * if it then orients - a repair that does not help must not change the file - and it is kept through the host
+         * (one history step), so the model, its export and its saved project all carry what was oriented.
+         */
+        let state = timedOut ? { kind: 'failed', because: 'timeout' } as const : detectStateOf(result);
+        if (!timedOut && refusedAsUnsound(result)) {
+          const label = { key: 'Checking {name}', vars: { name: unitName(unit.id) } };
+          const cleaned = await analysis().dropCollapsed(`batch-clean:${unit.id}`, unit.source, label).catch(() => undefined);
+          if (cleaned && cleaned.removed > 0) {
+            const source = { positions: unit.source.positions, indices: cleaned.indices };
+            const again = await analysis().dentalOrient(`batch-orient:${unit.id}`, source, queuedProfile, label, ORIENT_TIMEOUT_MS).catch(() => undefined);
+            const next = detectStateOf(again);
+            if (next.kind === 'oriented' && onCleanedRef.current(unit, source, cleaned.diagnosis)) state = { ...next, cleaned: cleaned.removed };
+          }
+        }
+        setStates((current) => new Map(current).set(unit.id, state));
       }
       running.current = false;
     })();

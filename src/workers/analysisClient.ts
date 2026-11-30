@@ -1,4 +1,5 @@
 import type { FlatBase } from '../anyModel/layFlat';
+import type { ImportDiagnosis } from '../state/diagnosis';
 import type { SupportProblem } from '@mixo-geocore/host/core/analysis/supportCheck';
 import type { DentalRegionProposal } from '@mixo-geocore/host/dental/dentalRegion';
 import type { DentalTuning } from '@mixo-geocore/host/dental/dentalTuning';
@@ -79,6 +80,12 @@ export class AnalysisClient {
   }
 
   /** "Any model": the model's largest flat face as a pose to lay it on, or the engine's refusal. */
+  /** An aligner refused as unsound: its mesh without collapsed triangles (round 33), or undefined if replaced. */
+  dropCollapsed(key: string, mesh: TriangleMesh, label: JobLabel): Promise<{ indices: Uint32Array; removed: number; diagnosis: ImportDiagnosis } | undefined> {
+    return this.submit(key, { kind: 'drop-collapsed', job: { mesh } }, label).then((result) =>
+      result?.kind === 'collapsed-dropped' ? { indices: result.indices, removed: result.removed, diagnosis: result.diagnosis } : undefined);
+  }
+
   flatBase(key: string, mesh: TriangleMesh, label: JobLabel): Promise<FlatBase | undefined> {
     return this.submit(key, { kind: 'flat-base', job: { mesh } }, label).then((result) =>
       result?.kind === 'flat-base-result' ? result.base : undefined);

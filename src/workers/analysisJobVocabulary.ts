@@ -44,6 +44,8 @@ const VOCABULARY: { readonly [K in AnalysisTask['kind']]: ErrorContext | typeof 
   'dental-confirm-tilt': DETECT_CONTEXT,
   // It looks at the model itself (its flat faces), so a failure reads as a detection that did not finish.
   'flat-base': DETECT_CONTEXT,
+  // Part of reading an aligner that was refused: a failure reads as a detection that did not finish.
+  'drop-collapsed': DETECT_CONTEXT,
 };
 
 /**
