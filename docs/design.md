@@ -7831,6 +7831,21 @@ the review CLI's flow: print angle, area, tips, build):*
 
 So the benefit is **2 of 16 aligners reach supports**, not 3; and repair is not neutral on a good scan (10f40a069c lost
 its angle confirm and one tip), which is why the proposal says repair on refusal ONLY and never on a scan that orients.
+
+**Round 30 (Fable D2, Codex D2): which trim threshold the 2 `no-trim` aligners miss** (`scripts/perf/trimThresholdProbe.ts`,
+throw-away in-process copies of Generic, one threshold scaled at a time over the 15 sample scans). Of the ten trim
+thresholds only `sharpAngleDeg` moves them. Today 60:
+
+| sharpAngleDeg | c41699153a | b65c27bb25 | scans that orient today and stop |
+|---|---|---|---|
+| 60 (today) - 63 | no-trim | no-trim | 0 |
+| 64.5 - 67.5 | **orients** | no-trim | 0 |
+| **69** | **orients** | **orients** | **0** |
+| 70.5 / 72 / 73.5+ | orients | orients | 1 / 2 / 4 |
+
+So a window exists at about 69 and it is narrow: 1.5 degrees from the first loss. "Orients" is not "orients correctly",
+and print angle and supports were not run under 69. A profile number is the owner's (Type Lab, `/typelab`), so nothing
+changed; if wanted, the next step is a Type Lab draft at 69 with the full review on all scans.
 Also seen: 78dabb0775 and 37978abed8 have the reference's exact size
 and triangle count with different bytes - likely re-exports of it, so the 16 hold fewer distinct cases than 16.
 
