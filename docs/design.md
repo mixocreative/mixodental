@@ -7872,7 +7872,7 @@ human for, u can let fable make the decisions, and codex can be a second opinion
 |---|---|---|---|
 | R repair on refusal | BUILD, with stop conditions | BUILD | built, smaller - see below |
 | S sharp angle 69 after `no-trim` | LEAVE: a 1.5-degree window on 2 scans, and a hidden profile id written into saved projects cannot be quietly withdrawn | BUILD | not built |
-| A show the face Lay flat puts down | BUILD, smallest version | LEAVE | next |
+| A show the face Lay flat puts down | BUILD, smallest version | LEAVE | built: hover / focus tints the face (`src/anyModel/README.md`), walk a12p |
 
 *R as built: collapsed triangles only.* Before writing it, the blemish itself was read from a refused scan's structure:
 each of the 3 fixable scans carries two COLLAPSED triangles (a, b, a) lying on an existing edge - not a fin, not a

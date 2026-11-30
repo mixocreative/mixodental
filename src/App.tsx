@@ -129,6 +129,7 @@ import { holdsTypedWork, profileToOpen, purposeOfUnit, purposesOf } from './item
 import { stageDoor } from './items/stageDoor';
 import { useLayFlat } from './anyModel/useLayFlat';
 import { ANY_MODEL } from './components/purposes';
+import { tokenCss } from './ui/tokenColour';
 import type { Stage } from './items/stageMarks';
 import type { ToolId } from './state/tools';
 import type { ImportRefusal } from './items/rowState';
@@ -474,7 +475,7 @@ export default function App() {
   const exporter = useCallback(() => (workers.current.export ??= new SupportMeshClient({ create: createMeshWorker, mode: 'per-job', gate: HEAVY_JOBS })), []);
   const analysis = useCallback(() => (workers.current.analysis ??= new AnalysisClient(createAnalysisWorker, undefined, undefined, HEAVY_JOBS)), []);
   /** "Any model": turn the active model onto its largest flat face (`src/anyModel/`, round 23). */
-  const layFlat = useLayFlat({ analysis, sceneRef, dispatch, setStatusMessage });
+  const { layFlat, preview: previewLayFlat, endPreview: endLayFlatPreview, previewed: layFlatPreview } = useLayFlat({ analysis, sceneRef, dispatch, setStatusMessage });
   /**
    * THE BATCH (plan §0b step 3): one orientation detection per row once the purpose is pressed. Runs
    * only while the Items page is up — a batch for a list nobody is looking at would spend the
@@ -2438,8 +2439,14 @@ export default function App() {
             would have to come from the command registry to say why (`hints.test.ts`), and "select a model" is already
             what the whole Transform panel says.
           */}
+          {/*
+            THE FACE IS SHOWN BEFORE THE TURN (round 33, A): pointing at the key, or reaching it with the keyboard, tints
+            the face it will put down on the model, from the same engine answer the click then uses.
+          */}
           {activeUnit ? <button type="button" className="lay-flat" data-ui="transform-lay-flat"
             title={t('Turn the model onto its largest flat face, so that face sits on the plate.')}
+            onPointerEnter={() => previewLayFlat(activeUnit.id)} onPointerLeave={endLayFlatPreview}
+            onFocus={() => previewLayFlat(activeUnit.id)} onBlur={endLayFlatPreview}
             onClick={() => void layFlat(activeUnit.id)}>{t('Lay flat')}</button> : null}
         </section>
         <section {...(locked('supports') ? { inert: '' } : {})}>
@@ -2484,7 +2491,9 @@ export default function App() {
           gesture={canvasGesture(press)}
           gizmoMode={gizmoMode}
           rotationGizmo={orienting && free.free}
-          {...(denture.active && activeUnit && session.dentalStage === 'review' && addOnTint ? { unitTint: { unitId: activeUnit.id, ...addOnTint } } : {})}
+          {...(denture.active && activeUnit && session.dentalStage === 'review' && addOnTint ? { unitTint: { unitId: activeUnit.id, ...addOnTint } }
+            // The face Lay flat will put down, see-through red: a preview under the pointer (mixo-app-style 3D marks).
+            : !denture.active && layFlatPreview ? { unitTint: { ...layFlatPreview, colour: tokenCss('--red') } } : {})}
           {...(denture.active && activeUnit?.denture && editMode === 'dental' && session.dentalStage === 'review' ? { bubbleResolve: { unitId: activeUnit.id, resolvable: denture.supports.resolvable, onResolve: (point: UnresolvedPoint) => denture.supports.resolve(activeUnit.id, point) } } : {})}
           wireframe={wireframe}
           onSelect={onSelect}

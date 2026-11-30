@@ -22,6 +22,7 @@ export function flatBase(mesh: Parameters<typeof orientNodes>[0]): FlatBase {
     return {
       kind: 'flat', up: pose.up, lean: pose.lean, across: pose.across,
       areaMm2: base?.type === 'region' ? base.areaMm2 : 0, protrusionMm: base?.type === 'region' ? base.protrusionMm : 0,
+      faces: base?.type === 'region' ? base.faces : [],
     };
   } finally {
     setOrientGraph(null);

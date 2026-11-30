@@ -8,7 +8,7 @@ stays a purpose with no type picker, and nothing in the dental steps changes.
 |---|---|
 | `layFlat.ts` | pure: the engine's flat-base Orient graph (`FLAT_BASE_GRAPH`), the answer's shape (`FlatBase`), and the model rotation a pose becomes (`rotationFromPose`) |
 | `flatBaseJob.ts` | the engine call, run in the analysis worker: set the graph, read the pose, PUT THE GRAPH SLOT BACK |
-| `useLayFlat.ts` | the "Lay flat" key's act: run the job, turn the model, say what happened |
+| `useLayFlat.ts` | the "Lay flat" key's act: show the face first, run the job (one answer per mesh, shared by the preview and the click), turn the model, say what happened |
 
 **Where it shows:** a **Lay flat** key under Move / Rotate in the plain editor's Transform panel (`App.tsx`,
 `data-ui="transform-lay-flat"`). Supports "without a predefined zone" are that editor's existing **Generate supports** -
@@ -23,6 +23,13 @@ It runs through the denture engine's graph runner only because that is where the
 pick a face nobody would print on. So the turn is always said (the status names the face's area), always one Undo, and a
 refusal leaves the model untouched and says to turn it by hand. Walk checks `a12` (a slab on its edge laid on its
 800 mm2 face) and `a13` (the knot refused, unturned) hold both; `flatBaseJob.test.ts` runs the real engine.
+
+**The face is shown before the turn** (round 33, A: Fable BUILD over Codex LEAVE). Pointing at the key, or reaching it
+with the keyboard, tints the face it will put down - see-through red, a preview under the pointer - on the model, through
+the viewport's existing face tint (`unitTint`, the denture add-ons' layer). The engine's region node already carried the
+face's triangles; `flatBase` now passes them on (`FlatBase.faces`). The face does not depend on how the model is turned,
+so the hover's answer is cached per mesh and the click reuses it - no second job. Walk `a12p` hovers, reads the tint
+from the viewport's own prop (the preview pane sees no pointer moves), and leaves.
 
 ## On the file list (milestone 1b)
 

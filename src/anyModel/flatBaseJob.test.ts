@@ -43,6 +43,17 @@ function box(hx: number, hy: number, hz: number): { positions: Float32Array; ind
 }
 
 /** The height of a mesh after an XYZ Euler rotation (three.js order: R = Rx * Ry * Rz). */
+/** A face's unit normal, from its three corners. */
+function faceNormal(mesh: { positions: Float32Array; indices: Uint32Array }, face: number): Vector {
+  const at = (k: number) => [0, 1, 2].map((axis) => mesh.positions[mesh.indices[face * 3 + k]! * 3 + axis]!);
+  const [a, b, c] = [at(0), at(1), at(2)];
+  const u = [b[0]! - a[0]!, b[1]! - a[1]!, b[2]! - a[2]!];
+  const v = [c[0]! - a[0]!, c[1]! - a[1]!, c[2]! - a[2]!];
+  const n: Vector = [u[1]! * v[2]! - u[2]! * v[1]!, u[2]! * v[0]! - u[0]! * v[2]!, u[0]! * v[1]! - u[1]! * v[0]!];
+  const length = Math.hypot(...n);
+  return [n[0] / length, n[1] / length, n[2] / length];
+}
+
 function heightAfter(mesh: { positions: Float32Array }, rotation: Vector): number {
   const [a, b, c] = rotation;
   let low = Infinity;
@@ -68,6 +79,9 @@ describe('laying a model on its largest flat face, on the real engine', () => {
     if (base.kind !== 'flat') return;
     expect(base.areaMm2).toBeGreaterThan(700);
     expect(heightAfter(slab, rotationFromPose(base))).toBeCloseTo(6, 3);
+    // The faces the preview tints are the big face's own, all pointing along X (round 33, A).
+    expect(base.faces.length).toBeGreaterThan(0);
+    for (const face of base.faces) expect(Math.abs(faceNormal(slab, face)[0])).toBeCloseTo(1, 6);
   });
 
   it('puts the engine graph slot back, so no later job runs the flat-base graph by surprise', () => {

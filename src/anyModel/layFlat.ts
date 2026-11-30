@@ -42,6 +42,8 @@ export type FlatBase =
     readonly up: Vector; readonly lean: Vector; readonly across: Vector;
     /** The base face's area, mm2, and how far anything reaches past its plane, mm (0 for a true base). */
     readonly areaMm2: number; readonly protrusionMm: number;
+    /** The model's triangles that make that face (its own order): what the Lay flat preview tints before the turn. */
+    readonly faces: readonly number[];
   }
   /** No flat area qualified, or the largest one was not a base; the engine's code says which. */
   | { readonly kind: 'refused'; readonly code: string };

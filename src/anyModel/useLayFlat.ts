@@ -1,17 +1,25 @@
 // Copyright (c) Mixo Creative.
 
-import { useCallback, type MutableRefObject } from 'react';
+import { useCallback, useRef, useState, type MutableRefObject } from 'react';
+import type { TriangleMesh } from '@mixo-geocore/host/core/analysis/types';
 import type { Message } from '../i18n';
 import type { PrintScene, SceneCommand } from '../state/project';
 import type { AnalysisClient } from '../workers/analysisClient';
-import { rotationFromPose } from './layFlat';
+import { rotationFromPose, type FlatBase } from './layFlat';
+
+/** The face Lay flat would put down, as the viewport's face tint takes it: one byte per triangle of that model. */
+export interface LayFlatPreview { readonly unitId: string; readonly mask: Uint8Array }
 
 /**
  * "LAY FLAT": one model turned onto its largest flat face, from the plain editor's Transform panel. One job: run the
- * engine's flat-base graph in the analysis worker and turn the model by its answer.
+ * engine's flat-base graph in the analysis worker and turn the model by its answer - and, before the turn, SHOW the face
+ * it will put down (round 33, A: Fable BUILD over Codex LEAVE).
  *
- * It hands back ONE function from four things handed in, which is why it is a module and not lines in `App.tsx`. The
- * function answers whether the model was laid flat, so a caller (the card's Auto-gen) goes on only when it was.
+ * It hands back the turn, the preview's start and end, and the face to tint, from four things handed in.
+ *
+ * ONE ANSWER PER MESH, SHARED: the face does not depend on how the model is turned (the engine reads the model's own
+ * frame), so the hover's answer is the click's, and a click while the hover's job still runs waits for that job rather
+ * than starting a second one. A replaced or cancelled job is forgotten, so the next ask runs it again.
  *
  * THE TURN IS AN ORDINARY ROTATION, so it is one Undo like a turn of the rotate gizmo, and it does to supports exactly
  * what that does (`transform/set`). The answer is applied to the unit AS IT IS WHEN THE ANSWER ARRIVES, read from the
@@ -25,14 +33,49 @@ export function useLayFlat(host: {
   sceneRef: MutableRefObject<PrintScene>;
   dispatch: (command: SceneCommand) => void;
   setStatusMessage: (message: Message) => void;
-}): (unitId: string) => Promise<boolean> {
+}): { layFlat: (unitId: string) => Promise<boolean>; preview: (unitId: string) => void; endPreview: () => void; previewed: LayFlatPreview | undefined } {
   const { analysis, sceneRef, dispatch, setStatusMessage } = host;
-  return useCallback((unitId: string): Promise<boolean> => {
+  const answers = useRef(new WeakMap<TriangleMesh, Promise<FlatBase | undefined>>());
+  const wanted = useRef<string>();
+  const [previewed, setPreviewed] = useState<LayFlatPreview>();
+
+  /** The engine's answer for this mesh: the one already asked for, or a new job. A job that gave nothing is not kept. */
+  const answerFor = useCallback((unitId: string, mesh: TriangleMesh, name: string): Promise<FlatBase | undefined> => {
+    const known = answers.current.get(mesh);
+    if (known) return known;
+    const asked = analysis().flatBase(`flat-base:${unitId}`, mesh, { key: 'Laying {name} flat', vars: { name } })
+      .then((base) => { if (!base) answers.current.delete(mesh); return base; },
+        (error: unknown) => { answers.current.delete(mesh); throw error; });
+    answers.current.set(mesh, asked);
+    return asked;
+  }, [analysis]);
+
+  const preview = useCallback((unitId: string) => {
+    const unit = sceneRef.current.units.find((candidate) => candidate.id === unitId);
+    wanted.current = unitId;
+    if (!unit) return;
+    const source = unit.source;
+    answerFor(unitId, source, unit.name).then((base) => {
+      // Only if the pointer is still on the key for THIS model, and the model still has that mesh.
+      const now = sceneRef.current.units.find((candidate) => candidate.id === unitId);
+      if (wanted.current !== unitId || now?.source !== source || base?.kind !== 'flat') return;
+      const mask = new Uint8Array(source.indices.length / 3);
+      for (const face of base.faces) mask[face] = 1;
+      setPreviewed({ unitId, mask });
+    }, () => {});
+  }, [answerFor, sceneRef]);
+
+  const endPreview = useCallback(() => {
+    wanted.current = undefined;
+    setPreviewed(undefined);
+  }, []);
+
+  const layFlat = useCallback((unitId: string): Promise<boolean> => {
     const unit = sceneRef.current.units.find((candidate) => candidate.id === unitId);
     if (!unit) return Promise.resolve(false);
     const name = unit.name;
     setStatusMessage({ key: 'Looking for the largest flat face of {name}…', vars: { name } });
-    return analysis().flatBase(`flat-base:${unitId}`, unit.source, { key: 'Laying {name} flat', vars: { name } }).then((base) => {
+    return answerFor(unitId, unit.source, name).then((base) => {
       const now = sceneRef.current.units.find((candidate) => candidate.id === unitId);
       if (!now) return false;
       if (!base) { setStatusMessage({ key: 'Lay flat could not run on {name}. The model is unchanged.', vars: { name } }); return false; }
@@ -53,5 +96,7 @@ export function useLayFlat(host: {
       setStatusMessage({ key: 'Lay flat could not run on {name}. The model is unchanged.', vars: { name } });
       return false;
     });
-  }, [analysis, dispatch, sceneRef, setStatusMessage]);
+  }, [answerFor, dispatch, sceneRef, setStatusMessage]);
+
+  return { layFlat, preview, endPreview, previewed };
 }
