@@ -1,9 +1,9 @@
+import { emptyBook } from '../recipes/recipeBook';
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ItemsPage } from './ItemsPage';
 import type { DetectState } from './detectState';
 import type { AutoGenCard } from '../autoGen/useAutoGen';
-import { emptyBook } from '../recipes/recipeBook';
 import type { PrintUnit } from '../state/project';
 import type { ImportDiagnosis } from '../state/diagnosis';
 import type { ImportRefusal } from './rowState';
@@ -23,10 +23,9 @@ const unit = (id: string, name: string, diagnosis?: ImportDiagnosis) =>
  * the wrong thing and have the test agree with the mistake.
  */
 const noAutoGen = {
-  autoGen: new Map(), autoGenReady: () => false, supportMeshes: new Map(), onAutoGen: () => {},
+  autoGen: new Map(), autoGenReady: () => false, supportMeshes: new Map(), onAutoGen: () => {}, onCancelAutoGen: () => {}, onStage: () => {}, onExportCard: () => {}, exporting: false,
+  recipes: { book: emptyBook(), problem: false, chosen: new Map<string, string>(), onChoose: () => {}, valuesOf: () => undefined },
   onAutoGenAll: () => {}, autoGenBusy: false, onAutoGenStop: () => {},
-  // A device with nothing saved: Type default and nothing else, which is every test here but the chip's own.
-  recipes: { book: emptyBook(), problem: false, chosen: new Map<string, string>(), onChoose: () => {}, edited: () => false, ranName: () => undefined },
 };
 
 /** Every unit named as an aligner: the ordinary state of a case being worked. */
@@ -35,11 +34,11 @@ const named = (units: PrintUnit[]) => new Map(units.map((unit) => [unit.id, 'ref
 const namedIds = (...ids: string[]) => new Map(ids.map((id) => [id, 'reference-aligner']));
 
 const render = (units: PrintUnit[], finished: string[] = [], refused: { name: string; refusal: ImportRefusal }[] = []) =>
-  renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={named(units)} onPurpose={() => {}} onPurposeAll={() => {}} onAnyModel={() => {}} units={units} refused={refused} detected={new Map()} thumbnails={new Map()} finished={finished} lang="en" onSelect={() => {}} onStart={() => {}} onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onArrange={() => {}} onExport={() => {}} onRetry={() => {}} />);
+  renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={named(units)} onPurpose={() => {}} onPurposeAll={() => {}} onAnyModel={() => {}} units={units} refused={refused} detected={new Map()} thumbnails={new Map()} finished={finished} lang="en" onSelect={() => {}} onStart={() => {}} onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onExport={() => {}} onRetry={() => {}} />);
 
 /** The deck as a drop lands on it: files in hand, nobody has said what they are yet. */
 const unasked = (units: PrintUnit[]) =>
-  renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={new Map()} onPurpose={() => {}} onPurposeAll={() => {}} onAnyModel={() => {}} units={units} refused={[]} detected={new Map()} thumbnails={new Map()} finished={[]} lang="en" onSelect={() => {}} onStart={() => {}} onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onArrange={() => {}} onExport={() => {}} onRetry={() => {}} />);
+  renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={new Map()} onPurpose={() => {}} onPurposeAll={() => {}} onAnyModel={() => {}} units={units} refused={[]} detected={new Map()} thumbnails={new Map()} finished={[]} lang="en" onSelect={() => {}} onStart={() => {}} onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onExport={() => {}} onRetry={() => {}} />);
 
 /*
  * The <li> tag for one row, so a class can be checked against the RIGHT row. It is a helper because
@@ -73,9 +72,8 @@ describe('the Items page', () => {
     expect(html).toContain('data-ui="items-purpose-u-a"');
     expect(html).toContain('data-ui="items-purpose-u-b"');
     expect(html).toContain('data-ui="items-unanswered"');
-    // Nothing that needs a name is offered; Arrange, which does not, stays live.
+    // Nothing that needs a name is offered.
     expect(html).not.toContain('data-ui="items-start"');
-    expect(html).not.toMatch(/data-ui="items-arrange"[^>]*disabled/);
   });
 
   /*
@@ -109,7 +107,7 @@ describe('the Items page', () => {
       purposes={new Map([['u-a', 'reference-aligner'], ['u-b', 'reference-denture']])}
       units={units} refused={[]} detected={new Map()} thumbnails={new Map()} finished={[]} lang="en"
       onSelect={() => {}} onStart={() => {}} onRemove={() => {}} onFiles={() => {}} onBack={() => {}}
-      onArrange={() => {}} onExport={() => {}} onRetry={() => {}} />);
+      onExport={() => {}} onRetry={() => {}} />);
 
     /* The key SAYS what it is drawing, because what it draws is a picture: the title and the
        aria-label carry the category's word, which is the only part a test (or a screen reader) can
@@ -138,7 +136,6 @@ describe('the Items page', () => {
     const html = render([unit('u-a', 'upper.stl', verdict())]);
 
     expect(html).toContain('data-ui="items-start"');
-    expect(html).not.toMatch(/data-ui="items-arrange"[^>]*disabled/);
   });
 
   /*
@@ -213,7 +210,7 @@ describe('the Items page', () => {
         onPurpose={() => {}} onPurposeAll={() => {}} onAnyModel={() => {}} units={[unit('a', 'a.stl'), unit('b', 'b.stl'), unit('c', 'c.stl')]}
         refused={[]} detected={new Map(states)} thumbnails={new Map()} finished={[]} lang="en"
         onSelect={() => {}} onStart={() => {}} onRemove={() => {}} onFiles={() => {}} onBack={() => {}}
-        onArrange={() => {}} onExport={() => {}} onRetry={() => {}} />);
+        onExport={() => {}} onRetry={() => {}} />);
 
     it('says how far the robot has got, instead of one Checking and the rest Waiting', () => {
       const html = detecting([['a', { kind: 'oriented', turned: false }], ['b', { kind: 'running' }], ['c', { kind: 'waiting' }]]);
@@ -314,12 +311,12 @@ describe('the Items page', () => {
     const units = [unit('u-a', 'first.stl', verdict()), unit('u-b', 'second.stl', verdict())];
     const asList = renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={named(units)} onPurpose={() => {}} onPurposeAll={() => {}} onAnyModel={() => {}} units={units} refused={[]} detected={new Map()}
       thumbnails={new Map()} finished={[]} lang="en" onSelect={() => {}} onStart={() => {}}
-      onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onArrange={() => {}} onExport={() => {}} onRetry={() => {}} />);
+      onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onExport={() => {}} onRetry={() => {}} />);
 
     expect(asList).toContain('Start with the first file');
     const chosen = renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={named(units)} onPurpose={() => {}} onPurposeAll={() => {}} onAnyModel={() => {}} units={units} refused={[]} detected={new Map()}
       thumbnails={new Map()} finished={[]} lang="en" selectedUnitId="u-b" onSelect={() => {}} onStart={() => {}}
-      onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onArrange={() => {}} onExport={() => {}} onRetry={() => {}} />);
+      onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onExport={() => {}} onRetry={() => {}} />);
 
     expect(chosen).toContain('Start this file');
     expect(chosen).not.toContain('Start with the first file');
@@ -328,7 +325,7 @@ describe('the Items page', () => {
     // pressing Start quietly opened someone else's.
     const finishedPick = renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={named(units)} onPurpose={() => {}} onPurposeAll={() => {}} onAnyModel={() => {}} units={units} refused={[]} detected={new Map()}
       thumbnails={new Map()} finished={['u-b']} lang="en" selectedUnitId="u-b" onSelect={() => {}} onStart={() => {}}
-      onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onArrange={() => {}} onExport={() => {}} onRetry={() => {}} />);
+      onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onExport={() => {}} onRetry={() => {}} />);
 
     expect(finishedPick).toContain('Start this file');
     expect(finishedPick).not.toContain('Start with the first file');
@@ -345,7 +342,7 @@ describe('the Items page', () => {
       units={[unit('u-a', 'ok.stl', verdict()), unit('u-b', 'norim.stl', verdict()), unit('u-c', 'bad.stl', verdict())]}
       refused={[]} finished={[]} lang="en" thumbnails={new Map()}
       detected={new Map([['u-a', { kind: 'oriented', turned: true }], ['u-b', { kind: 'no-rim' }], ['u-c', { kind: 'failed' }]])}
-      onSelect={() => {}} onStart={() => {}} onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onArrange={() => {}} onExport={() => {}} onRetry={() => {}} />);
+      onSelect={() => {}} onStart={() => {}} onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onExport={() => {}} onRetry={() => {}} />);
 
     const toneOf = (id: string) => html.match(new RegExp(`class="detect([^"]*)"[^>]*data-ui="items-detect-${id}"`))?.[1] ?? 'absent';
     expect(toneOf('u-a')).toBe('');
@@ -357,13 +354,13 @@ describe('the Items page', () => {
     const drawn = { ...unit('u-b', 'norim.stl', verdict()), rimDraft: { anchors: [], closed: true } } as unknown as PrintUnit;
     const html = renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={namedIds('u-b')} onPurpose={() => {}} onPurposeAll={() => {}} onAnyModel={() => {}} units={[drawn]} refused={[]} finished={[]}
       lang="en" thumbnails={new Map()} detected={new Map([['u-b', { kind: 'no-rim' }]])}
-      onSelect={() => {}} onStart={() => {}} onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onArrange={() => {}} onExport={() => {}} onRetry={() => {}} />);
+      onSelect={() => {}} onStart={() => {}} onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onExport={() => {}} onRetry={() => {}} />);
 
     expect(html).not.toContain('Draw one to continue');
     // "Already upright." is NOT superseded by progress, so only the instructions are withdrawn.
     const upright = renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={namedIds('u-b')} onPurpose={() => {}} onPurposeAll={() => {}} onAnyModel={() => {}} units={[drawn]} refused={[]} finished={[]}
       lang="en" thumbnails={new Map()} detected={new Map([['u-b', { kind: 'oriented', turned: false }]])}
-      onSelect={() => {}} onStart={() => {}} onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onArrange={() => {}} onExport={() => {}} onRetry={() => {}} />);
+      onSelect={() => {}} onStart={() => {}} onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onExport={() => {}} onRetry={() => {}} />);
 
     expect(upright).toContain('Already upright');
   });
@@ -373,7 +370,7 @@ describe('the Items page', () => {
       units={[unit('u-a', 'upper.stl', verdict()), unit('u-b', 'lower.stl', verdict())]}
      
       refused={[]} detected={new Map([['u-a', { kind: 'oriented', turned: true }], ['u-b', { kind: 'no-rim' }]])}
-      thumbnails={new Map()} finished={[]} lang="en" onSelect={() => {}} onStart={() => {}} onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onArrange={() => {}} onExport={() => {}} onRetry={() => {}} />);
+      thumbnails={new Map()} finished={[]} lang="en" onSelect={() => {}} onStart={() => {}} onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onExport={() => {}} onRetry={() => {}} />);
 
 
     expect(html).toContain('data-ui="items-detect-u-a"');
@@ -405,7 +402,7 @@ describe('the Items page', () => {
     const html = renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={namedIds('u-a', 'u-b')} onPurpose={() => {}} onPurposeAll={() => {}} onAnyModel={() => {}}
       units={[a, b]} refused={[]} detected={new Map()}
       thumbnails={new Map([['u-a', { mesh: a.source, rotation: [0, 0, 0] as Vector, url: 'data:image/png;base64,AAA' }]])}
-      finished={[]} lang="en" onSelect={() => {}} onStart={() => {}} onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onArrange={() => {}} onExport={() => {}} onRetry={() => {}} />);
+      finished={[]} lang="en" onSelect={() => {}} onStart={() => {}} onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onExport={() => {}} onRetry={() => {}} />);
 
 
     expect(html).toContain('data-ui="items-shot-u-a"');
@@ -426,7 +423,7 @@ describe('the Items page', () => {
     const html = renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={namedIds('u-a')} onPurpose={() => {}} onPurposeAll={() => {}} onAnyModel={() => {}}
       units={[a]} refused={[]} detected={new Map()}
       thumbnails={new Map([['u-a', { mesh: a.source, rotation: [0, 0, 0] as Vector, url: 'data:image/png;base64,AAA' }]])}
-      finished={[]} lang="en" onSelect={() => {}} onStart={() => {}} onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onArrange={() => {}} onExport={() => {}} onRetry={() => {}} />);
+      finished={[]} lang="en" onSelect={() => {}} onStart={() => {}} onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onExport={() => {}} onRetry={() => {}} />);
 
 
     expect(html).toContain('alt=""');
@@ -456,7 +453,7 @@ describe('the Items page', () => {
      
       refused={[]} detected={new Map()} thumbnails={new Map()} finished={[]} lang="en"
       selectedUnitId="u-b"
-      onSelect={() => {}} onStart={() => {}} onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onArrange={() => {}} onExport={() => {}} onRetry={() => {}} />);
+      onSelect={() => {}} onStart={() => {}} onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onExport={() => {}} onRetry={() => {}} />);
 
 
     expect(rowTag(html, 'u-b')).toContain('items-row--next');
@@ -469,7 +466,7 @@ describe('the Items page', () => {
       units={[unit('u-a', 'a.stl', verdict()), unit('u-b', 'b.stl', verdict())]}
      
       refused={[]} detected={new Map()} thumbnails={new Map()} finished={['u-a']} lang="en"
-      onSelect={() => {}} onStart={() => {}} onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onArrange={() => {}} onExport={() => {}} onRetry={() => {}} />);
+      onSelect={() => {}} onStart={() => {}} onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onExport={() => {}} onRetry={() => {}} />);
 
 
     expect(rowTag(html, 'u-b')).toContain('items-row--next');
@@ -479,7 +476,7 @@ describe('the Items page', () => {
   it('draws no rail when there is no row to be about', () => {
     const html = renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={new Map()} onPurpose={() => {}} onPurposeAll={() => {}} onAnyModel={() => {}}
       units={[]} refused={[]} detected={new Map()} thumbnails={new Map()} finished={[]} lang="en"
-      onSelect={() => {}} onStart={() => {}} onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onArrange={() => {}} onExport={() => {}} onRetry={() => {}} />);
+      onSelect={() => {}} onStart={() => {}} onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onExport={() => {}} onRetry={() => {}} />);
 
 
     expect(html).not.toContain('data-ui="tool-orient"');
@@ -495,7 +492,7 @@ describe('the Items page', () => {
       units={[unit('u-a', 'a.stl', verdict()), unit('u-b', 'b.stl', holed)]}
       refused={[{ name: 'bad.stl', refusal: { kind: 'unreadable', code: 'stl-empty' } }]}
       detected={new Map()} thumbnails={new Map()} finished={[]} lang="en"
-      onSelect={() => {}} onStart={() => {}} onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onArrange={() => {}} onExport={() => {}} onRetry={() => {}} />);
+      onSelect={() => {}} onStart={() => {}} onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onExport={() => {}} onRetry={() => {}} />);
 
 
     // One defective unit and one refused file: two need a look.
@@ -507,7 +504,7 @@ describe('the Items page', () => {
     const html = renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={namedIds('u-a')} onPurpose={() => {}} onPurposeAll={() => {}} onAnyModel={() => {}}
       units={[unit('u-a', 'a.stl', verdict())]} refused={[]}
       detected={new Map()} thumbnails={new Map()} finished={[]} lang="en"
-      onSelect={() => {}} onStart={() => {}} onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onArrange={() => {}} onExport={() => {}} onRetry={() => {}} />);
+      onSelect={() => {}} onStart={() => {}} onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onExport={() => {}} onRetry={() => {}} />);
 
 
     expect(html).not.toContain('data-ui="items-tally"');
@@ -525,7 +522,7 @@ describe('the Items page', () => {
     const html = renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={namedIds('u-a', 'u-b')} onPurpose={() => {}} onPurposeAll={() => {}} onAnyModel={() => {}}
       units={[unit('u-a', 'a.stl', verdict()), unit('u-b', 'b.stl', verdict())]} refused={[]}
       detected={new Map()} thumbnails={new Map()} finished={['u-a', 'u-b']} lang="en"
-      onSelect={() => {}} onStart={() => {}} onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onArrange={() => {}} onExport={() => {}} onRetry={() => {}} />);
+      onSelect={() => {}} onStart={() => {}} onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onExport={() => {}} onRetry={() => {}} />);
 
 
     expect(rowTag(html, 'u-b')).toContain('items-row--next');
@@ -546,7 +543,7 @@ describe('what a card shows about its own auto-gen run', () => {
       purposes={named(units)} onPurpose={() => {}} onPurposeAll={() => {}} onAnyModel={() => {}}
       units={units} refused={[]} detected={new Map()} thumbnails={new Map()} finished={[]} lang="en"
       onSelect={() => {}} onStart={() => {}} onRemove={() => {}} onFiles={() => {}} onBack={() => {}}
-      onArrange={() => {}} onExport={() => {}} onRetry={() => {}} {...over} />);
+      onExport={() => {}} onRetry={() => {}} {...over} />);
 
   const one = [unit('unit-a', 'a.stl')];
   /*
@@ -554,12 +551,14 @@ describe('what a card shows about its own auto-gen run', () => {
    * once the unit has none - otherwise "94 supports placed" outlives the supports it describes, on a
    * model that was re-oriented after the run. So the unit under these tests carries them.
    */
-  const built = [{ ...unit('unit-a', 'a.stl'), supports: { kind: 'live', data: {} } } as unknown as PrintUnit];
+  // An area as well as supports: the card counts as built only with both (`ItemRow`'s `built`).
+  const built = [{ ...unit('unit-a', 'a.stl'), supports: { kind: 'live', data: {} }, dental: { kind: 'legacy' } } as unknown as PrintUnit];
   const done = (over: Partial<AutoGenCard & { kind: 'done' }> = {}): AutoGenCard =>
     ({ kind: 'done', tips: 94, recipeName: 'Type default', recipeId: 'type-default', ...over } as AutoGenCard);
 
+  // The count is the Supports mark's name since round 19 - it did not fit as the mark's label on a 208px card.
   it('counts the tips a finished run placed', () => {
-    expect(withQueue(built, new Map([['unit-a', done()]]))).toContain('94 supports placed');
+    expect(withQueue(built, new Map([['unit-a', done()]]))).toMatch(/aria-label="94 supports: [^"]+"[^>]*data-ui="items-stage-supports-unit-a"|data-ui="items-stage-supports-unit-a"[^>]*aria-label="94 supports: /);
   });
 
   /*
@@ -571,7 +570,8 @@ describe('what a card shows about its own auto-gen run', () => {
     const markup = withQueue(built, new Map([['unit-a', done({ angleCheck: 'none-held' })]]));
 
     expect(markup).toContain('no print angle held');
-    expect(markup).toContain('autogen--doubt');
+    // The doubt is the ANGLE mark's triangle, not a quiet success on the supports.
+    expect(markup).toMatch(/class="stage stage--warn" data-ui="items-stage-angle-unit-a"/);
   });
 
   it('says when the angle was never checked at all', () => {

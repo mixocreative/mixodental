@@ -67,7 +67,7 @@ requires before a push is in `CLAUDE.md` (`npm run vendor:check`, `npm test`, `n
 | Screen | Open first | Also involved |
 |---|---|---|
 | **First screen** (drop files, choose what to make) | `src/components/StartScreen.tsx` | `startDrop.ts` (what a drop does) |
-| **File list** (the cards, one per file) | `src/items/ItemsPage.tsx` | its look: `src/items/items.css`; `src/items/` (its README lists each file), `src/deck/` |
+| **File list** (the cards, one per file) | `src/items/ItemsPage.tsx` (the page), `src/items/ItemRow.tsx` (one card) | its look: `src/items/items.css`; the Angle / Area / Supports marks: `stageMarks.ts` and where they open, `stageDoor.ts`; the gear's window: `src/recipes/SupportSettingsWindow.tsx`; `src/items/README.md` lists each file and each key |
 | **Step 1 - Print angle** | `src/components/OrientationBar.tsx` | `useDentalFlow.ts` (what Next does), `src/dental/step1View.ts`, `orientationEvidence.ts`; a denture: `src/denture/steps/orient/` |
 | **Edit rim** (inside Step 1, or from Edit) | `src/dental/rim/DentalRimStep.tsx` | everything in `src/dental/rim/` - its README names each file; the drawn line in 3D: `src/components/viewport/RimDraftLayer.tsx` and `viewport/babylon/rimDraw.ts` |
 | **Step 2 - Support area** | `src/dental/area/DentalAreaStep.tsx` (the dock) | `src/dental/area/useAreaPainting.ts` (a paint stroke, the tool keys), `src/dental/manualArea.ts`, `areaRisk.ts`, `src/components/useAreaRisks.ts`, `useDentalPreview.ts`; the badge over the model is in `src/components/DentalBar.tsx` |

@@ -7,8 +7,11 @@ import type { ImportRefusal } from './rowState';
 import { itemsLeft, nextItem } from './nextItem';
 import type { DetectState } from './detectState';
 import type { AutoGenCard } from '../autoGen/useAutoGen';
-import type { RecipeBook } from '../recipes/recipeBook';
 import type { ThumbCache } from './thumbnail';
+import type { Stage } from './stageMarks';
+import type { RecipeBook } from '../recipes/recipeBook';
+import { SupportSettingsWindow } from '../recipes/SupportSettingsWindow';
+import type { ComponentProps } from 'react';
 import type { TriangleMesh } from '@mixo-geocore/host/core/analysis/types';
 import { ItemRow } from './ItemRow';
 import { CardEnlarge } from './CardEnlarge';
@@ -38,7 +41,7 @@ import { deckUsage, formatBytes } from './deckBudget';
  * looked at the first of a set of identically-named elements and reported the rest as missing — a
  * false gap that cost a round of investigation.
  */
-export function ItemsPage({ saveState, exportedNow, units, refused, detected, thumbnails, finished, lang, selectedUnitId, purposes, onPurpose, onPurposeAll, onAnyModel, activity, onSelect, onStart, onRemove, onFiles, onUnsupported, onBack, onArrange, onExport, onRetry, autoGen, autoGenReady, supportMeshes, heldWords, onAutoGen, onAutoGenAll, autoGenBusy, onAutoGenStop, recipes }: {
+export function ItemsPage({ saveState, exportedNow, units, refused, detected, thumbnails, finished, lang, selectedUnitId, purposes, onPurpose, onPurposeAll, onAnyModel, activity, onSelect, onStart, onRemove, onFiles, onUnsupported, onBack, onExport, onRetry, autoGen, autoGenReady, supportMeshes, heldWords, onAutoGen, onCancelAutoGen, onStage, onExportCard, exporting, recipes, onAutoGenAll, autoGenBusy, onAutoGenStop }: {
   units: readonly PrintUnit[];
   /**
    * Files that never became units. They are rows too (§3's first table): drop eight, one is broken,
@@ -113,13 +116,14 @@ export function ItemsPage({ saveState, exportedNow, units, refused, detected, th
    * things there, and come back. `useExport.ts` had already recorded the gap in an audit note: *the
    * rail lives on the deck, where nothing is exported*.
    *
-   * Both are existing behaviour moved, not new behaviour. `onArrange` is the plate panel's own
-   * press, which is pure (units in, move commands out) and never needed the workspace. `onExport`
-   * writes ONE FILE PER OBJECT, because this app has no build plate by the owner's ruling: the
-   * slicer packs the real plate, so a whole-plate export would be claiming a layout the app does
-   * not own.
+   * `onExport` writes ONE FILE PER OBJECT, because this app has no build plate by the owner's ruling: the slicer packs
+   * the real plate, so a whole-plate export would be claiming a layout the app does not own.
+   *
+   * NO ARRANGE HERE ANY MORE (owner, 2026-11-30: "let's not have that function first, we do not have a 3D workplace for
+   * now, although it can be added in future"). It moved models on a plate this screen does not show, for an export that
+   * writes one file per model, and every move made each built model rebuild. The arranging itself is untouched
+   * (`plate.arrange`, the plate panel's press) for the day a plate view comes back.
    */
-  onArrange: () => void;
   onExport: () => void;
   /** Queue this row's detection again. A failed row had no way back before (`useBatchDetect`). */
   onRetry: (unitId: string) => void;
@@ -132,26 +136,25 @@ export function ItemsPage({ saveState, exportedNow, units, refused, detected, th
   /** Why Auto-gen will not run over this card's own work, in words (UX sweep D5, D6); undefined when it may. */
   heldWords?: (unitId: string) => string | undefined;
   onAutoGen: (unitId: string) => void;
+  /** Stop one card's run from the card itself. */
+  onCancelAutoGen: (unitId: string) => void;
+  /** Export one card's model and its supports to one STL file. */
+  onExportCard: (unit: PrintUnit) => void;
+  /** An export is being written: the card keys wait for it rather than queue a second. */
+  exporting: boolean;
+  /** The recipe book and each card's choice, for the gear's Support settings window (round 20). */
+  recipes: {
+    book: RecipeBook; problem: boolean; chosen: ReadonlyMap<string, string>;
+    onChoose: (unitId: string, recipeId: string) => void;
+    valuesOf: (unit: PrintUnit, recipeId: string) => ReturnType<ComponentProps<typeof SupportSettingsWindow>['valuesOf']>;
+  };
+  /** A card's stage mark was pressed (`stageDoor.ts`). */
+  onStage: (unit: PrintUnit, stage: Stage) => void;
   /** Every card that may go, in the order they are drawn here. */
   onAutoGenAll: (unitIds: readonly string[]) => void;
   /** Something is running or waiting, so the case key becomes Stop. */
   autoGenBusy: boolean;
   onAutoGenStop: () => void;
-  /** The support recipe book, this sitting's per-card choices, and the control that changes them. */
-  recipes: {
-    book: RecipeBook; problem: boolean; chosen: ReadonlyMap<string, string>;
-    onChoose: (unitId: string, recipeId: string) => void;
-    /** Whether this unit's settings still match the recipe its card names. */
-    edited: (unit: PrintUnit) => boolean;
-    /**
-     * The name of the recipe a finished run used, while it is STILL TRUE of the model.
-     *
-     * It stops once the model no longer matches: "These supports were built with Thin" over supports
-     * the operator has since rebuilt under Thick is a statement about the plate that is simply
-     * wrong, and the card is the only place it is said.
-     */
-    ranName: (unit: PrintUnit, card: AutoGenCard | undefined) => string | undefined;
-  };
 }) {
   /*
    * GATING IS PER ROW NOW, because the answer is. The rail and the primary act through ONE unit's
@@ -254,6 +257,9 @@ export function ItemsPage({ saveState, exportedNow, units, refused, detected, th
   const [enlargedId, setEnlargedId] = useState<string | undefined>(undefined);
   const enlarge = useCallback((id: string) => { setLiveId(undefined); setEnlargedId(id); }, []);
   const enlarged = units.find((unit) => unit.id === enlargedId);
+  /** The card whose Support settings window is open: one at a time, owned here like the enlarged card. */
+  const [settingsId, setSettingsId] = useState<string | undefined>(undefined);
+  const settingsUnit = units.find((unit) => unit.id === settingsId);
   const root = useRef<HTMLDivElement>(null);
 
   /*
@@ -382,19 +388,22 @@ export function ItemsPage({ saveState, exportedNow, units, refused, detected, th
           autoGenReady={autoGenReady(unit.id)}
           heldWords={heldWords?.(unit.id)}
           onAutoGen={() => onAutoGen(unit.id)}
+          onCancelAutoGen={() => onCancelAutoGen(unit.id)}
+          onStage={(stage) => onStage(unit, stage)}
+          onExport={() => onExportCard(unit)}
+          onSettings={() => setSettingsId(unit.id)}
+          exporting={exporting}
           onEnlarge={() => enlarge(unit.id)}
-          recipe={{
-            book: recipes.book,
-            problem: recipes.problem,
-            selectedId: recipes.chosen.get(unit.id),
-            edited: recipes.edited(unit),
-            ranName: recipes.ranName(unit, autoGen.get(unit.id)),
-            onChoose: (recipeId) => recipes.onChoose(unit.id, recipeId),
-          }}
         />)}
       </ul>
     </section>
 
+    {/* The gear's window, the card's door: choose this model's recipe and read its numbers (round 20). */}
+    {settingsUnit ? <SupportSettingsWindow door="card" name={settingsUnit.name}
+      selectedId={recipes.chosen.get(settingsUnit.id) ?? recipes.book.defaultId} book={recipes.book} problem={recipes.problem}
+      onChoose={(recipeId) => recipes.onChoose(settingsUnit.id, recipeId)}
+      valuesOf={(recipeId) => recipes.valuesOf(settingsUnit, recipeId)}
+      onClose={() => setSettingsId(undefined)} /> : null}
     {/* A model on its own, full size, over the deck. Unmounted when closed, so it holds nothing. */}
     {enlarged ? <CardEnlarge unit={enlarged} supports={supportMeshes.get(enlarged.id)} shot={thumbnails.get(enlarged.id)?.url}
       onClose={() => setEnlargedId(undefined)}
@@ -412,25 +421,12 @@ export function ItemsPage({ saveState, exportedNow, units, refused, detected, th
       {/*
         WHAT THE WHOLE CASE NEEDS. Export says WHY it is off rather than going quietly grey: a case
         with no supports built yet is the ordinary state of this screen, and a dead key with no
-        reason is the thing `src/deck/README.md` is mostly about. Arrange is NOT gated on the
-        purpose: moving objects so none overlaps another is pure geometry.
+        reason is the thing `src/deck/README.md` is mostly about.
       */}
       <div className="items-case">
         {unanswered > 0 ? <span className="items-unanswered" data-ui="items-unanswered">
           {plural(unanswered, '1 file still needs a category', '{n} files still need a category')}
         </span> : null}
-        {/*
-          A DISABLED CONTROL SAYS WHY, which this one did not. `hint()` returns the action's
-          DESCRIPTION as its title - right when the key works, and no answer at all when it is grey.
-          A drop where every file was refused renders no cards and a dead Arrange whose tooltip
-          talks about moving objects. Export, two lines below, already did this correctly.
-        */}
-        <button type="button" className="items-case-key" data-ui="items-arrange" disabled={units.length === 0}
-          onClick={onArrange}
-          {...(units.length === 0
-            ? { title: t('Nothing to arrange: no model has been added yet.') }
-            : hint('Move the objects so none overlaps another. Only positions change; supports stay editable'))}
-        >{t('Arrange objects')}</button>
         {/*
           AUTO-GEN ALL, AND STOP IN ITS PLACE while it runs. One key, two states: a separate Stop
           beside a live Auto-gen all would be a second control for the same queue, and the press an

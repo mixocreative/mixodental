@@ -15,7 +15,9 @@ import { Field } from './Field';
 import { hint } from './hint';
 import { Panel } from './Panel';
 import { RecipeRow } from '../recipes/RecipeRow';
-import type { ComponentProps } from 'react';
+import { SupportSettingsWindow } from '../recipes/SupportSettingsWindow';
+import { Icon } from '../ui/Icon';
+import { useState, type ComponentProps } from 'react';
 import { ProblemList } from './ProblemList';
 import { RangeField } from './RangeField';
 
@@ -99,7 +101,18 @@ export interface DentalReview {
    * The support recipe row under the settings (`src/recipes/`), or absent where it has no meaning -
    * a denture, which builds through its own flow and is not in the deck's queue.
    */
-  recipes?: ComponentProps<typeof RecipeRow>;
+  recipes?: ComponentProps<typeof RecipeRow> & {
+    /** The model's file name, for the window's title. */
+    readonly unitName: string;
+    /** The selected recipe's name, already in words, for the panel's one-line readout. */
+    readonly recipeName: string;
+    /** A recipe's numbers as they would land on this model. */
+    readonly valuesOf: ComponentProps<typeof SupportSettingsWindow>['valuesOf'];
+    /** The model's numbers differ from its recipe's. */
+    readonly edited: boolean;
+    /** Put the model's numbers back to its recipe's. */
+    readonly onReset: () => void;
+  };
   onBackConfirm: () => void;
   onBackCancel: () => void;
 }
@@ -157,6 +170,8 @@ export function SelectedSupportsBlock({ review, kind, onAdjust }: { review: Dent
 
 export function SupportSettingsBlock({ review, kind, onAdjust }: { review: DentalReview; kind: DentalKind; onAdjust: (adjusting: boolean) => void }) {
   const { settings, onSetting } = review;
+  /** The Support settings window is open (round 20). */
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const tipKey: 'pointDiameter' | 'touchDiameter' = settings.contactShape === 'SPHERE' ? 'touchDiameter' : 'pointDiameter';
   return <Panel title={t('Support settings')} ui={`${kind}-support-settings`}>
     <RangeField layout="stack" label="Tip size" ui={`${kind}-tip-size`} unit="{n} mm" hint={kindText('Diameter of each support tip where it touches the aligner', kind)}
@@ -187,7 +202,26 @@ export function SupportSettingsBlock({ review, kind, onAdjust }: { review: Denta
       through its own flow with its own policy. Offering a control that nothing downstream reads
       would be a dead control, which this app's own standard forbids.
     */}
-    {kind === 'denture' || !review.recipes ? null : <RecipeRow {...review.recipes} />}
+    {/*
+      THE RECIPE IS ONE LINE AND A GEAR now (Fable + Codex, round 20): which recipe is in force, "Edited" when the
+      sliders above have moved off it, and the gear that opens the same Support settings window a card's gear opens.
+      The recipe row's keys live in that window, so the two doors cannot drift apart.
+    */}
+    {kind === 'denture' || !review.recipes ? null : (() => {
+      const { unitName, recipeName, valuesOf, edited, onReset, ...row } = review.recipes;
+      return <>
+        <p className="recipe-line" data-ui={`${kind}-recipe-line`}>
+          <span className="recipe-line-name" title={recipeName}>{t('Recipe: {name}', { name: recipeName })}</span>
+          {edited ? <span className="settings-window-edited">{t('Edited')}</span> : null}
+          <button type="button" className="recipe-line-gear" data-ui={`${kind}-recipe-settings`}
+            aria-label={t('Support settings')} title={t('Support settings')} onClick={() => setSettingsOpen(true)}>
+            <Icon name="settings" /></button>
+        </p>
+        {settingsOpen ? <SupportSettingsWindow door="step" name={unitName} selectedId={row.selectedId} book={row.book}
+          problem={row.problem} onChoose={row.onChoose} valuesOf={valuesOf} row={row} edited={edited} onReset={onReset}
+          onClose={() => setSettingsOpen(false)} /> : null}
+      </>;
+    })()}
   </Panel>;
 }
 

@@ -46,7 +46,7 @@ export function CardShot({ unit, supports, shot, busy, live, onLive, onRelease }
    * `fraction` is undefined while a job reports no progress, and the bar is then honestly
    * indeterminate rather than inventing a number that moves.
    */
-  readonly busy?: { readonly label: string; readonly fraction?: number };
+  readonly busy?: { readonly label: string; readonly fraction?: number; readonly onCancel?: () => void };
   /** The cached still, or undefined before it has been drawn - or on a device with no WebGL. */
   readonly shot: string | undefined;
   readonly live: boolean;
@@ -119,7 +119,8 @@ export function CardShot({ unit, supports, shot, busy, live, onLive, onRelease }
     title={unavailable ? unavailableWords : t('Drag to turn this model.')}
     onFocus={onLive}
     onBlur={release}
-    onPointerEnter={() => { window.clearTimeout(dwell.current); dwell.current = window.setTimeout(onLive, 150); }}
+    // A BUSY CARD IS NOT TURNED: the run is writing it, and the overlay with its Cancel is all it offers.
+    onPointerEnter={() => { if (busy) return; window.clearTimeout(dwell.current); dwell.current = window.setTimeout(onLive, 150); }}
     onPointerLeave={release}
     onPointerDown={(event) => {
       /*
@@ -128,7 +129,7 @@ export function CardShot({ unit, supports, shot, busy, live, onLive, onRelease }
        * on a bare hover with no button down. `src/components/viewport/babylon/orbit.ts` filters the
        * same way for the same reason.
        */
-      if (event.button !== 0) return;
+      if (event.button !== 0 || busy) return;
       // A press is a deliberate arrival too, so it does not wait out the dwell.
       window.clearTimeout(dwell.current);
       if (!live) onLive();
@@ -177,6 +178,10 @@ export function CardShot({ unit, supports, shot, busy, live, onLive, onRelease }
     {busy ? <span className="shot-busy" data-ui={`items-busy-${unit.id}`}>
       <span className="shot-busy-label">{busy.label}</span>
       <ProgressIndicator type="step" label={busy.label} fraction={busy.fraction} />
+      {/* The card's one key while it works (owner, 2026-11-30): under the progress, where the eye already is. */}
+      {busy.onCancel ? <button type="button" className="shot-cancel" data-ui={`items-autogen-cancel-${unit.id}`}
+        onPointerDown={(event) => event.stopPropagation()}
+        onClick={(event) => { event.stopPropagation(); busy.onCancel?.(); }}>{t('Cancel')}</button> : null}
     </span> : null}
   </span>;
 }

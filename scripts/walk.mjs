@@ -992,8 +992,12 @@ function makeDriver(page) {
  * being worked on reads "Checking…", and a row merely queued reads NOTHING at all - the footer
  * counts those once for the whole case. Empty text is already refused by `rowsSettled` below, so
  * "waiting" needs no pattern of its own; what still needs one is the row in flight.
+ *
+ * "Checking…" WITH ITS ELLIPSIS, not the bare word (2026-11-30): since the stage marks (round 19) a failed row says
+ * its reason in the open, and a timed-out row's reason begins "Checking this model took too long" - a verdict, which
+ * the bare /Checking/ read as still in flight, so a settled timeout never counted as settled.
  */
-const PENDING_ROW = /Checking/i;
+const PENDING_ROW = /Checking…|Checking the orientation/i;
 
 /**
  * Waits until `count` rows carry a VERDICT - not merely text. One definition, because the same
@@ -1715,7 +1719,7 @@ async function walk(url, scratch, dentalFixture) {
       const detected = await rowsSettled(page, 3);
       const lines = await page.locator('[data-ui^="items-detect-"]').allInnerTexts();
       check('m4b the batch gives every row its own orientation result',
-        detected && lines.length === 3 && lines.every((text) => /Needs rim/.test(text)),
+        detected && lines.length === 3 && lines.every((text) => /No rim found/.test(text)),
         `detect lines ${JSON.stringify(lines)}; rows ${await page.locator('.items-row').count()}, unit rows ${await page.locator('.items-row:not(.items-row--refused)').count()}, detect spans ${await page.locator('[data-ui^="items-detect-"]').count()}, names ${JSON.stringify(await page.locator('.items-row .name').allInnerTexts())}`);
 
       /*
@@ -2131,7 +2135,8 @@ async function walk(url, scratch, dentalFixture) {
         await page.evaluate(() => { window.__faultJobSeen = 0; window.__faultJobKind = 'dental-place'; });
         await genKey.click();
         failedRun.stopped = await page.waitForFunction(
-          () => document.querySelector('[data-ui^="items-autogen-state-"]')?.className.includes('autogen--stopped') ?? false,
+          // The run's stop is now the Supports stage mark failing, with its reason under the marks (round 19, 2026-11-30).
+          () => document.querySelector('[data-ui^="items-stage-supports-"]')?.classList.contains('stage--fail') ?? false,
           null, { timeout: 300000 }).then(() => true, () => false);
         failedRun.crashed = await page.evaluate(() => { window.__faultHold = undefined; window.__faultJobKind = undefined; return window.__faultJobSeen; });
         await d.idle(1500);
@@ -2141,9 +2146,10 @@ async function walk(url, scratch, dentalFixture) {
       check('m12g an Auto-gen run that fails at placement takes its area back: no "Step 2 in progress", and Auto-gen is offered again',
         failedRun.crashed === 1 && failedRun.stopped && failedRun.inProgressWords === 0 && failedRun.keyBack, JSON.stringify(failedRun));
       if (offered) await genKey.click();
-      const autoGenLine = () => page.locator('[data-ui^="items-autogen-state-"]').first();
+      // A finished run is the Supports mark, whose name carries the count ("94 supports: ...") since round 19.
+      const supportsMark = () => page.locator('[data-ui^="items-stage-supports-"]').first();
       const placed = offered && await page.waitForFunction(
-        () => /placed/.test(document.querySelector('[data-ui^="items-autogen-state-"]')?.textContent ?? ''),
+        () => /\d+ supports/.test(document.querySelector('[data-ui^="items-stage-supports-"]')?.getAttribute('aria-label') ?? ''),
         null, { timeout: 600000 },
       ).then(() => true, () => false);
       const openKey = page.locator('[data-ui^="items-open-unit-"]').first();
@@ -2159,7 +2165,7 @@ async function walk(url, scratch, dentalFixture) {
       check('m12 Auto-gen builds a card\u2019s supports without opening it, then offers to EDIT them and will not run again',
         placed && /edit/i.test(openLabel) && keyGone,
         `key offered ${offered}, chip "${await page.locator('[data-ui^="items-detect-"]').first().innerText().catch(() => '')}"`
-        + `, line "${await autoGenLine().innerText().catch(() => '')}", open key "${openLabel}", key gone ${keyGone}`);
+        + `, supports mark "${await supportsMark().getAttribute('aria-label').catch(() => '')}", open key "${openLabel}", key gone ${keyGone}`);
 
       /*
        * m12b: AND IT OPENS AT STEP 3 (owner's ruling 2). Not a nicety: Step 1 is the ORIENT step and

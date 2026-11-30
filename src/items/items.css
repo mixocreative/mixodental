@@ -28,6 +28,37 @@
  * media query to keep in step. `min-height: 0` is the part everybody forgets - without it a flex
  * item refuses to shrink below its content and the body scrolls the WINDOW instead of itself.
  */
+/*
+ * NO FOCUS FRAME ON THE PAGE OR THE OVERLAY ITSELF (owner, 2026-11-30: "after drag file to it, there's a border").
+ * Both take focus on open so Esc reaches their handler (`ItemsPage.tsx`, `CardEnlarge.tsx`), and after a drop the
+ * browser drew its own focus ring round the whole page. They are containers, not controls: every key inside keeps
+ * its own ring, so nothing a keyboard user needs is lost.
+ */
+.items-page:focus, .card-enlarge:focus { outline: none; }
+/* The type cell is a fieldset only so it can be disabled as a whole while the card generates: no frame of its own. */
+/* The gear beside the type: a square key, quiet until pointed at, like the type keys beside it. */
+.items-row .row-settings { width: 28px; min-height: 28px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-color: transparent; background: transparent; }
+.items-row .row-settings:hover:not(:disabled) { border-color: var(--line); background: var(--raised); }
+.row-settings svg, .recipe-line-gear svg { width: 16px; height: 16px; }
+fieldset.row-purpose { display: inline-flex; align-items: center; gap: 4px; }
+/* THE SUPPORT SETTINGS WINDOW (round 20): name, the recipe, its numbers as a two-column list, then the keys. */
+.settings-window { display: flex; flex-direction: column; gap: 10px; min-width: min(360px, 80vw); text-align: left; }
+.settings-window-title { margin: 0; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.settings-window-name { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.settings-window-edited { padding: 0 5px; border: 1px solid var(--warning); border-radius: 2px; color: var(--warning); font-size: var(--small-size, 11.5px); }
+.settings-window-pick { display: flex; flex-direction: column; gap: 4px; }
+.settings-window-values { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; margin: 0; }
+.settings-window-values > div { display: contents; }
+.settings-window-values dt { color: var(--muted); }
+.settings-window-values dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.settings-window-keys { display: flex; justify-content: flex-end; gap: 8px; }
+/* The Supports step's line: which recipe is in force, edited or not, and the gear that opens the window. */
+.recipe-line { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; }
+.recipe-line-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.recipe-line-gear { width: 28px; min-height: 28px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+fieldset.row-purpose { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
+/* The card's Cancel, under the progress on the picture. Plain, not danger: it stops a run, it deletes nothing. */
+.shot-cancel { align-self: flex-start; min-height: 26px; padding: 0 12px; }
 .items-page {
   display: flex;
   flex-direction: column;
@@ -118,13 +149,13 @@
 .items-row {
   display: grid;
   grid-template-areas:
-    "shot    shot"
-    "name    verdict"
-    "meta    meta"
-    "purpose purpose"
-    "detect  detect"
-    "actions actions";
-  grid-template-columns: minmax(0, 1fr) auto;
+    "shot    shot    shot"
+    "name    verdict remove"
+    "meta    meta    meta"
+    "purpose purpose purpose"
+    "detect  detect  detect"
+    "actions actions actions";
+  grid-template-columns: minmax(0, 1fr) auto auto;
   gap: 4px 8px;
   align-items: center;
   padding: 8px;
@@ -148,6 +179,17 @@
  * need one, and `nowrap` on the label is what stops a word breaking mid-air.
  */
 .items-row .row-actions { flex-wrap: wrap; row-gap: 4px; }
+/*
+ * ONE SHARED ROW, FULL WIDTH (owner, 2026-11-30: "all the buttons there should be well aligned, or use full width, or
+ * use a row shared"). Every key on the card's foot takes an equal share of the width and the same height, so two keys
+ * read as halves and three as thirds instead of a ragged line of different sizes. The run's line still takes a row of
+ * its own above them (`flex-basis: 100%` below). This overrides the per-key margins further down on purpose.
+ */
+.items-row .row-actions > button { flex: 1 1 auto; min-height: 28px; margin: 0; padding: 0 8px;
+  white-space: nowrap; font-size: var(--small-size, 11.5px); }
+/* Remove: a small square bin on the name's line, top-right of the card (the word is its accessible name). */
+.items-row > button.remove { grid-area: remove; width: 24px; min-height: 24px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+.items-row > button.remove svg { width: 14px; height: 14px; }
 .row-open { margin-right: auto; min-height: 26px; padding: 0 10px; white-space: nowrap; font-size: var(--small-size, 11.5px); }
 .row-open:hover:not(:disabled) { border-color: var(--line-strong); background: var(--raised); }
 /*
@@ -178,22 +220,6 @@
 .items-row .autogen--doubt { color: var(--warning); }
 /* Past the model cap: the readout looks different, because nothing else refuses. */
 .items-budget--over { color: var(--warning); }
-/*
- * THE RECIPE CHIP: the name, with the native `<select>` laid invisibly over it so the list, the
- * keyboard and the screen-reader announcement stay the platform's own - the same trick
- * `.lang-select` uses, and for the reason its comment gives at length. The name is what the
- * operator reads; the select is what they press.
- */
-.recipe-chip {
-  position: relative; display: inline-flex; align-items: center; max-width: 100%;
-  min-height: 24px; padding: 0 6px; border: 1px solid var(--line); border-radius: 2px;
-  background: var(--surface); font-size: var(--small-size, 11.5px); color: var(--muted);
-}
-.recipe-chip:hover { border-color: var(--line-strong); }
-/* One line, clipped: a case of thirty cards cannot spend a second row on a name. */
-.recipe-chip-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-.recipe-chip select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-.recipe-chip:focus-within { outline: 2px solid var(--blue); outline-offset: 1px; }
 /*
  * THE RECIPE ROW in Step 3, under the settings it saves. The keys wrap rather than squeeze: the
  * step panel is narrow and five labels on one line crush the first one onto three, which is the
@@ -304,8 +330,28 @@
 .items-row .detect { color: var(--muted); font-size: var(--small-size, 11.5px); text-align: left; }
 /* The state text gives way, never the chip: the line is one line with an ellipsis, and a chip after the text was clipped
    off the end - in the DOM, never seen (found by looking, 2026-11-29). The text is its own span so it can shrink. */
-.items-row .detect { display: flex; align-items: center; }
-.items-row .detect-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.items-row .detect { display: flex; align-items: center; flex-wrap: wrap; row-gap: 2px; }
+/*
+ * THE STAGE MARKS (round 19): one line of three, each an icon and one word, each a door. Shape first, colour second -
+ * a check, a triangle, a cross, a dash - in muted status colours with no fills and no red, which stays the one
+ * primary action's (mixo-app-style). A passed mark is quiet ink; only a mark that needs the operator takes a colour.
+ */
+.items-row .stages { display: flex; gap: 2px; min-width: 0; }
+.items-row .stage {
+  display: inline-flex; align-items: center; gap: 3px; min-height: 22px; padding: 0 5px;
+  border: 1px solid transparent; background: transparent; color: var(--muted);
+  font-size: var(--small-size, 11.5px); white-space: nowrap;
+}
+.items-row .stage:hover:not(:disabled) { border-color: var(--line); background: var(--raised); }
+.items-row .stage:disabled { opacity: 1; cursor: default; color: var(--muted); }
+.items-row .stage-icon { width: 13px; height: 13px; flex: none; }
+.items-row .stage-dash { width: 13px; text-align: center; }
+.items-row .stage--pass { color: var(--ink); }
+.items-row .stage--pass .stage-icon { color: var(--success); }
+.items-row .stage--warn { color: var(--warning); }
+.items-row .stage--fail { color: var(--danger); }
+/* The reason, in words, only for a stage that needs the operator: its own line under the marks, clipped to one. */
+.items-row .stage-reason { flex: 1 1 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* A row that needs the operator, and a row whose check could not run: not the same thing, and
    neither is the muted grey of a row that is fine. */
 .items-row .detect--todo { color: var(--warning); }

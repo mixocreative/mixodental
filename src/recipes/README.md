@@ -22,6 +22,67 @@ again, where "Step 1" named two different screens.
 | `supportRecipe.ts` | What a recipe is, which settings it pins, and how it is applied. Pure. |
 | `recipeBook.ts` | The stored list: parse, load, save. Pure, with an injected `Pick<Storage>`. |
 | `useRecipes.ts` | The React layer: the book, which card is set to which, and the five edits. |
+| `SupportSettingsWindow.tsx` | The one window both gears open: the recipe, its numbers, and (at Step 3) the keys and Reset. |
+| `RecipeRow.tsx` | The recipe keys, shown inside the window at Step 3. |
+
+## Support settings: what the words mean, where to edit, how to add more
+
+Owner, 2026-11-30: *"the support profile should be in readme, tell me where to edit in code and find it, also show how
+to add more. Do not confuse type default and support default - two separate things, the names should not be
+confusing."*
+
+### Two separate things, two names
+
+| On screen | What it is | Where it comes from | Can the operator change it? |
+|---|---|---|---|
+| **Built-in settings** | the support numbers that come WITH a type (Generic aligner, ...) | the type's profile in the engine | no - it is the app's behaviour, not the operator's data |
+| **My default** | the recipe this device uses for every model not given its own | the operator: **Set as my default** in the window | yes, any recipe, including Built-in settings |
+
+So the window's picker reads e.g. *"Built-in settings (my default)"* or *"Thin (my default)"*. In code the built-in
+recipe is still `TYPE_DEFAULT_ID` / `isTypeDefault` (`supportRecipe.ts`) and My default is `book.defaultId`
+(`recipeBook.ts`); only the words on screen changed (named "Type default" and "Use as default" until 2026-11-30).
+
+### Where to look, by what you want to change
+
+| You want to change... | Open |
+|---|---|
+| the window itself (what it shows, its keys) | `src/recipes/SupportSettingsWindow.tsx` |
+| the recipe keys (Save as new, Update, Delete, Set as my default) | `src/recipes/RecipeRow.tsx` |
+| the card's gear, beside the type | `src/items/ItemRow.tsx` (search `items-settings-`) |
+| the Supports step's "Recipe: X" line and its gear | `src/components/DentalReviewBlocks.tsx`, `SupportSettingsBlock` |
+| which settings a recipe keeps (and which it must never keep) | `src/recipes/supportRecipe.ts`, `RECIPE_KEYS` |
+| how recipes are saved on the device | `src/recipes/recipeBook.ts` (`mixodental.recipes` in browser storage) |
+| which recipe a model uses (its own, else My default) | `src/recipes/useRecipes.ts`, `resolve` |
+| a type's **Built-in settings** numbers (pillar, tip, lift, raft, tree, brace) | the type's profile, `profileData(id).supports`, read in `src/dental/supportPreset.ts`. The profiles live in the engine (`vendor/mixo-geocore/host/dental/profileFiles.ts`): **never edit vendor/ by hand** - change a type through the `typelab` pipeline (`typelab/CLI.md`) and re-vendor |
+| the words on screen | the English in the files above, and the same key in `src/locales/ja.ts` and `zh-Hant.ts` (`docs/STEPS.md`, recipe 1) |
+
+### How to add more
+
+- **A recipe, as an operator (no code):** open a model, go to the Supports step, move the sliders until the supports
+  are right, press the gear, type a name, press **Save as new**. It is kept on this device and offered in every
+  window from then on; **Set as my default** makes Auto-gen use it for every model not given its own.
+- **A recipe shipped WITH the app, in code:** add it to `emptyBook()` in `recipeBook.ts` beside `typeDefaultRecipe()`,
+  built with `recipeFrom(id, name, settings, structure)`. Caveat, written down: `emptyBook()` is only used when a
+  device has no saved book yet, so devices that already saved a recipe will not see it - shipping recipes to them
+  needs a merge in `loadRecipes`, which does not exist yet.
+- **New Built-in settings:** these belong to a TYPE, so a new set is a new or changed type - the `typelab` pipeline.
+- **A new setting inside every recipe** (say, a new engine setting): it joins `RECIPE_KEYS` automatically unless it is
+  listed as never-pinned; `supportRecipe.test.ts` pins the count and fails, so a person decides which kind it is.
+  Then add its line to the window's read-out in `SupportSettingsWindow.tsx`.
+
+## Where a recipe is chosen: one window, two doors (2026-11-30)
+
+The deck card used to carry a recipe chip (`RecipeChip.tsx`, deleted) and Step 3 an inline `RecipeRow`: two controls
+for one thing. The owner: *"a gear icon next to type to show a modal ... the same mechanism should also be in support
+edit mode? this is messy."* Now `SupportSettingsWindow.tsx` is the one place, opened by the card's gear and by the gear
+on Step 3's settings panel (Fable and Codex, round 20, `docs/design.md`):
+
+- **from the card:** choose this model's recipe and read its numbers. Read-only - the model has no numbers of its own
+  until its area is accepted, and Auto-gen writes the recipe's then.
+- **from Step 3 / Edit:** the full `RecipeRow` (choose, Save as new, Update, Delete, Use as default) and **Reset to
+  recipe**; the sliders stay in the panel, which shows "Recipe: X" and "Edited" when the model differs from it.
+
+"A card labelled Thin" below means a model set to Thin through either door.
 
 ## What it pins — and the field that must never be in it
 
@@ -89,9 +150,9 @@ must get "Thin", or the two paths have diverged — which is what `stages.ts` ex
 | `supportRecipe.ts` | `supportRecipe.test.ts` - what it pins, what it must never pin, how it applies |
 | `recipeBook.ts` | `recipeBook.test.ts` - both silent deaths, a hand-edited value, a second tab |
 | `pipeline.ts` with a recipe | `pipeline.real.test.ts` - agreement across every reader, on a real scan |
-| `useRecipes.ts`, `RecipeRow.tsx`, `RecipeChip.tsx` | **nothing automated** |
+| `useRecipes.ts`, `RecipeRow.tsx` | **nothing automated** |
 
-The last row is a decision. Every rule those three could get wrong lives in the two pure modules
+The last row is a decision. Every rule those two could get wrong lives in the two pure modules
 above them, which are tested in milliseconds; what is left is React plumbing, and this repo has no
 hook-rendering harness. They were instead **driven in a browser on the real reference aligner**:
 a recipe saved at Step 3 with pillar 2.4, the card switched to it, auto-gen run, and Step 3 reopened

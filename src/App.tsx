@@ -123,8 +123,11 @@ import { useThumbnails } from './items/useThumbnails';
 import { useBatchDetect } from './items/useBatchDetect';
 import { useAutoGen } from './autoGen/useAutoGen';
 import { useRecipes } from './recipes/useRecipes';
+import { isTypeDefault } from './recipes/supportRecipe';
 import { deckUsage } from './items/deckBudget';
 import { holdsTypedWork, profileToOpen, purposeOfUnit, purposesOf } from './items/rowPurpose';
+import { stageDoor } from './items/stageDoor';
+import type { Stage } from './items/stageMarks';
 import { categoryAnswer } from './components/purposes';
 import type { ToolId } from './state/tools';
 import type { ImportRefusal } from './items/rowState';
@@ -134,7 +137,7 @@ import { isBuilding, meshesOf, rimGap, withGeometry } from './plate/buildViews';
 import { DEFAULT_PROFILE_ID } from '@mixo-geocore/host/dental/alignerProfiles';
 import { measuredDockInset, stepPanelInset } from './dental/stepPanelInset';
 import { backCommands, backEntersOrient, backLosesWork, backNeedsConfirm, exitCommands, keptDentalWork, exitNeedsConfirm, keepsManualArea, manualEditCounts, opensAtArea, opensAtSupports, startsDentalStep } from './dental/flow';
-import { applyRecipeCommands, matchesApplied, recipeStructure, reviewStructureOf } from './dental/stages';
+import { alignerSettings, applyRecipeCommands, matchesApplied, recipeStructure, reviewStructureOf } from './dental/stages';
 import { dentalLabelCommands } from './dental/stages';
 import type { DentalReview } from './dental/supports/DentalSupportsStep';
 import { useSupportsStep } from './dental/supports/useSupportsStep';
@@ -1569,6 +1572,44 @@ export default function App() {
    * commands Exit runs) and the file opens again through the ordinary door - which, with no supports left, is
    * Prepare at Step 1. A new angle changes every support, so there is nothing to keep (docs/EDIT-WORKFLOW-PLAN.md, Q3).
    */
+  /*
+   * A CARD'S STAGE MARK, PRESSED (round 19). `stageDoor` decides; this only carries it out. A door that needs a second
+   * press - Edit's Change print angle (which asks before deleting supports), its area detour, or Step 2's Back - is
+   * remembered and pressed by the effect below once the flow is standing where that key lives, because the open is a
+   * reducer event and the key's command reads the session the next render brings.
+   */
+  const [stageAfter, setStageAfter] = useState<{ readonly unitId: string; readonly command: CommandId; readonly at: 'review' | 'area' }>();
+  const openStage = (unit: PrintUnit, stage: Stage) => {
+    const profile = profileToOpen(unit.id, resolvedPurposes, sessionRef.current.dentalProfile, DEFAULT_PROFILE_ID);
+    const door = stageDoor(stage, {
+      built: opensAtSupports(unit, profile),
+      areaHeld: opensAtArea(unit, profile),
+      noRim: batchDetected.get(unit.id)?.kind === 'no-rim' && !isDentureJob(profile),
+    });
+    if (door.open === 'rim') return startItem(unit, 'rim');
+    startItem(unit);
+    if ('then' in door) setStageAfter({ unitId: unit.id, ...door.then });
+  };
+  useEffect(() => {
+    if (!stageAfter || session.dentalUnitId !== stageAfter.unitId || session.dentalStage !== stageAfter.at) return;
+    setStageAfter(undefined);
+    runCommand(stageAfter.command);
+  }, [stageAfter, session.dentalUnitId, session.dentalStage, runCommand]);
+  /*
+   * A CARD'S OWN EXPORT (owner, 2026-11-30: "why no individual export button for each card"). One model is the
+   * existing "active object with model" export, so the card makes its model the active one and the export runs once the
+   * scene says so - `runExport` reads the scene ref, which is a render behind a dispatch (the trap `startItem` records).
+   */
+  const [exportAfter, setExportAfter] = useState<string>();
+  const exportCard = (unit: PrintUnit) => {
+    dispatch({ type: 'selection/set', unitIds: [unit.id], activeUnitId: unit.id });
+    setExportAfter(unit.id);
+  };
+  useEffect(() => {
+    if (exportAfter === undefined || scene.activeUnitId !== exportAfter) return;
+    setExportAfter(undefined);
+    void runExport('active-printable');
+  }, [exportAfter, scene.activeUnitId, runExport]);
   const changeAngle = () => {
     setAngleAsk(false);
     const unit = sceneRef.current.units.find((candidate) => candidate.id === sessionRef.current.dentalUnitId);
@@ -1756,6 +1797,30 @@ export default function App() {
       onUpdate: (recipeId: string) => recipes.updateRecipe(recipeId, activeSettings, { treeEnabled: reviewStructure.structure.treeEnabled, bracesEnabled: reviewStructure.structure.bracesEnabled }),
       onDelete: recipes.removeRecipe,
       onSetDefault: recipes.setDefault,
+      // The Support settings window's own facts (round 20): whose, which recipe in words, its numbers, edited, reset.
+      unitName: activeUnit.name,
+      recipeName: (() => {
+        const id = recipes.chosen.get(activeUnit.id) ?? recipes.book.defaultId;
+        const picked = recipes.book.recipes.find((entry) => entry.id === id);
+        return !picked || isTypeDefault(picked) ? t('Built-in settings') : picked.name;
+      })(),
+      valuesOf: (recipeId: string) => {
+        const picked = recipes.book.recipes.find((entry) => entry.id === recipeId);
+        const profile = activeUnit.dental?.profileId ?? session.dentalProfile;
+        return picked && profile ? alignerSettings(activeUnit, profile, picked) : undefined;
+      },
+      edited: (() => {
+        const picked = recipes.resolve(activeUnit.id);
+        const profile = activeUnit.dental?.profileId ?? session.dentalProfile;
+        return picked !== 'missing' && profile !== undefined && !matchesApplied(activeUnit, profile, picked);
+      })(),
+      onReset: () => {
+        const picked = recipes.resolve(activeUnit.id);
+        const profile = activeUnit.dental?.profileId ?? session.dentalProfile;
+        if (picked === 'missing' || !profile) return;
+        dispatch({ type: 'batch', commands: applyRecipeCommands(activeUnit, profile, picked) });
+        onDentalStructureChange(recipeStructure(activeUnit, profile, picked));
+      },
     } } : {}),
   } : undefined;
   /*
@@ -2091,16 +2156,16 @@ export default function App() {
       onAutoGenAll={autoGen.startAll}
       autoGenBusy={autoGen.busy}
       onAutoGenStop={autoGen.cancel}
+      onCancelAutoGen={autoGen.cancelCard}
+      onStage={openStage}
       recipes={{
         book: recipes.book,
         problem: recipes.problem !== undefined,
         chosen: recipes.chosen,
         /*
-         * CHOOSING ON THE DECK APPLIES IT TOO, for a card that has already been through the flow.
-         * Without this a card switched after an accept kept the previous recipe's numbers while the
-         * chip named the new one - the supports and the label disagreeing, in silence.
-         *
-         * A card with no policy yet needs nothing: the pipeline writes the recipe at accept time.
+         * CHOOSING FROM THE CARD'S WINDOW APPLIES IT TOO, for a card already through the flow: without this a built card
+         * kept the previous recipe's numbers while the window named the new one. A card with no policy yet needs nothing
+         * - Auto-gen and the flow write the recipe at accept time.
          */
         onChoose: (unitId, recipeId) => {
           recipes.choose(unitId, recipeId);
@@ -2108,54 +2173,24 @@ export default function App() {
           const picked = recipes.book.recipes.find((entry) => entry.id === recipeId);
           const profile = unit?.dental?.profileId ?? resolvedPurposes.get(unitId);
           if (!unit || !picked || !profile || unit.dental === undefined) return;
-          /*
-           * THE SWITCHES GO WITH THE NUMBERS. Writing only the settings left the model carrying this
-           * recipe's numbers with the PREVIOUS recipe's Tree and Brace - which is neither recipe -
-           * and the chip read "edited" the instant it was chosen. `settingsOnly` says the footprint
-           * did not move, so a switch does not mark the rim and the area out of date.
-           */
+          // The switches go with the numbers, or the model carries neither recipe (`settingsOnly`: the footprint stayed).
           const structure = recipeStructure(unit, profile, picked);
           const policy = unit.dental.kind === 'two-contour' ? { ...unit.dental, structure } : undefined;
           dispatch({ type: 'batch', commands: [
             ...applyRecipeCommands(unit, profile, picked),
             ...(policy ? [{ type: 'dental/set' as const, unitId, policy, settingsOnly: true as const }] : []),
           ] });
-          // A BUILT CARD IS REBUILT TO THE NEW NUMBERS (UX sweep C7): the settings changed and its supports did not, so the
-          // card named one recipe and carried another's supports. The same queue a settings change on the bench uses.
+          // A built card is rebuilt to the new numbers (UX sweep C7), through the queue a settings change uses.
           if (unit.supports) scheduleRegenerate([unitId]);
         },
-        /*
-         * "EDITED" MEANS THIS MODEL DOES NOT MATCH WHAT ITS CARD NAMES - whatever put it that way.
-         *
-         * IT USED TO REQUIRE AN EXPLICIT CHOICE, and that left unmarked the one case it is most
-         * needed for: a card following the default, hand-edited at Step 3, says "Type default" and
-         * a press of Auto-gen writes those numbers back over the edits. The card named the recipe
-         * all along; what was missing was the warning that the model no longer agrees with it. A
-         * default change does now light up every card that differs from the new default - which is
-         * true, and worth knowing, because a press would apply it to each of them.
-         *
-         * It compares the SWITCHES as well as the numbers. Tree and Brace are much of what a recipe
-         * is for, and auto-gen overwrites them with everything else.
-         */
-        /*
-         * The finished run's recipe, while it is still true of the model. A card that was built with
-         * Thin and then rebuilt under Thick must stop saying Thin, and this is the only place that
-         * claim is made.
-         */
-        ranName: (unit, card) => {
-          if (card?.kind !== 'done') return undefined;
-          const ran = recipes.book.recipes.find((entry) => entry.id === card.recipeId);
+        valuesOf: (unit, recipeId) => {
+          const picked = recipes.book.recipes.find((entry) => entry.id === recipeId);
           const profile = unit.dental?.profileId ?? resolvedPurposes.get(unit.id);
-          if (!ran || !profile) return undefined;
-          return matchesApplied(unit, profile, ran) ? card.recipeName : undefined;
-        },
-        edited: (unit) => {
-          const picked = recipes.resolve(unit.id);
-          const profile = unit.dental?.profileId ?? resolvedPurposes.get(unit.id);
-          return unit.dental !== undefined && picked !== 'missing' && profile !== undefined
-            && !matchesApplied(unit, profile, picked);
+          return picked && profile ? alignerSettings(unit, profile, picked) : undefined;
         },
       }}
+      onExportCard={exportCard}
+      exporting={exporting}
       /*
        * THE CASE'S OWN WORK, reaching the screen that has the models on it. Both are the bench's
        * existing presses, passed down rather than reimplemented: `plate.arrange` is pure, and the
@@ -2163,7 +2198,6 @@ export default function App() {
        * the same way here as anywhere else. `separate-printable` and not the whole plate, because
        * this app has no build plate - the slicer packs it.
        */
-      onArrange={plate.arrange}
       onExport={() => runCommand('export.separate-printable')}
       /*
        * REMOVE OFFERS UNDO, because deleting on the plate already does and this takes the same thing

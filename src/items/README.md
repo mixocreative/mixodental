@@ -124,6 +124,8 @@ is what will make repair safe to write.
 | `ItemRow.tsx` | ONE CARD per model: picture, name, size, a health mark, a status chip, the control that says what THIS one is, and Remove |
 | `RefusedRow.tsx` | a file that never became a unit, as a row with the same columns |
 | `ItemsPage.tsx` | LAYOUT ONLY: the grid of cards, which card's picture is live, the budget line and the tally underneath. It holds no state about a card except that |
+| `stageMarks.ts` | pure: the three stage marks (Angle, Area, Supports) - pass, warn, fail or not yet, with the reason in words |
+| `stageDoor.ts` | pure: where a stage mark opens, and the rule that a built card's Angle goes through Edit's confirm |
 | `rowPurpose.ts` | pure: what a card IS - the type its work was built with, else the operator's answer; which type a row opens with; whether it holds typed work (a type change on it asks first); the rows' common type, for Set all's type list |
 
 `drawThumbnail.ts` is **not** in this folder: it lives in `src/components/viewport/` because
@@ -278,15 +280,19 @@ stopped - owner: *"footer need to stay bottom, shouldnt shrink up."*
 
 ## The card's keys, and which of them is the primary one
 
-Five, and never all at once:
+Never all at once. Since the owner's review (2026-11-30, `docs/design.md`, rounds 19 and 20):
 
-| Key | When | What it does |
-|---|---|---|
-| **Auto-gen** | the card may be generated unattended | Steps 1–3 without opening it (`src/autoGen/`) |
-| **Adjust this model** / **Edit supports** | the card has been named | opens the flow — at Step 1, or at **Step 3** once it has supports. Called *Open this model* until 2026-11-30; the owner found "Open" did not say you would change anything |
-| **Enlarge** (magnifier) | always | a square key on the picture's bottom-right corner: the model alone, full size, turnable, with its supports once built, and its own way into the flow |
-| **Retry** | the check failed | queues its detection again |
-| **Remove** | always | takes the file off the list |
+| Key | Where | When | What it does |
+|---|---|---|---|
+| **Enlarge** (magnifier) | the picture's bottom-right corner | not while generating | the model alone, full size, turnable, with its supports once built |
+| **Remove** (bin) | the name's line, top right | not while generating | takes the file off the list (asks on a built card) |
+| **Support settings** (gear) | beside the type | named, not a denture | this model's recipe and its numbers (`src/recipes/SupportSettingsWindow.tsx`) |
+| **Angle / Area / Supports** marks | under the type | once a stage has run | where the card stands; each a door into its step (`stageMarks.ts`, `stageDoor.ts`) |
+| **Auto-gen** | the keys row | the card may be generated unattended | Steps 1–3 without opening it (`src/autoGen/`) |
+| **Adjust this model** / **Edit supports** | the keys row | named | opens the flow - Step 1, Step 2 or Edit by what the card holds. *Open this model* until 2026-11-30 |
+| **Export STL** | the keys row | built | this model and its supports, one STL file |
+| **Retry** | the keys row | the check failed | queues its detection again |
+| **Cancel** | over the picture | while generating | stops this card's run and takes back what it wrote; the card is locked otherwise |
 
 **Auto-gen is absent, not greyed, on a card that may not use it** — owner's ruling 4, and the whole
 of what "may" means is one function (`src/autoGen/eligibility.ts`), which the queue asks as well. A
@@ -313,7 +319,14 @@ every other doubt is answered by opening the model and looking.
 
 "Already upright" is now reachable only for an identity pose, which is what the words mean.
 
-## Three independent answers on one card, still
+## Three independent answers on one card - now one strip and one mark (2026-11-30)
+
+The orientation chip and the auto-gen line became the **stage marks** (round 19): the orientation is the Angle mark,
+a run's outcome is the Supports mark (and an angle doubt the Angle mark's triangle), each with its reason in words
+under the strip when it needs the operator. The **health mark stays separate** - a mesh is not a stage. The rules
+below still hold; read "chip" and "auto-gen line" as the marks.
+
+## Three independent answers on one card, as first written
 
 The health mark, the orientation chip and the auto-gen line are three different questions and none of
 them may stand for another:

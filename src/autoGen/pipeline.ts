@@ -116,7 +116,19 @@ export interface AutoGenHost {
   scene(): PrintScene;
   commit(commands: readonly SceneCommand[]): PrintScene;
   live(unitId: string): boolean;
+  /**
+   * Which engine step is about to run, 0 to `AUTOGEN_STEPS - 1`. The card turns it into a percentage
+   * (owner, 2026-11-30: "a progress percentage should overlay"). Optional: a Node host has no card.
+   */
+  step?(index: number): void;
 }
+
+/**
+ * THE FIVE ENGINE CALLS OF A RUN: orient, print-angle scan, support area, angle check, placement. The
+ * card's percentage counts finished calls, so it moves in steps of 20 - the engine reports nothing
+ * inside a call, and a smooth number would be invented. Keep in step with the `host.step` calls below.
+ */
+export const AUTOGEN_STEPS = 5;
 
 const stop = (at: AutoGenStop['at'], because: string): AutoGenResult =>
   ({ kind: 'stopped', stop: { at, because } as AutoGenStop });
@@ -145,6 +157,7 @@ export async function runAutoGen(unitId: string, profile: string, host: AutoGenH
    * catch and the card said "Generating supports failed" for an ORIENT that never ran. The step is
    * the only part of a stop the operator can act on.
    */
+  host.step?.(0);
   const answer = await host.engine.dentalOrient(`auto-orient:${unitId}`, started.source, profile, { key: 'Orienting {name}', vars: { name } })
     .catch(() => undefined);
   if (!host.live(unitId)) return stop('orient', 'gone');
@@ -163,6 +176,7 @@ export async function runAutoGen(unitId: string, profile: string, host: AutoGenH
    * step with no slider and go on with the orientation it has, so the model is still generated - at
    * the pose Step 1 found. Stopping here would refuse models the screens accept.
    */
+  host.step?.(1);
   const scan = await host.engine.dentalTiltScan(`auto-tilt:${unitId}`, oriented.source, profile,
     tiltScanSettings(oriented, profile, recipe), { key: 'Scanning print angles on {name}', vars: { name } })
     .catch(() => undefined);
@@ -174,6 +188,7 @@ export async function runAutoGen(unitId: string, profile: string, host: AutoGenH
   // 3. Step 1 Next: the support area.
   const atArea = unitOf(scene, unitId);
   if (!atArea) return stop('orient', 'gone');
+  host.step?.(2);
   const region = await host.engine.dentalRegion(`auto-region:${unitId}`, atArea.source, profile,
     { key: 'Detecting dental support area on {name}', vars: { name } })
     .catch(() => undefined);
@@ -210,6 +225,7 @@ export async function runAutoGen(unitId: string, profile: string, host: AutoGenH
      * model. One await cannot say both with a single undefined, so the rejection is flagged.
      */
     let checkFailed = false;
+    host.step?.(3);
     const checked = await host.engine.dentalConfirmTilt(`auto-confirm:${unitId}`,
       { mesh: atArea.source, dental: policy, settings, labelText: 'A' },
       order.map((index) => scanned.rows[index]!.rotation),
@@ -242,6 +258,7 @@ export async function runAutoGen(unitId: string, profile: string, host: AutoGenH
   if (!placing) return stop('orient', 'gone');
   const job = dentalPlacementJobOf(placing);
   if (!job) return stop('supports', 'failed');
+  host.step?.(4);
   const placement = await host.engine.dentalPlace(`auto-place:${unitId}`, job,
     { key: 'Placing dental contacts on {name}', vars: { name } }).catch(() => undefined);
   if (!host.live(unitId)) return stop('orient', 'gone');

@@ -1,11 +1,16 @@
 import { t, translateMessage } from '../i18n';
 import { Icon } from '../ui/Icon';
 import type { PrintUnit } from '../state/project';
-import { detectChip, detectSentence, type DetectState } from './detectState';
+import { detectSentence, type DetectState } from './detectState';
 import { autoGenSentence } from '../autoGen/autoGenText';
 import type { AutoGenCard } from '../autoGen/useAutoGen';
-import { RecipeChip } from '../recipes/RecipeChip';
-import type { RecipeBook } from '../recipes/recipeBook';
+import { AUTOGEN_STEPS } from '../autoGen/pipeline';
+import { STAGES, stageMarks, type MarkState, type Stage } from './stageMarks';
+
+/** A mark's one word, its icon, and its state in words for a screen reader (shape first, colour second - round 19). */
+const STAGE_LABEL: Record<Stage, string> = { angle: 'Angle', area: 'Area', supports: 'Supports' };
+const STATE_ICON: Record<Exclude<MarkState, 'none'>, string> = { pass: 'check', warn: 'warning', fail: 'cross' };
+const STATE_WORD: Record<MarkState, string> = { pass: 'Passed', warn: 'Needs a look', fail: 'Failed', none: 'Not yet' };
 import { kindOfProfile } from '@mixo-geocore/host/dental/dentalKind';
 import { sizeSummary, triangleSummary } from './itemSummary';
 import { verdictOfDiagnosis } from './rowState';
@@ -32,7 +37,7 @@ import type { Lang } from '../i18n';
  * Every part is named for the UNIT, never for the row's position: `items-row-3` would re-point every
  * later row the moment one is removed.
  */
-export function ItemRow({ unit, supports, done, reviewed = false, willOpen, detected, thumbnails, purpose, onPurpose, lang, live, onLive, onRelease, onSelect, onOpen, onRemove, onRetry, autoGen, autoGenReady, heldWords, onAutoGen, onEnlarge, recipe, saveState, exported = false }: {
+export function ItemRow({ unit, supports, done, reviewed = false, willOpen, detected, thumbnails, purpose, onPurpose, lang, live, onLive, onRelease, onSelect, onOpen, onRemove, onRetry, autoGen, autoGenReady, heldWords, onAutoGen, onCancelAutoGen, onStage, onExport, exporting, onSettings, onEnlarge, saveState, exported = false }: {
   unit: PrintUnit;
   /** Its held support build, drawn on its picture once generated (owner, 2026-11-30). */
   supports?: TriangleMesh;
@@ -97,15 +102,18 @@ export function ItemRow({ unit, supports, done, reviewed = false, willOpen, dete
   /** The operator's own work Auto-gen will not run over, said in its place: the key is absent for a reason (D5, D6). */
   heldWords?: string;
   onAutoGen: () => void;
+  /** Stop this card's run, queued or running, and put the card back as it was (`useAutoGen.cancelCard`). */
+  onCancelAutoGen: () => void;
+  /** Open this card's Support settings window (round 20). */
+  onSettings: () => void;
+  /** Write this card's model and supports to one STL file. */
+  onExport: () => void;
+  /** An export is being written somewhere: this key waits rather than queue a second. */
+  exporting: boolean;
+  /** A stage mark was pressed: open that stage (`stageDoor.ts` decides how). */
+  onStage: (stage: Stage) => void;
   /** Show this model on its own, full size. A look, never an editor (owner's ruling 7). */
   onEnlarge: () => void;
-  /** The support recipe this card builds with, and the control that switches it (`src/recipes/`). */
-  recipe: {
-    book: RecipeBook; problem: boolean; selectedId: string | undefined; edited: boolean;
-    /** The finished run's recipe, while it is still true of this model. */
-    ranName: string | undefined;
-    onChoose: (recipeId: string) => void;
-  };
 }) {
   // No verdict means the unit never went through the import worker, or predates the verdict. The row
   // then shows its size and says nothing about health, which is the honest gap.
@@ -161,6 +169,8 @@ export function ItemRow({ unit, supports, done, reviewed = false, willOpen, dete
    * its own step when opened, so "needs orienting" is exactly true.
    */
   const generating = autoGen?.kind === 'running' || autoGen?.kind === 'queued';
+  /** How far the run is, by finished engine steps; undefined while queued or before its first step. */
+  const runFraction = autoGen?.kind === 'running' && autoGen.step !== undefined ? autoGen.step / AUTOGEN_STEPS : undefined;
   /*
    * NO CHIP WHILE THIS CARD'S OWN RUN IS GOING. The picture already says "Generating supports...", and the
    * chip beside it said "Ready" - the ORIENTATION's verdict, true and beside the point, read as the
@@ -170,11 +180,6 @@ export function ItemRow({ unit, supports, done, reviewed = false, willOpen, dete
   // SUPPORTS BUILT BY AUTO-GEN ARE NOT A FINISHED FILE (Fable + Codex review, 2026-11-27): the card used to keep the
   // orientation's "Ready" while its supports still waited for the operator's look, and the footer counted it as left.
   const awaitingReview = autoGen?.kind === 'done' && !reviewed;
-  const chip = superseded || generating ? undefined
-    : awaitingReview ? { key: 'Supports built - review needed' }
-    : detected === undefined
-      ? (purpose !== undefined && kind === 'denture' ? { key: 'Needs orienting' } : undefined)
-      : detectChip(detected, kind);
   /*
    * TROUBLE MUST NOT LOOK LIKE SUCCESS. Every detect line rendered in the same muted grey, so
    * "Already upright." and "Could not check the orientation." were indistinguishable at a glance -
@@ -186,9 +191,8 @@ export function ItemRow({ unit, supports, done, reviewed = false, willOpen, dete
    * A mesh doubt reads as a FAULT, because nothing the operator does in the flow answers it; every
    * other doubt reads as a job, because opening the model answers it.
    */
-  const bad = detected?.kind === 'failed' || (detected?.kind === 'check' && detected.doubts[0] === 'mesh');
-  const todo = detected?.kind === 'no-rim' || detected?.kind === 'check';
-  const tone = superseded || !detected ? '' : bad ? ' detect--bad' : todo ? ' detect--todo' : '';
+  // The tone now follows the stage that speaks (`reasonMark` below): a fail is a fault, a warn is a job.
+  const toneOf = (state: MarkState | undefined) => state === 'fail' ? ' detect--bad' : state === 'warn' ? ' detect--todo' : '';
   const shot = thumbnails.get(unit.id)?.url;
   /*
    * A CARD WITH ITS SUPPORTS OPENS AT STEP 3, which is owner's ruling 2 and not a convenience: Step
@@ -215,9 +219,21 @@ export function ItemRow({ unit, supports, done, reviewed = false, willOpen, dete
    */
   const outlived = autoGen?.kind === 'done' && unit.supports === undefined;
   const autoGenSaid = autoGen && !outlived ? autoGenSentence(autoGen) : undefined;
+  /** Where the card stands, stage by stage (`stageMarks.ts`); undefined on a quiet card and during its own run. */
+  const marks = stageMarks({
+    detected, superseded, kind, named: purpose !== undefined, autoGen: outlived ? undefined : autoGen,
+    hasArea: unit.dental !== undefined, built, reviewed,
+  });
+  /** The first stage that needs the operator, whose reason is said in words under the marks. */
+  const reasonMark = marks ? STAGES.map((stage) => marks[stage]).find((mark) => mark.reason !== undefined) : undefined;
 
   return <li
-    className={`items-row${done ? ' items-row--done' : ''}${willOpen ? ' items-row--next' : ''}`}
+    /*
+      A CARD WAITING FOR ITS REVIEW IS NOT FADED (owner, 2026-11-30: "after autogen, it's just grey out and nothing
+      happens"). `done` counts any card with supports, so an auto-generated card dimmed to half opacity at the very
+      moment its line said "review needed" - the one card that needed the operator looked switched off.
+    */
+    className={`items-row${done && !awaitingReview ? ' items-row--done' : ''}${willOpen ? ' items-row--next' : ''}`}
     data-ui={`items-row-${unit.id}`}
     onClick={onSelect}
   >
@@ -227,16 +243,21 @@ export function ItemRow({ unit, supports, done, reviewed = false, willOpen, dete
     */}
     <CardShot unit={unit} supports={supports} shot={shot} live={live} onLive={onLive} onRelease={onRelease}
       busy={detected?.kind === 'running' ? { label: translateMessage({ key: 'Checking…' }) }
-        : generating ? { label: translateMessage(autoGenSaid ?? { key: 'Generating supports…' }) } : undefined} />
+        : generating ? {
+          label: runFraction === undefined ? translateMessage(autoGenSaid ?? { key: 'Generating supports…' })
+            : translateMessage({ key: 'Generating supports… {percent}%', vars: { percent: Math.round(runFraction * 100) } }),
+          ...(runFraction === undefined ? {} : { fraction: runFraction }),
+          onCancel: onCancelAutoGen,
+        } : undefined} />
     {/*
       ENLARGE IS A MAGNIFIER ON THE PICTURE'S CORNER (owner, 2026-11-30), not a word among the keys.
       It is a SIBLING of the picture placed in the same grid cell, never a child of it: `CardShot`
       takes pointer capture on press to turn the model, so a key inside it would start a drag
       instead of opening anything. The corner keeps it out of the model's middle, where drags start.
     */}
-    <button type="button" className="row-enlarge" data-ui={`items-enlarge-${unit.id}`}
+    {generating ? null : <button type="button" className="row-enlarge" data-ui={`items-enlarge-${unit.id}`}
       aria-label={t('Enlarge')} title={t('Look at this model on its own, full size.')}
-      onClick={(event) => { event.stopPropagation(); onEnlarge(); }}><Icon name="zoom" /></button>
+      onClick={(event) => { event.stopPropagation(); onEnlarge(); }}><Icon name="zoom" /></button>}
     {/*
       THE NAME. It was deleted by accident when the shot became `CardShot` - the edit that replaced
       the picture took the span after it as well - and for an hour the deck identified every
@@ -272,6 +293,16 @@ export function ItemRow({ unit, supports, done, reviewed = false, willOpen, dete
       {verdict ? <Icon name="warning" className="verdict-mark" /> : null}
     </span>
     {/*
+      REMOVE IS A BIN IN THE CARD'S TOP-RIGHT CORNER, on the name's line (owner, 2026-11-30: the keys "should be well
+      aligned"). Two worded keys and a bin do not fit one 208px card, and a bin alone on a second row was the ragged
+      foot the owner objected to. Away from the keys, a press at speed on Adjust cannot land on it.
+      Not while it generates: Cancel on the picture is the one way to act on a card mid-run.
+    */}
+    {generating ? null : <button type="button" className="danger remove" data-ui={`items-remove-${unit.id}`}
+      title={t(worked ? 'Remove its supports, or take the file off the list.' : 'Take this file off the list.')}
+      aria-label={t('Remove')}
+      onClick={(event) => { event.stopPropagation(); onRemove(); }}><Icon name="trash" /></button>}
+    {/*
       A ROW THAT IS ONLY WAITING SAYS NOTHING, because the footer now says it once for the whole
       case. The aggregate line was added beside these rather than in place of them, so a case of
       twenty-four still read "Checking 3 of 24" over one "Checking…" and twenty-three "Waiting its
@@ -283,9 +314,38 @@ export function ItemRow({ unit, supports, done, reviewed = false, willOpen, dete
       "No rim found. Open it and use Edit rim." - and it is still what the rail says in full for the row
       being worked on. On a line in a list of thirty it is two words.
     */}
-    <span className={`detect${tone}`} data-ui={`items-detect-${unit.id}`}
+    {/*
+      THE STAGE MARKS REPLACE THE CHIP (owner's suggestion, Fable + Codex round 19, 2026-11-30): Angle, Area,
+      Supports, each a check, a triangle, a cross or a dash, each a door into its step (`stageDoor.ts` says where,
+      and why a built card's Angle goes through Edit's confirm). The reason appears in words only for a stage that
+      needs the operator. The span keeps its `items-detect-` name: the walk reads a card's status by it.
+    */}
+    <span className={`detect${toneOf(reasonMark?.state)}`} data-ui={`items-detect-${unit.id}`}
       title={found ? translateMessage(found) : undefined}>
-      {chip ? <span className="detect-text">{translateMessage(chip)}</span> : null}
+      {marks ? <span className="stages">{STAGES.map((stage) => {
+        const mark = marks[stage];
+        const label = t(STAGE_LABEL[stage]);
+        /*
+         * THE COUNT RIDES IN THE TOOLTIP, NOT THE LABEL. Round 19 put "94 supports" in the mark itself on Fable's
+         * condition that it fit; measured on a 208px card it did not - the third mark was clipped to "94 suppor" in
+         * English and would be worse in Japanese - so the label stays one word and the count is in its name.
+         */
+        const count = stage === 'supports' && built && autoGen?.kind === 'done' && !outlived
+          ? translateMessage({ key: '{n} supports', vars: { n: autoGen.tips } }) : undefined;
+        const spoken = `${count ?? label}: ${t(STATE_WORD[mark.state])}`;
+        return <button key={stage} type="button" className={`stage stage--${mark.state}`}
+          data-ui={`items-stage-${stage}-${unit.id}`} disabled={mark.state === 'none' || generating}
+          aria-label={spoken}
+          title={mark.reason ? `${count ? `${count} - ` : ''}${translateMessage(mark.reason)}` : spoken}
+          onClick={(event) => { event.stopPropagation(); onStage(stage); }}>
+          {mark.state === 'none' ? <span className="stage-dash" aria-hidden="true">–</span>
+            : <Icon name={STATE_ICON[mark.state]} className="stage-icon" />}
+          <span className="stage-label">{label}</span>
+        </button>;
+      })}</span> : null}
+      {reasonMark ? <span className={`stage-reason stage-reason--${reasonMark.state}`}
+        {...(autoGen?.kind === 'stopped' ? { 'data-ui': `items-autogen-state-${unit.id}` } : {})}>
+        {translateMessage(reasonMark.reason!)}</span> : null}
       {/*
         NOT SAVED (Fable's ruling P5b, 2026-11-29): a file with work that no Save project holds as it is. Inside the
         status span, not a cell of its own - the card's grid has already wrapped once. No chip on a file with no work,
@@ -328,21 +388,29 @@ export function ItemRow({ unit, supports, done, reviewed = false, willOpen, dete
       No `onAnyModel`: "not dental at all" is an answer about the whole drop, not about one file
       inside it, and it is offered where it can act - on the deck's Set all.
     */}
-    <span className="row-purpose">
+    {/*
+      A FIELDSET SO "LOCKED" IS THE PLATFORM'S OWN (owner, 2026-11-30: "when it is generating, no button should be
+      allowed to touch the card"). `disabled` on a fieldset disables every control inside it for the pointer AND the
+      keyboard, which a CSS `pointer-events` rule would not. Changing the type mid-run would re-run detection under a
+      pipeline that is still writing this card.
+    */}
+    <fieldset className="row-purpose" disabled={generating}>
       <PurposeSelect value={purpose} lang={lang} ui={`items-purpose-${unit.id}`} onChange={onPurpose} />
       {/*
-        THE RECIPE SITS WITH THE TYPE, because they are the two answers that decide what gets built -
-        the type chooses the geometry rules, the recipe chooses the numbers. It appears only once the
-        card has been named, for the same reason Open does: nothing can be generated before then, so
-        a control that changes how it would be is noise.
+        THE GEAR BESIDE THE TYPE (owner, 2026-11-30; Fable + Codex, round 20): this model's recipe and its numbers, in
+        the same Support settings window the Supports step's gear opens. Only once the card has a type (a recipe is per
+        type) and not for a denture, whose supports build through their own flow and read no recipe.
       */}
-      {/* NOT WHILE THIS CARD'S RUN IS UNDER WAY (Codex, 2026-11-29): the run holds the recipe it started with, so a switch
-          then landed supports built to the old one under a chip naming the new. A QUEUED card keeps it - its recipe is
-          read at its turn, on purpose. */}
-      {purpose !== undefined && autoGen?.kind !== 'running' ? <RecipeChip unitId={unit.id} book={recipe.book} problem={recipe.problem}
-        selectedId={recipe.selectedId} ran={recipe.ranName}
-        edited={recipe.edited} onChoose={recipe.onChoose} /> : null}
-    </span>
+      {purpose !== undefined && kind !== 'denture' ? <button type="button" className="row-settings" data-ui={`items-settings-${unit.id}`}
+        aria-label={t('Support settings')} title={t('Open the support settings for this model.')}
+        onClick={(event) => { event.stopPropagation(); onSettings(); }}><Icon name="settings" /></button> : null}
+      {/*
+        NO RECIPE ON THE CARD (owner, 2026-11-30: "would it be best to just be managed in edit support tab?"). The
+        support numbers are a setting of the Supports step, chosen, saved and made the default in its recipe row
+        (`src/recipes/RecipeRow.tsx`); Auto-gen builds with that default. The card says what the file is and where it
+        stands - a second copy of a step's settings on it was a decision asked before anything existed to judge.
+      */}
+    </fieldset>
     {/*
       ONE CELL FOR BOTH KEYS. Retry only exists on a failed row, so it was an EIGHTH child in a
       seven-column grid: the row wrapped and Remove dropped onto a second line, overlapping the row
@@ -355,19 +423,10 @@ export function ItemRow({ unit, supports, done, reviewed = false, willOpen, dete
       invent which chain to walk. The row's own control is a few pixels away.
     */}
     {/*
-      THE RUN'S OWN LINE, inside this cell rather than as a cell of its own. The row is a fixed grid
-      and an eighth child wraps it - the lesson Retry already taught here. It is also why the line is
-      short: the sentence that teaches goes under the pointer.
+      NO SEPARATE RUN LINE ANY MORE (round 19): a finished run's count is the Supports mark's label ("94 supports"),
+      and a run's bad news - a stop, or an angle check that held nothing - is a warn or fail mark with its sentence
+      under the marks. A doubtful angle is the ANGLE mark's triangle, so it can no longer read as a quiet success.
     */}
-    {/*
-      A DONE CARD WHOSE PRINT ANGLE IS IN DOUBT READS AS A WARNING, not as a result. "94 supports
-      placed, but no print angle held" in the same quiet green as a clean run is the one place the
-      app learns its central claim failed for this model, said in the colour of success.
-    */}
-    {autoGenSaid && !generating ? <span className={`autogen autogen--${autoGen!.kind === 'done' && autoGen!.angleCheck !== undefined ? 'doubt' : autoGen!.kind}`}
-      data-ui={`items-autogen-state-${unit.id}`} title={translateMessage(autoGenSaid)}>
-      {translateMessage(autoGenSaid)}
-    </span> : null}
     {/*
       AUTO-GEN: absent unless this card may use it (owner's ruling 4). What "may" means is one
       function, `src/autoGen/eligibility.ts`, and the queue asks the same one - so the key cannot
@@ -393,12 +452,16 @@ export function ItemRow({ unit, supports, done, reviewed = false, willOpen, dete
     {purpose !== undefined && !generating ? <button type="button" className="row-open" data-ui={`items-open-${unit.id}`}
       title={built ? t('Open the Supports step to add, move or remove its supports.') : t('Orient it and place its supports by hand.')}
       onClick={(event) => { event.stopPropagation(); onOpen(); }}>{built ? t('Edit supports') : t('Adjust this model')}</button> : null}
+    {/*
+      EXPORT ON THE CARD ITSELF, once it has supports (owner, 2026-11-30), on the same row as Edit supports: the two
+      things to do with a built model. "Export all STL" at the foot stays for the whole case.
+    */}
+    {built && !generating ? <button type="button" className="row-export" data-ui={`items-export-${unit.id}`}
+      disabled={exporting} title={t('Write this model and its supports to one STL file.')}
+      onClick={(event) => { event.stopPropagation(); onExport(); }}>{t('Export STL')}</button> : null}
     {detected?.kind === 'failed' ? <button type="button" className="retry" data-ui={`items-retry-${unit.id}`}
       title={t('Check this file again.')}
       onClick={(event) => { event.stopPropagation(); onRetry(); }}>{t('Retry')}</button> : null}
-    <button type="button" className="danger remove" data-ui={`items-remove-${unit.id}`}
-      title={t(worked ? 'Remove its supports, or take the file off the list.' : 'Take this file off the list.')}
-      onClick={(event) => { event.stopPropagation(); onRemove(); }}>{t('Remove')}</button>
     </span>
   </li>;
 }

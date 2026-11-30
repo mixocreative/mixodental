@@ -56,7 +56,7 @@ export function RecipeRow({ book, problem, selectedId, onChoose, onSaveAs, onUpd
       <span>{t('Support recipe')}</span>
       <select data-ui="recipe-row-select" value={selectedId} onChange={(event) => onChoose(event.target.value)}>
         {book.recipes.map((recipe) => (
-          <option key={recipe.id} value={recipe.id}>{isTypeDefault(recipe) ? t('Type default') : recipe.name}</option>
+          <option key={recipe.id} value={recipe.id}>{isTypeDefault(recipe) ? t('Built-in settings') : recipe.name}{recipe.id === book.defaultId ? ` (${t('my default')})` : ''}</option>
         ))}
       </select>
     </label>
@@ -73,18 +73,18 @@ export function RecipeRow({ book, problem, selectedId, onChoose, onSaveAs, onUpd
         title={problem ? t('Your saved support recipes could not be read on this device, so nothing can be saved.') : t('Save these settings under this name, and use it for this model.')}
         onClick={() => { attempt(() => onSaveAs(name)); setName(''); }}>{t('Save as new')}</button>
       <button type="button" data-ui="recipe-row-update" disabled={problem || builtIn}
-        title={builtIn ? t('The type default cannot be changed. Save these settings as a new recipe instead.') : t('Replace the settings in this recipe with the ones on screen.')}
+        title={builtIn ? t('The built-in settings cannot be changed. Save these settings as a new recipe instead.') : t('Replace the settings in this recipe with the ones on screen.')}
         onClick={() => attempt(() => onUpdate(selectedId))}>{t('Update recipe')}</button>
       <button type="button" className="danger" data-ui="recipe-row-delete" disabled={problem || builtIn}
-        title={builtIn ? t('The type default cannot be removed.') : t('Remove this recipe from this device.')}
+        title={builtIn ? t('The built-in settings cannot be removed.') : t('Remove this recipe from this device.')}
         onClick={() => attempt(() => onDelete(selectedId))}>{t('Delete recipe')}</button>
       <button type="button" data-ui="recipe-row-default" disabled={problem || book.defaultId === selectedId}
-        title={t('Use this recipe for models nobody has chosen one for.')}
-        onClick={() => attempt(() => onSetDefault(selectedId))}>{t('Use as default')}</button>
+        title={t('Use this recipe for every model that has not been given its own.')}
+        onClick={() => attempt(() => onSetDefault(selectedId))}>{t('Set as my default')}</button>
     </div>
 
     {problem ? <p className="help" role="note" data-ui="recipe-row-problem">
-      {t('Your saved support recipes could not be read on this device, so only the type default is offered.')}
+      {t('Your saved support recipes could not be read on this device, so only the built-in settings are offered.')}
     </p> : null}
     {failed ? <p className="edit-note" role="alert" data-ui="recipe-row-failed">
       {t('That could not be saved on this device, so nothing was changed.')}

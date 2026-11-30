@@ -7667,3 +7667,73 @@ declarations are uncounted (`geometry-wasm/src/denture.rs:329,449` suggest some 
 floor. The const classes come from doc comments, not from tracing use. Where the denture profile id
 is saved was not found - only the aligner path was read. And the argument for keeping Rust defaults
 in the generic planner assumes at least one other app vendors it, which was not checked.
+
+
+## 2026-11-30 — The file list after the owner's review (rounds 19 and 20)
+
+The owner reviewed the deck on 2026-11-30 and the card was rebuilt around one question: what is this file, and where
+does it stand. Every change below is in `src/items/` (map: `src/items/README.md`) unless named.
+
+### What the owner asked for, and what landed
+
+| Owner, 2026-11-30 | Landed |
+|---|---|
+| "enlarge should be magnifier icon ... square button in bottom right of the thumbnail" | `ItemRow.tsx` `row-enlarge`, a grid sibling of the picture so it never starts a turn-drag |
+| "preview should show the support generated model if it has been generated" | `placedModel` in `components/viewport/drawThumbnail.ts`; the still, the live card and the enlarged view draw the build; the cache redraws on a new build (`thumbnail.ts`) |
+| "the select button should be more obvious" | an unnamed card's "Choose…" is a filled primary key |
+| "if autogen already done, why still have auto gen button" | not reproduced: after a run the key is gone from the card and the footer (checked on the reference aligner) |
+| "open this model ... adjust this model" | the key reads **Adjust this model** |
+| "after autogen ... just grey out and nothing happens" | a card awaiting review is no longer faded (`items-row--done` only once reviewed) |
+| "when it is generating, no button should be allowed to touch the card ... progress percentage ... cancel" | the type cell is a disabled fieldset, Remove and the magnifier go, the picture shows "Generating supports… 40%" (`AUTOGEN_STEPS` in `autoGen/pipeline.ts`) and **Cancel**, which also takes back the area the run wrote (`useAutoGen.cancelCard`) |
+| "buttons ... well aligned, or use full width, or a row shared" | one keys row of equal height; Remove is a bin on the name's line, top right |
+| "why no individual export button for each card" | **Export STL** on a built card (the existing active-object export) |
+| a border after dropping files | the page and the enlarge overlay draw no focus ring of their own |
+| "would it be best to just be managed in edit support tab?" then "a gear icon next to type" | the recipe chip left the card; the gear opens the Support settings window (round 20) |
+
+### Round 19 — the stage marks (owner's suggestion; Fable and Codex both ACCEPT the merged proposal)
+
+Owner: *"each card may have a table to show if orientation/rim detection, zone detection, supports; each with a green
+circle, red cross, or yellow triangle ... clicking each of them goes into edit mode of each correspondingly."*
+
+- **Fable:** yes as ONE line of three marks, not a table (90 lines of "fine" on a case of thirty); the marks replace
+  the detect chip; text only beside a warn or fail; shape first, muted colour second, no fills, no red; a built card's
+  Angle door goes through the existing lost-work confirm.
+- **Codex:** yes, with the first stage named Print angle (rim trouble inside it), each a door, replace the chip AND the
+  auto-gen line, hidden on an untouched card, check / triangle / cross / dash.
+- **Merged, both ACCEPT:** one line, three labelled marks (Angle, Area, Supports), the reason under them only for warn
+  or fail, the support count on the Supports mark, a pure `stageMarks()` with tests, and a test that the built card's
+  Angle door cannot skip the confirm (`stageDoor.test.ts`). Fable's condition - it must fit a 208px card in every
+  language - failed for "94 supports" in the label, so the count is the mark's name and tooltip instead, as Fable's
+  fallback allowed.
+
+### Round 20 — one Support settings window, two doors (both ACCEPT, modified)
+
+Owner: *"a gear icon next to type to show a modal ... adjust profile setting, restore default profile settings, or a
+temporary override? while the same mechanism should also be in support edit mode? this is messy."*
+
+- **Both:** one `recipes/SupportSettingsWindow.tsx`, opened by the card's gear and by the gear on the Supports step's
+  panel; on the card the numbers are READ-ONLY and the only act is choosing this model's recipe (a model has no
+  numbers until its area is accepted, and Auto-gen writes the recipe's then); at the Supports step the sliders stay
+  inline and the recipe keys move into the window; "Edited" when the model differs from its recipe; not for a denture.
+- **Fable:** call it **Reset to recipe** so "default" does not mean two things; keep a one-line "Recipe: X" with the
+  gear in the panel; wrap the existing `RecipeRow` rather than rewrite it.
+- **Codex:** no Save or Update on the card; the per-card choice lasts the sitting (`useRecipes.chosen`); "Edited"
+  compares the pinned numbers and the structure switches, nothing a recipe does not own.
+- **Not built, written down:** typing numbers in the window itself (both deferred it - the sliders are the editor), and
+  a per-model number override before the model is built (nothing could store it).
+
+### Two defaults, two names (owner, 2026-11-30)
+
+*"Do not confuse type default and support default, should be 2 separate things, the name should not be confusing."*
+The built-in recipe a type carries now reads **Built-in settings** (was "Type default"), and the recipe a device uses
+for every model not given its own is **My default**, set with **Set as my default** (was "Use as default" and
+"(default)"). Code names are unchanged (`TYPE_DEFAULT_ID`, `book.defaultId`); `src/recipes/README.md` has the table
+and the where-to-edit and how-to-add-more guide the owner asked for.
+
+### Arrange objects left the file list (owner, 2026-11-30)
+
+It moves models on the plate so none overlap; the list shows no plate, Export all STL writes one file per model, and
+every move made each built model rebuild - so on this screen it changed nothing the operator could see and cost a
+rebuild. Owner: *"let's not have that function first, we do not have a 3D workplace for now, although it can be added
+in future."* The key and its prop are gone from `ItemsPage.tsx`; the arranging (`plate.arrange`, pure, and the plate
+panel's press) is kept for that future plate view.

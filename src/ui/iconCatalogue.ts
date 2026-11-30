@@ -113,6 +113,10 @@ export const ICON_CATALOGUE: IconEntry[] = [
   // The chrome every step shares.
   { name: 'back', slot: 'free', source: 'lucide', where: 'Every step and start screen: the way back, the arrow top-left and on each bar' },
   { name: 'next', slot: 'free', source: 'lucide', where: 'Every step bar: the key that goes on, and Start this file on the Items page' },
+  { name: 'check', slot: 'free', source: 'lucide', where: 'Items page: a stage mark that passed (Angle, Area, Supports)' },
+  { name: 'cross', slot: 'free', source: 'lucide', where: 'Items page: a stage mark that failed' },
+  { name: 'settings', slot: 'free', source: 'lucide', where: 'The Support settings window: the gear beside a card\'s type, and on the Supports step\'s settings panel' },
+  { name: 'trash', slot: 'free', source: 'lucide', where: 'Items page: Remove on a card, at the end of its keys row' },
   { name: 'zoom', slot: 'free', source: 'lucide', where: 'Items page: the magnifier on a card picture that opens the model full size' },
   { name: 'restore', slot: 'free', source: 'lucide', where: 'Restore step: the round key that puts a finished step back in hand' },
   { name: 'drop-file', slot: 'free', source: 'lucide', where: 'Start screen and Step 0: the Choose STL file key' },

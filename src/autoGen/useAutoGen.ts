@@ -49,7 +49,11 @@ export type AutoGenCard =
    * every job carries its own activity line ("Orienting X", "Placing dental contacts on X") into the
    * app's background-work readout, which is where a running job's detail belongs.
    */
-  | { readonly kind: 'running' }
+  | {
+    readonly kind: 'running';
+    /** Which engine step is running (`AUTOGEN_STEPS` in `pipeline.ts`); absent before the first reports. */
+    readonly step?: number;
+  }
   /** Supports built. `angleCheck` carries the print-angle check's bad news, which must not be swallowed. */
   | {
     readonly kind: 'done'; readonly tips: number;
@@ -120,6 +124,12 @@ export function useAutoGen({ analysis, dispatch, sceneRef, purposes, detected, a
   const draining = useRef(false);
   /** Bumped by `cancel`, so a pipeline mid-flight stops at its next step instead of writing its answer. */
   const generation = useRef(0);
+  /**
+   * Cards whose run the operator stopped FROM THE CARD. Such a stop takes its area back like a failed
+   * run does: nobody is editing the model (the card is still on the deck), so the half-written Step 2
+   * would only block Auto-gen with no one having asked for it. A stop by OPENING the card keeps it.
+   */
+  const undoOnCancel = useRef(new Set<string>());
 
   const put = useCallback((unitId: string, card: AutoGenCard | undefined) => {
     setCards((current) => {
@@ -202,6 +212,8 @@ export function useAutoGen({ analysis, dispatch, sceneRef, purposes, detected, a
            * here - the next step asks again.
            */
           live: (id) => generation.current === mine && sceneRef.current.units.some((candidate) => candidate.id === id),
+          // Only while this run is still the current one: a cancelled run must not repaint its card.
+          step: (index) => { if (generation.current === mine) put(unitId, { kind: 'running', step: index }); },
         }, recipe);
       } catch {
         // A throw from the worker client is a stop like any other: the card says so and the queue goes on.
@@ -221,7 +233,8 @@ export function useAutoGen({ analysis, dispatch, sceneRef, purposes, detected, a
           await waitUntil(() => realUnit()?.dental !== undefined, 20, () => new Promise((resolve) => { window.setTimeout(resolve, 25); }));
         }
         const now = realUnit();
-        if (failedRunAreaToUndo({ cancelled: generation.current !== mine, before: areaBefore, wrote: wrote?.dental, now: now?.dental, built: now?.supports !== undefined }, sameData)) {
+        const cancelled = generation.current !== mine && !undoOnCancel.current.delete(unitId);
+        if (failedRunAreaToUndo({ cancelled, before: areaBefore, wrote: wrote?.dental, now: now?.dental, built: now?.supports !== undefined }, sameData)) {
           dispatch({ type: 'dental/clear', unitId });
         }
       }
@@ -310,6 +323,16 @@ export function useAutoGen({ analysis, dispatch, sceneRef, purposes, detected, a
     put(unitId, undefined);
   }, [put]);
 
+  /**
+   * THE CARD'S OWN CANCEL (owner, 2026-11-30): stop this card, queued or running, and put it back as it
+   * was - the area its run wrote is taken off again, which `cancelIfRunning` (the open-the-card path)
+   * deliberately does not do.
+   */
+  const cancelCard = useCallback((unitId: string) => {
+    if (running.current === unitId) undoOnCancel.current.add(unitId);
+    cancelIfRunning(unitId);
+  }, [cancelIfRunning]);
+
   /** Stop: the running pipeline abandons at its next step, the queue empties, finished cards keep their answer. */
   const cancel = useCallback(() => {
     generation.current += 1;
@@ -333,6 +356,7 @@ export function useAutoGen({ analysis, dispatch, sceneRef, purposes, detected, a
     startAll,
     cancel,
     cancelIfRunning,
+    cancelCard,
     /**
      * This sitting's finished run for a card, so an Open can carry its print-angle news into Step 3.
      *
