@@ -213,7 +213,11 @@ export function useAutoGen({ analysis, dispatch, sceneRef, purposes, detected, a
         // A throw from the worker client is a stop like any other: the card says so and the queue goes on.
         result = { kind: 'stopped', stop: { at: 'supports', because: 'failed' } };
       }
-      running.current = undefined;
+      /*
+       * `running` IS CLEARED ONLY AFTER THE CARD IS WRITTEN (review, 2026-12-01), not here: the stopped branch below waits
+       * up to 500 ms for a render, the card still shows Cancel meanwhile, and a Cancel pressed then found no running
+       * card - so the generation never moved and the card came back as "stopped" after the operator cancelled it.
+       */
       // A stopped run takes back the area it wrote, so the card is not left looking like Step 2 work (D5).
       if (result.kind === 'stopped') {
         const wrote = working.units.find((candidate) => candidate.id === unitId);
@@ -240,6 +244,7 @@ export function useAutoGen({ analysis, dispatch, sceneRef, purposes, detected, a
           ...(result.angleCheck === undefined ? {} : { angleCheck: result.angleCheck }),
         }
         : { kind: 'stopped', stop: result.stop });
+      running.current = undefined;
       }
     } finally {
       /*
@@ -312,7 +317,15 @@ export function useAutoGen({ analysis, dispatch, sceneRef, purposes, detected, a
    * model a pipeline is mid-way through.
    */
   const cancelIfRunning = useCallback((unitId: string) => {
-    if (running.current === unitId) generation.current += 1;
+    /*
+     * `running` IS RELEASED WITH THE BUMP (review, 2026-12-01): left set, it held until the abandoned worker call came
+     * back - seconds - and `start` refused this card meanwhile, so Cancel then Auto-gen was a dead click. The stale
+     * drain still owns `draining`, so the new press queues and runs after it, never beside it.
+     */
+    if (running.current === unitId) {
+      generation.current += 1;
+      running.current = undefined;
+    }
     pending.current = pending.current.filter((id) => id !== unitId);
     put(unitId, undefined);
   }, [put]);

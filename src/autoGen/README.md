@@ -128,3 +128,10 @@ Measured 2026-11-18 on `docs/dental-reference/reference-aligner.stl` (374k trian
 **94 supports placed**, about forty seconds from the press, and the card's Open key becomes **Edit
 supports**, which lands at Step 3 with the 94 still there. The footer agrees: *94 automatic, 0
 manual, 0 removed*.
+
+## Cancel (2026-12-01 review)
+
+A card's Cancel (`useAutoGen.ts` `cancelCard` -> `cancelIfRunning`) moves the generation AND releases `running` at
+once, so Cancel then Auto-gen on the same card queues the new run behind the abandoned one instead of being a dead
+click. `running` is cleared only after the card is written, so a Cancel during a stopped run's short wait for its render
+still counts as a cancel. Neither race is reachable from a unit test without a fake worker; the walk is the guard.
