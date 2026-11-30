@@ -7813,6 +7813,12 @@ it), a walk check on one refused fixture. Benefit: 3 of 16 local scans - and the
 like re-exports of the reference). Cost NOT MEASURED for this path: the 4x peak was quoted for import-time repair, not
 for one unit in the worker. Before building, measure that peak on the largest scan, and whether a repaired mesh changes
 support output. Open: why 4d3c901b6f stays refused after the split.
+*Measured after (same probe, read-only):* on the largest scan (10f40a069c, 24 MB file, 503k triangles), a fresh process
+used 362 MB after import + orient and 371 MB after the repair (`REPAIR_MEMORY=10f40a069c`): **the repair's own peak is
+about +9 MB on top of orientation**, nowhere near 4x - in Node, with orientation and repair sharing one engine; the app's
+worker split is not measured. 4d3c901b6f: the split leaves one open loop the fill step names `fill-crack` and refuses by
+design (a crack is two copies of an edge meeting, a weld's job, not a fill's), so it stays refused. Still unmeasured:
+whether a repaired mesh changes support output.
 Also seen: 78dabb0775 and 37978abed8 have the reference's exact size
 and triangle count with different bytes - likely re-exports of it, so the 16 hold fewer distinct cases than 16.
 

@@ -29,11 +29,27 @@ const outcomeOf = (mesh: { positions: Float32Array; indices: Uint32Array }): str
   const answer = orientDentalAligner(mesh, PROFILE);
   return answer.kind === 'oriented' ? 'oriented' : `failed: ${answer.reason}`;
 };
+/*
+ * MEMORY: `REPAIR_MEMORY=<hash>` runs that one scan alone and prints the process memory after import + orient and after
+ * the repair. WebAssembly memory only grows, so in a fresh process the second figure minus the first is the repair's own
+ * high-water mark - the number design.md's proposal needs (the 4x peak there was quoted for import-time repair).
+ */
+const memoryOnly = process.env.REPAIR_MEMORY;
+const mb = (): number => Math.round((process.memoryUsage().rss) / 1048576);
 let fixed = 0;
 let worse = 0;
 for (const path of scans) {
   const bytes = readFileSync(path);
   const print = createHash('sha256').update(bytes).digest('hex').slice(0, 10);
+  if (memoryOnly) {
+    if (print !== memoryOnly) continue;
+    const mesh = parseStl(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer, `${print}.stl`);
+    outcomeOf(mesh);
+    const imported = mb();
+    const repaired = repairMesh(nodeEngine as never, mesh.positions, mesh.indices, 0);
+    console.log(JSON.stringify({ scan: print, fileMb: Math.round(bytes.byteLength / 1048576), rssAfterOrientMb: imported, rssAfterRepairMb: mb(), changed: repaired.changed }));
+    continue;
+  }
   const mesh = parseStl(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer, `${print}.stl`);
   const before = outcomeOf(mesh);
   const started = performance.now();
@@ -44,7 +60,8 @@ for (const path of scans) {
   // Try once more with a small fill, and say so in the result.
   if (repaired.changed && after.includes('non-manifold') && repaired.after.boundaryLoops > 0) {
     const filled = repairMesh(nodeEngine as never, mesh.positions, mesh.indices, FILL_RETRY_MM);
-    after = `${after}; ${repaired.after.boundaryLoops} open loops; with ${FILL_RETRY_MM} mm fill: ${
+    const loops = filled.fills.map((f) => `${f.filled ? 'filled' : f.reason}`).join('/');
+    after = `${after}; ${repaired.after.boundaryLoops} open loops; with ${FILL_RETRY_MM} mm fill (${loops}): ${
       filled.ok ? outcomeOf({ positions: filled.positions, indices: filled.indices }) : `refused: ${filled.reason}`}`;
   }
   if (before !== 'oriented' && after === 'oriented') fixed += 1;
@@ -59,4 +76,4 @@ for (const path of scans) {
     repairMs: ms,
   }));
 }
-console.log(`SUMMARY ${scans.length} scans: repair let ${fixed} orient that did not; made ${worse} worse`);
+if (!memoryOnly) console.log(`SUMMARY ${scans.length} scans: repair let ${fixed} orient that did not; made ${worse} worse`);
