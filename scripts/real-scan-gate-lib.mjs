@@ -1,5 +1,6 @@
 // Pure logic of the real-scan gate (no file or process access): turn a batch row into a baseline
 // record and diff two records. Kept apart so it is unit-tested with synthetic data.
+import { savesByType } from '../src/dentalTypes/typeSaves.mjs';
 
 /**
  * What a run that found `scansFound` scans is allowed to be called.
@@ -17,6 +18,24 @@
 export function scanCoverage(scansFound, allowNoScans) {
   if (scansFound > 0) return 'run';
   return allowNoScans ? 'not-run' : 'blind';
+}
+
+/*
+ * THE GATE REVIEWS WHAT THE APP RUNS (round 36, 2026-12-02). New aligners start on the saved type `aligner-generic`
+ * (src/dentalTypes/appDefaults.ts `ALIGNER_TYPE_ID`), which the app registers with its OWN thresholds - not on the
+ * engine's built-in `reference-aligner`. Until round 36 this gate reviewed aligners on the built-in, which agreed with
+ * the app only while Generic was an exact copy of it; round 36 changed one Generic number and the copy ended.
+ * appDefaults.test.ts pins this id to ALIGNER_TYPE_ID (a .mjs cannot import the .ts), so the two cannot drift.
+ */
+export const APP_ALIGNER_TYPE = 'aligner-generic';
+
+/**
+ * The save in force of type `id` in `category` among `paths` - its newest, by the one rule the app and the workbench
+ * share (typeSaves.mjs) - or null when that type has no save.
+ */
+export function typeInForcePath(paths, category, id) {
+  const type = savesByType(paths).types.find((t) => t.category === category && t.id === id);
+  return type?.saves[0]?.path ?? null;
 }
 
 /** Row fields compared exactly. Timings and file names are deliberately absent. */

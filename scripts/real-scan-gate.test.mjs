@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compareRuns, diffRecords, formatDifferences, recordOf, scanCoverage } from './real-scan-gate-lib.mjs';
+import { compareRuns, diffRecords, formatDifferences, recordOf, scanCoverage, typeInForcePath } from './real-scan-gate-lib.mjs';
 
 const row = { tipsPlaced: 10, tipsLeftOut: 2, islandsUnresolved: 1, printAngleDeg: 30, tipsBySource: 'rim 4 / area 6', unresolvedIslands: '', verdict: 'ok', result: 'built', reason: '', seconds: 12 };
 const rec = (patch = {}, hashes = { 'case-001.glb': 'a'.repeat(64) }) => recordOf({ ...row, ...patch }, hashes);
@@ -52,5 +52,16 @@ describe('a gate that verified nothing never says PASS', () => {
     expect(scanCoverage(0, true)).toBe('not-run');
     // The opt-out cannot change the verdict of a run that did look at something.
     expect(scanCoverage(13, true)).toBe('run');
+  });
+});
+
+describe('the aligner type the gate runs', () => {
+  const paths = ['types/aligner/aligner-generic.20261130-095551.type.json', 'types/aligner/aligner-generic.20261202-101500.type.json',
+    'types/aligner/aligner-density-1-5.20261203-000000.type.json', 'types/retainer/aligner-generic.20261204-000000.type.json'];
+  it('is the newest save of that type in that category, never a newer save of another type or category', () => {
+    expect(typeInForcePath(paths, 'aligner', 'aligner-generic')).toBe('types/aligner/aligner-generic.20261202-101500.type.json');
+  });
+  it('is null when the type has no save, so the gate can refuse instead of quietly running the built-in', () => {
+    expect(typeInForcePath(paths, 'aligner', 'missing')).toBeNull();
   });
 });

@@ -44,3 +44,10 @@ describe('which types a picker offers', () => {
     expect(offeredType(ALIGNER_TYPE_ID, undefined)).toBe(true);
   });
 });
+
+describe('the real-scan gate', () => {
+  it('reviews aligners on this same type, so the gate checks what new work runs (round 36)', async () => {
+    const { APP_ALIGNER_TYPE } = await import('../../scripts/real-scan-gate-lib.mjs');
+    expect(APP_ALIGNER_TYPE).toBe(ALIGNER_TYPE_ID);
+  });
+});

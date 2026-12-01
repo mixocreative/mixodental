@@ -14,7 +14,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { compareRuns, formatDifferences, recordOf, scanCoverage } from './real-scan-gate-lib.mjs';
+import { APP_ALIGNER_TYPE, compareRuns, formatDifferences, recordOf, scanCoverage, typeInForcePath } from './real-scan-gate-lib.mjs';
 import { sampleCategories, sampleScans } from './samples.mjs';
 import { viteNodeCli } from './viteNodeCli.mjs';
 
@@ -75,6 +75,27 @@ if (coverage === 'not-run') {
   process.exit(0);
 }
 
+/*
+ * The aligner set runs on the app's own aligner type, its save in force (real-scan-gate-lib.mjs APP_ALIGNER_TYPE says
+ * why). The baseline records WHICH save it was made on, so a new save of the type fails the gate until someone looks at
+ * what it moved and re-baselines - never a silent drift. Retainer and denture sets still run the built-ins: a denture
+ * starts on its built-in in the app too; the retainer set is written down as not yet checked (docs/design.md round 36).
+ */
+const typeFolder = join(root, 'types', 'aligner');
+const alignerType = kinds.includes('aligner')
+  ? typeInForcePath(existsSync(typeFolder) ? readdirSync(typeFolder).map((name) => `types/aligner/${name}`) : [], 'aligner', APP_ALIGNER_TYPE)
+  : null;
+if (kinds.includes('aligner') && !alignerType) {
+  console.error(`real-scan gate: FAIL - the app's aligner type ${APP_ALIGNER_TYPE} has no save under types/aligner, so the aligner set cannot run what the app runs.`);
+  process.exit(1);
+}
+if (alignerType) console.log(`aligner set runs on ${alignerType}`);
+/** The batch's environment for one scan: the app's aligner type for the aligner set, nothing type-related otherwise. */
+function batchEnv(kind) {
+  const { MIXO_TYPE_FILE: _file, MIXO_TYPE_ID: _id, ...env } = process.env;
+  return kind === 'aligner' ? { ...env, MIXO_TYPE_FILE: join(root, alignerType) } : env;
+}
+
 function hashOutputs(out) {
   const hashes = {};
   const walk = (dir, prefix) => {
@@ -97,7 +118,7 @@ try {
     mkdirSync(out, { recursive: true });
     process.stdout.write(`[${k + 1}/${scans.length}] ${scan.id} ... `);
     const run = spawnSync(process.execPath, [viteNodeCli, '--script', join(root, 'typelab', 'batch.ts'),
-      '--kind', SETS[scan.kind].batchKind, '--out', out, scan.file], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+      '--kind', SETS[scan.kind].batchKind, '--out', out, scan.file], { cwd: root, env: batchEnv(scan.kind), encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
     const summaryFile = join(out, 'summary.json');
     if (!existsSync(summaryFile)) { console.log('FAILED (no summary)'); console.error((run.stderr || '').slice(-600)); process.exit(1); }
     const row = JSON.parse(readFileSync(summaryFile, 'utf8')).cases[0];
@@ -114,7 +135,8 @@ if (update) {
   const cases = { ...saved.cases };
   for (const id of Object.keys(cases)) if (kinds.includes(cases[id].kind)) delete cases[id];
   for (const [id, run] of Object.entries(runs)) cases[id] = run;
-  const next = { note: 'Numbers and hashes only; keyed by kind + SHA-256 of the scan bytes. Written by npm run gate:real -- --update.', nondeterministic: saved.nondeterministic ?? {}, cases };
+  const next = { note: 'Numbers and hashes only; keyed by kind + SHA-256 of the scan bytes. Written by npm run gate:real -- --update.',
+    alignerType: alignerType ?? saved.alignerType ?? null, nondeterministic: saved.nondeterministic ?? {}, cases };
   const changes = compareRuns(saved, runs, kinds);
   console.log(saved.cases && Object.keys(saved.cases).length ? formatDifferences(changes.differences) : `new baseline: ${Object.keys(runs).length} case(s)`);
   mkdirSync(dirname(BASELINE), { recursive: true });
@@ -125,5 +147,9 @@ if (update) {
 if (Object.keys(saved.cases).length === 0) { console.error('No baseline yet. Create it with: npm run gate:real -- --update'); process.exit(1); }
 const result = compareRuns(saved, runs, kinds);
 console.log(formatDifferences(result.differences));
-console.log(result.ok ? `real-scan gate: PASS (${scans.length} scan(s), ${scope})` : `real-scan gate: FAIL (${result.differences.length} case(s) differ, ${scans.length} scan(s) ran, ${scope})`);
-process.exit(result.ok ? 0 : 1);
+// A baseline made on another save of the app's aligner type vouches for numbers this run did not use.
+const typeMoved = alignerType !== null && saved.alignerType !== alignerType;
+if (typeMoved) console.log(`the app's aligner type is now ${alignerType}; the baseline was made on ${saved.alignerType ?? 'the built-in profile'} - look at the differences, then re-baseline with --update`);
+const ok = result.ok && !typeMoved;
+console.log(ok ? `real-scan gate: PASS (${scans.length} scan(s), ${scope})` : `real-scan gate: FAIL (${result.differences.length} case(s) differ${typeMoved ? ', aligner type changed' : ''}, ${scans.length} scan(s) ran, ${scope})`);
+process.exit(ok ? 0 : 1);
