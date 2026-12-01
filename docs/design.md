@@ -7902,7 +7902,9 @@ and triangle count with different bytes - likely re-exports of it, so the 16 hol
 geocore weld step - a design choice: tolerance, and where it sits against fill) and dae3a95d56
 (`surface-region-not-isolated`, cause undiagnosed) both need geocore work, and no geocore change can reach the app
 until the owner approves pushing the two waiting geocore commits (rule 5). Both fail loudly on their card. Known
-limits until then; the first step after approval is diagnosing dae3a95d56's area.
+limits until then; the first step after approval is diagnosing dae3a95d56's area. *2026-12-02: the owner approved;
+geocore's local gate ran green and it was pushed to a395aae. The app still vendors f2caa7b - those two commits do not
+touch it.*
 
 **After this, "Generic" names the aligner type, so the "Any model" type of round 21 is named "Any model".**
 
