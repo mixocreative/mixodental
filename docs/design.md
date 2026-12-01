@@ -7866,7 +7866,8 @@ not reached by either.
 
 **Round 33 (2026-12-01): Fable decides, Codex second opinion** - the owner's overnight words ("for whatever u need a
 human for, u can let fable make the decisions, and codex can be a second opinion"); memory
-`feedback-fable-codex-decide` records the change and how to revert it.
+`feedback-fable-codex-decide` records the change. The owner confirmed it on 2026-12-01 ("Yes, keep it"), so rounds
+29, 32 and 33 stand as decided.
 
 | item | Fable (decides) | Codex (second opinion) | done |
 |---|---|---|---|
