@@ -7894,6 +7894,12 @@ orientation") and passes with it.
 Also seen: 78dabb0775 and 37978abed8 have the reference's exact size
 and triangle count with different bytes - likely re-exports of it, so the 16 hold fewer distinct cases than 16.
 
+**Round 34 (2026-12-01): the last two aligners - LEAVE (Fable and Codex agree).** 4d3c901b6f (`fill-crack`, needs a
+geocore weld step - a design choice: tolerance, and where it sits against fill) and dae3a95d56
+(`surface-region-not-isolated`, cause undiagnosed) both need geocore work, and no geocore change can reach the app
+until the owner approves pushing the two waiting geocore commits (rule 5). Both fail loudly on their card. Known
+limits until then; the first step after approval is diagnosing dae3a95d56's area.
+
 **After this, "Generic" names the aligner type, so the "Any model" type of round 21 is named "Any model".**
 
 ### Round 21 — "Any model" as a Generic type (designed; build waits on the owner's go)
