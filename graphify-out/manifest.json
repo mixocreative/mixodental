@@ -564,15 +564,15 @@
     "semantic_hash": ""
   },
   "src/locales/ja.ts": {
-    "mtime": 1796071587.071391,
-    "seen": 1796079615.4411502,
-    "ast_hash": "90a03f79a303a94c384a37f75dbba314",
+    "mtime": 1796079703.3196337,
+    "seen": 1796132228.1746583,
+    "ast_hash": "be07ac475d1c936b873fd7d50424bbff",
     "semantic_hash": ""
   },
   "src/locales/zh-Hant.ts": {
-    "mtime": 1796071392.1121435,
-    "seen": 1796079615.4411502,
-    "ast_hash": "2cc703b12d0de72dc138a5fc33f31917",
+    "mtime": 1796079703.3206382,
+    "seen": 1796132228.1746583,
+    "ast_hash": "2cb506e087f9d131f33ce40595302b58",
     "semantic_hash": ""
   },
   "src/main.tsx": {
@@ -6337,9 +6337,9 @@
     "semantic_hash": ""
   },
   "docs/design.md": {
-    "mtime": 1796076802.5409133,
-    "seen": 1796079615.4426527,
-    "ast_hash": "3f7fd6a8f5ba76c9ec39834dcb9817de",
+    "mtime": 1796132054.898368,
+    "seen": 1796132228.1746583,
+    "ast_hash": "50f6e8d982317869b9ed79f125633190",
     "semantic_hash": ""
   },
   "docs/handoff-records.md": {
@@ -7741,9 +7741,9 @@
     "semantic_hash": ""
   },
   "scripts/perf/repairOrientProbe.ts": {
-    "mtime": 1796055861.7640538,
-    "seen": 1796061075.9176366,
-    "ast_hash": "965ca2be3121043edbf5e9d7ba362046",
+    "mtime": 1796132000.8261645,
+    "seen": 1796132228.1736557,
+    "ast_hash": "251db67f26fc7d62f95d45b5c62e274e",
     "semantic_hash": ""
   },
   "scripts/perf/repairSupportProbe.ts": {
