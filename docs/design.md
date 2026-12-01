@@ -7925,6 +7925,27 @@ target and (2) how many refused or non-aligner local scans -0.05 newly lets thro
 change plus the assert at `profiles/mod.rs:404`, and a geocore push for the owner to approve. A separation rule (allowed
 minus forbidden mean) was rejected: one sample cannot pick its number.
 
+**Round 36 (2026-12-02): the two proofs, then SHIP -0.05 on the Generic type (Fable decides).** Both proofs ran with
+Type Lab's own `reviewCase` on all 26 local scans (15 aligner, 5 retainer, 6 denture, all read as aligner), once on the
+vendored engine and once on a locally built geocore a395aae whose only change was the value at -0.05 (registered
+through the host's engine setters; `vendor/` untouched; tools in the git-ignored `typelab/output/diag-tools`):
+1. *Target:* dae3a95d56 builds clear, 86 tips, none left out, no crossings, **96% of its `-sup` target's area covered,
+   10.8% outside** - better than every other aligner with a target (90.6/14.7, 90.6/14.7, 85.1/44.7, 92.3/9.1).
+2. *False accepts:* exactly one row of 26 differs between the engines - dae3a95d56. Low-powered: no local scan reaches
+   the check with a value between -0.071 and -0.169, so nothing was there to be wrongly let through. **Debt, written
+   down:** the first scan that lands in that gap is the trigger to look again.
+
+Votes. *Ship?* Fable SHIP -0.05 (a 0.011 margin could flip between builds), Codex SHIP -0.06 - Fable decides. *Where?*
+The app does not run the built-in: new aligners start on the saved type `aligner-generic` with its own thresholds
+(`src/dentalTypes/appDefaults.ts`). Both chose (iii): change only Generic, through the workbench (Apply on the 15
+aligner scans, Save: `types/aligner/aligner-generic.20261201-225312.type.json`, one number and its proof record
+differ), keep the engine's built-in at -0.15 (`docs/GEOCORE-BOUNDARY.md`: a threshold is a type value), and make
+`npm run gate:real` review aligners on the app's type - it had been gating the built-in, which matched the app only
+while Generic was an exact copy. Its baseline now records the save it was made on, and a new save fails the gate until
+re-baselined. *The "dae must build" pin:* Fable - its row in the baseline; Codex - an explicit assertion in the gate
+that survives `--update`. Fable decides: the baseline row. The retainer set still runs the built-in; whether that is
+what the app runs for a retainer is NOT checked here.
+
 **After this, "Generic" names the aligner type, so the "Any model" type of round 21 is named "Any model".**
 
 ### Round 21 — "Any model" as a Generic type (designed; build waits on the owner's go)

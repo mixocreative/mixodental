@@ -1,285 +1,8 @@
 {
   "note": "Numbers and hashes only; keyed by kind + SHA-256 of the scan bytes. Written by npm run gate:real -- --update.",
+  "alignerType": "types/aligner/aligner-generic.20261201-225312.type.json",
   "nondeterministic": {},
   "cases": {
-    "aligner-78dabb0775e2": {
-      "kind": "aligner",
-      "record": {
-        "tipsPlaced": 94,
-        "tipsLeftOut": 0,
-        "islandsUnresolved": 0,
-        "printAngleDeg": 44.5,
-        "tipsBySource": "",
-        "unresolvedIslands": "",
-        "verdict": "clear",
-        "result": "built",
-        "reason": "",
-        "hashes": {
-          "case-001-orientation.glb": "89bc96bfa928f9f3a10d8e337a8ad7fdfd4f16ed6ed8d237d9383e0192850e4c",
-          "case-001.glb": "885ba1f4589a8dc0e2a559b56069f4cc024eab34f1060e27a4d18ec4266eb2b5"
-        }
-      }
-    },
-    "aligner-4d3c901b6ff1": {
-      "kind": "aligner",
-      "record": {
-        "tipsPlaced": 0,
-        "tipsLeftOut": 0,
-        "islandsUnresolved": 0,
-        "printAngleDeg": null,
-        "tipsBySource": "",
-        "unresolvedIslands": "",
-        "verdict": "",
-        "result": "inconclusive",
-        "reason": "orientation-non-manifold-or-degenerate-mesh",
-        "hashes": {}
-      }
-    },
-    "aligner-37978abed8a1": {
-      "kind": "aligner",
-      "record": {
-        "tipsPlaced": 94,
-        "tipsLeftOut": 0,
-        "islandsUnresolved": 0,
-        "printAngleDeg": 44.5,
-        "tipsBySource": "",
-        "unresolvedIslands": "",
-        "verdict": "clear",
-        "result": "built",
-        "reason": "",
-        "hashes": {
-          "case-001-orientation.glb": "89bc96bfa928f9f3a10d8e337a8ad7fdfd4f16ed6ed8d237d9383e0192850e4c",
-          "case-001.glb": "885ba1f4589a8dc0e2a559b56069f4cc024eab34f1060e27a4d18ec4266eb2b5"
-        }
-      }
-    },
-    "aligner-10f40a069c2f": {
-      "kind": "aligner",
-      "record": {
-        "tipsPlaced": 124,
-        "tipsLeftOut": 27,
-        "islandsUnresolved": 0,
-        "printAngleDeg": 26.5,
-        "tipsBySource": "",
-        "unresolvedIslands": "",
-        "verdict": "clear",
-        "result": "built",
-        "reason": "islands: non-manifold edge",
-        "hashes": {
-          "case-001-orientation.glb": "ac2a5137284ffadde3a077077e11bfc5cc969d76dabec7de36866a92ca2b1b28",
-          "case-001.glb": "4590120f42e7c4127ea02b0403963d25fd67c64de35e1d99a8cbf5e66e8bde31"
-        }
-      }
-    },
-    "aligner-76ec63fbbedb": {
-      "kind": "aligner",
-      "record": {
-        "tipsPlaced": 92,
-        "tipsLeftOut": 10,
-        "islandsUnresolved": 1,
-        "printAngleDeg": 46.5,
-        "tipsBySource": "",
-        "unresolvedIslands": "",
-        "verdict": "clear",
-        "result": "built",
-        "reason": "",
-        "hashes": {
-          "case-001-orientation.glb": "ed077b6fcef0e551ee9a25dff2ce99e40e9d1078614292865a7e77ce29c5948a",
-          "case-001.glb": "9de0810707881c130779923eb549c5f20ac199c99c2d6c64034cdc902bef8484"
-        }
-      }
-    },
-    "aligner-dae3a95d5698": {
-      "kind": "aligner",
-      "record": {
-        "tipsPlaced": 0,
-        "tipsLeftOut": 0,
-        "islandsUnresolved": 0,
-        "printAngleDeg": null,
-        "tipsBySource": "",
-        "unresolvedIslands": "",
-        "verdict": "",
-        "result": "inconclusive",
-        "reason": "surface-region-not-isolated",
-        "hashes": {
-          "case-001-orientation.glb": "b5f8ff4ea1c04ca027fcaceb933992aee9e5c80803ce0e75865454bc09afccee"
-        }
-      }
-    },
-    "aligner-006a279ebb7d": {
-      "kind": "aligner",
-      "record": {
-        "tipsPlaced": 81,
-        "tipsLeftOut": 0,
-        "islandsUnresolved": 0,
-        "printAngleDeg": 36.5,
-        "tipsBySource": "",
-        "unresolvedIslands": "",
-        "verdict": "clear",
-        "result": "built",
-        "reason": "",
-        "hashes": {
-          "case-001-orientation.glb": "17add4554a751b446650fac99153fba01f4c7c7a4174b99169ac22b656c80b54",
-          "case-001.glb": "b1b6a657c8866ce197f476c4cb1ec67b641f322cf1d8bbfdab4fa576a977cb44"
-        }
-      }
-    },
-    "aligner-ff7c3fb64a9b": {
-      "kind": "aligner",
-      "record": {
-        "tipsPlaced": 71,
-        "tipsLeftOut": 0,
-        "islandsUnresolved": 0,
-        "printAngleDeg": 29.5,
-        "tipsBySource": "",
-        "unresolvedIslands": "",
-        "verdict": "clear",
-        "result": "built",
-        "reason": "",
-        "hashes": {
-          "case-001-orientation.glb": "b1813eb602203208b55902edd52e078603739173464246148ff04f1cff50c327",
-          "case-001.glb": "0fa6024c4bd49aa80f38310680ea67eac6ded9e7265976fb2c5b45cc935f0ab9"
-        }
-      }
-    },
-    "aligner-c69dfade9be3": {
-      "kind": "aligner",
-      "record": {
-        "tipsPlaced": 73,
-        "tipsLeftOut": 0,
-        "islandsUnresolved": 0,
-        "printAngleDeg": 26.5,
-        "tipsBySource": "",
-        "unresolvedIslands": "",
-        "verdict": "clear",
-        "result": "built",
-        "reason": "",
-        "hashes": {
-          "case-001-orientation.glb": "192819a0c89e0f0dbeda4bae7e898e714a961de84b7538fdb8da9aafcdc678f0",
-          "case-001.glb": "f8fcabeec5cafbaa0928c7f5372b6e813518866f8beceb51abdbc54459c653ce"
-        }
-      }
-    },
-    "aligner-92442c71053e": {
-      "kind": "aligner",
-      "record": {
-        "tipsPlaced": 71,
-        "tipsLeftOut": 0,
-        "islandsUnresolved": 0,
-        "printAngleDeg": 33.5,
-        "tipsBySource": "",
-        "unresolvedIslands": "",
-        "verdict": "clear",
-        "result": "built",
-        "reason": "",
-        "hashes": {
-          "case-001-orientation.glb": "c1a77e856c66832c8e16ad6834d28b3521b26ad6029ff6793a9535c1d9bfd158",
-          "case-001.glb": "a8e4cb40fda440a74f8d5d2cbfcfdb8f060c045f113ead68f259c47da523ee55"
-        }
-      }
-    },
-    "aligner-538308737e23": {
-      "kind": "aligner",
-      "record": {
-        "tipsPlaced": 68,
-        "tipsLeftOut": 0,
-        "islandsUnresolved": 0,
-        "printAngleDeg": 27.5,
-        "tipsBySource": "",
-        "unresolvedIslands": "",
-        "verdict": "clear",
-        "result": "built",
-        "reason": "",
-        "hashes": {
-          "case-001-orientation.glb": "3c0871ece65fcc6ade26e13b6d1aab564cb0dbbfdcf3689f71f5ffe7f64394b0",
-          "case-001.glb": "dd7796c7fe86160ba72f97406ec77681bb299e40f34cc8752f786cbe987d2af7"
-        }
-      }
-    },
-    "aligner-b65c27bb2572": {
-      "kind": "aligner",
-      "record": {
-        "tipsPlaced": 0,
-        "tipsLeftOut": 0,
-        "islandsUnresolved": 0,
-        "printAngleDeg": null,
-        "tipsBySource": "",
-        "unresolvedIslands": "",
-        "verdict": "",
-        "result": "inconclusive",
-        "reason": "orientation-no-trim",
-        "hashes": {}
-      }
-    },
-    "aligner-e73af178b9b0": {
-      "kind": "aligner",
-      "record": {
-        "tipsPlaced": 86,
-        "tipsLeftOut": 0,
-        "islandsUnresolved": 0,
-        "printAngleDeg": 29.5,
-        "tipsBySource": "",
-        "unresolvedIslands": "",
-        "verdict": "clear",
-        "result": "built",
-        "reason": "",
-        "hashes": {
-          "case-001-orientation.glb": "a6e20d659c76bd4b8f03e89e552a5e3890d41d658db4a918935ea9db6e5b4176",
-          "case-001.glb": "b3280465ac8350d75c9c44bce831dd966c484b2ced63d7ec87804e133b39f9b2"
-        }
-      }
-    },
-    "aligner-6969105a32ea": {
-      "kind": "aligner",
-      "record": {
-        "tipsPlaced": 73,
-        "tipsLeftOut": 0,
-        "islandsUnresolved": 0,
-        "printAngleDeg": 33.5,
-        "tipsBySource": "",
-        "unresolvedIslands": "",
-        "verdict": "clear",
-        "result": "built",
-        "reason": "",
-        "hashes": {
-          "case-001-orientation.glb": "7df172d4528dbb696de9184180442a1b42a83ccf0db95c29d3f6ee6f8042b5d4",
-          "case-001.glb": "ad218d50f1bfb8246410f5772474a63d242eb0ba9330bb3dca9867c8af39e51f"
-        }
-      }
-    },
-    "aligner-479d20d1a73d": {
-      "kind": "aligner",
-      "record": {
-        "tipsPlaced": 75,
-        "tipsLeftOut": 0,
-        "islandsUnresolved": 0,
-        "printAngleDeg": 27.5,
-        "tipsBySource": "",
-        "unresolvedIslands": "",
-        "verdict": "clear",
-        "result": "built",
-        "reason": "",
-        "hashes": {
-          "case-001-orientation.glb": "04094009b874e7fd61b31c0a3f8289336c33d0d0a556e4b147b876ee015daa2e",
-          "case-001.glb": "938447e389b49fd4a6036d2ce98e755b2a6fc4211e711f8d4981f415098d0d00"
-        }
-      }
-    },
-    "aligner-c41699153ab8": {
-      "kind": "aligner",
-      "record": {
-        "tipsPlaced": 0,
-        "tipsLeftOut": 0,
-        "islandsUnresolved": 0,
-        "printAngleDeg": null,
-        "tipsBySource": "",
-        "unresolvedIslands": "",
-        "verdict": "",
-        "result": "inconclusive",
-        "reason": "orientation-no-trim",
-        "hashes": {}
-      }
-    },
     "denture-ec460f9b92f3": {
       "kind": "denture",
       "record": {
@@ -474,6 +197,267 @@
           "case-001-orientation.glb": "7df172d4528dbb696de9184180442a1b42a83ccf0db95c29d3f6ee6f8042b5d4",
           "case-001.glb": "ad218d50f1bfb8246410f5772474a63d242eb0ba9330bb3dca9867c8af39e51f"
         }
+      }
+    },
+    "aligner-78dabb0775e2": {
+      "kind": "aligner",
+      "record": {
+        "tipsPlaced": 94,
+        "tipsLeftOut": 0,
+        "islandsUnresolved": 0,
+        "printAngleDeg": 44.5,
+        "tipsBySource": "",
+        "unresolvedIslands": "",
+        "verdict": "clear",
+        "result": "built",
+        "reason": "",
+        "hashes": {
+          "case-001-orientation.glb": "89bc96bfa928f9f3a10d8e337a8ad7fdfd4f16ed6ed8d237d9383e0192850e4c",
+          "case-001.glb": "885ba1f4589a8dc0e2a559b56069f4cc024eab34f1060e27a4d18ec4266eb2b5"
+        }
+      }
+    },
+    "aligner-4d3c901b6ff1": {
+      "kind": "aligner",
+      "record": {
+        "tipsPlaced": 0,
+        "tipsLeftOut": 0,
+        "islandsUnresolved": 0,
+        "printAngleDeg": null,
+        "tipsBySource": "",
+        "unresolvedIslands": "",
+        "verdict": "",
+        "result": "inconclusive",
+        "reason": "orientation-non-manifold-or-degenerate-mesh",
+        "hashes": {}
+      }
+    },
+    "aligner-37978abed8a1": {
+      "kind": "aligner",
+      "record": {
+        "tipsPlaced": 94,
+        "tipsLeftOut": 0,
+        "islandsUnresolved": 0,
+        "printAngleDeg": 44.5,
+        "tipsBySource": "",
+        "unresolvedIslands": "",
+        "verdict": "clear",
+        "result": "built",
+        "reason": "",
+        "hashes": {
+          "case-001-orientation.glb": "89bc96bfa928f9f3a10d8e337a8ad7fdfd4f16ed6ed8d237d9383e0192850e4c",
+          "case-001.glb": "885ba1f4589a8dc0e2a559b56069f4cc024eab34f1060e27a4d18ec4266eb2b5"
+        }
+      }
+    },
+    "aligner-10f40a069c2f": {
+      "kind": "aligner",
+      "record": {
+        "tipsPlaced": 124,
+        "tipsLeftOut": 27,
+        "islandsUnresolved": 0,
+        "printAngleDeg": 26.5,
+        "tipsBySource": "",
+        "unresolvedIslands": "",
+        "verdict": "clear",
+        "result": "built",
+        "reason": "islands: non-manifold edge",
+        "hashes": {
+          "case-001-orientation.glb": "ac2a5137284ffadde3a077077e11bfc5cc969d76dabec7de36866a92ca2b1b28",
+          "case-001.glb": "4590120f42e7c4127ea02b0403963d25fd67c64de35e1d99a8cbf5e66e8bde31"
+        }
+      }
+    },
+    "aligner-76ec63fbbedb": {
+      "kind": "aligner",
+      "record": {
+        "tipsPlaced": 92,
+        "tipsLeftOut": 10,
+        "islandsUnresolved": 1,
+        "printAngleDeg": 46.5,
+        "tipsBySource": "",
+        "unresolvedIslands": "",
+        "verdict": "clear",
+        "result": "built",
+        "reason": "",
+        "hashes": {
+          "case-001-orientation.glb": "ed077b6fcef0e551ee9a25dff2ce99e40e9d1078614292865a7e77ce29c5948a",
+          "case-001.glb": "9de0810707881c130779923eb549c5f20ac199c99c2d6c64034cdc902bef8484"
+        }
+      }
+    },
+    "aligner-dae3a95d5698": {
+      "kind": "aligner",
+      "record": {
+        "tipsPlaced": 86,
+        "tipsLeftOut": 0,
+        "islandsUnresolved": 0,
+        "printAngleDeg": 31.5,
+        "tipsBySource": "",
+        "unresolvedIslands": "",
+        "verdict": "clear",
+        "result": "built",
+        "reason": "",
+        "hashes": {
+          "case-001-orientation.glb": "beb8628a67ffb60d164211ca66de4b171cf5ae7981b9b2c5c732df560f046ef6",
+          "case-001.glb": "a53cfa2f6bcd520b2010c3f255891ca9dc54425afb43eb9578d55ad946c83205"
+        }
+      }
+    },
+    "aligner-006a279ebb7d": {
+      "kind": "aligner",
+      "record": {
+        "tipsPlaced": 81,
+        "tipsLeftOut": 0,
+        "islandsUnresolved": 0,
+        "printAngleDeg": 36.5,
+        "tipsBySource": "",
+        "unresolvedIslands": "",
+        "verdict": "clear",
+        "result": "built",
+        "reason": "",
+        "hashes": {
+          "case-001-orientation.glb": "17add4554a751b446650fac99153fba01f4c7c7a4174b99169ac22b656c80b54",
+          "case-001.glb": "b1b6a657c8866ce197f476c4cb1ec67b641f322cf1d8bbfdab4fa576a977cb44"
+        }
+      }
+    },
+    "aligner-ff7c3fb64a9b": {
+      "kind": "aligner",
+      "record": {
+        "tipsPlaced": 71,
+        "tipsLeftOut": 0,
+        "islandsUnresolved": 0,
+        "printAngleDeg": 29.5,
+        "tipsBySource": "",
+        "unresolvedIslands": "",
+        "verdict": "clear",
+        "result": "built",
+        "reason": "",
+        "hashes": {
+          "case-001-orientation.glb": "b1813eb602203208b55902edd52e078603739173464246148ff04f1cff50c327",
+          "case-001.glb": "0fa6024c4bd49aa80f38310680ea67eac6ded9e7265976fb2c5b45cc935f0ab9"
+        }
+      }
+    },
+    "aligner-c69dfade9be3": {
+      "kind": "aligner",
+      "record": {
+        "tipsPlaced": 73,
+        "tipsLeftOut": 0,
+        "islandsUnresolved": 0,
+        "printAngleDeg": 26.5,
+        "tipsBySource": "",
+        "unresolvedIslands": "",
+        "verdict": "clear",
+        "result": "built",
+        "reason": "",
+        "hashes": {
+          "case-001-orientation.glb": "192819a0c89e0f0dbeda4bae7e898e714a961de84b7538fdb8da9aafcdc678f0",
+          "case-001.glb": "f8fcabeec5cafbaa0928c7f5372b6e813518866f8beceb51abdbc54459c653ce"
+        }
+      }
+    },
+    "aligner-92442c71053e": {
+      "kind": "aligner",
+      "record": {
+        "tipsPlaced": 71,
+        "tipsLeftOut": 0,
+        "islandsUnresolved": 0,
+        "printAngleDeg": 33.5,
+        "tipsBySource": "",
+        "unresolvedIslands": "",
+        "verdict": "clear",
+        "result": "built",
+        "reason": "",
+        "hashes": {
+          "case-001-orientation.glb": "c1a77e856c66832c8e16ad6834d28b3521b26ad6029ff6793a9535c1d9bfd158",
+          "case-001.glb": "a8e4cb40fda440a74f8d5d2cbfcfdb8f060c045f113ead68f259c47da523ee55"
+        }
+      }
+    },
+    "aligner-538308737e23": {
+      "kind": "aligner",
+      "record": {
+        "tipsPlaced": 68,
+        "tipsLeftOut": 0,
+        "islandsUnresolved": 0,
+        "printAngleDeg": 27.5,
+        "tipsBySource": "",
+        "unresolvedIslands": "",
+        "verdict": "clear",
+        "result": "built",
+        "reason": "",
+        "hashes": {
+          "case-001-orientation.glb": "3c0871ece65fcc6ade26e13b6d1aab564cb0dbbfdcf3689f71f5ffe7f64394b0",
+          "case-001.glb": "dd7796c7fe86160ba72f97406ec77681bb299e40f34cc8752f786cbe987d2af7"
+        }
+      }
+    },
+    "aligner-b65c27bb2572": {
+      "kind": "aligner",
+      "record": {
+        "tipsPlaced": 0,
+        "tipsLeftOut": 0,
+        "islandsUnresolved": 0,
+        "printAngleDeg": null,
+        "tipsBySource": "",
+        "unresolvedIslands": "",
+        "verdict": "",
+        "result": "inconclusive",
+        "reason": "orientation-no-trim",
+        "hashes": {}
+      }
+    },
+    "aligner-6969105a32ea": {
+      "kind": "aligner",
+      "record": {
+        "tipsPlaced": 73,
+        "tipsLeftOut": 0,
+        "islandsUnresolved": 0,
+        "printAngleDeg": 33.5,
+        "tipsBySource": "",
+        "unresolvedIslands": "",
+        "verdict": "clear",
+        "result": "built",
+        "reason": "",
+        "hashes": {
+          "case-001-orientation.glb": "7df172d4528dbb696de9184180442a1b42a83ccf0db95c29d3f6ee6f8042b5d4",
+          "case-001.glb": "ad218d50f1bfb8246410f5772474a63d242eb0ba9330bb3dca9867c8af39e51f"
+        }
+      }
+    },
+    "aligner-479d20d1a73d": {
+      "kind": "aligner",
+      "record": {
+        "tipsPlaced": 75,
+        "tipsLeftOut": 0,
+        "islandsUnresolved": 0,
+        "printAngleDeg": 27.5,
+        "tipsBySource": "",
+        "unresolvedIslands": "",
+        "verdict": "clear",
+        "result": "built",
+        "reason": "",
+        "hashes": {
+          "case-001-orientation.glb": "04094009b874e7fd61b31c0a3f8289336c33d0d0a556e4b147b876ee015daa2e",
+          "case-001.glb": "938447e389b49fd4a6036d2ce98e755b2a6fc4211e711f8d4981f415098d0d00"
+        }
+      }
+    },
+    "aligner-c41699153ab8": {
+      "kind": "aligner",
+      "record": {
+        "tipsPlaced": 0,
+        "tipsLeftOut": 0,
+        "islandsUnresolved": 0,
+        "printAngleDeg": null,
+        "tipsBySource": "",
+        "unresolvedIslands": "",
+        "verdict": "",
+        "result": "inconclusive",
+        "reason": "orientation-no-trim",
+        "hashes": {}
       }
     }
   }

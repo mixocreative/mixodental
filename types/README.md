@@ -24,6 +24,14 @@ stability over all 16 scans held - and it did not:** `scripts/perf/tiltStability
 band on 10/16 scans at density 1 and only 7/16 at 1.5, which never kept a band density 1 lacked. Density 1 stays. The app starts new aligners on Generic and no longer offers the built-in or 1.5
 for new work; projects saved on either still open (`src/dentalTypes/appDefaults.ts`, `NOT_OFFERED`).
 
+**Generic is no longer an exact copy of the built-in (round 36, 2026-12-02).** Its save `20261201-225312` changes ONE
+number: `regionForbiddenMeanMax` -0.15 -> -0.05 (how far the non-fitting side may face the opening before the area is
+refused). Aligner scan dae3a95d56 sat at -0.071 and was refused although its cut was right; the 11 that already built
+sit at -0.169 to -0.299, so the change moves none of them. The built-in `reference-aligner` keeps -0.15 - a threshold is
+a type value this repo supplies, not an engine edit (`docs/GEOCORE-BOUNDARY.md`). Because the two now differ,
+`npm run gate:real` reviews aligners on THIS type's save in force, and its baseline records which save it was made on
+(`scripts/real-scan-gate-lib.mjs`, `APP_ALIGNER_TYPE`). Evidence and votes: `docs/design.md` round 36.
+
 **How a file gets here - the review workbench** (`npm run review`, or `view-batch-review.bat`;
 `docs/REVIEWER-OVERHAUL-PLAN.md`). **Import scans** (a folder or a path - read in place, never copied; an owner's
 `-sup.stl` is the supported target, never run), pick a **type**: its whole setup opens in the editors (both graphs, the Rim
