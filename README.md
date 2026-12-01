@@ -15,6 +15,65 @@ English · [繁體中文](README.zh-Hant.md) · [日本語](README.ja.md)
 
 ---
 
+## Quick start for humans
+
+mixoDental is a browser app that generates and edits resin 3D-print supports, with a dental mode for aligners and
+dentures. It runs on your machine only. **Maintainers: read [MAINTAINING.md](MAINTAINING.md) for the gate you run
+before a push, the large-file debt and the traps.**
+
+**Prerequisites** (versions this was checked with, 2026-12-02): Windows 11 with PowerShell 7, Node.js 22.15 and npm
+11.19. Nothing else is needed to build and test: the geometry engine is committed as built under `vendor/`. The
+browser walk also needs a Playwright Chromium (`npx playwright-core install chromium`, once). A few scripts use
+Python 3 (translation helpers, art tools); Python is not needed for the commands below.
+
+```powershell
+npm install        # once
+npm run dev        # editor at http://localhost:5173/mixodental/
+npm test           # about 3 minutes; the whole Vitest suite
+npm run build      # about 30 s; type-check and production build into dist/
+npm run vendor:check   # under 1 s; the vendored engine matches its recorded hashes
+```
+
+`npm run walk` is the browser check and takes about an hour; it is part of the gate in
+[MAINTAINING.md](MAINTAINING.md#run-the-gate).
+
+**`vendor/mixo-geocore/` is generated; never edit it.** It is the geometry engine (Rust compiled to wasm, plus
+TypeScript) from the separate `mixo-geocore` repo, copied in by `npm run vendor:geometry` and checked by
+`npm run vendor:check`. A fix goes into `mixo-geocore` and is re-vendored. The maps of that code are the READMEs
+in `mixo-geocore`.
+
+**Where to look first**
+
+| Path | Why |
+|---|---|
+| [src/README.md](src/README.md) | the map of the source, and the architecture guard tests |
+| [docs/STEPS.md](docs/STEPS.md) | find the file behind any screen or button |
+| `src/App.tsx` | the application shell and every button's press (`runCommand`) |
+| [src/dental/README.md](src/dental/README.md) | the aligner flow, step by step |
+| [src/components/README.md](src/components/README.md) | the view layer and how to add a type |
+| [scripts/README.md](scripts/README.md) | the gate's steps, the walk and the probes |
+| [typelab/README.md](typelab/README.md) | the Type Lab: prove a rule or a type outside the app |
+| [docs/README.md](docs/README.md) | the design notes, records and plans |
+| [docs/PLAN.md](docs/PLAN.md) | what is next |
+
+**Files at the repo root**
+
+| Entry | What it is |
+|---|---|
+| `index.html`, `kit.html` | the app's page, and the designer's style book page (dev server only) |
+| `vite.config.ts`, `vite.editor.config.ts`, `tsconfig.json` | the app build, the Type Lab node-editor build (`npm run review:editor`), TypeScript settings |
+| `package.json`, `package-lock.json` | scripts and dependencies |
+| `DESIGN.md` | the visual design system |
+| `TERMS.md`, `TERMS.zh-Hant.md` | the terms of use shown in the app |
+| `README.ja.md`, `README.zh-Hant.md` | this page in Japanese and Traditional Chinese |
+| `CLAUDE.md`, `AGENTS.md`, `.claude/` | rules for AI coding tools; the human-facing parts are in MAINTAINING.md |
+| `graphify-out/`, `.cgcignore` | the optional code-map of the graphify tool, rewritten whole on each build; the ignore list of another code-graph tool |
+| `.gitignore`, `.gitattributes` | git settings (`samples/`, `dist/`, `artefacts/` and similar are ignored) |
+| `src/`, `tools/`, `scripts/`, `typelab/`, `types/`, `public/`, `docs/` | code, Blender reference scripts, scripts, Type Lab, type declarations, static files, documents |
+| `dist/`, `walk-out/`, `samples/`, `node_modules/`, `artefacts/` | generated or private and git-ignored (`samples/` holds patient scans; a few older evidence files under `artefacts/` were committed before it was ignored) |
+
+---
+
 ## Why mixoDental
 
 - **Works anywhere.** It runs in the browser on Windows, macOS, Linux, ChromeOS, tablets and phones. Open the link and start. It needs WebGL2 and module workers, which sets the floor at **Chrome and Edge 93, Firefox 114, Safari 15.4** — declared in `package.json`'s `browserslist` and `vite.config.ts`'s `build.target`, and kept honest by `src/browserFloor.test.ts`. A browser below it is told so on the first screen; before 2026-11-12 it was shown a blank page instead.
