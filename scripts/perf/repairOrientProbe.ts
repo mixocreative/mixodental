@@ -17,6 +17,7 @@ import { resolve } from 'node:path';
 import { nodeEngine, parseStl, useNodeEngine } from '../node-engine';
 import { orientDentalAligner } from '@mixo-geocore/host/dental/dentalOrient';
 import { repairMesh } from '@mixo-geocore/host/core/repairMesh';
+import { removeDegenerateTriangles } from '@mixo-geocore/host/core/removeDegenerate';
 // @ts-expect-error - a plain .mjs module with no type declarations
 import { sampleScans } from '../samples.mjs';
 
@@ -46,8 +47,11 @@ for (const path of scans) {
     const mesh = parseStl(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer, `${print}.stl`);
     outcomeOf(mesh);
     const imported = mb();
-    const repaired = repairMesh(nodeEngine as never, mesh.positions, mesh.indices, 0);
-    console.log(JSON.stringify({ scan: print, fileMb: Math.round(bytes.byteLength / 1048576), rssAfterOrientMb: imported, rssAfterRepairMb: mb(), changed: repaired.changed }));
+    // `CLEAN=collapsed`: only the collapsed-triangle step the app's `drop-collapsed` worker job runs (round 33).
+    const changed = process.env.CLEAN === 'collapsed'
+      ? removeDegenerateTriangles(nodeEngine as never, mesh.positions, mesh.indices).indices.length !== mesh.indices.length
+      : repairMesh(nodeEngine as never, mesh.positions, mesh.indices, 0).changed;
+    console.log(JSON.stringify({ scan: print, fileMb: Math.round(bytes.byteLength / 1048576), triangles: mesh.indices.length / 3, rssAfterOrientMb: imported, rssAfterRepairMb: mb(), changed }));
     continue;
   }
   const mesh = parseStl(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer, `${print}.stl`);

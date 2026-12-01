@@ -7883,8 +7883,12 @@ off and the aligner still orients). Removing collapsed triangles alone - the ste
 (`repairSupportProbe.ts` with `CLEAN=collapsed`), gives **identical** supports on the good scans it touches (the full
 repair had moved 10f40a069c's angle and a tip) and supports on 538308737e and 6969105a32; dae3a95d56 orients and then
 stops at its area, which its card says. Fable's stop conditions: a saved project carries a replaced source with no
-format change (`projectFile.ts` saves the whole mesh) - met; "measure the worker peak in the app" - NOT measured: the
-step allocates one index array (about 1.5 MB at 374k triangles) and no new positions, so it was reasoned, not run.
+format change (`projectFile.ts` saves the whole mesh) - met; "measure the worker peak" - measured in Node, not in the
+app's worker (round 34, `CLEAN=collapsed REPAIR_MEMORY=<hash>` on `repairOrientProbe.ts`, fresh process each): the step
+adds **+4 MB** RSS on all three scans it fixes (538308737e 358k triangles 246 -> 250 MB, 6969105a32 336k 223 -> 227,
+dae3a95d56 324k 218 -> 222). It allocates index arrays and no new positions, so the worker's share should be the same.
+Codex asked for the figure from the running app (walk `m14`); Fable took Node, labelled, and Fable decides - the walk's
+fixture is the small reference aligner, whose number would say nothing about a 358k-triangle scan.
 
 Wiring: `useBatchDetect.ts` (one try after `refusedAsUnsound`, kept only if it then orients), worker job
 `drop-collapsed`, `App.tsx` `onCleaned` (`unit/restore`, one history step, health line recomputed; refused if the unit
