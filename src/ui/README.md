@@ -51,3 +51,18 @@ that **a designer can change them without reading TypeScript.**
 3. Every element gets a unique stable `data-ui` name.
 4. Text here is English **and English is the translation key** — a new string needs its `ja` and
    `zh-Hant` entries, Taiwan wording for zh-Hant, or `i18n.test.ts` fails.
+
+## More files in this folder
+
+| File | Job |
+|---|---|
+| `renderer.ts` · `renderer.test.ts` | which renderer draws the 3D view (three.js or Babylon, during the migration); the default must survive a reload |
+| `parts/` | `TiltDial.tsx` and `tiltDialGeometry.ts`: the print-angle dial and its pure arc geometry (240 degree arc open at the bottom), each with a test |
+| `art.test.ts` | the pixel-art set in `assets/art/`, drawn by `Art.tsx` |
+| `icons.test.ts` | the house rules of the icon folder, held by a test |
+| `cssSelectorLists.test.ts` | no CSS selector list may run into the next rule (a deleted body once left one dangling) |
+| `cssTokens.test.ts` | every `var(--x)` the CSS reads is declared somewhere |
+| `noColourLiterals.test.ts` | colours live in CSS tokens only |
+| `layoutFile.test.ts` · `narrowDentalLayout.test.ts` | the designer's layout file `src/styles/layout.css`, and the dental workspace at a narrow window |
+| `uiStylingDoc.test.ts` | `docs/ui-styling.md` lists every CSS custom property; fails when code and doc disagree |
+| `japaneseSubset.test.ts` | the Japanese title face is cut down to the characters in `src/locales/ja.ts`; fails when a character is missing |

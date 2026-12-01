@@ -170,3 +170,13 @@ theme's `--cursor-outline` into it and gives it a real pixel size, because a sta
 browser falls back to the keyword after the comma, which is the plain crosshair this replaced, so the
 failure would look exactly like the feature never shipping. `src/components/viewport/cursorStyle.test.ts`
 is there for that.
+
+## The files, by name
+
+All are one SVG each except the two noted. The slot each draws in and where it appears is in `src/ui/iconCatalogue.ts`.
+
+- Steps and actions: `back.svg`, `next.svg`, `check.svg`, `cross.svg`, `undo.svg`, `redo.svg`, `restore.svg`, `trash.svg`, `warning.svg`, `zoom.svg`, `wireframe.svg`, `orient.svg`, `settings.svg`, `language.svg`, `drop-file.svg`
+- Tools: `tool-add.svg`, `tool-area.svg`, `tool-brush.svg`, `tool-erase.svg`, `tool-paint.svg`, `tool-pointer.svg`, `tool-rim.svg`, `tool-select.svg`, `tool-supports.svg`
+- Cursor: `cursor-rim.svg`, turned into a data-URI cursor at run time (guarded by `src/components/viewport/cursorStyle.test.ts`)
+- `icon-brief.md`: the brief to hand to whoever draws an icon (the rules the loader enforces)
+- `ui.ai`: an Adobe Illustrator file (PDF-based), a drawing source; the app does not read it

@@ -73,3 +73,16 @@ Each has its own map: `components/` (and `components/viewport/`), `core/`, `dent
 browser, and it is the only thing that exercises generate counts, because CI runs the walk in two
 shards that leave section `a` out. **Both together are the ship evidence; neither alone is** —
 `../docs/reviews.md#VERIFICATION` has the detail and it is worth the two minutes.
+
+## Folders not named above
+
+| Folder | What it is |
+|---|---|
+| `anyModel/` | the "Any model" path: lay a model flat and the flat-base job. Own [README](anyModel/README.md) |
+| `autoGen/` | automatic generation and its eligibility rule. Own [README](autoGen/README.md) |
+| `recipes/` | support recipes and the settings window. Own [README](recipes/README.md) |
+| `supports/` | app glue on the supports: per-unit builds and export. Own [README](supports/README.md) |
+| `plate/` | plate layout, printer profiles (`config/printers.json` is their one source) and what the app reads off the support builds. Pure files, each with its test; no README until a second job appears |
+| `kit/` | the designer's style book (`kit.html` at the repo root; dev server only, `/mixodental/kit.html`): the catalogue of shared controls and the icon sheet |
+| `goldens/` | the golden snapshots of the support pipeline: `fixtures.ts` names the cases, `pipeline.ts` builds a snapshot, `__snapshots__/` (data, 16 JSON files) holds the recordings. Rewrite them with `npx vite-node scripts/update-goldens.ts`, by hand only and only for an intended change; never in CI |
+| `assets/fonts/` | the Japanese title face (Noto Serif JP cut down to the characters in `locales/ja.ts`) and its character list `japanese-subset.txt`. `npm run fonts` regenerates them (and `src/fonts.css`); guarded by `ui/japaneseSubset.test.ts` |

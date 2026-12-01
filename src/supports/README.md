@@ -44,3 +44,10 @@ the only defect in this app that reaches a printer:
 
 `src/components/README.md` maps the hooks that call these; `src/deck/README.md` maps the deck's own
 build queue, which asks the same rules for a card nobody has opened.
+
+## More files in this folder
+
+| File | Job |
+|---|---|
+| `unresolved/` | `unresolvedText.ts` and its test: the plain-language tooltip of an unresolved-point bubble |
+| `exportCommands.test.ts` | the Export STL commands are named for the export kinds the planner knows |

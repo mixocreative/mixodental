@@ -45,3 +45,19 @@ wraps it. If you are looking for support-build logic, it is not in this folder.
 2. Never construct a `Worker` outside `factories.ts`.
 3. Never import a worker body from the main thread — it pulls the engine into the main bundle.
 4. The vendored engine is consumed as built. Nothing in this folder edits `vendor/`.
+
+## Contract and parity tests
+
+These test files check the workers against the engine and the recorded goldens (`scripts/fixtures/golden/`, see
+[`../../scripts/fixtures/README.md`](../../scripts/fixtures/README.md)). They have no module of their own.
+
+| File | What it checks |
+|---|---|
+| `jobContract.test.ts` | every job a client runs carries a human label for the activity list |
+| `resultPath.test.ts` | one result path: the real mesh worker and `runSupportJob` give the same result, checked on the golden fixtures |
+| `babylonContract.test.ts` | the contract with a left-handed (Babylon) host |
+| `diagnoseImported.test.ts` | the import verdict against the real engine, not a stand-in |
+| `spatialParity.test.ts` | the Rust spatial core against the TypeScript it replaced |
+| `supportBuildParity.test.ts` | the Rust support builder (tip, neck, pillar, foot, tree, brace, raft, label, roof) against recordings |
+| `stlWasmParity.test.ts` · `stlCorpusParity.test.ts` | the Rust STL import against recorded welded arrays, and against the odd-STL corpus |
+| `weldWasmParity.test.ts` · `decimateWasmParity.test.ts` | the Rust weld against the recorded TypeScript welder, bit for bit; and the Rust decimate against the old TypeScript decimate |

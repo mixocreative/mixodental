@@ -154,3 +154,24 @@ For each file, write down whether the edges and the support area are right, wron
 ## Colours and rule numbers
 
 Every colour of the viewer and of the GLB layers is a CSS token in `tokens.css` (`--layer-*`, `--scene-*`); `layerColours.ts` reads that file for the GLB writers, so a colour is changed in one place. The overhang numbers quoted in the viewer's texts (global and dental rim angle) are the rule defaults the run was made with: `batch.ts` writes them to `summary.json` (`ruleDefaults`, from `ruleDefaults.ts`) and the viewer fills them in. See `docs/ui-styling.md`.
+
+## More files in this folder
+
+Each `x.mjs` or `x.ts` below has its `x.test.*` beside it. The test files are named here so the list is complete.
+
+| File | Job |
+|---|---|
+| `composer.mjs` · `composer.test.ts` | from the fit's evidence, which zone edits are worth a full run |
+| `composeSearch.mjs` · `composeSearch.test.ts` | the composer's search (the rule in [CLI.md](CLI.md), "When the fit finds nothing") |
+| `fitEvidence.mjs` · `fitEvidence.test.ts` | the evidence a fit needs: what each tip source and zone-graph node contributed |
+| `fitScore.test.ts` · `fitSearch.test.ts` | tests of `fitScore.mjs` and `fitSearch.mjs` |
+| `gapReport.mjs` · `gapReport.test.ts` | when no arrangement of today's nodes reaches the target, writes that down as the start of a new node request |
+| `compareRuns.test.ts` · `targetCompare.test.ts` · `targetMatch.test.ts` · `targetPairs.test.ts` | tests of the comparison of runs and the pairing of a scan with its `-sup` target |
+| `islandReport.ts` · `peelReport.ts` · `reasons.ts` | the batch review's island report, peel and strength report, and the plain words for reason codes (table in `reasons.json`) |
+| `maskLayers.ts` · `rayLayers.ts` · `orientReadout.ts` | display layers from per-face masks, the denture ray arrows, and what the Orient tab says about a case |
+| `glbWorld.ts` | test helper: world-space triangles of every named mesh in a binary GLB |
+| `rerunReport.test.ts` · `reviewSession.test.ts` · `runQueue.test.ts` · `scanSet.test.ts` · `rimProbe.test.ts` · `typeDraft.test.ts` · `rules.test.ts` | tests of the re-run report, the review session states, the run queue, the scan set, the rim probe, a saved type, and the shortlist and refusals |
+| `viewerScript.test.ts` | checks that the inline script of `viewer.html` parses |
+| `zoneGraphParity.test.ts` | the host and the engine validate the same zone graphs |
+| `run-region-review.bat` | Windows launcher: asks for the path of one STL and runs a dental aligner orientation, support and region review on it (review only; inspect before printing) |
+| `.gitignore` | ignores `output/`, where every run writes its results |

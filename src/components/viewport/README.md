@@ -252,3 +252,12 @@ Kept here because the wrong answer was the plausible one, and the next renderer 
 3. Every GPU resource this folder creates is freed by the thing that created it. The leak nobody
    notices is a geometry replaced without disposing the old one.
 4. Every element the operator can see or hit gets a stable `data-ui` name, so a designer can find it.
+
+## More files in this folder
+
+| File | Job |
+|---|---|
+| `toolSurface.ts` | whether the active tool acts on the model's surface |
+| `rimSpans.ts` | the drawn rim's on-mesh span sampler for a renderer's mesh |
+| `vertexNormals.ts` | area-weighted vertex normals for an indexed triangle mesh, pure and renderer-free |
+| `cursorStyle.test.ts` | the rim cursor is built from the icon file at run time; a malformed data-URI cursor fails silently, so this checks it |

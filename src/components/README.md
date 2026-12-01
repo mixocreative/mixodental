@@ -299,3 +299,30 @@ browser walk could only ever have caught as a sentence.
 The free-transform gizmo's status line asks the same function the reducer obeys (`reorients`), so it
 reports a deletion when there is one and keeps quiet on a spin about the plate's vertical, which
 keeps the supports.
+
+## File index: every component and helper in this folder
+
+The sections above explain how the pieces fit. This table is the plain list, so a file can be found by name.
+Each `x.tsx` or `x.ts` below has its `x.test.*` beside it where one exists. One line each, from the file's own
+header; open the file for the rest.
+
+| File | Job |
+|---|---|
+| `StartScreen.tsx` | the first screen: what are you making, and the drop zone |
+| `PurposeSelect.tsx` · `PurposeMenu.tsx` · `PurposeKeys.tsx` | the "What are you making?" choice: the select, its menu, and the key caps on each choice |
+| `DentalSteps.tsx` | the dental steps' shared dock pieces, including the blocking wait (the one moment nothing else can be done) |
+| `DentalReviewBlocks.tsx` · `ReviewSummary.tsx` | the blocks of the supports step's side panel, shared by the aligner's Step 3 and the denture's Step 2; and the one-sentence verdict with the action that answers it |
+| `EarlierChoices.tsx` · `RestoreStepButton.tsx` | Edit's earlier choices (the steps a built file was made through, offered back as named actions that say what they cost); and putting a dental step back the way it began |
+| `OrientationBar.tsx` · `EditBar.tsx` · `ZonesBar.tsx` · `SurfaceBrushBar.tsx` · `ShapeBand.tsx` | Step 1's free-transform and orient bar; Support Edit Mode's frame, badge and tools; Zones mode's frame and bar; the shared brush controls for a surface painter; and the first row of the right panel (how many supports follow the defaults) |
+| `ModeEntry.tsx` · `CommandButton.tsx` | the buttons that enter a mode and run a registry command, resolved from `@mixo-geocore/editing/commands` |
+| `SettingsPanel.tsx` · `PlatePanel.tsx` · `ObjectList.tsx` | the left panel: support settings, plate layout, and the list of objects |
+| `ProblemList.tsx` · `problemText.ts` | the check's findings and the words for each |
+| `SceneLegend.tsx` | the colour legend of what the scene is drawing now |
+| `Panel.tsx` · `Field.tsx` · `NumberField.tsx` · `RangeField.tsx` · `Segmented.tsx` | the controls every panel is built from: a titled block, a labelled row, a number box, a slider, a button group |
+| `ConfirmModal.tsx` · `TermsDialog.tsx` · `UndoToast.tsx` | the modal question, the terms of use, and the undo toast |
+| `LanguageSelect.tsx` · `BrandLogo.tsx` · `KeyCaps.tsx` | the language picker, the wordmark, and a shortcut drawn as key caps |
+| `DebugSection.tsx` | the Debug section of the 3D view: collapsed, display only, shows what the app decided |
+| `ObjectViewport.tsx` | the three.js 3D view; `ObjectViewport.test.ts` covers its pure helpers |
+| `BabylonObjectViewport.tsx` | the Babylon 3D view that is replacing it (see `../ui/renderer.ts` for which one draws) |
+| `viewParity.test.ts` | the view-framing numbers against `@mixo-geocore/editing/view` |
+| `formatTime.ts` | a duration in plain words ("12 s", "1 min 5 s") |

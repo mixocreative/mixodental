@@ -87,3 +87,10 @@ history undoes each edit, and one drag is one entry.
 
 Design notes: `docs/design.md#2026-11-05-rim-define-mode` and
 `docs/design.md#2026-11-05-back-out-one-level`.
+
+## More files in this folder
+
+| File | Job |
+|---|---|
+| `sideAnchors.ts` | where the six named sides of an oriented part sit, for a label beside each (`../../docs/WORKBENCH-TABS-PLAN.md`) |
+| `rim/` | rim define mode, Step 1's detour for drawing the rim by hand. Own map: [`rim/README.md`](rim/README.md) |

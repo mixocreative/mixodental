@@ -52,3 +52,12 @@ transform, settings and hand work. Nothing here renders, and nothing here talks 
    other way, and `src/core/imports.test.ts` enforces it.
 3. If a change alters what a saved file means, it needs a migration here and a test that opens a
    file written before it.
+
+## More files in this folder
+
+| File | Job |
+|---|---|
+| `rotation.ts` | what a turn does to the supports already built: re-orienting clears them, in one place (owner's ruling, `../../docs/design.md`, card-deck plan ruling 1) |
+| `tools.ts` | the four tools and the order they depend on, declared once for both the deck and the reducer |
+| `projectEncoding.test.ts` | how a mesh is written into a project file, and the crash that makes it worth a test of its own |
+| `transformParity.test.ts` · `weldParity.test.ts` | the transform and the import weld against their recorded contracts |

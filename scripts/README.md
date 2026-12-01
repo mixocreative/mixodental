@@ -57,11 +57,32 @@ mixo-geocore, then a re-vendor.
 
 ## Golden files and fixtures
 
-`update-goldens.ts` regenerates `fixtures/golden/` — the recorded oracle that replaced the old
-TypeScript import geometry (U1 / SHIP-PLAN rule 6, guarded by `src/importOracleBoundary.test.ts`).
-Read a diff row by row before taking a re-record; a golden updated to match a bug is a bug with a
-receipt. `make-heavy-meshes.ts` builds the large inputs, `fixtures/stl-corpus/` holds the small
-ones.
+Two different recordings, easy to mix up:
+
+- `fixtures/golden/` is the recorded oracle that replaced the old TypeScript import geometry (U1 / SHIP-PLAN
+  rule 6, guarded by `src/importOracleBoundary.test.ts`). It is rewritten by running a parity test with
+  `UPDATE_GOLDENS=1 npx vitest run <the parity test file>` (see `test-support/golden.ts`), **not** by
+  `update-goldens.ts`. Read a diff row by row before taking a re-record; a golden updated to match a bug is a
+  bug with a receipt.
+- `update-goldens.ts` rewrites the support-pipeline snapshots in `src/goldens/__snapshots__/`
+  (`npx vite-node scripts/update-goldens.ts`; by hand only, never in CI).
+
+`make-heavy-meshes.ts` builds the large inputs. `fixtures/` is a data folder with its own provenance
+README: [fixtures/README.md](fixtures/README.md).
+
+## More files in this folder
+
+| File | Job |
+|---|---|
+| `baselines/real-scan-baseline.json` | the numbers and hashes `npm run gate:real` compares against (no file names). Update only with `-- --update`, for a meant change |
+| `meshFile.ts` · `meshFile.test.ts` | reads a scan of any format the app imports (STL, GLB, glTF) as one welded Y-up mesh, for the scripts |
+| `samples.test.ts` | a fake `samples/` tree shaped the way the owner keeps it: `<category>/<type>/<file>`, or no type folder |
+| `samples-ignored.test.mjs` | guard: nothing under `samples/` but its README can ever be committed |
+| `screens-shoot.mjs` | photographs the style book and compares two sets of photographs, the proof a CSS move needs |
+| `ui-look.mjs` | `npm run look`: makes the pictures the human-test list asks a person to look at |
+| `tilt-measure.ts` | checks that the print angle chosen by the engine's quick score is also the best by the full measure (docs/ORIENT-NODES.md section 9) |
+| `buildTranslationPrompt.py` · `applyTranslations.py` | the Gemini translation round trip: rebuild the prompt from the i18n guard's output, then put the reply back onto the right keys in `ja.ts` and `zh-Hant.ts`. See `../docs/translation/` |
+| `test_extract_sup_contacts.py` | test of `extract-sup-contacts.py`: the `-sup` line-up must find the pose at any origin and orientation, and refuse one that never fits |
 
 ## Dental probes and references
 

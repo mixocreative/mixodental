@@ -345,3 +345,11 @@ them may stand for another:
 Collapsing any pair would lose whichever was shown second. `src/autoGen/autoGenText.ts` is deliberately
 quiet for the two stops the chip already covers (`no-rim`, `needs-attention`): two lines saying one
 thing on a card built to be read in a glance is worse than one.
+
+## More files in this folder
+
+| File | Job |
+|---|---|
+| `CardEnlarge.tsx` | one model at full size, to look at (owner's ruling 7, 2026-11-18) |
+| `items.css` | the file list's styles: rows, cards, chips and the deck around them |
+| `verdictPipeline.test.ts` | the verdict pipeline's links joined: each link had a test and the chain had none |

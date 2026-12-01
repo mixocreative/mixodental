@@ -1,6 +1,6 @@
 # docs/ — the map
 
-**Seventeen documents at this level, six of them records of everything this project has written, and
+**About forty entries at this level, six of the documents being records of everything this project has written, and
 exactly one of them about the future.** On 2026-11-19 the owner's instruction was that dated files be
 gathered into one record per kind, so a folder stops growing a file per day: 71 documents became 6
 records, and four folders (`design/`, `reviews/`, `handoff/`, `superpowers/`) no longer exist. Later
@@ -85,3 +85,14 @@ evidence; neither alone is.** On 2026-11-13 a vendor bump shipped and deployed w
 automatic supports gone, under a receipt that read `PASS` on the same line as `NOT run: walk`. The
 first browser verification of the generic flow, from 2026-10-20, is a record now and lives in
 `reviews.md`.
+
+## More documents at this level
+
+| where | what is in it | read it when |
+|---|---|---|
+| `STEPS.md` | where each screen lives: the file to open first, and how to find any button by its words or its `data-ui` name | changing one screen |
+| `EDIT-WORKFLOW-PLAN.md` | editing a finished file without walking the steps (owner's words of 2026-11-28, and the plan) | working on Edit mode |
+| `ORIENT-NODES.md` | Orient as nodes: the owner's idea of 2026-11-20, judged and planned. Status at the top; most of it is planned, not built | working on the orient node graph |
+| `WORKBENCH-TABS-PLAN.md` | the workbench tabs: the owner's feedback of 2026-11-23, checked against the code, with what is built | working on the Type Lab tabs |
+| `UX-SWEEP-2026-11-29.md` | the owner's four UX points of 2026-11-29, generalised into four classes | a UX review |
+| `ux-evidence/` | one screenshot kept as evidence for a UX finding (data, no map) | reading the UX sweep |
