@@ -7906,6 +7906,25 @@ limits until then; the first step after approval is diagnosing dae3a95d56's area
 geocore's local gate ran green and it was pushed to a395aae. The app still vendors f2caa7b - those two commits do not
 touch it.*
 
+**Round 35 (2026-12-02): dae3a95d56 diagnosed - B, record only (Fable and Codex agree).** Measured with a temporary,
+uncommitted Rust test (removed after) on the scan as the app holds it after the collapsed-triangle cleanup. Of the four
+checks `classify_faces` folds into one `None` (geocore `dental/region.rs:65-131`), the one that refuses is the
+non-fitting side's facing: its mean normal . opening direction must be at most `regionForbiddenMeanMax` = -0.15
+(geocore `dental/profiles/reference-aligner.json:40`).
+
+| | allowed fraction (0.2-0.85) | allowed mean (min 0.2) | forbidden mean (max -0.15) |
+|---|---|---|---|
+| dae3a95d56 | 0.765 | 0.325 | **-0.071** |
+| the 11 that build | 0.68-0.78 | 0.303-0.507 | -0.169 to -0.299 |
+
+The cut is the size every other scan's is; only its outer side faces the opening less. 538308737e sits at -0.169,
+0.019 inside the bound. **CANDIDATE, not built:** with the bound at -0.05 (cloned profile) the region is found and 86
+contacts placed. The 11 are unaffected by construction (the bound only gates), but that proves the accept side only.
+Before it goes to geocore, a Type Lab round outside the app must show (1) the 86 contacts against dae3a95d56's `-sup`
+target and (2) how many refused or non-aligner local scans -0.05 newly lets through. Both clean -> a one-line profile
+change plus the assert at `profiles/mod.rs:404`, and a geocore push for the owner to approve. A separation rule (allowed
+minus forbidden mean) was rejected: one sample cannot pick its number.
+
 **After this, "Generic" names the aligner type, so the "Any model" type of round 21 is named "Any model".**
 
 ### Round 21 — "Any model" as a Generic type (designed; build waits on the owner's go)
