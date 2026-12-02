@@ -28,6 +28,15 @@ export function scanCoverage(scansFound, allowNoScans) {
  * appDefaults.test.ts pins this id to ALIGNER_TYPE_ID (a .mjs cannot import the .ts), so the two cannot drift.
  */
 export const APP_ALIGNER_TYPE = 'aligner-generic';
+/*
+ * A RETAINER is its own category on the aligner pipeline and runs on its own saved type (src/components/purposes.ts:
+ * "one with no built-in [starts] on the first of its types"); `retainer` is its only one. The built-in it used to run
+ * here is a different profile. real-scan-gate.test.mjs fails when a second retainer type appears, because then "the
+ * first of its types" needs reading again before this id can be trusted.
+ */
+export const APP_RETAINER_TYPE = 'retainer';
+/** Category -> the saved type the app runs a case of it on. A category not listed runs the engine's built-in, as the app does (a denture). */
+export const APP_TYPES = { aligner: APP_ALIGNER_TYPE, retainer: APP_RETAINER_TYPE };
 
 /**
  * The save in force of type `id` in `category` among `paths` - its newest, by the one rule the app and the workbench

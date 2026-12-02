@@ -7943,8 +7943,10 @@ differ), keep the engine's built-in at -0.15 (`docs/GEOCORE-BOUNDARY.md`: a thre
 `npm run gate:real` review aligners on the app's type - it had been gating the built-in, which matched the app only
 while Generic was an exact copy. Its baseline now records the save it was made on, and a new save fails the gate until
 re-baselined. *The "dae must build" pin:* Fable - its row in the baseline; Codex - an explicit assertion in the gate
-that survives `--update`. Fable decides: the baseline row. The retainer set still runs the built-in; whether that is
-what the app runs for a retainer is NOT checked here.
+that survives `--update`. Fable decides: the baseline row. *The retainer set*, found the same way: the app runs a
+retainer on its own saved type `retainer` (`src/components/purposes.ts`), and the gate ran it on the built-in. It now
+runs `APP_TYPES.retainer` too (`scripts/real-scan-gate-lib.mjs`); its 5 rows came out identical, and a test fails the
+day a second retainer type appears. A denture starts on its built-in in the app, so that set was already right.
 
 **After this, "Generic" names the aligner type, so the "Any model" type of round 21 is named "Any model".**
 

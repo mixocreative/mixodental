@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { compareRuns, diffRecords, formatDifferences, recordOf, scanCoverage, typeInForcePath } from './real-scan-gate-lib.mjs';
+import { readdirSync } from 'node:fs';
+import { APP_RETAINER_TYPE, compareRuns, diffRecords, formatDifferences, recordOf, scanCoverage, typeInForcePath } from './real-scan-gate-lib.mjs';
+import { saveOf } from '../src/dentalTypes/typeSaves.mjs';
 
 const row = { tipsPlaced: 10, tipsLeftOut: 2, islandsUnresolved: 1, printAngleDeg: 30, tipsBySource: 'rim 4 / area 6', unresolvedIslands: '', verdict: 'ok', result: 'built', reason: '', seconds: 12 };
 const rec = (patch = {}, hashes = { 'case-001.glb': 'a'.repeat(64) }) => recordOf({ ...row, ...patch }, hashes);
@@ -63,5 +65,12 @@ describe('the aligner type the gate runs', () => {
   });
   it('is null when the type has no save, so the gate can refuse instead of quietly running the built-in', () => {
     expect(typeInForcePath(paths, 'aligner', 'missing')).toBeNull();
+  });
+});
+
+describe('the retainer type the gate runs', () => {
+  it('is the ONLY retainer type there is - with a second, "the first of its types" must be read again', () => {
+    const ids = new Set(readdirSync(new URL('../types/retainer/', import.meta.url)).map((name) => saveOf(`types/retainer/${name}`)?.id).filter(Boolean));
+    expect([...ids]).toEqual([APP_RETAINER_TYPE]);
   });
 });
