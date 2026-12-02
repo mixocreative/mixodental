@@ -2240,6 +2240,16 @@ async function walk(url, scratch, dentalFixture) {
         placed && /edit/i.test(openLabel) && keyGone,
         `key offered ${offered}, chip "${await page.locator('[data-ui^="items-detect-"]').first().innerText().catch(() => '')}"`
         + `, supports mark "${await supportsMark().getAttribute('aria-label').catch(() => '')}", open key "${openLabel}", key gone ${keyGone}`);
+      /*
+       * m12i: THE STAGES ARE ONE BUTTON GROUP OF FOUR, RIM FIRST (owner, 2026-12-02: "the three stages are not obvious as
+       * button group" and "maybe the rim should be a seperate step"; round 38). Read by role and order, not by look.
+       */
+      const stageRow = await page.locator('[data-ui^="items-stage-"]').evaluateAll((nodes) => nodes.map((node) =>
+        `${node.getAttribute('data-ui')?.split('-')[2]}:${['pass', 'warn', 'fail'].find((state) => node.classList.contains(`stage--${state}`)) ?? 'none'}`));
+      const stageGroups = await page.locator('.items-row .stages[role="group"]').count();
+      check('m12i a built card’s stages are one button group of four, Rim first and passed',
+        placed && stageGroups === 1 && stageRow.length === 4 && stageRow[0] === 'rim:pass' && stageRow[1]?.startsWith('angle:'),
+        JSON.stringify({ stageGroups, stageRow }));
 
       /*
        * m12b: AND IT OPENS AT STEP 3 (owner's ruling 2). Not a nicety: Step 1 is the ORIENT step and
@@ -3229,7 +3239,7 @@ async function walk(url, scratch, dentalFixture) {
         await page.goto(url);
         await enterEditor(page);
         await d.button('Aligner Support Production').click();
-        await stepTo('Print angle · 1 / 3');
+        await stepTo('Print angle · 2 / 4');
       };
 
       await page.goto(url);
@@ -3242,7 +3252,7 @@ async function walk(url, scratch, dentalFixture) {
        * asserts the ABSENCE of a card as well as the badge, because "no card" is the whole change and
        * a check that only read the badge would still pass with a card sitting under it.
        */
-      await stepTo('Print angle · 1 / 3');
+      await stepTo('Print angle · 2 / 4');
       const panelsShown = await page.locator('.panel.left, .panel.right').count();
       check('u0 Aligner Support Production enters at Step 1 with no type card and no generic side panels (U1)',
         panelsShown === 0 && await page.locator('.choice-key').count() === 0 && await page.getByText('Place the aligner file here').isVisible(),
@@ -3256,7 +3266,7 @@ async function walk(url, scratch, dentalFixture) {
         headerExit === 0 && (await objects()) === '0' && (await page.locator('.panel.left [inert]').count()) === 0, `header Exit ${headerExit}, objects ${await objects()}`);
 
       await d.button('Aligner Support Production').click();
-      await stepTo('Print angle · 1 / 3');
+      await stepTo('Print angle · 2 / 4');
       // Back IS offered at Step 1: it leaves for the Drop page rather than stepping backwards, which
       // is why removing the type step did not remove the button.
       check('u2 Step 1 asks for the aligner file and still offers a way out', await page.getByText('Place the aligner file here').isVisible() && await d.button('Back').isVisible());
@@ -3291,16 +3301,16 @@ async function walk(url, scratch, dentalFixture) {
       const leaveRimIfOpen = async () => {
         if ((await page.locator('[data-ui="rim-why"]').count()) === 0) return;
         await d.button('Cancel').click();
-        await page.waitForFunction(() => /Print angle . 1 \/ 3/.test(document.querySelector('.edit-badge')?.innerText ?? ''), null, { timeout: 20000 });
+        await page.waitForFunction(() => /Print angle . 2 \/ 4/.test(document.querySelector('.edit-badge')?.innerText ?? ''), null, { timeout: 20000 });
       };
 
       await drop(notModel);
       await noticeShown('STL');
-      check('u3 a file that is no model is refused in place, Step 1 stays', (await badge()).includes('Print angle · 1 / 3') && await page.getByText('Place the aligner file here').isVisible() && (await objects()) === '0', `status "${await d.status()}"`);
+      check('u3 a file that is no model is refused in place, Step 1 stays', (await badge()).includes('Print angle · 2 / 4') && await page.getByText('Place the aligner file here').isVisible() && (await objects()) === '0', `status "${await d.status()}"`);
       await drop(badStl);
       await noticeShown('');
       await d.idle(1500);
-      check('u4 a broken STL is refused in place, Step 1 stays, nothing is added', (await badge()).includes('Print angle · 1 / 3') && await page.getByText('Place the aligner file here').isVisible() && (await objects()) === '0', `status "${await d.status()}", objects ${await objects()}`);
+      check('u4 a broken STL is refused in place, Step 1 stays, nothing is added', (await badge()).includes('Print angle · 2 / 4') && await page.getByText('Place the aligner file here').isVisible() && (await objects()) === '0', `status "${await d.status()}", objects ${await objects()}`);
 
       await drop(roomyCube);
       /*
@@ -3313,10 +3323,10 @@ async function walk(url, scratch, dentalFixture) {
        * has to carry the reason instead, and that line is the thing this check is really about - an
        * unexplained drawing mode appearing by itself reads as a fault in the app.
        */
-      await page.waitForFunction(() => /Edit rim/.test(document.querySelector('.edit-badge')?.innerText ?? ''), null, { timeout: 60000 });
+      await page.waitForFunction(() => /Rim · 1 \/ 4/.test(document.querySelector('.edit-badge')?.innerText ?? ''), null, { timeout: 60000 });
       const rimWhy = await page.locator('[data-ui="rim-why"]').innerText();
       check('u5 a shape with no detectable rim hands over to rim define mode, and the dock says why',
-        (await badge()).includes('Edit rim') && /could not find a rim/i.test(rimWhy),
+        (await badge()).includes('Rim · 1 / 4') && /could not find a rim/i.test(rimWhy),
         `badge "${(await badge()).slice(0, 30)}", why "${rimWhy.slice(0, 44)}"`);
       /*
        * DRAWING, FOR REAL. Three clicks on the model put three anchors down; then Adjust drags one of
@@ -3356,7 +3366,7 @@ async function walk(url, scratch, dentalFixture) {
       await page.keyboard.press('Escape');
       await d.idle(200);
       const snapPressed = await page.locator('[data-ui="rim-snap"]').getAttribute('aria-pressed');
-      check('u5c3 Esc puts an armed Snap rim down first, and Edit rim stays open', snapPressed === 'false' && (await badge()).includes('Edit rim'),
+      check('u5c3 Esc puts an armed Snap rim down first, and Edit rim stays open', snapPressed === 'false' && (await badge()).includes('Rim · 1 / 4'),
         `pressed ${snapPressed}, badge "${(await badge()).slice(0, 30)}"`);
       /*
        * NO TOOL IS CHOSEN HERE ANY MORE, and that is the change: Place and Adjust are gone, and what a
@@ -3548,9 +3558,9 @@ async function walk(url, scratch, dentalFixture) {
       const doneKey = d.button('Done');
       check('u5g a sound loop lets Done through, with nothing left in the way', await doneKey.isEnabled());
       await doneKey.click();
-      await page.waitForFunction(() => /Print angle . 1 \/ 3/.test(document.querySelector('.edit-badge')?.innerText ?? ''), null, { timeout: 60000 });
+      await page.waitForFunction(() => /Print angle . 2 \/ 4/.test(document.querySelector('.edit-badge')?.innerText ?? ''), null, { timeout: 60000 });
       check('u5h Done turns the drawing into the rim and hands Step 1 back',
-        (await badge()).includes('Print angle · 1 / 3') && /rim saved/i.test(await d.status()), `status "${await d.status()}"`);
+        (await badge()).includes('Print angle · 2 / 4') && /rim saved/i.test(await d.status()), `status "${await d.status()}"`);
 
       /*
        * AND THE OPERATOR CAN GO ON. This is the check the feature exists for: a hand-drawn rim has to
@@ -3558,9 +3568,9 @@ async function walk(url, scratch, dentalFixture) {
        * here before and never found out.
        */
       await d.button('Next').click();
-      await stepTo('Support area · 2 / 3', 120000);
+      await stepTo('Support area · 3 / 4', 120000);
       check('u5i Next carries a hand-drawn rim through to Step 2',
-        (await badge()).includes('Support area · 2 / 3'), `badge "${(await badge()).slice(0, 34)}", status "${await d.status()}"`);
+        (await badge()).includes('Support area · 3 / 4'), `badge "${(await badge()).slice(0, 34)}", status "${await d.status()}"`);
 
       /*
        * AND THE OPERATOR CAN SEE WHAT THEY DREW. `DentalRimOutline` used to return null for anything
@@ -3662,7 +3672,7 @@ async function walk(url, scratch, dentalFixture) {
          */
         try {
           await d.button('Next').click();
-          await stepTo('Supports · 3 / 3', 240000);
+          await stepTo('Supports · 4 / 4', 240000);
           /*
            * WAIT FOR THE PANEL, NOT FOR A NAMED KEY. Step 3's way on is `Export STL` where there is
            * a bench to hand back to and the step's own OK where there is not (`reviewWayOn`), and
@@ -3712,7 +3722,7 @@ async function walk(url, scratch, dentalFixture) {
         }
         // However that ended, get back to a step whose Back reaches Step 1, so the rest of u runs.
         for (let i = 0; i < 2; i += 1) {
-          if (/Support area . 2 \/ 3/.test(await page.locator('.edit-badge').innerText().catch(() => ''))) break;
+          if (/Support area . 3 \/ 4/.test(await page.locator('.edit-badge').innerText().catch(() => ''))) break;
           await d.button('Back').click().catch(() => {});
           await d.idle(1200);
         }
@@ -3724,7 +3734,7 @@ async function walk(url, scratch, dentalFixture) {
         note('u5q skipped: Step 3 was never reached, so there were no switches to read');
       }
       await d.button('Back').click();
-      await stepTo('Print angle · 1 / 3');
+      await stepTo('Print angle · 2 / 4');
 
       /*
        * AND THE DOOR OPENS BOTH WAYS. Rim define mode used to be one-way: once it was left there was
@@ -3740,7 +3750,7 @@ async function walk(url, scratch, dentalFixture) {
       check('u5k Step 1 offers the way back into the drawing for a hand-drawn aligner',
         (await drawAgain.isVisible()) && (await drawAgain.isEnabled()));
       await drawAgain.click();
-      await page.waitForFunction(() => /Edit rim/.test(document.querySelector('.edit-badge')?.innerText ?? ''), null, { timeout: 20000 });
+      await page.waitForFunction(() => /Rim · 1 \/ 4/.test(document.querySelector('.edit-badge')?.innerText ?? ''), null, { timeout: 20000 });
       /*
        * AND THE DRAWING IS THERE, which this asked nothing about until 2026-11-10. It checked the
        * BADGE and stopped, so it stayed green while the canvas came back EMPTY: Done clears the draft
@@ -3749,16 +3759,16 @@ async function walk(url, scratch, dentalFixture) {
        */
       const reopened = await rimPoints();
       check('u5k2 Edit rim reopens the mode, with the rim that was confirmed in it as points',
-        (await badge()).includes('Edit rim') && Number(reopened) > 0,
+        (await badge()).includes('Rim · 1 / 4') && Number(reopened) > 0,
         `badge "${(await badge()).slice(0, 34)}", points ${reopened}`);
       await d.button('Cancel').click();
-      await stepTo('Print angle · 1 / 3');
+      await stepTo('Print angle · 2 / 4');
       await d.button('Next').click();
-      await stepTo('Support area · 2 / 3', 120000);
+      await stepTo('Support area · 3 / 4', 120000);
       check('u5k3 a rim already saved survives a reopen and a cancel, and still reaches Step 2',
-        (await badge()).includes('Support area · 2 / 3'), `badge "${(await badge()).slice(0, 34)}", status "${await d.status()}"`);
+        (await badge()).includes('Support area · 3 / 4'), `badge "${(await badge()).slice(0, 34)}", status "${await d.status()}"`);
       await d.button('Back').click();
-      await stepTo('Print angle · 1 / 3');
+      await stepTo('Print angle · 2 / 4');
 
       await d.button('Back').click();
       /*
@@ -3861,11 +3871,11 @@ async function walk(url, scratch, dentalFixture) {
        * happen while the plate holds one object.
        */
       await drop(cube);
-      await page.waitForFunction(() => /Edit rim/.test(document.querySelector('.edit-badge')?.innerText ?? ''), null, { timeout: 60000 });
+      await page.waitForFunction(() => /Rim · 1 \/ 4/.test(document.querySelector('.edit-badge')?.innerText ?? ''), null, { timeout: 60000 });
       await d.button('Cancel').click();
-      await page.waitForFunction(() => /Print angle . 1 \/ 3/.test(document.querySelector('.edit-badge')?.innerText ?? ''), null, { timeout: 20000 });
+      await page.waitForFunction(() => /Print angle . 2 \/ 4/.test(document.querySelector('.edit-badge')?.innerText ?? ''), null, { timeout: 20000 });
       check('u5b Cancel leaves rim define mode and lands back in Step 1, still in the flow',
-        (await badge()).includes('Print angle · 1 / 3') && await page.locator('[data-ui="step-close"]').isVisible(), `badge "${(await badge()).slice(0, 30)}"`);
+        (await badge()).includes('Print angle · 2 / 4') && await page.locator('[data-ui="step-close"]').isVisible(), `badge "${(await badge()).slice(0, 30)}"`);
 
       /*
        * AND STEP 1 SAYS WHAT TO DO. Cancelling with nothing drawn used to leave the operator on a
@@ -3877,7 +3887,7 @@ async function walk(url, scratch, dentalFixture) {
       await d.idle(600);
       const strandedStatus = await d.status();
       check('u5b3 Next names the way forward instead of sending the operator away',
-        /Edit rim/.test(strandedStatus) && (await badge()).includes('Print angle · 1 / 3'), `status "${strandedStatus}"`);
+        /Edit rim/.test(strandedStatus) && (await badge()).includes('Print angle · 2 / 4'), `status "${strandedStatus}"`);
 
       /*
        * A CLEAN PLATE before the next fixture. Two cubes were dropped above - one kept its drawn rim,
@@ -3940,13 +3950,13 @@ async function walk(url, scratch, dentalFixture) {
          */
         if (ways === 'mismatch') {
           await d.button('Next').click();
-          await stepTo('Support area · 2 / 3', 120000);
+          await stepTo('Support area · 3 / 4', 120000);
           check('u8 no detected area: Step 2 opens with its message and Next stays off',
             await page.getByText('No support area was detected').first().isVisible() && await d.button('Next').isDisabled(), `status "${await d.status()}"`);
           const unpainted = (await d.props()).activeDental;
           check('u8b no detected area: paint starts from an empty manual-area policy, not from the cavity footprint', unpainted?.kind === 'legacy' && unpainted.origin === 'manual-area' && unpainted.stamps === 0, `policy ${JSON.stringify(unpainted)}`);
           await d.button('Back').click();
-          await stepTo('Print angle · 1 / 3');
+          await stepTo('Print angle · 2 / 4');
         } else {
           /*
            * COUNTED, NOT JUST SAID. `note` only prints: it does not touch `skippedByDesign`, so this
@@ -3965,7 +3975,7 @@ async function walk(url, scratch, dentalFixture) {
            * will refuse. What is left to check is that the mode's own way out works.
            */
           await d.button('Cancel').click();
-          await page.waitForFunction(() => /Print angle . 1 \/ 3/.test(document.querySelector('.edit-badge')?.innerText ?? ''), null, { timeout: 20000 });
+          await page.waitForFunction(() => /Print angle . 2 \/ 4/.test(document.querySelector('.edit-badge')?.innerText ?? ''), null, { timeout: 20000 });
         }
         // BOTH BRANCHES MUST LEAVE THE APP IN THE SAME PLACE. `backToStepOne` reloads and re-enters
         // the flow, so it converges from either branch whatever Back left on screen.
@@ -4116,7 +4126,7 @@ async function walk(url, scratch, dentalFixture) {
       const byHandKey = await page.locator('[data-ui="rim-draw-by-hand"]').getAttribute('title').catch(() => '');
       const seededBadge = (await badge()).trim();
       check('u9b Edit rim on a DETECTED rim opens on that rim with no points placed, and drawing by hand names its cost',
-        seedableBefore.shows === 1 && /Edit rim/.test(seededBadge) && pointsShown === 0 && /replaces the detected support area/.test(byHandKey ?? ''),
+        seedableBefore.shows === 1 && /Rim · 1 \/ 4/.test(seededBadge) && pointsShown === 0 && /replaces the detected support area/.test(byHandKey ?? ''),
         `button shown ${seedableBefore.shows}, badge was ${JSON.stringify(seedableBefore.badge)} now ${JSON.stringify(seededBadge)}, points readout ${pointsShown}, by-hand key "${byHandKey}"`);
       /*
        * DETECT AGAIN ON THE DETECTED RIM RUNS (owner, 2026-11-29: it was greyed, "a dead button"). It runs detection in
@@ -4131,7 +4141,7 @@ async function walk(url, scratch, dentalFixture) {
       // For the eye, as the other ux shots: BOTH loops of this ring aligner wear the rim colour in Edit rim (2026-11-29).
       await page.screenshot({ path: path.join(scratch, 'ux-u9b-edit-rim-detected.png') });
       check('u9b2 Detect again on the detected rim runs and says what it found, leaving Edit rim open',
-        /Detection found the same rim/.test(detectLine) && /Edit rim/.test(afterDetectBadge),
+        /Detection found the same rim/.test(detectLine) && /Rim · 1 \/ 4/.test(afterDetectBadge),
         `status ${JSON.stringify(detectLine)}, badge ${JSON.stringify(afterDetectBadge)}`);
       /*
        * SNAP RIM TAKES THE DETECTED LOOP on a real aligner (round 13: the mesh's own creases on a scan almost never close,
@@ -4173,7 +4183,7 @@ async function walk(url, scratch, dentalFixture) {
       await d.idle(1500);
       const backAtStepOne = (await badge()).trim();
       check('u9c backing out of Edit rim leaves the detected rim exactly as it was',
-        /Print angle/i.test(backAtStepOne) && !/Edit rim/i.test(backAtStepOne) && await d.button('Next').isEnabled(),
+        /Print angle/i.test(backAtStepOne) && !/Rim · 1 \/ 4/i.test(backAtStepOne) && await d.button('Next').isEnabled(),
         `badge ${JSON.stringify(backAtStepOne)}, Next enabled ${await d.button('Next').isEnabled()}`);
       /*
        * f0: STEP 1'S NOTE IS SEEN, not just laid out (UX sweep A1, 2026-11-29). The scene note ("Passes every rule." and
@@ -4288,7 +4298,7 @@ async function walk(url, scratch, dentalFixture) {
       check('f5 Auto orientation returns the dial and the preview to the automatic pick',
         (await angleText()).startsWith('44.5') && JSON.stringify((await d.props()).activeRotation) === JSON.stringify(pickRotation), `"${await angleText()}"`);
       await d.button('Next').click();
-      await stepTo('Support area · 2 / 3', 180000);
+      await stepTo('Support area · 3 / 4', 180000);
       await page.waitForFunction(() => Number(document.querySelector('[data-ui="dental-tip-count"] .num')?.textContent ?? 0) > 0, null, { timeout: 240000 });
       check('u10 Step 2 shows the detected area with tips, and Next is on', await d.button('Next').isEnabled() && (await page.getByText('No support area was detected').count()) === 0);
       check('u1b in Step 2 the generic left and right panels are absent and the viewport buttons stay', (await page.locator('.panel.left, .panel.right').count()) === 0 && await page.getByRole('button', { name: 'Fit view', exact: true }).isVisible());
@@ -4318,7 +4328,7 @@ async function walk(url, scratch, dentalFixture) {
       await d.idle(800);
       const keptLine = (await page.locator('footer').last().innerText().catch(() => '')).replace(/\s+/g, ' ');
       await page.locator('.items-row', { hasText: 'reference-aligner' }).locator('[data-ui^="items-open-"]').first().click();
-      const reopenedAtTwo = await page.waitForFunction(() => (document.querySelector('.edit-badge')?.textContent ?? '').includes('Support area · 2 / 3'),
+      const reopenedAtTwo = await page.waitForFunction(() => (document.querySelector('.edit-badge')?.textContent ?? '').includes('Support area · 3 / 4'),
         null, { timeout: 60000 }).then(() => true, () => false);
       await page.waitForFunction(() => Number(document.querySelector('[data-ui="dental-tip-count"] .num')?.textContent ?? 0) > 0, null, { timeout: 120000 }).catch(() => {});
       const rotationAfter = JSON.stringify((await d.props()).activeRotation);
@@ -4575,7 +4585,7 @@ async function walk(url, scratch, dentalFixture) {
         const swept = await d.settle();
         await page.keyboard.press('Escape');
         await d.idle(400);
-        check('b3i Select (Drag over) takes several tips, and Esc drops the selection first', swept.selected > 1 && (await d.props()).selected === 0 && (await page.locator('.edit-badge').textContent()).toLowerCase().includes('support area · 2 / 3'), `selected ${swept.selected}`);
+        check('b3i Select (Drag over) takes several tips, and Esc drops the selection first', swept.selected > 1 && (await d.props()).selected === 0 && (await page.locator('.edit-badge').textContent()).toLowerCase().includes('support area · 3 / 4'), `selected ${swept.selected}`);
         await howToSelect.getByRole('button', { name: 'Click', exact: true }).click();
         // Add on a spot that faces up shows the warning on the status line.
         await page.keyboard.press('a');
@@ -4585,7 +4595,7 @@ async function walk(url, scratch, dentalFixture) {
         await d.idle(600);
       }
       await d.button('Back').click();
-      await stepTo('Print angle · 1 / 3');
+      await stepTo('Print angle · 2 / 4');
       check('u11 Back from Step 2 returns to Step 1 with the oriented aligner kept', await d.button('Next').isEnabled() && (await page.getByText('Place the aligner file here').count()) === 0);
       await leaveToBench(page);
       await page.waitForFunction(() => !document.querySelector('.edit-badge'), null, { timeout: 5000 });
@@ -4627,15 +4637,15 @@ async function walk(url, scratch, dentalFixture) {
           await enterEditor(page);
           await d.button('Aligner Support Production').click();
         }
-        await stepTo('Print angle · 1 / 3');
+        await stepTo('Print angle · 2 / 4');
         await drop(reference);
         await stepTo('Review the orientation', 180000);
         await d.button('Next').click();
-        await stepTo('Support area · 2 / 3', 180000);
+        await stepTo('Support area · 3 / 4', 180000);
         await page.waitForFunction(() => Number(document.querySelector('[data-ui="dental-tip-count"] .num')?.textContent ?? 0) > 0, null, { timeout: 240000 });
         if (first) check('x0 Step 2 no longer carries the Tree and Brace toggles', (await page.getByText('Tree branches').count()) === 0 && (await page.getByText('Cross-braces').count()) === 0);
         await d.button('Next').click();
-        await stepTo('Supports · 3 / 3', 240000);
+        await stepTo('Supports · 4 / 4', 240000);
         await page.waitForFunction((want) => { const on = [...document.querySelectorAll('button')].find((b) => (b.textContent ?? '').trim().toLowerCase() === want); return on && !on.disabled; }, WAY_ON.toLowerCase(), { timeout: 300000 });
         await d.quiet();
       };
@@ -4913,11 +4923,11 @@ async function walk(url, scratch, dentalFixture) {
         && /manual support edits/.test(backAsk) && !/re-orient/i.test(backAsk),
         `ask "${backAsk}"`);
       await page.getByRole('button', { name: 'Stay' }).click();
-      check('x13 Stay keeps Step 3 and the edits', (await page.locator('.edit-badge').textContent()).toLowerCase().includes('supports · 3 / 3') && (await d.counts()).manual === afterLift.manual);
+      check('x13 Stay keeps Step 3 and the edits', (await page.locator('.edit-badge').textContent()).toLowerCase().includes('supports · 4 / 4') && (await d.counts()).manual === afterLift.manual);
 
       // First aligner finished with Add another aligner: back to Step 1 with the same type.
       await d.button('Add another aligner').click();
-      await stepTo('Print angle · 1 / 3');
+      await stepTo('Print angle · 2 / 4');
       check('x14 Add another aligner returns to Step 1 and asks for the next file, same type',
         await page.getByText('Place the aligner file here').isVisible() && (await page.getByRole('button', { name: 'Use the selected model' }).count()) === 0 && (await objects()) === '1');
 
@@ -4958,7 +4968,7 @@ async function walk(url, scratch, dentalFixture) {
        */
       await d.idle(800);
       check('x18 the step stays up after the export, so a refused export can never strand the operator',
-        /supports · 3 \/ 3/i.test((await page.locator('.edit-badge').textContent()) ?? ''), `badge "${((await page.locator('.edit-badge').textContent()) ?? '').trim().slice(0, 40)}"`);
+        /supports · 4 \/ 4/i.test((await page.locator('.edit-badge').textContent()) ?? ''), `badge "${((await page.locator('.edit-badge').textContent()) ?? '').trim().slice(0, 40)}"`);
       /*
        * THE HANDOVER, NOT THE STEP - the lesson this project already wrote down and I repeated.
        *
@@ -5028,9 +5038,9 @@ async function walk(url, scratch, dentalFixture) {
       check('l0 Step 1 offers orientation and Next without premature Done',
         await d.button('Auto orientation').isVisible() && await d.button('Next').isVisible() && await d.button('Done', false).count() === 0);
       await d.button('Auto orientation').click();
-      check('l1 automatic orientation stays in Step 1', (await page.locator('.edit-badge').textContent()).toLowerCase().includes('print angle · 1 / 3'));
+      check('l1 automatic orientation stays in Step 1', (await page.locator('.edit-badge').textContent()).toLowerCase().includes('print angle · 2 / 4'));
       await d.button('Next').click();
-      await page.waitForFunction(() => document.body.innerText.includes('Support area · 2 / 3'), null, { timeout: 90000 });
+      await page.waitForFunction(() => document.body.innerText.includes('Support area · 3 / 4'), null, { timeout: 90000 });
       await d.idle(1000);
       const approved = await d.props();
       check('l2 dental area holds the two-contour face mask', approved.dentalKind === 'two-contour' && approved.dentalStamps === 0, `policy "${approved.dentalKind}", manual markers ${approved.dentalStamps}`);
@@ -5079,7 +5089,7 @@ async function walk(url, scratch, dentalFixture) {
         shifted.dentalFaces !== denser.dentalFaces,
         `faces ${denser.dentalFaces} -> ${shifted.dentalFaces}`);
       await d.button('Next').click();
-      await page.waitForFunction(() => document.body.innerText.includes('Supports · 3 / 3'), null, { timeout: 240000 });
+      await page.waitForFunction(() => document.body.innerText.includes('Supports · 4 / 4'), null, { timeout: 240000 });
       await page.waitForFunction(() => /[1-9][\d,]* automatic/.test(document.querySelector('footer')?.innerText ?? '') && ![...document.querySelectorAll('button')].some((b) => /Generating dental supports/.test(b.innerText)), null, { timeout: 240000 });
       await d.quiet();
       await d.button(WAY_ON).waitFor({ state: 'visible', timeout: 300000 });
@@ -5168,13 +5178,13 @@ async function walk(url, scratch, dentalFixture) {
       }, { fileName: name, text: content });
       /*
        * Step 1 for a dropped CUBE - its only caller. A cube ALWAYS fails orientation, so Step 1 always ends in rim define
-       * mode; "Print angle · 1 / 3" on the badge is only the moment between. Waiting for that moment timed out on
+       * mode; "Print angle · 2 / 4" on the badge is only the moment between. Waiting for that moment timed out on
        * 2026-11-23 with the engine's test suite running beside the walk: `waitForFunction` polls per animation frame, a
        * loaded machine renders few of them, and the poll stepped OVER the badge into rim mode (the screenshot showed
        * "Define the rim"). Wait for the settled state - the rim mode's reason - or the badge, whichever the poll sees.
        */
       const atStep1 = (ms = 180000) => page.waitForFunction(() => document.querySelector('[data-ui="rim-why"]') !== null
-        || (document.querySelector('.edit-badge')?.textContent ?? '').toLowerCase().includes('print angle · 1 / 3'), null, { timeout: ms });
+        || (document.querySelector('.edit-badge')?.textContent ?? '').toLowerCase().includes('print angle · 2 / 4'), null, { timeout: ms });
       const supports = () => page.getByRole('button', { name: 'Aligner', exact: true });
 
       await page.goto(url);
@@ -5305,7 +5315,7 @@ async function walk(url, scratch, dentalFixture) {
       check('s9a the aligner chosen on the file screen lands on the case already named, with nothing left to answer',
         (await page.locator('.items-list li').count()) === 1 && (await page.locator('[data-ui="items-unanswered"]').count()) === 0);
       await page.locator('[data-ui="items-start"]').click();
-      await page.waitForFunction(() => (document.querySelector('.edit-badge')?.textContent ?? '').toLowerCase().includes('print angle · 1 / 3') && document.body.innerText.toLowerCase().includes('review the orientation'), null, { timeout: 180000 });
+      await page.waitForFunction(() => (document.querySelector('.edit-badge')?.textContent ?? '').toLowerCase().includes('print angle · 2 / 4') && document.body.innerText.toLowerCase().includes('review the orientation'), null, { timeout: 180000 });
       check('s9 and starting it reaches Step 1 with its type, in the editor', (await page.locator('.start-screen').count()) === 0 && (await page.locator('.workspace').count()) === 1 && await unitsOnPlate() === 1);
       await d.button('Back').click();
       /*
@@ -5538,7 +5548,7 @@ async function walkLocale(url, scratch, lang, dentalFixture) {
   const button = (key) => page.getByRole('button', { name: tr(key), exact: true }).first();
   /*
    * PARTS, EACH TRANSLATED. The step badge is built from a translated name and an untranslated count, so
-   * tr('Print angle · 1 / 3') found no dictionary entry and waited for English on a Japanese screen - the locale pass
+   * tr('Print angle · 2 / 4') found no dictionary entry and waited for English on a Japanese screen - the locale pass
    * died at Step 1 for every language but en, unseen because it is outside the gate (2026-11-29).
    */
   const badgeHas = (keys, ms = 20000) => page.waitForFunction((words) => words.every((word) => (document.querySelector('.edit-badge')?.textContent ?? '').toLowerCase().includes(word.toLowerCase())), [keys].flat().map(tr), { timeout: ms });
@@ -5626,7 +5636,7 @@ async function walkLocale(url, scratch, lang, dentalFixture) {
     await button('Any model').click();
     await page.waitForSelector('.workspace');
     await button('Aligner Support Production').click();
-    await badgeHas(['Print angle', '1 / 3']);
+    await badgeHas(['Print angle', '2 / 4']);
     await shot(page, 'dental-step1');
     await page.setInputFiles(`input[aria-label="${tr('Choose aligner file')}"]`, reference);
     await badgeHas('Review the orientation. Turn the aligner with Free transform if needed.', 180000);
@@ -5638,7 +5648,7 @@ async function walkLocale(url, scratch, lang, dentalFixture) {
       angle.includes('44.5') && range.startsWith(rangeLead) && (lang === 'en' || !range.includes('Stable')), `"${angle}" / "${range}"`);
     await shot(page, 'dental-step1-print-angle');
     await button('Next').click();
-    await badgeHas(['Support area', '2 / 3'], 180000);
+    await badgeHas(['Support area', '3 / 4'], 180000);
     /*
      * `previewReady` WAITS ON THE NAMED TIP COUNT. This line was the unfixed copy of the mistake that
      * function already documents: it waited for any digit inside an `.edit-note`, which worked only
@@ -5671,7 +5681,7 @@ async function walkLocale(url, scratch, lang, dentalFixture) {
       await previewReady(page);
     }
     await button('Next').click();
-    await badgeHas(['Supports', '3 / 3'], 240000);
+    await badgeHas(['Supports', '4 / 4'], 240000);
     await page.waitForFunction((ok) => { const b = [...document.querySelectorAll('button')].find((x) => (x.textContent ?? '').trim().toLowerCase() === ok.toLowerCase()); return b && !b.disabled; }, tr(WAY_ON), { timeout: 300000 });
     await quiet();
     await idle(800);
@@ -5833,7 +5843,7 @@ if (unknownProbes.length) {
  * It applies only to a COMPLETE run. `--only`, `--probes`, `--locales` and a crash resume each walk
  * less by design, and each already says so in the verdict line.
  */
-const EXPECTED_CHECKS = 226;   // 226 on 2026-12-02 with m12h, a card showing only its highlighted Auto-gen and the ID label typed on it, and x8b, a hand-added support said only once its build lands (owner's review); 224 on 2026-12-01 with a12p, the Lay flat face shown before the turn (round 33, A); 223 with m14, a refused aligner cleaned and read (round 33); 222 with m13c, a type picked on a supported Any model card asking first; 221 on 2026-11-30 with m13 (m13b, Set all -> Any model, came and went with Set all itself the same day), an Any model card laid flat and supported by its Auto-gen; 220 with a12 and a13, Lay flat on a slab and its refusal on the knot ("Any model", round 23); 218 on 2026-11-30 with m12b2, Detect again pressed inside the Edit rim detour (was registry-only); 217 on 2026-11-29 with u5c2, u5c3 and u9b3, Snap rim refused on a cube and taking the detected loop on a real aligner; 214 with u9b2, Detect again running on the detected rim; 188 until 2026-11-14, when g and g-pre retired to mixo-geocore editing/strokeQueue.test.ts; 187 on 2026-11-17 with u5m, the bench's way back to the case; 190 on 2026-11-18 with m11b, the deck's purpose question; 191 with s9a, the preselect; 188 when the deck's tool rail left and m4d became one measured check in place of m4d/m4e/m9/m10; 190 on 2026-11-18 with m12 and m12b, the deck's auto-gen queue end to end; 191 on 2026-11-19 with x0p, the editor-versus-auto-gen parity comparison; 195 on 2026-11-19 with u5p and u5q, an area made BY HAND carried through to Step 3 - the one dental path no walk had ever reached - plus the two-check hole in u8's own skip, which `note` printed and nothing counted; 197 with a4m and a4n, the support-tip drag (build-order item 7), which no unit test and no preview pane can see; 199 with u5r and u5s, Escape abandoning an anchor drag - the shared `viewport/dragSession.ts` rule, whose failure is that the key reaches App.tsx instead and steps the operator out of the mode mid-drag; 200 on 2026-11-21 with u5t, the step card's close - the only way to the files inside a dental step once the header key went; 201 on 2026-11-21 with h0, the outside-request detector shown to catch before its silence is believed (cia MD-04); 202 on 2026-11-28 with m4l (m4e is a retired id); 203 with m12c, Edit saying what Done and Discard changes did to the work, and doing it; 204 with m12d, the deck taking a drop after Done (UX sweep D1); 205 with f0, the Step 1 note above the canvas (A1); 206 with u10r, a file left at Step 2 reopening there (D3); 207 with m12e, Remove on a built card asking (P5a); 208 with m12f, the "Not saved" chip (P5b), the live card and the enlarge view actually on screen - a canvas clipped below its hidden still had hidden both for ten days; 209 on 2026-11-29 with f3b, a hand-chosen print angle kept through a reopen (D6); 210 with f3a, a file started from the bench keeping its type on the deck (A12); 211 with x18c, the deck's "STL exported" chip (P5b); 212 with f3c, a hand angle kept through a FRESH scan (D6's real path); 213 with m12g, a FAILED Auto-gen run giving its area back (D5 / R7), on the per-job lever `__faultJobKind`
+const EXPECTED_CHECKS = 227;   // 227 on 2026-12-02 with m12i, a card's stages one group of four with Rim first (round 38); 226 with m12h, a card showing only its highlighted Auto-gen and the ID label typed on it, and x8b, a hand-added support said only once its build lands (owner's review); 224 on 2026-12-01 with a12p, the Lay flat face shown before the turn (round 33, A); 223 with m14, a refused aligner cleaned and read (round 33); 222 with m13c, a type picked on a supported Any model card asking first; 221 on 2026-11-30 with m13 (m13b, Set all -> Any model, came and went with Set all itself the same day), an Any model card laid flat and supported by its Auto-gen; 220 with a12 and a13, Lay flat on a slab and its refusal on the knot ("Any model", round 23); 218 on 2026-11-30 with m12b2, Detect again pressed inside the Edit rim detour (was registry-only); 217 on 2026-11-29 with u5c2, u5c3 and u9b3, Snap rim refused on a cube and taking the detected loop on a real aligner; 214 with u9b2, Detect again running on the detected rim; 188 until 2026-11-14, when g and g-pre retired to mixo-geocore editing/strokeQueue.test.ts; 187 on 2026-11-17 with u5m, the bench's way back to the case; 190 on 2026-11-18 with m11b, the deck's purpose question; 191 with s9a, the preselect; 188 when the deck's tool rail left and m4d became one measured check in place of m4d/m4e/m9/m10; 190 on 2026-11-18 with m12 and m12b, the deck's auto-gen queue end to end; 191 on 2026-11-19 with x0p, the editor-versus-auto-gen parity comparison; 195 on 2026-11-19 with u5p and u5q, an area made BY HAND carried through to Step 3 - the one dental path no walk had ever reached - plus the two-check hole in u8's own skip, which `note` printed and nothing counted; 197 with a4m and a4n, the support-tip drag (build-order item 7), which no unit test and no preview pane can see; 199 with u5r and u5s, Escape abandoning an anchor drag - the shared `viewport/dragSession.ts` rule, whose failure is that the key reaches App.tsx instead and steps the operator out of the mode mid-drag; 200 on 2026-11-21 with u5t, the step card's close - the only way to the files inside a dental step once the header key went; 201 on 2026-11-21 with h0, the outside-request detector shown to catch before its silence is believed (cia MD-04); 202 on 2026-11-28 with m4l (m4e is a retired id); 203 with m12c, Edit saying what Done and Discard changes did to the work, and doing it; 204 with m12d, the deck taking a drop after Done (UX sweep D1); 205 with f0, the Step 1 note above the canvas (A1); 206 with u10r, a file left at Step 2 reopening there (D3); 207 with m12e, Remove on a built card asking (P5a); 208 with m12f, the "Not saved" chip (P5b), the live card and the enlarge view actually on screen - a canvas clipped below its hidden still had hidden both for ten days; 209 on 2026-11-29 with f3b, a hand-chosen print angle kept through a reopen (D6); 210 with f3a, a file started from the bench keeping its type on the deck (A12); 211 with x18c, the deck's "STL exported" chip (P5b); 212 with f3c, a hand angle kept through a FRESH scan (D6's real path); 213 with m12g, a FAILED Auto-gen run giving its area back (D5 / R7), on the per-job lever `__faultJobKind`
 const complete = ONLY.size === 0 && PROBES.size === 0 && !LOCALES && resumed.length === 0;
 if (complete && results.length + skippedByDesign !== EXPECTED_CHECKS) {
   check('walk check count', false,

@@ -8,7 +8,7 @@ import { AUTOGEN_STEPS } from '../autoGen/pipeline';
 import { STAGES, awaitsFirstPress, stageMarks, type MarkState, type Stage } from './stageMarks';
 
 /** A mark's one word, its icon, and its state in words for a screen reader (shape first, colour second - round 19). */
-const STAGE_LABEL: Record<Stage, string> = { angle: 'Angle', area: 'Area', supports: 'Supports' };
+const STAGE_LABEL: Record<Stage, string> = { rim: 'Rim', angle: 'Angle', area: 'Area', supports: 'Supports' };
 const STATE_ICON: Record<Exclude<MarkState, 'none'>, string> = { pass: 'check', warn: 'warning', fail: 'cross' };
 const STATE_WORD: Record<MarkState, string> = { pass: 'Passed', warn: 'Needs a look', fail: 'Failed', none: 'Not yet' };
 import { kindOfProfile } from '@mixo-geocore/host/dental/dentalKind';
@@ -351,7 +351,12 @@ export function ItemRow({ unit, supports, done, reviewed = false, willOpen, dete
     */}
     <span className={`detect${toneOf(reasonMark?.state)}`} data-ui={`items-detect-${unit.id}`}
       title={found ? translateMessage(found) : undefined}>
-      {marks && !firstPress ? <span className="stages">{STAGES.filter((stage) => !(unit.anyModel && stage === 'area')).map((stage) => {
+      {/*
+        ONE JOINED BUTTON GROUP (owner, 2026-12-02: "the three stages are not obvious as button group"): each mark is a
+        door into its step, so they wear the app's segmented look - a hairline round the group, dividers, a hover fill.
+        Rim only on the aligner pipeline; an Any model card has neither Rim nor Area (round 38, round 23).
+      */}
+      {marks && !firstPress ? <span className="stages" role="group" aria-label={t('Steps')}>{STAGES.filter((stage) => !(unit.anyModel && (stage === 'area' || stage === 'rim')) && !(kind === 'denture' && stage === 'rim')).map((stage) => {
         const mark = marks[stage];
         const label = t(STAGE_LABEL[stage]);
         /*

@@ -1669,7 +1669,7 @@ export default function App() {
    * remembered and pressed by the effect below once the flow is standing where that key lives, because the open is a
    * reducer event and the key's command reads the session the next render brings.
    */
-  const [stageAfter, setStageAfter] = useState<{ readonly unitId: string; readonly command: CommandId; readonly at: 'review' | 'area' }>();
+  const [stageAfter, setStageAfter] = useState<{ readonly unitId: string; readonly command: CommandId; readonly at: 'review' | 'area' | 'aligner' }>();
   const openStage = (unit: PrintUnit, stage: Stage) => {
     // An Any model card has no dental steps: every mark opens the plain editor on it (round 23).
     if (unit.anyModel) { dispatch({ type: 'selection/set', unitIds: [unit.id], activeUnitId: unit.id }); return closeStart(); }
@@ -1685,9 +1685,11 @@ export default function App() {
   };
   useEffect(() => {
     if (!stageAfter || session.dentalUnitId !== stageAfter.unitId || session.dentalStage !== stageAfter.at) return;
+    // Step 1 (`aligner`) is entered loading; its Edit rim key acts only once the aligner is read and oriented.
+    if (stageAfter.at === 'aligner' && session.dentalAligner !== 'ready') return;
     setStageAfter(undefined);
     runCommand(stageAfter.command);
-  }, [stageAfter, session.dentalUnitId, session.dentalStage, runCommand]);
+  }, [stageAfter, session.dentalUnitId, session.dentalStage, session.dentalAligner, runCommand]);
   /*
    * A CARD'S OWN EXPORT (owner, 2026-11-30: "why no individual export button for each card"). One model is the
    * existing "active object with model" export, so the card makes its model the active one and the export runs once the

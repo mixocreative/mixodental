@@ -294,7 +294,7 @@ Never all at once. Since the owner's review (2026-11-30, `docs/design.md`, round
 | **Remove** (bin) | the name's line, top right | not while generating | takes the file off the list (asks on a built card) |
 | **Support settings** (gear) | beside the type | named, not a denture | this model's recipe and its numbers (`src/recipes/SupportSettingsWindow.tsx`) |
 | **ID label** | its own line under the type | named, not Any model | the label embossed on the raft - the same `labelText` the Supports step's ID label row writes; typed before Auto-gen, Auto-gen keeps it |
-| **Angle / Area / Supports** marks | under the type | once a stage has run, **not** while the card awaits its first press | where the card stands; each a door into its step (`stageMarks.ts`, `stageDoor.ts`) |
+| **Rim / Angle / Area / Supports** marks | under the type, one joined button group | once a stage has run, **not** while the card awaits its first press | where the card stands; each a door into its step (`stageMarks.ts`, `stageDoor.ts`). Rim only on the aligner pipeline (round 38): "No rim found" is the Rim mark's, no longer the Angle's |
 | **Auto-gen** | the keys row | the card may be generated unattended | Steps 1–3 without opening it (`src/autoGen/`). Filled as the primary key while the card awaits its first press |
 | **Adjust this model** / **Edit supports** | the keys row | named | opens the flow - Step 1, Step 2 or Edit by what the card holds. *Open this model* until 2026-11-30 |
 | **Export STL** | the keys row | built | this model and its supports, one STL file |

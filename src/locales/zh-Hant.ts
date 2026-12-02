@@ -168,6 +168,7 @@ export const zhHant: Dictionary = {
   'Finish editing supports first: press Esc or Done.': '請先完成支撐編輯：按 Esc 或「完成」。',
   'Support added.': '已新增支撐。',
   'Adding a support…': '正在新增支撐…',
+  'Steps': '步驟',
   'Adding a support on a top face: it grows from below…': '正在朝上的面新增支撐：支撐會從下方長上來…',
   'That spot cannot hold a support, so none was built there. It is marked on the model; Details says why.': '這個位置無法放置支撐，因此沒有建立。模型上已標示該處，原因請見「詳細內容」。',
   'click a support to select it, then drag it to move it.': '點擊支撐以選取，再拖曳即可移動。',

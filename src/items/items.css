@@ -338,13 +338,18 @@ fieldset.row-purpose { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
  * a check, a triangle, a cross, a dash - in muted status colours with no fills and no red, which stays the one
  * primary action's (mixo-app-style). A passed mark is quiet ink; only a mark that needs the operator takes a colour.
  */
-.items-row .stages { display: flex; gap: 2px; min-width: 0; }
+/*
+ * ONE JOINED GROUP since round 38 (owner: "the three stages are not obvious as button group"): the app's segmented look,
+ * a hairline round the four, dividers between them, a sunken fill under the pointer. Each stays its own button.
+ */
+.items-row .stages { display: flex; min-width: 0; width: 100%; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
 .items-row .stage {
-  display: inline-flex; align-items: center; gap: 3px; min-height: 22px; padding: 0 5px;
-  border: 1px solid transparent; background: transparent; color: var(--muted);
-  font-size: var(--small-size, 11.5px); white-space: nowrap;
+  flex: 1 1 auto; justify-content: center; display: inline-flex; align-items: center; gap: 2px; min-width: 0; min-height: 24px;
+  margin: 0; padding: 0 3px; border: 0; border-radius: 0; background: transparent; color: var(--muted);
+  font-size: var(--small-size, 11.5px); white-space: nowrap; cursor: pointer;
 }
-.items-row .stage:hover:not(:disabled) { border-color: var(--line); background: var(--raised); }
+.items-row .stage + .stage { border-left: 1px solid var(--line); }
+.items-row .stage:hover:not(:disabled) { background: var(--sunken); }
 .items-row .stage:disabled { opacity: 1; cursor: default; color: var(--muted); }
 .items-row .stage-icon { width: 13px; height: 13px; flex: none; }
 .items-row .stage-dash { width: 13px; text-align: center; }

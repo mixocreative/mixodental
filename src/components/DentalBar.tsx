@@ -20,14 +20,16 @@ import type { AreaRisk } from '../dental/areaRisk';
 import type { StepRestore } from './RestoreStepButton';
 import { DentureReviewPanel, type DentureReviewInput } from '../denture/steps/supports/DentureReviewPanel';
 import { kindText } from '../denture/kindText';
+import { stepNumber, type FlowStep } from '../dental/stepCount';
 
 /*
  * THE STEP'S TITLE IS ITS JOB, then where it sits: "Print angle · 1 / 3" (owner, 2026-11-21: "is 'STEP 1' still
- * relevant?"). The job names are the glossary's, already in every language; the count is digits. A denture
- * has two steps, an aligner three.
+ * relevant?"). The job names are the glossary's, already in every language; the count is digits, from the one list
+ * of steps (`dental/stepCount.ts`): an aligner has four since round 38 - Rim first - and a denture two.
  */
-function stepTitle(job: string, at: number, of: number): string {
-  return `${t(job)} · ${at} / ${of}`;
+function stepTitle(job: string, step: FlowStep, denture: boolean): string {
+  const place = stepNumber(step, denture);
+  return place ? `${t(job)} · ${place.at} / ${place.of}` : t(job);
 }
 
 /*
@@ -102,7 +104,7 @@ export function DentalBar({ gesture, unitName, ui, tipCount = 0, previewStatus =
     <div className="edit-badge">
       <CloseStep onClose={onClose} />
       <div className="edit-badge-text" role="status">
-        <strong>{stepTitle(words.title, 1, jobKindOf(gesture.profile) === 'denture' ? 2 : 3)}</strong><span>{gesture.phase === 'ready' ? unitName : words.profileName}</span>
+        <strong>{stepTitle(words.title, 'angle', jobKindOf(gesture.profile) === 'denture')}</strong><span>{gesture.phase === 'ready' ? unitName : words.profileName}</span>
         <b>{gesture.phase === 'ready' ? t(words.ready) : t(words.waiting)}</b>
       </div>
     </div>
@@ -128,7 +130,11 @@ export function DentalBar({ gesture, unitName, ui, tipCount = 0, previewStatus =
     <div className="edit-badge">
       <CloseStep onClose={onClose} />
       <div className="edit-badge-text" role="status">
-        <strong>{t('Edit rim')}</strong><span>{unitName}</span>
+        {/*
+          ONE MODE, TWO NAMES (round 38, Fable): in the forward flow it is an aligner's Step 1, "Rim · 1 / 4"; from Edit it
+          is a detour that comes back there, "Edit rim" with no number; a denture's rim is an edit after its print angle.
+        */}
+        <strong>{ui.dentalEditing || ui.dentalKind === 'denture' ? t('Edit rim') : stepTitle('Rim', 'rim', false)}</strong><span>{unitName}</span>
         <b>{t(rimNowText(ui))}</b>
       </div>
     </div>
@@ -142,7 +148,7 @@ export function DentalBar({ gesture, unitName, ui, tipCount = 0, previewStatus =
       <CloseStep onClose={onClose} />
       <div className="edit-badge-text" role="status">
         {/* EDIT HAS NO STEP NUMBER: it is not a place in a sequence (docs/EDIT-WORKFLOW-PLAN.md section 7). */}
-        <strong>{ui.dentalEditing ? t('Editing') : kind === 'denture' ? stepTitle('Supports', 2, 2) : stepTitle('Supports', 3, 3)}</strong><span>{unitName}</span>
+        <strong>{ui.dentalEditing ? t('Editing') : stepTitle('Supports', 'supports', kind === 'denture')}</strong><span>{unitName}</span>
         <b>{ui.dentalEditing ? t('Move, add or remove supports and change their settings. Press Done to keep your changes, or Discard changes.')
           : t(kindText('Review the supports, adjust the settings, then press Export STL.', kind))}</b>
       </div>
@@ -158,7 +164,7 @@ export function DentalBar({ gesture, unitName, ui, tipCount = 0, previewStatus =
       <CloseStep onClose={onClose} />
       <div className="edit-badge-text" role="status">
         {/* In Edit this is a DETOUR, not Step 2: no number, and its keys are Cancel and Done (docs/EDIT-WORKFLOW-PLAN.md part 4). */}
-        <strong>{ui.dentalEditing ? t('Edit support area') : stepTitle('Support area', 2, 3)}</strong><span>{unitName}</span>
+        <strong>{ui.dentalEditing ? t('Edit support area') : stepTitle('Support area', 'area', false)}</strong><span>{unitName}</span>
         <b>{ui.dentalEditing ? t('Paint or erase where supports may grow. Done builds the supports again; Cancel leaves the area as it was.')
           : gesture.notices.some((notice) => notice.kind === 'no-area') ? t('No support area was detected. Mark it, then press Next.') : t('Support area is marked. Press Next, or paint to adjust.')}</b>
       </div>

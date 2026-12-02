@@ -165,6 +165,7 @@ export const ja: Dictionary = {
   'Finish editing supports first: press Esc or Done.': '先にサポート編集を終了してください：Esc か「完了」を押します。',
   'Support added.': 'サポートを追加しました。',
   'Adding a support…': 'サポートを追加しています…',
+  'Steps': 'ステップ',
   'Adding a support on a top face: it grows from below…': '上向きの面にサポートを追加しています：下から伸びます…',
   'That spot cannot hold a support, so none was built there. It is marked on the model; Details says why.': 'この位置にはサポートを付けられないため、作成されませんでした。モデル上に印があり、理由は「詳細」で確認できます。',
   'click a support to select it, then drag it to move it.': 'サポートをクリックして選び、ドラッグで移動します。',

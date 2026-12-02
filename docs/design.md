@@ -7975,6 +7975,22 @@ day a second retainer type appears. A denture starts on its built-in in the app,
   (Fable), labels in sentence case. Codex's shorter hint wording was not taken where Fable's said the same. The plain
   editor's overlay bar keeps its row layout.
 
+**Round 38 (2026-12-02): the stage marks as a button group, and Rim as its own step.** Owner: *"in the card, the three
+stages are not obvious as button group. Also maybe the rim should be a seperate step than the orientation? Is this
+logical?"* - then *"Yes, build both"*. It is logical: the engine finds the rim, takes the pose from it and cuts the
+area along it (rim -> pose -> area -> supports), and hiding the rim inside the angle made "No rim found" a warn on the
+ANGLE mark, sending the operator to the wrong problem.
+- *Card:* the marks are one joined group (hairline round, dividers, sunken hover, pointer) and a fourth mark, **Rim**,
+  comes first on the aligner pipeline (`stageMarks.ts`); its door (`stageDoor.ts`) draws a rim that was not found,
+  opens a found one through Step 1's own Edit rim, and reaches a built card's through Edit's detour - never an empty
+  drawing that throws a detected rim away. Walk `m12i`.
+- *Flow:* **Fable B, Codex B** - agreed. An aligner has four numbered steps, Rim first (`src/dental/stepCount.ts`, the
+  one list the card's marks use too): a cleanly detected rim passes on its own, so an ordinary file opens on "Print
+  angle · 2 / 4"; the rim mode is titled "Rim · 1 / 4" in the forward flow and keeps "Edit rim" as Edit's detour and on
+  a denture, whose two steps are unchanged. Codex and Fable both flagged the "2 / 4" opening as the thing to make
+  readable - the Rim mark shows as passed on the card. **Not built, written down:** Fable also asked that Back from
+  Print angle land on Rim; Back still returns to the files, and Rim is reached by the Edit rim key or the Rim mark.
+
 **After this, "Generic" names the aligner type, so the "Any model" type of round 21 is named "Any model".**
 
 ### Round 21 — "Any model" as a Generic type (designed; build waits on the owner's go)
