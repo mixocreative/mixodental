@@ -33,4 +33,22 @@ describe('where a stage mark opens', () => {
     expect(stageDoor('angle', { built: false, areaHeld: false, noRim: true })).toEqual({ open: 'rim' });
     expect(stageDoor('angle', { built: false, areaHeld: false, noRim: false })).toEqual({ open: 'card' });
   });
+
+  describe('the Rim mark (round 38)', () => {
+    it('draws the rim the batch did not find', () => {
+      expect(stageDoor('rim', { built: false, areaHeld: false, noRim: true })).toEqual({ open: 'rim' });
+    });
+    it('opens a FOUND rim through Step 1’s own Edit rim, never an empty drawing that throws it away', () => {
+      expect(stageDoor('rim', { built: false, areaHeld: false, noRim: false }))
+        .toEqual({ open: 'card', then: { command: 'dental.rim.enter', at: 'aligner' } });
+    });
+    it('reaches a built card’s rim through Edit and its Edit rim detour', () => {
+      expect(stageDoor('rim', { built: true, areaHeld: true, noRim: false }))
+        .toEqual({ open: 'card', then: { command: 'dental.rim.enter', at: 'review' } });
+    });
+    it('takes a card holding Step 2 work back by Step 2’s own Back, as the Angle does', () => {
+      expect(stageDoor('rim', { built: false, areaHeld: true, noRim: false }))
+        .toEqual({ open: 'card', then: { command: 'dental.back', at: 'area' } });
+    });
+  });
 });

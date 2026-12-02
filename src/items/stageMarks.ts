@@ -5,9 +5,10 @@ import type { DentalKind } from '@mixo-geocore/host/dental/dentalKind';
 import type { AutoGenCard } from '../autoGen/useAutoGen';
 import { autoGenSentence } from '../autoGen/autoGenText';
 import { detectSentence, type DetectState } from './detectState';
+import { ALIGNER_STEPS, type FlowStep } from '../dental/stepCount';
 
 /**
- * WHERE A CARD STANDS, STAGE BY STAGE: the three marks on a card (Angle, Area, Supports), each pass, warn,
+ * WHERE A CARD STANDS, STAGE BY STAGE: the marks on a card (Rim, Angle, Area, Supports), each pass, warn,
  * fail or not-yet, with the reason in words when it is not a pass. Pure: no React, no strings of its own
  * beyond the keys it already shares with the old chip and the auto-gen line.
  *
@@ -21,9 +22,15 @@ import { detectSentence, type DetectState } from './detectState';
  * supports had its area; a stage the card has gone past is never shown as not-yet. Bad news from a run
  * (the print-angle check that held nothing) still overrides that - it is exactly the case where the
  * downstream work exists and the upstream answer is in doubt.
+ *
+ * RIM IS ITS OWN STAGE, BEFORE ANGLE (owner, 2026-12-02: "maybe the rim should be a seperate step than the
+ * orientation? Is this logical?" - yes: the engine finds the rim, takes the pose from it, and cuts the area along it).
+ * "No rim found" used to be a warn on ANGLE, sending the operator to the wrong problem; it is the Rim mark's now. Only
+ * on the aligner pipeline (aligner, retainer): a denture's rim comes after its print angle, an Any model has none.
  */
-export type Stage = 'angle' | 'area' | 'supports';
-export const STAGES: readonly Stage[] = ['angle', 'area', 'supports'];
+export type Stage = FlowStep;
+/** The marks in order: the aligner's steps themselves (`dental/stepCount.ts`), so the card and the flow count alike. */
+export const STAGES: readonly Stage[] = ALIGNER_STEPS;
 export type MarkState = 'pass' | 'warn' | 'fail' | 'none';
 export interface StageMark {
   readonly state: MarkState;
@@ -68,15 +75,18 @@ export function stageMarks(card: CardFacts): StageMarks | undefined {
   if (card.anyModel) {
     const angle = card.anyModel === 'flat' || card.built ? PASS : NONE;
     const supports = card.built ? PASS : NONE;
-    return angle.state === 'none' && supports.state === 'none' ? undefined : { angle, area: NONE, supports };
+    return angle.state === 'none' && supports.state === 'none' ? undefined : { rim: NONE, angle, area: NONE, supports };
   }
   const run = card.autoGen;
   if (run?.kind === 'queued' || run?.kind === 'running') return undefined;
   const said = run ? autoGenSentence(run) : undefined;
 
+  const hasRim = card.kind !== 'denture';
+  let rim = hasRim ? rimFromDetect(card) : NONE;
   let angle = angleFromDetect(card);
   let area: StageMark = card.hasArea ? PASS : NONE;
   let supports: StageMark = card.built ? PASS : NONE;
+  if (hasRim && rim.state === 'none' && (angle.state !== 'none' || card.hasArea || card.built) && angle.state !== 'fail') rim = PASS;
   if (angle.state === 'none' && (card.hasArea || card.built)) angle = PASS;
   if (area.state === 'none' && card.built) area = PASS;
 
@@ -87,7 +97,9 @@ export function stageMarks(card: CardFacts): StageMarks | undefined {
   if (run?.kind === 'stopped') {
     const reason = said ? { reason: said } : {};
     switch (run.stop.because) {
-      case 'needs-attention': case 'no-rim': angle = { state: 'warn', ...reason }; break;
+      // No rim is the Rim mark's to say on the aligner pipeline; on a denture it stays the angle's, as before.
+      case 'no-rim': if (hasRim) rim = { state: 'warn', ...reason }; else angle = { state: 'warn', ...reason }; break;
+      case 'needs-attention': angle = { state: 'warn', ...reason }; break;
       case 'no-area': area = { state: 'warn', ...reason }; break;
       case 'no-tips': case 'missing': supports = { state: 'warn', ...reason }; break;
       case 'failed':
@@ -98,8 +110,20 @@ export function stageMarks(card: CardFacts): StageMarks | undefined {
       default: break;
     }
   }
-  if (angle.state === 'none' && area.state === 'none' && supports.state === 'none') return undefined;
-  return { angle, area, supports };
+  if (rim.state === 'none' && angle.state === 'none' && area.state === 'none' && supports.state === 'none') return undefined;
+  return { rim, angle, area, supports };
+}
+
+/** The rim's own answer from detection: found (it oriented, or it ran with a doubt about the pose) or not found. */
+function rimFromDetect(card: CardFacts): StageMark {
+  const { detected } = card;
+  if (detected === undefined || card.superseded) return NONE;
+  switch (detected.kind) {
+    case 'no-rim': { const reason = detectSentence(detected, card.kind); return { state: 'warn', ...(reason ? { reason } : {}) }; }
+    case 'oriented': case 'check': return PASS;
+    // Waiting, running, or a check that could not run: nothing is known about the rim yet.
+    default: return NONE;
+  }
 }
 
 /**
@@ -133,7 +157,8 @@ function angleFromDetect(card: CardFacts): StageMark {
     case 'oriented': return detected.cleaned ? { ...PASS, ...why } : PASS;
     // An unusable mesh is a fault nothing in the flow answers; every other doubt is answered by looking.
     case 'check': return { state: detected.doubts[0] === 'mesh' ? 'fail' : 'warn', ...why };
-    case 'no-rim': return { state: 'warn', ...why };
+    // Not the angle's: the Rim mark says it (round 38). A denture is never batch-checked, so never lands here.
+    case 'no-rim': return card.kind === 'denture' ? { state: 'warn', ...why } : NONE;
     case 'failed': return { state: 'fail', ...why };
   }
 }

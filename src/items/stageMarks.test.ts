@@ -32,8 +32,35 @@ describe('the three stage marks on a card', () => {
     expect(doubt?.angle.state).toBe('warn');
     expect(doubt?.angle.reason).toBeDefined();
     expect(states({ detected: { kind: 'check', doubts: ['mesh'] } })).toEqual(['fail', 'none', 'none']);
-    expect(states({ detected: { kind: 'no-rim' } })).toEqual(['warn', 'none', 'none']);
+    // No rim is the RIM mark's to say since round 38, not the angle's.
+    expect(states({ detected: { kind: 'no-rim' } })).toEqual(['none', 'none', 'none']);
     expect(states({ detected: { kind: 'failed' } })).toEqual(['fail', 'none', 'none']);
+  });
+
+  describe('the Rim mark (round 38)', () => {
+    const rim = (facts: Partial<CardFacts>) => stageMarks({ ...base, ...facts })?.rim;
+    it('warns, with detection\'s own sentence, when no rim was found', () => {
+      expect(rim({ detected: { kind: 'no-rim' } })?.state).toBe('warn');
+      expect(rim({ detected: { kind: 'no-rim' } })?.reason).toBeDefined();
+    });
+    it('passes once a rim was found - it oriented, or it ran with a doubt about the pose - or later work exists', () => {
+      expect(rim({ detected: { kind: 'oriented', turned: false } })?.state).toBe('pass');
+      expect(rim({ detected: { kind: 'check', doubts: ['pose'] } })?.state).toBe('pass');
+      expect(rim({ hasArea: true })?.state).toBe('pass');
+    });
+    it('says nothing while the check could not run - nothing is known about the rim', () => {
+      expect(rim({ detected: { kind: 'failed' } })?.state).toBe('none');
+    });
+    it('takes an Auto-gen run that stopped for want of a rim', () => {
+      const marks = stageMarks({ ...base, autoGen: { kind: 'stopped', stop: { at: 'orient', because: 'no-rim' } } as never });
+      expect(marks?.rim.state).toBe('warn');
+      expect(marks?.angle.state).toBe('none');
+    });
+    it('is never a denture\'s: its rim comes after its print angle, and its no-rim stays the angle\'s', () => {
+      expect(rim({ kind: 'denture', hasArea: true })?.state).toBe('none');
+      const denture = stageMarks({ ...base, kind: 'denture', autoGen: { kind: 'stopped', stop: { at: 'orient', because: 'no-rim' } } as never });
+      expect(denture?.angle.state).toBe('warn');
+    });
   });
 
   it('treat later work as proof the earlier stages passed', () => {
