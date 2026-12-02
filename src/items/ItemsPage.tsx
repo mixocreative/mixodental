@@ -39,7 +39,7 @@ import { deckUsage, formatBytes } from './deckBudget';
  * looked at the first of a set of identically-named elements and reported the rest as missing — a
  * false gap that cost a round of investigation.
  */
-export function ItemsPage({ saveState, exportedNow, units, refused, detected, thumbnails, finished, lang, selectedUnitId, purposes, onPurpose, activity, onSelect, onStart, onRemove, onFiles, onUnsupported, onBack, onExport, onRetry, autoGen, autoGenReady, supportMeshes, heldWords, onAutoGen, onCancelAutoGen, onStage, onExportCard, exporting, recipes, onAnyModelCard, onAnyAutoGen, onAnyOpen, anyRuns, onCancelAny, onAutoGenAll, autoGenBusy, onAutoGenStop }: {
+export function ItemsPage({ saveState, exportedNow, units, refused, detected, thumbnails, finished, lang, selectedUnitId, purposes, onPurpose, activity, onSelect, onStart, onRemove, onFiles, onUnsupported, onBack, onExport, onRetry, autoGen, autoGenReady, supportMeshes, heldWords, onAutoGen, onCancelAutoGen, onStage, onExportCard, exporting, recipes, onAnyModelCard, onAnyAutoGen, onAnyOpen, anyRuns, onCancelAny, onAutoGenAll, autoGenBusy, onAutoGenStop, onLabel }: {
   units: readonly PrintUnit[];
   /**
    * Files that never became units. They are rows too (§3's first table): drop eight, one is broken,
@@ -148,6 +148,8 @@ export function ItemsPage({ saveState, exportedNow, units, refused, detected, th
   /** Any model cards whose Auto-gen is running, by unit id: the step it is on (`ItemRow` `anyRun`). */
   anyRuns: ReadonlyMap<string, number>;
   onCancelAny: (unitId: string) => void;
+  /** A card's ID label was typed (already filtered to what the raft can emboss). */
+  onLabel: (unitId: string, text: string) => void;
   /** A card's stage mark was pressed (`stageDoor.ts`). */
   onStage: (unit: PrintUnit, stage: Stage) => void;
   /** Every card that may go, in the order they are drawn here. */
@@ -385,6 +387,7 @@ export function ItemsPage({ saveState, exportedNow, units, refused, detected, th
           onAnyOpen={() => onAnyOpen(unit.id)}
           anyRun={anyRuns.get(unit.id)}
           onCancelAny={() => onCancelAny(unit.id)}
+          onLabel={(text) => onLabel(unit.id, text)}
           onExport={() => onExportCard(unit)}
           onSettings={() => setSettingsId(unit.id)}
           exporting={exporting}

@@ -1442,6 +1442,25 @@ dialog.terms .terms-item > span { flex: none; }
 .dental-side .edit-row { justify-content: flex-start; }
 .dental-side .edit-note { text-align: left; }
 .dental-tools .edit-row { justify-content: flex-start; }
+/*
+ * THE EDIT SUPPORTS BLOCK, ONE COLUMN (owner's review 2026-12-02, Stitch V1, Fable + Codex round 37): the tool switch is
+ * the tallest and widest control, its options sit under a hairline at row height, the selection's keys share one row
+ * with their count, Generate stands alone, the keys come last. Ink fill is the only chosen state; no red but Done's.
+ */
+.edit-stack { display: flex; flex-direction: column; gap: 6px; }
+.edit-stack .edit-tool-switch button { min-height: 28px; font-weight: 500; }
+/* Ink fill alone marks the choice here (Fable, round 37): the instrument theme's accent underline is a second mark. */
+.edit-stack .segmented button[aria-pressed='true'], [data-theme] .edit-stack .segmented button[aria-pressed='true'] { box-shadow: none; }
+.edit-options { display: flex; flex-direction: column; gap: 4px; padding-left: 8px; border-left: 1px solid var(--line); }
+.edit-options .segmented button { min-height: 22px; padding: 2px 6px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.edit-options .segmented button svg { width: 14px; height: 14px; flex: none; }
+.edit-options .tool-engaged { line-height: 1.4; }
+.edit-selection { display: flex; align-items: center; gap: 6px; }
+.edit-selection .edit-count { margin-right: auto; }
+.edit-selection button { margin: 0; min-height: 24px; }
+.edit-generate { padding-top: 6px; border-top: 1px solid var(--line); }
+.edit-generate button { width: 100%; margin: 0; }
+.edit-keys { display: flex; flex-wrap: wrap; gap: 4px 12px; }
 .field-control > .dental-label { width: 9ch; letter-spacing: .02em; }
 .dental-problem-row {
   display: grid;

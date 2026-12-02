@@ -5,7 +5,7 @@ import { detectSentence, type DetectState } from './detectState';
 import { autoGenSentence } from '../autoGen/autoGenText';
 import type { AutoGenCard } from '../autoGen/useAutoGen';
 import { AUTOGEN_STEPS } from '../autoGen/pipeline';
-import { STAGES, stageMarks, type MarkState, type Stage } from './stageMarks';
+import { STAGES, awaitsFirstPress, stageMarks, type MarkState, type Stage } from './stageMarks';
 
 /** A mark's one word, its icon, and its state in words for a screen reader (shape first, colour second - round 19). */
 const STAGE_LABEL: Record<Stage, string> = { angle: 'Angle', area: 'Area', supports: 'Supports' };
@@ -23,6 +23,9 @@ import { ANY_MODEL } from '../components/purposes';
 import { CardShot } from './CardShot';
 import { ANY_RUN_STEPS } from '../anyModel/layFlat';
 import type { Lang } from '../i18n';
+import { DENTAL_LABEL_MAX, DEFAULT_DENTAL_LABEL, filterDentalLabel } from '@mixo-geocore/host/dental/label';
+import { resolveSettings } from '@mixo-geocore/host/supports/unitSupports';
+import { kindText } from '../denture/kindText';
 
 /**
  * ONE MODEL'S ROW: its picture, its name, its size, and the two independent answers about it.
@@ -39,7 +42,7 @@ import type { Lang } from '../i18n';
  * Every part is named for the UNIT, never for the row's position: `items-row-3` would re-point every
  * later row the moment one is removed.
  */
-export function ItemRow({ unit, supports, done, reviewed = false, willOpen, detected, thumbnails, purpose, onPurpose, lang, live, onLive, onRelease, onSelect, onOpen, onRemove, onRetry, autoGen, autoGenReady, heldWords, onAutoGen, onCancelAutoGen, onStage, onExport, exporting, onSettings, onAnyModel, onAnyAutoGen, onAnyOpen, anyRun, onCancelAny, onEnlarge, saveState, exported = false }: {
+export function ItemRow({ unit, supports, done, reviewed = false, willOpen, detected, thumbnails, purpose, onPurpose, lang, live, onLive, onRelease, onSelect, onOpen, onRemove, onRetry, autoGen, autoGenReady, heldWords, onAutoGen, onCancelAutoGen, onStage, onExport, exporting, onSettings, onAnyModel, onAnyAutoGen, onAnyOpen, anyRun, onCancelAny, onLabel, onEnlarge, saveState, exported = false }: {
   unit: PrintUnit;
   /** Its held support build, drawn on its picture once generated (owner, 2026-11-30). */
   supports?: TriangleMesh;
@@ -116,6 +119,8 @@ export function ItemRow({ unit, supports, done, reviewed = false, willOpen, dete
   anyRun?: number | undefined;
   /** Stop that run: the card goes back to how it was before the press, except a turn already made (one Undo). */
   onCancelAny: () => void;
+  /** The ID label typed on the card, filtered to what the raft can emboss (`filterDentalLabel`). */
+  onLabel: (text: string) => void;
   /** Open this card's Support settings window (round 20). */
   onSettings: () => void;
   /** Write this card's model and supports to one STL file. */
@@ -241,6 +246,14 @@ export function ItemRow({ unit, supports, done, reviewed = false, willOpen, dete
   });
   /** The first stage that needs the operator, whose reason is said in words under the marks. */
   const reasonMark = marks ? STAGES.map((stage) => marks[stage]).find((mark) => mark.reason !== undefined) : undefined;
+  /*
+   * BEFORE ITS FIRST PRESS THE CARD SHOWS ONE THING TO DO (owner, 2026-12-02; `awaitsFirstPress`): no Angle / Area /
+   * Supports marks, and Auto-gen as the card's highlighted key - but the reason line still speaks (the comment on
+   * `awaitsFirstPress` says why). An Any model card asks the same of its own Auto-gen.
+   */
+  const firstPress = unit.anyModel
+    ? awaitsFirstPress({ autoGenReady: true, ran: anyRun !== undefined, worked: unit.supports !== undefined })
+    : awaitsFirstPress({ autoGenReady, ran: autoGen !== undefined, worked });
 
   return <li
     /*
@@ -338,7 +351,7 @@ export function ItemRow({ unit, supports, done, reviewed = false, willOpen, dete
     */}
     <span className={`detect${toneOf(reasonMark?.state)}`} data-ui={`items-detect-${unit.id}`}
       title={found ? translateMessage(found) : undefined}>
-      {marks ? <span className="stages">{STAGES.filter((stage) => !(unit.anyModel && stage === 'area')).map((stage) => {
+      {marks && !firstPress ? <span className="stages">{STAGES.filter((stage) => !(unit.anyModel && stage === 'area')).map((stage) => {
         const mark = marks[stage];
         const label = t(STAGE_LABEL[stage]);
         /*
@@ -422,6 +435,20 @@ export function ItemRow({ unit, supports, done, reviewed = false, willOpen, dete
         aria-label={t('Support settings')} title={t('Open the support settings for this model.')}
         onClick={(event) => { event.stopPropagation(); onSettings(); }}><Icon name="settings" /></button> : null}
       {/*
+        THE ID LABEL ON THE CARD (owner, 2026-12-02: "i fail to find where edit the label, maybe label can be set in the
+        card"). The same `labelText` the Supports step's ID label row writes, embossed on the raft; typed here before
+        Auto-gen it is kept by it (`dentalLabelCommands` fills in the default only when it is empty). Every dental card
+        has one, a denture included; an Any model card does not - its supports carry no dental label.
+      */}
+      {/* Its own line, named in words: beside the type it left about 29px for eight characters on a 208px card. */}
+      {purpose !== undefined && !unit.anyModel ? <label className="row-label-field" onClick={(event) => event.stopPropagation()}
+        title={t(kindText('Letters, digits and "-" only, up to 8. Embossed on the raft so printed aligners can be told apart', kind))}>
+        <span>{t('ID label')}</span>
+        <input className="row-label" type="text" inputMode="text" autoComplete="off" spellCheck={false}
+          data-ui={`items-label-${unit.id}`} value={resolveSettings(unit.settings).labelText} placeholder={DEFAULT_DENTAL_LABEL}
+          maxLength={DENTAL_LABEL_MAX} onChange={(event) => onLabel(filterDentalLabel(event.target.value))} />
+      </label> : null}
+      {/*
         NO RECIPE ON THE CARD (owner, 2026-11-30: "would it be best to just be managed in edit support tab?"). The
         support numbers are a setting of the Supports step, chosen, saved and made the default in its recipe row
         (`src/recipes/RecipeRow.tsx`); Auto-gen builds with that default. The card says what the file is and where it
@@ -456,7 +483,7 @@ export function ItemRow({ unit, supports, done, reviewed = false, willOpen, dete
     */}
     {heldWords && !autoGenSaid && !generating ? <span className="autogen" data-ui={`items-inprogress-${unit.id}`}
       title={t(heldWords)}>{t(heldWords)}</span> : null}
-    {autoGenReady && !generating ? <button type="button" className="row-autogen" data-ui={`items-autogen-${unit.id}`}
+    {autoGenReady && !generating ? <button type="button" className={`row-autogen${firstPress ? ' primary' : ''}`} data-ui={`items-autogen-${unit.id}`}
       title={t('Orient it, find its support area and place its supports, without opening it.')}
       onClick={(event) => { event.stopPropagation(); onAutoGen(); }}>{t('Auto-gen')}</button> : null}
     {/*
@@ -470,7 +497,7 @@ export function ItemRow({ unit, supports, done, reviewed = false, willOpen, dete
       AN "ANY MODEL" CARD'S OWN KEYS (round 23): Auto-gen lays it on its largest flat face and supports it anywhere it
       needs; Adjust opens it in the plain editor (where Lay flat and Generate are). It has no dental steps to open.
     */}
-    {unit.anyModel && !unit.supports && !generating ? <button type="button" className="row-autogen" data-ui={`items-any-autogen-${unit.id}`}
+    {unit.anyModel && !unit.supports && !generating ? <button type="button" className={`row-autogen${firstPress ? ' primary' : ''}`} data-ui={`items-any-autogen-${unit.id}`}
       title={t('Lay it on its largest flat face and place supports wherever it needs them, without opening it.')}
       onClick={(event) => { event.stopPropagation(); onAnyAutoGen(); }}>{t('Auto-gen')}</button> : null}
     {unit.anyModel && !generating ? <button type="button" className="row-open" data-ui={`items-any-open-${unit.id}`}

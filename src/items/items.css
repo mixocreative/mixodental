@@ -40,6 +40,12 @@
 .items-row .row-settings { width: 28px; min-height: 28px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-color: transparent; background: transparent; }
 .items-row .row-settings:hover:not(:disabled) { border-color: var(--line); background: var(--raised); }
 .row-settings svg, .recipe-line-gear svg { width: 16px; height: 16px; }
+/* The ID label on the card (owner, 2026-12-02): its own line under the type, the words then a box for eight characters. */
+fieldset.row-purpose { flex-wrap: wrap; }
+.items-row .row-label-field { flex-basis: 100%; display: flex; align-items: center; gap: 6px; color: var(--muted);
+  font-size: var(--small-size, 11.5px); }
+.items-row .row-label { width: 10ch; min-height: 24px; padding: 0 4px; font-family: var(--font-number, inherit);
+  font-size: var(--small-size, 11.5px); text-transform: uppercase; }
 fieldset.row-purpose { display: inline-flex; align-items: center; gap: 4px; }
 /* THE SUPPORT SETTINGS WINDOW (round 20): name, the recipe, its numbers as a two-column list, then the keys. */
 .settings-window { display: flex; flex-direction: column; gap: 10px; min-width: min(360px, 80vw); text-align: left; }
@@ -202,6 +208,9 @@ fieldset.row-purpose { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
 }
 .row-autogen:hover:not(:disabled) { background: var(--raised); border-color: var(--blue-hover); }
 .items-row .row-autogen ~ .row-open { margin-right: 0; }
+/* Before its first press it is THE thing to do on the card (owner, 2026-12-02; `awaitsFirstPress`): filled, not outlined. */
+.row-autogen.primary { background: var(--red, #7f0019); border-color: var(--red, #7f0019); color: var(--on-red, #fff); font-weight: 500; }
+.row-autogen.primary:hover:not(:disabled) { background: var(--red-hover, #96102b); border-color: var(--red-hover, #96102b); }
 /*
  * A HELD CARD'S LINE ("Step 2 in progress" and kin), on the card's foot. It takes the whole first line of the action
  * cell so it never squeezes a key. The run's own result line and its three colours left on 2026-11-30: a run now

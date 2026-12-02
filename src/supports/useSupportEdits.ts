@@ -40,8 +40,11 @@ export interface SupportEditDeps {
   setStatusMessage: (message: Message) => void;
   /** Every contact of a unit that a click could hit, automatic and manual. */
   contactsOf: (unit: PrintUnit) => readonly SupportContact[];
-  /** Flashes a ring at a support just added. */
-  setAdded: (next: (current: { seq: number } | undefined) => { unitId: string; point: Vector; normal: Vector; seq: number }) => void;
+  /**
+   * Flashes a ring at a support just added. With `pending` and `contactId` the ring is held open until the build that
+   * holds that support lands (App.tsx reads `addOutcome`), and only then is the outcome said.
+   */
+  setAdded: (next: (current: { seq: number } | undefined) => { unitId: string; point: Vector; normal: Vector; seq: number; pending?: boolean; contactId?: string }) => void;
   /** True when the add answered an outstanding "fix this spot", which says its own thing. */
   noteAdded: (unitId: string, position: Vector) => boolean;
 }
@@ -87,8 +90,13 @@ export function useSupportEdits(deps: SupportEditDeps) {
       type: 'supports/set', unitId, supports: { kind: 'live', data: { transform: { position: [...unit.transform.position], rotation: [...unit.transform.rotation] } } },
     }];
     dispatch({ type: 'batch', commands: [...commands, { type: 'manual/add', unitId, point: contact }] });
-    setAdded((current) => ({ unitId, point: contact.position, normal: contact.normal, seq: (current?.seq ?? 0) + 1 }));
-    if (!noteAdded(unitId, contact.position)) setStatus(normal[1] > 0 ? 'Support added on a top face: it grows from below.' : 'Support added.');
+    /*
+     * NOT "Support added." YET. The scene holds it at once, but its build lands ~5 s later and may leave it out, so the
+     * ring is held open and the words wait for that build (App.tsx, `addOutcome`). Saying "added" here is how a click
+     * that came to nothing read as a slow one, and the operator clicked again (owner's review, 2026-12-02).
+     */
+    setAdded((current) => ({ unitId, point: contact.position, normal: contact.normal, seq: (current?.seq ?? 0) + 1, pending: true, contactId: contact.id }));
+    if (!noteAdded(unitId, contact.position)) setStatus(normal[1] > 0 ? 'Adding a support on a top face: it grows from below…' : 'Adding a support…');
   }, [addTip, dispatch, noteAdded, scene, session, setAdded, setStatus]);
 
   // A removal is exact: the manual support itself, or the automatic contact's id. Click reach only decides which support a click on the model hits.

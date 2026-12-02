@@ -97,6 +97,7 @@ import { reorients } from './state/rotation';
 import type { ModelTransform } from '@mixo-geocore/host/state/transform';
 import { useRimDrawing } from './dental/rim/useRimDrawing';
 import { useSupportEdits } from './supports/useSupportEdits';
+import { addOutcome } from './supports/addOutcome';
 import { pathProblems } from './core/surfacePath/validate';
 import type { ExportKind } from '@mixo-geocore/host/supports/export';
 import type { SupportContact } from '@mixo-geocore/host/core/supports/mesh';
@@ -342,7 +343,7 @@ export default function App() {
   const [gizmoMode, setGizmoMode] = useState<GizmoMode>('translate');
   const [focus, setFocus] = useState<{ point: [number, number, number]; area: number; seq: number }>();
   /** The support just added (its object, tip and a counter): the viewport flashes a ring there. */
-  const [added, setAdded] = useState<{ unitId: string; point: Vector; normal: Vector; seq: number }>();
+  const [added, setAdded] = useState<{ unitId: string; point: Vector; normal: Vector; seq: number; pending?: boolean; contactId?: string }>();
   const [viewRequest, setViewRequest] = useState<ViewRequest>();
   /*
    * A FIT FRAMES THE MODEL IN WHAT THE DOCKS LEAVE (UX sweep A10). The caller's inset is a floor; the dock actually on
@@ -783,6 +784,25 @@ export default function App() {
     units: scene.units, builtRef, setBuilt, setFailedBuilds, preview,
     dentureBuild: denture.supports.build, unitName, forgetUnit, setStatusMessage,
   });
+
+  /*
+   * A CLICKED SUPPORT IS SAID ONCE ITS BUILD HAS LANDED (`supports/addOutcome.ts`): until then its ring stays open, and
+   * then the status says "Support added." or that the build could not make it there. Left out, nothing new is drawn -
+   * the click must not look as though it was ignored, so the sentence names the mark the problem list puts on it.
+   */
+  useEffect(() => {
+    if (!added?.pending || !added.contactId) return;
+    const contactId = added.contactId;
+    const unit = scene.units.find((candidate) => candidate.id === added.unitId);
+    const build = built.get(added.unitId);
+    const outcome = addOutcome({ contactId }, unit ? { manualIds: unit.manual.map((point) => point.id) } : undefined,
+      // A released (kept) build carries no geometry and no left-out list; it answers a click as built.
+      build ? { manualIds: build.unit.manual.map((point) => point.id), leftOut: 'leftOut' in build.mesh ? build.mesh.leftOut ?? [] : [] } : undefined);
+    if (outcome.kind === 'waiting') return;
+    setAdded((current) => (current?.seq === added.seq ? { ...current, pending: false } : current));
+    if (outcome.kind === 'built') setStatus('Support added.');
+    else if (outcome.kind === 'left-out') setStatus('That spot cannot hold a support, so none was built there. It is marked on the model; Details says why.');
+  }, [added, built, scene.units, setStatus]);
 
 
   // ---- Dental Steps 1 and 2 (orient, detect the area): components/useDentalFlow ------------
@@ -2288,6 +2308,15 @@ export default function App() {
       onAnyOpen={(unitId) => { dispatch({ type: 'selection/set', unitIds: [unitId], activeUnitId: unitId }); closeStart(); }}
       anyRuns={anyRuns}
       onCancelAny={cancelAnyRun}
+      /*
+       * A card's ID label: the same setting the Supports step's ID label row writes, for THAT unit (not the selection).
+       * One edit key per unit, so a typed word is one Undo, as in the step. A built unit's raft follows its settings.
+       */
+      onLabel={(unitId, text) => {
+        const unit = sceneRef.current.units.find((candidate) => candidate.id === unitId);
+        if (!unit) return;
+        dispatch({ type: 'settings/set', unitId, settings: updateSetting(resolveSettings(unit.settings), 'labelText', text) as SupportSettings }, `card-label:${unitId}`);
+      }}
       recipes={{
         book: recipes.book,
         problem: recipes.problem !== undefined,

@@ -2,11 +2,14 @@ import { useFrame } from '@react-three/fiber';
 import { useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import type { Vector } from '@mixo-geocore/host/core/vec3';
-import { flashLook } from './flash';
+import { flashLook, pendingLook } from './flash';
 import { usePreviewColours } from './sceneColours';
 
-/** Where a support was just added, in its object's frame; a new `seq` plays the flash again. */
-export interface AddedAt { point: Vector; normal: Vector; seq: number }
+/**
+ * Where a support was just added, in its object's frame; a new `seq` plays the flash again. `pending`: its build has
+ * not landed yet, so the ring is held open (`pendingLook`) and fades only when it is cleared.
+ */
+export interface AddedAt { point: Vector; normal: Vector; seq: number; pending?: boolean }
 
 /** A ring that opens and fades at the tip of a support just added, so the click is seen where the eye is. */
 export function AddFlash({ at, radius }: { at: AddedAt; radius: number }) {
@@ -16,7 +19,7 @@ export function AddFlash({ at, radius }: { at: AddedAt; radius: number }) {
   const started = useRef(performance.now());
   const [over, setOver] = useState(false);
   useFrame(() => {
-    const look = flashLook(performance.now() - started.current);
+    const look = at.pending ? pendingLook(performance.now() - started.current) : flashLook(performance.now() - started.current);
     if (!look) return setOver(true);
     mesh.current?.scale.setScalar(look.scale);
     (mesh.current?.material as THREE.MeshBasicMaterial | undefined)?.setValues({ opacity: look.opacity });

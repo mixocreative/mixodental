@@ -293,13 +293,20 @@ Never all at once. Since the owner's review (2026-11-30, `docs/design.md`, round
 | **Enlarge** (magnifier) | the picture's bottom-right corner | not while generating | the model alone, full size, turnable, with its supports once built |
 | **Remove** (bin) | the name's line, top right | not while generating | takes the file off the list (asks on a built card) |
 | **Support settings** (gear) | beside the type | named, not a denture | this model's recipe and its numbers (`src/recipes/SupportSettingsWindow.tsx`) |
-| **Angle / Area / Supports** marks | under the type | once a stage has run | where the card stands; each a door into its step (`stageMarks.ts`, `stageDoor.ts`) |
-| **Auto-gen** | the keys row | the card may be generated unattended | Steps 1–3 without opening it (`src/autoGen/`) |
+| **ID label** | its own line under the type | named, not Any model | the label embossed on the raft - the same `labelText` the Supports step's ID label row writes; typed before Auto-gen, Auto-gen keeps it |
+| **Angle / Area / Supports** marks | under the type | once a stage has run, **not** while the card awaits its first press | where the card stands; each a door into its step (`stageMarks.ts`, `stageDoor.ts`) |
+| **Auto-gen** | the keys row | the card may be generated unattended | Steps 1–3 without opening it (`src/autoGen/`). Filled as the primary key while the card awaits its first press |
 | **Adjust this model** / **Edit supports** | the keys row | named | opens the flow - Step 1, Step 2 or Edit by what the card holds. *Open this model* until 2026-11-30 |
 | **Export STL** | the keys row | built | this model and its supports, one STL file |
 | **Retry** | the keys row | the check failed | queues its detection again |
 | **Cancel** | over the picture | while generating | stops this card's run and takes back what it wrote; the card is locked otherwise |
 | **Auto-gen** / **Adjust this model** (Any model) | the keys row | an "Any model" card | lay flat then supports anywhere / the plain editor on it (`src/anyModel/README.md`) |
+
+**Before its first press a card shows one thing to do** (owner's review, 2026-12-02: the marks "distract user without
+good reasons. there should only be an auto gen button highlighted"). `awaitsFirstPress` in `stageMarks.ts`: Auto-gen
+may run, nothing ran this sitting, no work on the card - then the marks hide and Auto-gen is filled. The reason line
+under them still speaks - a doubt, a failure, or the pass that says the mesh was cleaned (hiding that one was tried
+and walk `m14` caught it). A card Auto-gen may not run on keeps its marks, because they say why. Walk `m12h`.
 
 **Auto-gen is absent, not greyed, on a card that may not use it** — owner's ruling 4, and the whole
 of what "may" means is one function (`src/autoGen/eligibility.ts`), which the queue asks as well. A

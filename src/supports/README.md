@@ -10,6 +10,7 @@ scene.
 | `tipMove.ts` | what a drag on a support tip means: may this press begin one, what the release meant, what commands it makes |
 | `selection.ts` | a list of selected contact ids into commands — manual ones removed outright, automatic ones recorded as `deleted` |
 | `useSupportEdits.ts` | the pointer's effect on supports (add, remove, pick, move), lifted out of `App.tsx` as one hook |
+| `addOutcome.ts` | what a clicked support came to once the build that holds it landed - waiting, built, left out (with the build's reason) or gone. A click is not "added" until then: the ring stays open meanwhile (owner's review 2026-12-02, walk `x8b`) |
 | `buriedCache.ts` | a runtime-only record, per unit, of the contacts the overlap rule dropped, kept in the unit frame |
 
 **`tipMove.ts` and `selection.ts` are pure and both viewports ask them.** That is not tidiness: the

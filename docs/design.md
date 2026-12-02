@@ -7948,6 +7948,33 @@ retainer on its own saved type `retainer` (`src/components/purposes.ts`), and th
 runs `APP_TYPES.retainer` too (`scripts/real-scan-gate-lib.mjs`); its 5 rows came out identical, and a test fails the
 day a second retainer type appears. A denture starts on its built-in in the app, so that set was already right.
 
+**Round 37 (2026-12-02): the owner's review of the deck and Edit supports.** Five points, in the owner's words:
+- *"before auto-gen, should not show angle area and supports tab ... there should only be an auto gen button
+  highlighted"* - built: `awaitsFirstPress` (`src/items/stageMarks.ts`) hides the marks and fills Auto-gen while the
+  card waits for its first press; the reason line still speaks, including the pass that says the mesh was cleaned
+  (a first version hid passes and walk `m14` caught it - the operator must hear their file was changed). Walk `m12h`.
+- *"i fail to find where edit the label, maybe label can be set in the card"* - built: an "ID label" line on every
+  dental card, the same `labelText` the Supports step's row writes (beside the type it left ~29px for 8 characters, so
+  it has its own line). Walk `m12h`.
+- *"adding support was very slow, user may think it is not responding and click more and more"* - **measured** before
+  building (reference aligner, browser pane): the scene holds the click in ~40 ms, the build that draws it lands ~5 s
+  later, and on two of three clicks it LEFT THE TIP OUT ("tip-check:neck-inward") - nothing new appeared while the
+  status had already said "Support added.". So a "slow" add was often an add that came to nothing, said as success.
+  Built: the ring stays open (`pendingLook`) and the status says "Adding a support…" until the build that holds the
+  tip lands; then "Support added." or "That spot cannot hold a support…" (`src/supports/addOutcome.ts`). Walk `x8b`.
+  **Debt, written down:** the ~5 s is a full rebuild of every support for one click; an incremental build of one
+  support is engine work (geocore), not started.
+- *"no way to move an existing support pillar?"* - it existed and nothing said so: Select supports, Click, click the
+  support, drag it (`src/supports/tipMove.ts`). The Edit supports line now says it, and the tool's hint reads "Pick
+  supports to move or delete them".
+- *"the button sizes and positions and groups arent optimal, maybe google stitch can help?"* - the current Step 3
+  screen (fake data, no scan) went to the project's Stitch canvas for three layout variants. **Fable V1 (flat, in
+  order), Codex V1** - agreed. Built in the dental panel only (`PanelEditTools`, `EditBar.tsx`): the tool switch full
+  width and tallest, its options under a hairline, one line saying what a click does, the selection's keys only while
+  something is selected, Generate alone below a hairline, the keys last; the theme's accent underline is off there
+  (Fable), labels in sentence case. Codex's shorter hint wording was not taken where Fable's said the same. The plain
+  editor's overlay bar keeps its row layout.
+
 **After this, "Generic" names the aligner type, so the "Any model" type of round 21 is named "Any model".**
 
 ### Round 21 — "Any model" as a Generic type (designed; build waits on the owner's go)

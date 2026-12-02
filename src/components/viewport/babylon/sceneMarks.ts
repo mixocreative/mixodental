@@ -2,7 +2,7 @@ import { Color3, Constants, MeshBuilder, Quaternion, StandardMaterial, Vector3, 
 import { linearColour3 } from './linearColour';
 import type { PlateSize } from '@mixo-geocore/editing/arrange';
 import type { AddedAt } from '../AddFlash';
-import { flashLook } from '../flash';
+import { flashLook, pendingLook } from '../flash';
 
 /*
  * Two marks that belong to the scene rather than to any one unit: the build plate's outline, and
@@ -72,7 +72,8 @@ export function drawAddFlash(scene: Scene, input: AddFlashInput): () => void {
 
   const started = performance.now();
   const tick = scene.onBeforeRenderObservable.add(() => {
-    const look = flashLook(performance.now() - started);
+    // Held open while the support's build is pending (`pendingLook`); the fade plays when the ring is redrawn without it.
+    const look = input.at.pending ? pendingLook(performance.now() - started) : flashLook(performance.now() - started);
     if (!look) {
       ring.isVisible = false;
       return;
