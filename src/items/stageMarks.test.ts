@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { stageMarks, type CardFacts } from './stageMarks';
+import { awaitsFirstPress, stageMarks, type CardFacts } from './stageMarks';
 
 const base: CardFacts = {
   detected: undefined, superseded: false, kind: 'aligner', named: true,
@@ -71,5 +71,18 @@ describe('the three stage marks on a card', () => {
 
   it('call a named denture "needs orienting": it is never batch-checked, so the honest mark is to do', () => {
     expect(states({ kind: 'denture' })).toEqual(['warn', 'none', 'none']);
+  });
+});
+
+describe('a card waiting for its first press', () => {
+  it('is one Auto-gen may run on, with nothing run and no work on it', () => {
+    expect(awaitsFirstPress({ autoGenReady: true, ran: false, worked: false })).toBe(true);
+  });
+  it('is not one Auto-gen may not run on: its marks are what says why', () => {
+    expect(awaitsFirstPress({ autoGenReady: false, ran: false, worked: false })).toBe(false);
+  });
+  it('is not one that ran or carries work', () => {
+    expect(awaitsFirstPress({ autoGenReady: true, ran: true, worked: false })).toBe(false);
+    expect(awaitsFirstPress({ autoGenReady: true, ran: false, worked: true })).toBe(false);
   });
 });

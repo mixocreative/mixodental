@@ -102,6 +102,22 @@ export function stageMarks(card: CardFacts): StageMarks | undefined {
   return { angle, area, supports };
 }
 
+/**
+ * A CARD WAITING FOR ITS FIRST PRESS SHOWS ONLY THAT PRESS (owner, 2026-12-02: "before auto-gen, should not show angle
+ * area and supports tab because it distract user without good reasons. there should only be an auto gen button
+ * highlighted"). True while Auto-gen may run on the card, nothing has run on it this sitting, and it carries no work -
+ * then the marks hide and Auto-gen is the card's highlighted key. A card Auto-gen may NOT run on keeps its marks: they
+ * are what says why.
+ *
+ * THE REASON LINE UNDER THE MARKS STILL SPEAKS - every one of them is a good reason. Before the first press the only
+ * reasons are detection's: a doubt (warn), a failure, a missing rim, or the one PASS that says something - "Turned
+ * upright after removing zero-area triangles" (round 33), which reports that the mesh itself was changed. Hiding that
+ * pass was tried and walk `m14` caught it: the operator must hear that their file was altered, Auto-gen or not.
+ */
+export function awaitsFirstPress(card: { autoGenReady: boolean; ran: boolean; worked: boolean }): boolean {
+  return card.autoGenReady && !card.ran && !card.worked;
+}
+
 function angleFromDetect(card: CardFacts): StageMark {
   const { detected } = card;
   if (detected === undefined || card.superseded) {
