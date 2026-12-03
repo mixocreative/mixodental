@@ -1,7 +1,7 @@
 {
   "repo": "mixocreative/mixo-geocore",
-  "commit": "c06d68375caa2e3fae312fd783ebfeeb1d29980b",
-  "committed": "2026-12-03T18:25:07+08:00",
+  "commit": "3d43222068fa8d8c4c50a6e9ebf8d50f45298a55",
+  "committed": "2026-12-03T20:38:37+08:00",
   "engineVersion": 71,
   "sha256": {
     "pkg-browser/mixo_geometry_wasm.js": "90fb641e955f61c8eabda51db8028b923b5a54a20e246d2967be30cdda63c075",
@@ -111,7 +111,7 @@
     "editing/locks.ts": "4c45443f577368ba51b1b6c3113fb847bb56e799a6759c03f8a60e07a336bdc1",
     "editing/modes.ts": "1b5402548a2f2a444bcc07c43494f96982cb93efc5fc3aa995eef87bb309e582",
     "editing/numberInput.ts": "0512348fbc2be65261b8a700fbd730d01d7c4926f1ff71737b295a796d4e013f",
-    "editing/omittedProblem.ts": "8a738910f15729923c55cbf9214ede1fd370c13ef62224b5669f3ff648a972a1",
+    "editing/omittedProblem.ts": "3b49faf1c6e7b01153eae8b39e691ba4b84db53b3c2f534480ba536ffbeb0543",
     "editing/pick.ts": "354ce7cc91d5a14db9335b49b76de8150712a1cc27a1f934b32825dde366f108",
     "editing/project.ts": "028347526e6131d431815a47697ea85a72ecd80c6f4ea08c01ec3ad0d0f4844b",
     "editing/regenerate.ts": "2f582863b9a9ac827bd2b84810235a391273623dfcf9ed694e5c560cbaf5585d",
