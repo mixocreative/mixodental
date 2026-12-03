@@ -8179,13 +8179,18 @@ Found while proving the fixes, not by Codex: walk i1 (the saved work holds every
 and on that run it caught all 56 customised supports; the next run caught 45 others and passed. Chance, not the app:
 the walk now undoes a delete that took every customised support, since e already made the removals i1 needs.
 
-DEBT, written down rather than taken: two of round 42's pushed commits probably do not typecheck alone (CANDIDATE, read
-from the diffs, not built). 9a726357 drops `onShift` from `viewport/types.ts` while `App.tsx` (311d9c05) and
-`BabylonObjectViewport.tsx` (4896c357) still pass it, and 4896c357 drops `selected` from the Babylon tip move before
-`App.tsx` lands. The files carried both steps' hunks and were committed whole, by path. The tip (4dab852b) is what the
-gate ran. Not fixed because the fix is a force-push rewrite of `main`, which is shared. If a `git bisect` ever lands
-between f2af3836 and 311d9c05, `git bisect skip` those two. Next time a file carries two steps, stage it by hunk
-(`git apply --cached` of a cut patch), not whole.
+DEBT, measured and written down rather than taken: three of round 42's pushed commits do not typecheck alone. Each was
+checked out with `git archive` and run through `tsc --noEmit`, and the tip's own run served as the baseline.
+- f2af3836, the vendor bump, drops `ctrl` from `PickInput`, but `UnitObject.tsx` and `editClicks.ts` still pass it until
+  the next commit.
+- 9a726357 adds 8 errors: `onShift` is gone from the props type while `App.tsx`, `BabylonObjectViewport.tsx` and
+  `UnitObject.tsx` still use it.
+- 4896c357 leaves one: `App.tsx` still passes `onShift`.
+
+311d9c05 and every commit after it typecheck. The cause is that files carrying hunks of two steps were committed whole,
+by path. The tip is what the gate ran. Not fixed, because the fix is a force-push rewrite of the shared `main`. A
+`git bisect` that lands on f2af3836, 9a726357 or 4896c357 should `git bisect skip` it. Next time a file carries two
+steps, stage it by hunk (`git apply --cached` of a cut patch), or typecheck each commit before the push.
 
 **After this, "Generic" names the aligner type, so the "Any model" type of round 21 is named "Any model".**
 
