@@ -7990,6 +7990,25 @@ ANGLE mark, sending the operator to the wrong problem.
   a denture, whose two steps are unchanged. Codex and Fable both flagged the "2 / 4" opening as the thing to make
   readable - the Rim mark shows as passed on the card. **Not built, written down:** Fable also asked that Back from
   Print angle land on Rim; Back still returns to the files, and Rim is reached by the Edit rim key or the Rim mark.
+  *(Built in round 39, below.)*
+
+**Round 39 (2026-12-03): Back from Print angle lands on Rim.** Owner: *"Yes, do it"* (to round 38's unbuilt item). The
+trap: Rim's way back was Cancel, onto the print angle, so Back on the print angle opening Rim would have made the two
+keys a loop with no way to the files. Fable and Codex were asked A (a flag: Rim opened by Back is a step, opened by Edit
+rim a detour), B (no flag: every forward-flow aligner Rim is Step 1 - Back to the files, Next, Done) or C (leave it).
+**Fable D, Codex B - split, Fable decides.** Both refused the flag (one screen behaving two ways by how it was reached).
+Fable's D is B with ONE forward key: two keys side by side, one keeping the drawing and one silently dropping it, was
+the thing to avoid.
+- Rim on an aligner in the forward flow is Step 1 (`isRimStep`, `src/dental/editingMode.ts`): the step arrow back to the
+  files (Esc too), asking first when the operator's own drawing would go with it (`rimBackAsk`, App.tsx); and **Next**,
+  which keeps the rim in force when nothing is drawn (`rimStepKeeps`), uses a sound drawing, and is off with the
+  drawing's own reason otherwise. A seeded trace of the rim in force is not "drawn" (`rimDraftSeeded`).
+- Back on a ready aligner print angle opens Rim through the Edit rim key's own path; while detecting it still leaves.
+- Unchanged: Edit's rim detour and a denture's rim stay a mode (Cancel / Done); a denture's Step 1 is its print angle.
+- **Not taken:** Fable's "the print angle's Edit rim key can go, since Back does that job" - kept, as the visible way
+  into the rim that does not read as going backwards. Codex's separate Done beside Next (Fable's vote decided).
+- Walk: u5b-u5b3 rewritten (Rim with no rim found is a step), u5k3 and u9c press Next, s9 and s17/s18 leave by Rim's
+  Back, new **u5l0** (EXPECTED_CHECKS 228).
 
 **After this, "Generic" names the aligner type, so the "Any model" type of round 21 is named "Any model".**
 

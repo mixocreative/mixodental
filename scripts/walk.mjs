@@ -3294,14 +3294,14 @@ async function walk(url, scratch, dentalFixture) {
       await page.screenshot({ path: path.join(scratch, 'ux-a-step1-drop.png') });
 
       /*
-       * Out of rim define mode if the drop landed there. A mesh with no findable rim is handed to the
-       * mode now, and the mode's way out is Cancel - it has no Back, deliberately: Cancel and Done are a
-       * mode's two ends, while Back belongs to the steps. Fixtures that are not aligners hit this often.
+       * Out of Rim if the drop landed there. A mesh with no findable rim opens on Rim, which is an aligner's Step 1
+       * since round 39: its way out is the step arrow, to the files (there is no Cancel back onto a print angle with
+       * no rim any more). Callers reload into the flow after it. Fixtures that are not aligners hit this often.
        */
       const leaveRimIfOpen = async () => {
         if ((await page.locator('[data-ui="rim-why"]').count()) === 0) return;
-        await d.button('Cancel').click();
-        await page.waitForFunction(() => /Print angle . 2 \/ 4/.test(document.querySelector('.edit-badge')?.innerText ?? ''), null, { timeout: 20000 });
+        await page.locator('[data-ui="rim-back"]').click();
+        await page.waitForSelector('.items-page', { timeout: 20000 });
       };
 
       await drop(notModel);
@@ -3555,11 +3555,12 @@ async function walk(url, scratch, dentalFixture) {
       const closedLoop = ((await page.locator('[data-ui="rim-loop-state-control"]').innerText()) ?? '').trim();
       check('u5f Close loop joins the last point back to the first', /closed/i.test(closedLoop), `loop "${closedLoop}"`);
 
-      const doneKey = d.button('Done');
-      check('u5g a sound loop lets Done through, with nothing left in the way', await doneKey.isEnabled());
+      // Rim is the aligner's Step 1 (round 39): its one forward key is Next, which uses a sound drawing.
+      const doneKey = d.button('Next');
+      check('u5g a sound loop lets Next through, with nothing left in the way', await doneKey.isEnabled());
       await doneKey.click();
       await page.waitForFunction(() => /Print angle . 2 \/ 4/.test(document.querySelector('.edit-badge')?.innerText ?? ''), null, { timeout: 60000 });
-      check('u5h Done turns the drawing into the rim and hands Step 1 back',
+      check('u5h Next turns the drawing into the rim and goes on to the print angle',
         (await badge()).includes('Print angle · 2 / 4') && /rim saved/i.test(await d.status()), `status "${await d.status()}"`);
 
       /*
@@ -3761,16 +3762,28 @@ async function walk(url, scratch, dentalFixture) {
       check('u5k2 Edit rim reopens the mode, with the rim that was confirmed in it as points',
         (await badge()).includes('Rim · 1 / 4') && Number(reopened) > 0,
         `badge "${(await badge()).slice(0, 34)}", points ${reopened}`);
-      await d.button('Cancel').click();
+      // Next with nothing changed keeps the rim in force (round 39: Rim is Step 1, and Next is its one way on).
+      await d.button('Next').click();
       await stepTo('Print angle · 2 / 4');
       await d.button('Next').click();
       await stepTo('Support area · 3 / 4', 120000);
-      check('u5k3 a rim already saved survives a reopen and a cancel, and still reaches Step 2',
+      check('u5k3 a rim already saved survives a reopen and a Next, and still reaches Step 2',
         (await badge()).includes('Support area · 3 / 4'), `badge "${(await badge()).slice(0, 34)}", status "${await d.status()}"`);
       await d.button('Back').click();
       await stepTo('Print angle · 2 / 4');
 
+      /*
+       * BACK ON THE PRINT ANGLE OPENS RIM, its Step 1 (round 39, owner: "Yes, do it"), and Rim's own Back goes on to the
+       * files - so the two are a way back, never a loop. The rim here is the operator's own, reopened as an unchanged
+       * seed: nothing of theirs would be lost, so no question is asked on the way out.
+       */
       await d.button('Back').click();
+      const rimFromBack = await page.waitForFunction(() => /Rim · 1 \/ 4/.test(document.querySelector('.edit-badge')?.innerText ?? ''), null, { timeout: 20000 })
+        .then(() => true, () => false);
+      check('u5l0 Back on the print angle opens Rim, Step 1, with the step arrow and Next, not Cancel',
+        rimFromBack && await page.locator('[data-ui="rim-back"]').isVisible() && await d.button('Next').isVisible() && (await d.button('Cancel').count()) === 0,
+        `badge "${(await badge()).slice(0, 30)}"`);
+      await page.locator('[data-ui="rim-back"]').click();
       /*
        * BACK AT STEP 1 STEPS OUT TO THE CASE (E1b), not out of the session. The Items page comes up
        * over a LIVE flow, which is a shape the app could not be in before: every earlier route to a
@@ -3872,22 +3885,24 @@ async function walk(url, scratch, dentalFixture) {
        */
       await drop(cube);
       await page.waitForFunction(() => /Rim · 1 \/ 4/.test(document.querySelector('.edit-badge')?.innerText ?? ''), null, { timeout: 60000 });
-      await d.button('Cancel').click();
-      await page.waitForFunction(() => /Print angle . 2 \/ 4/.test(document.querySelector('.edit-badge')?.innerText ?? ''), null, { timeout: 20000 });
-      check('u5b Cancel leaves rim define mode and lands back in Step 1, still in the flow',
-        (await badge()).includes('Print angle · 2 / 4') && await page.locator('[data-ui="step-close"]').isVisible(), `badge "${(await badge()).slice(0, 30)}"`);
-
       /*
-       * AND STEP 1 SAYS WHAT TO DO. Cancelling with nothing drawn used to leave the operator on a
-       * screen whose only advice was to choose another file or leave - a worse dead end than the one
-       * this whole feature exists to remove, since at least that one came with an explanation.
+       * RIM IS STEP 1 HERE, NOT A MODE (round 39). Its way back used to be Cancel, onto a print angle with no rim
+       * whose Next could only say "press Edit rim" - and once Back on the print angle opened Rim, Cancel and Back
+       * were a loop with no way out to the files. Now: the step arrow (to the files), and Next, off until a rim is
+       * drawn, saying so.
        */
-      check('u5b2 after Cancel, Step 1 still offers the way back in', await d.button('Edit rim').isVisible());
-      await d.button('Next').click();
-      await d.idle(600);
-      const strandedStatus = await d.status();
-      check('u5b3 Next names the way forward instead of sending the operator away',
-        /Edit rim/.test(strandedStatus) && (await badge()).includes('Print angle · 2 / 4'), `status "${strandedStatus}"`);
+      const rimStepKeys = { cancel: await d.button('Cancel').count(), back: await page.locator('[data-ui="rim-back"]').isVisible() };
+      check('u5b Rim with no rim found is Step 1: the step arrow back, no Cancel, still in the flow',
+        rimStepKeys.cancel === 0 && rimStepKeys.back && (await badge()).includes('Rim · 1 / 4'), `${JSON.stringify(rimStepKeys)}, badge "${(await badge()).slice(0, 30)}"`);
+
+      // AND IT SAYS WHAT TO DO: Next is off, and its tooltip is the reason - draw the rim - not a dead key.
+      const rimNext = d.button('Next');
+      const rimNextWhy = await rimNext.getAttribute('title').catch(() => '');
+      check('u5b2 Next on Rim with nothing drawn is off and says to draw the rim', await rimNext.isDisabled() && /Place at least three points/.test(rimNextWhy ?? ''), `title "${rimNextWhy}"`);
+      await page.locator('[data-ui="rim-back"]').click();
+      const leftForFiles = await page.waitForSelector('.items-page', { timeout: 20000 }).then(() => true, () => false);
+      // No badge() in the detail: on the files page there is no badge, and reading one waits 30 s for nothing.
+      check('u5b3 Back on Rim, Step 1, with nothing drawn goes straight to the files', leftForFiles, `step badges on screen ${await page.locator('.edit-badge').count()}`);
 
       /*
        * A CLEAN PLATE before the next fixture. Two cubes were dropped above - one kept its drawn rim,
@@ -3972,14 +3987,15 @@ async function walk(url, scratch, dentalFixture) {
            * words said "rotate it with the gizmo, then press Next" while Next could not possibly advance,
            * and recorded the contradiction for the owner to settle. The handover settles it: there is no
            * notice to press Next on any more, so the step no longer tells the operator to do something it
-           * will refuse. What is left to check is that the mode's own way out works.
+           * will refuse. What is left to check is that the step's own way out works - Rim is Step 1 since round 39,
+           * so its Back goes to the files.
            */
-          await d.button('Cancel').click();
-          await page.waitForFunction(() => /Print angle . 2 \/ 4/.test(document.querySelector('.edit-badge')?.innerText ?? ''), null, { timeout: 20000 });
+          await page.locator('[data-ui="rim-back"]').click();
+          await page.waitForSelector('.items-page', { timeout: 20000 });
         }
         // BOTH BRANCHES MUST LEAVE THE APP IN THE SAME PLACE. `backToStepOne` reloads and re-enters
         // the flow, so it converges from either branch whatever Back left on screen.
-        await d.button('Back').click();
+        if (ways === 'mismatch') await d.button('Back').click();
         await backToStepOne();
       } catch (error) {
         const said = `the app said "${await alertsNow()}" (${error.message.split('\n')[0]})`;
@@ -4179,10 +4195,11 @@ async function walk(url, scratch, dentalFixture) {
        * 1 is back, the orientation still stands, and Next is still on - which it would not be if the
        * press had replaced the working rim on its way in.
        */
-      await page.locator('[data-ui="rim-cancel"]').click();
+      // Rim is Step 1 since round 39: with nothing drawn (Detect again threw the drawing away) its Next keeps the rim.
+      await d.button('Next').click();
       await d.idle(1500);
       const backAtStepOne = (await badge()).trim();
-      check('u9c backing out of Edit rim leaves the detected rim exactly as it was',
+      check('u9c Next on Rim with nothing drawn leaves the detected rim exactly as it was',
         /Print angle/i.test(backAtStepOne) && !/Rim · 1 \/ 4/i.test(backAtStepOne) && await d.button('Next').isEnabled(),
         `badge ${JSON.stringify(backAtStepOne)}, Next enabled ${await d.button('Next').isEnabled()}`);
       /*
@@ -5317,7 +5334,9 @@ async function walk(url, scratch, dentalFixture) {
       await page.locator('[data-ui="items-start"]').click();
       await page.waitForFunction(() => (document.querySelector('.edit-badge')?.textContent ?? '').toLowerCase().includes('print angle · 2 / 4') && document.body.innerText.toLowerCase().includes('review the orientation'), null, { timeout: 180000 });
       check('s9 and starting it reaches Step 1 with its type, in the editor', (await page.locator('.start-screen').count()) === 0 && (await page.locator('.workspace').count()) === 1 && await unitsOnPlate() === 1);
+      // Back on the print angle opens Rim, the aligner's Step 1 (round 39; walk u5l0); Rim's own Back leaves for the files.
       await d.button('Back').click();
+      await page.locator('[data-ui="rim-back"]').click();
       /*
        * BACK AT STEP 1 SHOWS THE CASE, not the Drop page (E1b). This check used to wait on
        * `.start-task` and timed out the moment that changed - which is the walk doing its job, but it
@@ -5404,10 +5423,7 @@ async function walk(url, scratch, dentalFixture) {
        */
       // Inherits `forSlowMachines`: a cube ALWAYS fails orientation, so this state always arrives.
       await page.waitForSelector('[data-ui="rim-why"]');
-      await d.button('Cancel').click();
-      // Inherits `forSlowMachines`: 20 s was tighter than Playwright's own default, on a wait for a
-      // badge the app always reaches after Cancel.
-      await page.waitForFunction(() => /Print angle/i.test(document.querySelector('.edit-badge')?.textContent ?? ''));
+      // Rim is the aligner's Step 1 since round 39: its step arrow is the Back `backFromStepOneToDrop` presses.
       await d.quiet();
       await d.idle(300);
       await backFromStepOneToDrop();
@@ -5434,13 +5450,10 @@ async function walk(url, scratch, dentalFixture) {
       await atStep1();
       check('s18 an STL dropped on the file screen enters Step 1 on the type chosen there',
         (await page.locator('.start-screen').count()) === 0);
-      // The cube fails orientation and opens rim define mode, which takes Back away: leave it first.
+      // The cube fails orientation and opens Rim, the aligner's Step 1: wait for it, so Back presses its step arrow.
       // Inherits `forSlowMachines`: a cube ALWAYS fails orientation, so this state always arrives.
       await page.waitForSelector('[data-ui="rim-why"]');
-      await d.button('Cancel').click();
-      // Inherits `forSlowMachines`: 20 s was tighter than Playwright's own default, on a wait for a
-      // badge the app always reaches after Cancel.
-      await page.waitForFunction(() => /Print angle/i.test(document.querySelector('.edit-badge')?.textContent ?? ''));
+      // Rim is the aligner's Step 1 since round 39: its step arrow is the Back `backFromStepOneToDrop` presses.
       await d.quiet();
       await d.idle(300);
       await backFromStepOneToDrop();
@@ -5843,7 +5856,7 @@ if (unknownProbes.length) {
  * It applies only to a COMPLETE run. `--only`, `--probes`, `--locales` and a crash resume each walk
  * less by design, and each already says so in the verdict line.
  */
-const EXPECTED_CHECKS = 227;   // 227 on 2026-12-02 with m12i, a card's stages one group of four with Rim first (round 38); 226 with m12h, a card showing only its highlighted Auto-gen and the ID label typed on it, and x8b, a hand-added support said only once its build lands (owner's review); 224 on 2026-12-01 with a12p, the Lay flat face shown before the turn (round 33, A); 223 with m14, a refused aligner cleaned and read (round 33); 222 with m13c, a type picked on a supported Any model card asking first; 221 on 2026-11-30 with m13 (m13b, Set all -> Any model, came and went with Set all itself the same day), an Any model card laid flat and supported by its Auto-gen; 220 with a12 and a13, Lay flat on a slab and its refusal on the knot ("Any model", round 23); 218 on 2026-11-30 with m12b2, Detect again pressed inside the Edit rim detour (was registry-only); 217 on 2026-11-29 with u5c2, u5c3 and u9b3, Snap rim refused on a cube and taking the detected loop on a real aligner; 214 with u9b2, Detect again running on the detected rim; 188 until 2026-11-14, when g and g-pre retired to mixo-geocore editing/strokeQueue.test.ts; 187 on 2026-11-17 with u5m, the bench's way back to the case; 190 on 2026-11-18 with m11b, the deck's purpose question; 191 with s9a, the preselect; 188 when the deck's tool rail left and m4d became one measured check in place of m4d/m4e/m9/m10; 190 on 2026-11-18 with m12 and m12b, the deck's auto-gen queue end to end; 191 on 2026-11-19 with x0p, the editor-versus-auto-gen parity comparison; 195 on 2026-11-19 with u5p and u5q, an area made BY HAND carried through to Step 3 - the one dental path no walk had ever reached - plus the two-check hole in u8's own skip, which `note` printed and nothing counted; 197 with a4m and a4n, the support-tip drag (build-order item 7), which no unit test and no preview pane can see; 199 with u5r and u5s, Escape abandoning an anchor drag - the shared `viewport/dragSession.ts` rule, whose failure is that the key reaches App.tsx instead and steps the operator out of the mode mid-drag; 200 on 2026-11-21 with u5t, the step card's close - the only way to the files inside a dental step once the header key went; 201 on 2026-11-21 with h0, the outside-request detector shown to catch before its silence is believed (cia MD-04); 202 on 2026-11-28 with m4l (m4e is a retired id); 203 with m12c, Edit saying what Done and Discard changes did to the work, and doing it; 204 with m12d, the deck taking a drop after Done (UX sweep D1); 205 with f0, the Step 1 note above the canvas (A1); 206 with u10r, a file left at Step 2 reopening there (D3); 207 with m12e, Remove on a built card asking (P5a); 208 with m12f, the "Not saved" chip (P5b), the live card and the enlarge view actually on screen - a canvas clipped below its hidden still had hidden both for ten days; 209 on 2026-11-29 with f3b, a hand-chosen print angle kept through a reopen (D6); 210 with f3a, a file started from the bench keeping its type on the deck (A12); 211 with x18c, the deck's "STL exported" chip (P5b); 212 with f3c, a hand angle kept through a FRESH scan (D6's real path); 213 with m12g, a FAILED Auto-gen run giving its area back (D5 / R7), on the per-job lever `__faultJobKind`
+const EXPECTED_CHECKS = 228;   // 228 on 2026-12-03 with u5l0, Back on the print angle opening Rim as Step 1 (round 39); 227 on 2026-12-02 with m12i, a card's stages one group of four with Rim first (round 38); 226 with m12h, a card showing only its highlighted Auto-gen and the ID label typed on it, and x8b, a hand-added support said only once its build lands (owner's review); 224 on 2026-12-01 with a12p, the Lay flat face shown before the turn (round 33, A); 223 with m14, a refused aligner cleaned and read (round 33); 222 with m13c, a type picked on a supported Any model card asking first; 221 on 2026-11-30 with m13 (m13b, Set all -> Any model, came and went with Set all itself the same day), an Any model card laid flat and supported by its Auto-gen; 220 with a12 and a13, Lay flat on a slab and its refusal on the knot ("Any model", round 23); 218 on 2026-11-30 with m12b2, Detect again pressed inside the Edit rim detour (was registry-only); 217 on 2026-11-29 with u5c2, u5c3 and u9b3, Snap rim refused on a cube and taking the detected loop on a real aligner; 214 with u9b2, Detect again running on the detected rim; 188 until 2026-11-14, when g and g-pre retired to mixo-geocore editing/strokeQueue.test.ts; 187 on 2026-11-17 with u5m, the bench's way back to the case; 190 on 2026-11-18 with m11b, the deck's purpose question; 191 with s9a, the preselect; 188 when the deck's tool rail left and m4d became one measured check in place of m4d/m4e/m9/m10; 190 on 2026-11-18 with m12 and m12b, the deck's auto-gen queue end to end; 191 on 2026-11-19 with x0p, the editor-versus-auto-gen parity comparison; 195 on 2026-11-19 with u5p and u5q, an area made BY HAND carried through to Step 3 - the one dental path no walk had ever reached - plus the two-check hole in u8's own skip, which `note` printed and nothing counted; 197 with a4m and a4n, the support-tip drag (build-order item 7), which no unit test and no preview pane can see; 199 with u5r and u5s, Escape abandoning an anchor drag - the shared `viewport/dragSession.ts` rule, whose failure is that the key reaches App.tsx instead and steps the operator out of the mode mid-drag; 200 on 2026-11-21 with u5t, the step card's close - the only way to the files inside a dental step once the header key went; 201 on 2026-11-21 with h0, the outside-request detector shown to catch before its silence is believed (cia MD-04); 202 on 2026-11-28 with m4l (m4e is a retired id); 203 with m12c, Edit saying what Done and Discard changes did to the work, and doing it; 204 with m12d, the deck taking a drop after Done (UX sweep D1); 205 with f0, the Step 1 note above the canvas (A1); 206 with u10r, a file left at Step 2 reopening there (D3); 207 with m12e, Remove on a built card asking (P5a); 208 with m12f, the "Not saved" chip (P5b), the live card and the enlarge view actually on screen - a canvas clipped below its hidden still had hidden both for ten days; 209 on 2026-11-29 with f3b, a hand-chosen print angle kept through a reopen (D6); 210 with f3a, a file started from the bench keeping its type on the deck (A12); 211 with x18c, the deck's "STL exported" chip (P5b); 212 with f3c, a hand angle kept through a FRESH scan (D6's real path); 213 with m12g, a FAILED Auto-gen run giving its area back (D5 / R7), on the per-job lever `__faultJobKind`
 const complete = ONLY.size === 0 && PROBES.size === 0 && !LOCALES && resumed.length === 0;
 if (complete && results.length + skippedByDesign !== EXPECTED_CHECKS) {
   check('walk check count', false,

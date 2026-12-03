@@ -1,6 +1,7 @@
 import type { CommandId, UiState } from '@mixo-geocore/editing/commands';
 import { noticeText } from '../../components/DentalSteps';
-import type { DentalNotice } from '../editingMode';
+import { isRimStep, type DentalNotice } from '../editingMode';
+import { Icon } from '../../ui/Icon';
 import { resolve } from '@mixo-geocore/editing/commands';
 import { CommandButton } from '../../components/CommandButton';
 import { Panel } from '../../components/Panel';
@@ -111,8 +112,11 @@ export function DentalRimStep({ ui, run, notices = [] }: {
           it and leave it, so the way out wears a word like the way on, and neither pretends to be the
           step arrow that would take the operator somewhere else entirely.
         */}
-        <div className="edit-row mode-nav">
-          <CommandButton command={resolve('dental.back', ui)} run={run} uiName="rim-cancel" />
+        {/* ...except Rim as an aligner's Step 1 (round 39): a STEP, so the step arrow back to the files and Next. */}
+        <div className={isRimStep(ui) ? 'edit-row step-nav' : 'edit-row mode-nav'}>
+          {isRimStep(ui)
+            ? <CommandButton command={resolve('dental.back', ui)} run={run} className="back-key back-key--arrow" labelHidden uiName="rim-back"><Icon name="back" /></CommandButton>
+            : <CommandButton command={resolve('dental.back', ui)} run={run} uiName="rim-cancel" />}
           {/* No Done on the detected rim alone: there is nothing of the operator's to finish (`drawingRim`). */}
           {resolve('dental.rim.done', ui).visible ? <CommandButton command={resolve('dental.rim.done', ui)} run={run} /> : null}
         </div>

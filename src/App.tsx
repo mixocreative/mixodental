@@ -115,7 +115,7 @@ import { keyAction } from '@mixo-geocore/editing/keys';
 import { customisedAmong, liveSelection, scopeCounts, shapePatch, shapeView } from '@mixo-geocore/editing/shapeEdit';
 import { lockNote, sectionLocked, type Panel } from '@mixo-geocore/editing/locks';
 import { editsSupports, initialSession, reduceSession, selectsTips, startsEditing, type SessionEvent } from '@mixo-geocore/editing/session';
-import { acceptsDentalDrop, type DentalNotice } from './dental/editingMode';
+import { acceptsDentalDrop, isRimStep, rimStepKeeps, type DentalNotice } from './dental/editingMode';
 import { StartScreen, type ChooserScreen, type StartScreenId } from './components/StartScreen';
 import { seedRimDraft } from './dental/rim/seedFromDetected';
 import { compareDetectedRim, rimCheckText } from './dental/rim/detectAgain';
@@ -323,6 +323,8 @@ export default function App() {
    */
   /** Discard changes (Edit) is waiting for the answer: the file's changes since it was opened would go. */
   const [discardAsk, setDiscardAsk] = useState(false);
+  // Back out of Rim, Step 1, would throw the operator's own drawing away: asked first (round 39).
+  const [rimBackAsk, setRimBackAsk] = useState(false);
   /** What the way out of a dental screen said happened to the work, for the deck to show first (`leaveFor`). */
   const leftStatus = useRef<Message | undefined>(undefined);
   /**
@@ -1287,6 +1289,24 @@ export default function App() {
   // ---- Commands and keyboard -----------------------------------------------------------
   // Buttons and keys run registry commands (editing/commands); the key rules live in editing/keys.
   // The aliases (Done, the viewport Edit supports) run the command the registry says they run.
+  /*
+   * BACK AT STEP 1 STEPS OUT TO THE CASE, not out of the session (E1b) - see `dental.back` below for why. Step 1 is the
+   * print angle on a denture and Rim on an aligner (round 39), and an ask about a drawing ends here too, so it is one
+   * function. A leftover rim drawing is cleared on the way out: the next visit opens on the rim in force, never on it.
+   */
+  const leaveDentalToFiles = useCallback(() => {
+    const unitId = sessionRef.current.dentalUnitId;
+    if (unitId && sceneRef.current.units.find((candidate) => candidate.id === unitId)?.rimDraft) dispatch({ type: 'rim/clear', unitId });
+    dentalFlow.invalidate();
+    denture.orient.invalidate();
+    setBackAsk(false);
+    setRimBackAsk(false);
+    send({ type: 'backDental' });
+    // The session ends here too (UX sweep D1/D2): a live dental mode under the deck refused drops and Open project
+    // and drew the header Exit, which acted on a file no longer on screen. `exit` keeps the finished list.
+    send({ type: 'exit' });
+    setStartScreen(sceneRef.current.units.length > 0 ? 'items' : 'drop');
+  }, [dentalFlow.invalidate, denture.orient.invalidate, dispatch, send]);
   const runCommand = useCallback((id: CommandId) => {
     switch (id) {
       case 'history.undo': return void undo();
@@ -1406,16 +1426,16 @@ export default function App() {
          * An EMPTY plate goes to Drop instead: Items with no rows is a page about a case that does not
          * exist yet, and its own Back would be the only thing on it.
          */
-        if (sessionRef.current.dentalStage === 'aligner') {
-          dentalFlow.invalidate();
-          denture.orient.invalidate();
-          setBackAsk(false);
-          send({ type: 'backDental' });
-          // The session ends here too (UX sweep D1/D2): a live dental mode under the deck refused drops and Open project
-          // and drew the header Exit, which acted on a file no longer on screen. `exit` keeps the finished list.
-          send({ type: 'exit' });
-          return setStartScreen(sceneRef.current.units.length > 0 ? 'items' : 'drop');
-        }
+        /*
+         * BACK ON AN ALIGNER'S PRINT ANGLE OPENS RIM, its Step 1 (round 39) - the step before it, as the title "2 / 4"
+         * says. Only once Step 1 stands ready (the rim key's own condition); while detecting, Back still leaves. A
+         * denture has no rim step, so its print angle is still Step 1 and Back still goes to the files.
+         */
+        const atRimStep = isRimStep({ mode: 'dental', dentalStage: sessionRef.current.dentalStage, dentalEditing: sessionRef.current.dentalEditing, dentalKind: wordKindOf(sessionRef.current.dentalProfile) });
+        if (sessionRef.current.dentalStage === 'aligner' && sessionRef.current.dentalAligner === 'ready' && !isDentureJob(sessionRef.current.dentalProfile)) return runCommand('dental.rim.enter');
+        // Rim as Step 1 goes to the files, asking first when the operator's own drawing would go with it.
+        if (atRimStep && unit?.rimDraft && !unit.rimDraftSeeded) return setRimBackAsk(true);
+        if (sessionRef.current.dentalStage === 'aligner' || atRimStep) return leaveDentalToFiles();
         /*
          * CANCEL IN EDIT RIM DISCARDS THE DRAWING. It used to keep it, drawn on Step 1 beside the rim in force and
          * re-offered on the way back in - the second rim the owner met on screen (2026-11-28). The rim in force is
@@ -1508,7 +1528,15 @@ export default function App() {
       }
       case 'dental.rim.detect': return detectRimAgain();
       // Edit rim's own keys are pressed in Edit rim's folder (`src/dental/rim/useRimDrawing.ts` `onRimCommand`).
-      case 'dental.rim.snap': case 'dental.rim.close': case 'dental.rim.deletePoint': case 'dental.rim.done': case 'dental.rim.clear':
+      case 'dental.rim.done': {
+        // Next on Rim, Step 1, with nothing of the operator's drawn: go on with the rim in force, nothing rebuilt (round 39).
+        const unit = sceneRef.current.units.find((candidate) => candidate.id === sessionRef.current.dentalUnitId);
+        const drawn = Boolean(unit?.rimDraft && !unit.rimDraftSeeded);
+        if (!rimStepKeeps({ mode: 'dental', dentalStage: sessionRef.current.dentalStage, dentalEditing: sessionRef.current.dentalEditing, dentalKind: wordKindOf(sessionRef.current.dentalProfile), dentalRimDrawn: drawn, dentalRimCase: sessionRef.current.dentalRimCase })) return onRimCommand(id);
+        if (unit?.rimDraft) dispatch({ type: 'rim/clear', unitId: unit.id });
+        return send({ type: 'backDental' });
+      }
+      case 'dental.rim.snap': case 'dental.rim.close': case 'dental.rim.deletePoint': case 'dental.rim.clear':
         return onRimCommand(id);
       case 'edit.add': return send({ type: 'setAddAction', action: 'add' });
       case 'edit.remove': return send({ type: 'setAddAction', action: 'remove' });
@@ -1544,7 +1572,7 @@ export default function App() {
        */
       case 'export.active-printable': case 'export.active-supports': case 'export.separate-printable': case 'export.separate-supports': case 'export.whole-printable': return void runExport(exportKindOf(id));
     }
-  }, [checkSupports, chooseProject, saveProject, clearActiveZones, clearManual, clearSelection, deleteSelected, deleteUnits, dentalPreview, dispatch, generate, generateDental, onAreaCommand, onRimCommand, onSupportsCommand, removeSupports, requestView, resetSelected, runExport, selectCustomised, send, setStatus, undo]);
+  }, [checkSupports, chooseProject, saveProject, clearActiveZones, clearManual, clearSelection, deleteSelected, deleteUnits, dentalPreview, dispatch, generate, generateDental, leaveDentalToFiles, onAreaCommand, onRimCommand, onSupportsCommand, removeSupports, requestView, resetSelected, runExport, selectCustomised, send, setStatus, undo]);
 
   /** A start screen was reached. Back goes one step and removes nothing: the loaded aligner stays on the plate. */
   const [startKind, setStartKind] = useState<WordKind>('aligner');
@@ -1849,7 +1877,7 @@ export default function App() {
     ...PRODUCT_NAMING,
     mode: editMode, activeName: activeUnit?.name, supported: scene.units.some((unit) => unit.supports), zones: activeUnit?.zones.length ?? 0, exporting, active: Boolean(activeUnit), heavy: activeHeavy, units: scene.units.length, selectedObjects: selectedCount, tool: session.tool, addAction: session.addAction, method: session.selectStyle, dragAction: effectiveBrushMode(session.brushMode, session.shiftHeld),
     selection: selection.size, customisedActive, customisedSelected, customisedTargeted: bandCounts.customised, customisedOthers: Math.max(0, bandCounts.customised - customisedActive), activeSupported: Boolean(activeUnit?.supports), generating, dentalPreviewReady: Boolean(dentalPreview?.result.points.length), dentalReviewReady: Boolean(activeUnit?.supports && built.get(activeUnit.id)?.unit === activeUnit), dentalBuildFailed: Boolean(activeUnit && failedBuilds.get(activeUnit.id) === activeUnit), dentalStage: session.dentalStage, dentalEditing: session.dentalEditing, dentalRimCase: session.dentalRimCase, ...(session.dentalRimSelected === undefined ? {} : { dentalRimSelected: session.dentalRimSelected }), ...(session.dentalRimSnap ? { dentalRimSnap: true } : {}),
-    dentalRimAnchors: activeUnit?.rimDraft?.anchors.length ?? 0, dentalRimClosed: activeUnit?.rimDraft?.closed ?? false,
+    dentalRimAnchors: activeUnit?.rimDraft?.anchors.length ?? 0, dentalRimClosed: activeUnit?.rimDraft?.closed ?? false, dentalRimDrawn: Boolean(activeUnit?.rimDraft && !activeUnit.rimDraftSeeded),
     ...(activeUnit?.rimDraft && pathProblems(activeUnit.rimDraft)[0] ? { dentalRimProblem: pathProblems(activeUnit.rimDraft)[0] } : {}), dentalAlignerReady: session.dentalAligner === 'ready', ...(activeUnit?.anyModel ? { anyModel: true } : {}), dentalTiltBusy: orientFlow.tilt?.unitId === activeUnit?.id && (orientFlow.tilt?.status === 'scanning' || (orientFlow.tilt?.status === 'ready' && orientFlow.tilt.confirming)), dentalProposed: Boolean(session.dentalProposal) || (denture.active && denture.orient.proposed), ...(activeUnit?.dentureFlip ? { dentalFlip: activeUnit.dentureFlip } : {}), ...(denture.active && !typeHasSides(activeUnit?.dental?.profileId ?? session.dentalProfile) ? { dentalNoSides: true } : {}), dentalKind: wordKindOf(session.dentalProfile), dentureResolvable: activeMesh?.unresolved?.filter(denture.supports.resolvable).length ?? 0, canUndo, canRedo: history.future.length > 0, undoStep, redoStep, modelsVisible: true, wireframe, generated: scopeGenerated,
   };
   const command = (id: CommandId) => resolve(id, ui);
@@ -2225,6 +2253,13 @@ export default function App() {
       <div className="confirm-modal-row">
         <button type="button" data-ui="angle-ask-cancel" title={t('Keep editing')} onClick={() => setAngleAsk(false)}>{t('Keep editing')}</button>
         <button type="button" className="danger" data-ui="angle-ask-confirm" title={t('Change print angle')} onClick={changeAngle}>{t('Change print angle')}</button>
+      </div>
+    </ConfirmModal> : null}
+    {rimBackAsk ? <ConfirmModal label={t('Back')} onCancel={() => setRimBackAsk(false)}>
+      <p className="confirm-modal-question" data-ui="rim-back-ask-question">{t('Go back to your files? The rim you drew is discarded; the rim in force stays as it was.')}</p>
+      <div className="confirm-modal-row">
+        <button type="button" data-ui="rim-back-ask-cancel" title={t('Keep drawing')} onClick={() => setRimBackAsk(false)}>{t('Keep drawing')}</button>
+        <button type="button" className="danger" data-ui="rim-back-ask-confirm" title={t('Discard the drawing')} onClick={leaveDentalToFiles}>{t('Discard the drawing')}</button>
       </div>
     </ConfirmModal> : null}
     {discardAsk ? <ConfirmModal label={t('Discard changes')} onCancel={() => setDiscardAsk(false)}>

@@ -14,6 +14,10 @@ file opened from the deck - one screen on its supports, no steps, ending with Do
 detour is **Edit rim** (session `dentalRimCase`): a detected aligner area is shown, not seeded, and drawing by hand
 over it is the explicit `dental.rim.drawByHand`.
 
+**Rim is an aligner's Step 1 in Prepare** (round 39, `isRimStep`): Back on the print angle opens it, its own Back goes to
+the files (asking first when a drawing of the operator's would be lost), and its one forward key is Next - which keeps
+the rim in force when nothing is drawn. Only Edit's rim detour and a denture's rim are a mode with Cancel and Done.
+
 There is **no `type` stage** — this line said there was until 2026-11-19. The appliance kind is
 chosen per run on the Drop page, because detection takes the profile as an argument, so asking inside
 the flow was always one screen too late (`editingMode.ts`'s own header says so).

@@ -27,7 +27,8 @@ reads "Edit supports" when built (`src/items/ItemRow.tsx:198`).
 
 **Back and Next still walk the sequence from there** (`src/dental/editingMode.ts:393-420`, `App.tsx:1132-1183`).
 Back from Supports goes to Support area (aligner, supports kept, hand edits discarded after a confirm) or to the print
-angle (denture, supports removed). Back at Step 1 returns to the deck.
+angle (denture, supports removed). Back at Step 1 returns to the deck - on an aligner Step 1 is Rim since round 38, and
+Back on the print angle opens it (round 39, `docs/design.md`).
 
 **What can be edited on the Supports step** (`src/components/DentalSupports.tsx:63-96`): an "Adjust" fold with the
 edit tools (Add/Select, click adds or removes, click reach, delete selection - `EditBar.tsx:63-105`) and the
