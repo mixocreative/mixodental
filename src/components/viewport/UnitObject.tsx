@@ -47,7 +47,7 @@ function toVector(vector: THREE.Vector3): Vector {
 /** The viewport settings and callbacks one object takes, plus its own unit, supports and state. */
 interface UnitObjectProps extends Pick<ObjectViewportProps,
   | 'gesture' | 'liveTool' | 'selection' | 'tipsView' | 'wireframe'
-  | 'onSelect' | 'onPickTip' | 'onAddContact' | 'onRimPoint' | 'onRimPath' | 'onRimSelect' | 'onRemoveContact' | 'onErase' | 'onEditMiss' | 'onToggleContact' | 'onMoveTip' | 'onMoveTipCancelled' | 'onPaint' | 'onShift' | 'onZoneStroke' | 'onDentalStroke' | 'onNoBodies'> {
+  | 'onSelect' | 'onPickTip' | 'onAddContact' | 'onRimPoint' | 'onRimPath' | 'onRimSelect' | 'onRemoveContact' | 'onErase' | 'onEditMiss' | 'onToggleContact' | 'onMoveTip' | 'onMoveTipCancelled' | 'onPaint' | 'onZoneStroke' | 'onDentalStroke' | 'onNoBodies'> {
   problems: readonly SupportProblem[];
   /** Step 1's detected area, drawn while the scene has none of its own (src/components/useDentalFlow.ts). */
   dentalAreaPreview?: DentalPolicy;
@@ -167,7 +167,7 @@ export function UnitObject(props: UnitObjectProps) {
    */
   const rimPath = useRef<SurfacePath | null>(null);
   /*
-   * A SELECTED TIP BEING DRAGGED, and the same two-part shape the rim drag above uses: the target is
+   * A SUPPORT TIP BEING DRAGGED (Select, no selecting first), and the same two-part shape the rim drag above uses: the target is
    * held HERE and dispatched once, on release, so the whole drag is one entry on the app's history
    * instead of a hundred micro-moves to unwind.
    *
@@ -191,6 +191,20 @@ export function UnitObject(props: UnitObjectProps) {
   /** The model mesh itself: a tip drag may land on the MODEL and on nothing else, braces and raft included. */
   const modelRef = useRef<THREE.Mesh | null>(null);
   const tipPress = useRef<{ x: number; y: number; travel: number } | null>(null);
+  /*
+   * THE LAST TIP DRAG'S FURTHEST TRAVEL, for the click r3f fires right after its release (Codex review, round 42).
+   * r3f's `event.delta` is press-to-release, so a drag that came back within 4 px of its start was a move AND a
+   * click, and the click toggled the moved tip's selection. Babylon measures the furthest point in `editClicks`.
+   */
+  const tipReleased = useRef<{ travel: number; at: number } | null>(null);
+  /**
+   * The click r3f fires right after a tip release inherits its travel; half a second bounds it. Not read-once: r3f
+   * offers that ONE click to the support and then to the model behind it, and both must see the same travel.
+   */
+  const tipTravel = () => {
+    const released = tipReleased.current;
+    return released && performance.now() - released.at < 500 ? released.travel : 0;
+  };
   /*
    * WHICHEVER DRAG IS RUNNING, so the one in flight can be ended on unmount. One ref for both the rim
    * anchor and the support tip, because only one of them can run at a time: each begins on a press
@@ -245,7 +259,6 @@ export function UnitObject(props: UnitObjectProps) {
        * this reports r3f's own ordering.
        */
       nearest: event.intersections[0]?.object === event.object,
-      selected: props.selection.has(contactId),
     });
     if (!armed) return false;
     event.stopPropagation();
@@ -301,6 +314,8 @@ export function UnitObject(props: UnitObjectProps) {
     // No tolerance test here: `moveRelease` already calls a press that never travelled a `click`,
     // so a `cancel` is always a real drag that came to nothing - the case worth a word.
     if (release === 'cancel') commit.current.onMoveTipCancelled();
+    // The click that follows this release reads it (`pickFor`); stamped, so a release no click follows expires.
+    tipReleased.current = { travel: tipPress.current?.travel ?? 0, at: performance.now() };
     tipPress.current = null;
     tipTarget.current = null;
     setTipDrag(null);
@@ -357,7 +372,6 @@ export function UnitObject(props: UnitObjectProps) {
     selection: props.selection,
     stroke: brushStroke,
     beginStroke,
-    onShift: props.onShift,
     onPaint: (ids, mode) => props.onPaint(unit.id, ids, mode),
     onNoBodies: props.onNoBodies,
   });
@@ -528,9 +542,8 @@ export function UnitObject(props: UnitObjectProps) {
   const pickFor = (event: ThreeEvent<MouseEvent>, hit: PickInput['hit'], right: boolean, contact: boolean) => pickAction({
     hit,
     button: right ? 'right' : 'left',
-    ctrl: event.ctrlKey || event.metaKey,
     shift: event.shiftKey,
-    travel: event.delta,
+    travel: Math.max(event.delta, tipTravel()),
     mode: editMode,
     ...clickTool(props.liveTool?.(), { tool: gesture.kind === 'add' ? 'add' : 'select', brush: gesture.kind === 'drag', remove: gesture.kind === 'add' && gesture.remove }),
     active: props.active,
@@ -573,7 +586,7 @@ export function UnitObject(props: UnitObjectProps) {
     if (modeOwnsClick(gesture.kind)) return;
     const action = pickFor(event, 'model', right, false);
     if (action.type === 'pass') return;
-    // Step 2 removes only through a selection and Delete: a right or Ctrl click does nothing there.
+    // Step 2 removes only through a selection and Delete: an erase (the Remove tool's) does nothing there.
     if (stepTwo && action.type === 'erase') return;
     event.stopPropagation();
     const point: Vector = [event.point.x, event.point.y, event.point.z];
@@ -585,7 +598,7 @@ export function UnitObject(props: UnitObjectProps) {
     else if (action.type === 'add') props.onAddContact(unit.id, point, surfaceNormal(event));
   };
 
-  /** Right-click removes the support it hits (nearest within Click reach for the model) in every tool; a left click selects (Click) or, with Ctrl or in Remove, removes (Add). */
+  /** A click on a support: Select toggles it, Remove removes it (`editing/pick.ts`); a right-click is taken and does nothing. */
   const clickSupport = (event: ThreeEvent<MouseEvent>, right: boolean) => {
     if (!supports || event.faceIndex == null) return;
     // Braces, raft and labels belong to no contact: the pick continues behind them.
@@ -593,6 +606,9 @@ export function UnitObject(props: UnitObjectProps) {
     const action = pickFor(event, 'support', right, Boolean(contactId));
     if (action.type === 'pass' || !contactId) return;
     event.stopPropagation();
+    // THE TRAP: this used to fall through to the removal below for anything not `pass` or `toggle`. Since round 42 a
+    // right-click answers `none`, and falling through would have kept right-click removal alive in the three.js view.
+    if (action.type === 'none') return;
     if (action.type === 'toggle') return props.onToggleContact(unit.id, contactId);
     event.nativeEvent.preventDefault?.();
     props.onRemoveContact(unit.id, contactId);
@@ -703,7 +719,7 @@ export function UnitObject(props: UnitObjectProps) {
       {...(editing && !surfacePainting ? {
         onClick: (event: ThreeEvent<MouseEvent>) => clickSupport(event, false),
         onContextMenu: (event: ThreeEvent<MouseEvent>) => clickSupport(event, true),
-        // A press on a SELECTED tip begins a move; anything else is a stroke, as before.
+        // A press on a support under Select begins a move (`movePress`); anything else is a stroke, as before.
         onPointerDown: (event: ThreeEvent<PointerEvent>) => { if (!beginTipMove(event)) startStroke(event); },
         onPointerMove: hoverSupport,
         onPointerOut: leave,

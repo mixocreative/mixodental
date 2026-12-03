@@ -11,7 +11,7 @@ import { attachOrbit } from './orbit';
 import type { SurfacePointer } from './surfacePointer';
 
 /*
- * Dragging a selected support tip to a new spot, in the Babylon view. The twin of the three.js
+ * Dragging a support tip to a new spot (Select, no selecting first), in the Babylon view. The twin of the three.js
  * wiring in `UnitObject.tsx`, and the fourth seam of the same shape in this folder: `editClicks.ts`
  * over `editing/pick`, `rimDraw.ts` over `rimTarget`, and this over `supports/tipMove.ts`.
  *
@@ -40,8 +40,6 @@ export interface TipMoveUnit {
   supports?: GeneratedSupportMesh;
   /** The pressed object is the active one (`movePress` reads this). */
   active: boolean;
-  /** That contact is in the session's selection - the condition a move turns on. */
-  selected: (contactId: string) => boolean;
 }
 
 export interface TipMoveInput {
@@ -141,7 +139,6 @@ export function attachTipMove(input: TipMoveInput): () => void {
       // of the model stands in front of this support. three.js reports the same thing by comparing
       // r3f's intersection list, because there a press reaches everything underneath it.
       nearest: true,
-      selected: unit.selected(contactId),
     });
     if (!armed) return;
     press = { x: event.clientX, y: event.clientY, travel: 0 };

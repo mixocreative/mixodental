@@ -12,23 +12,20 @@ import type { PrintUnit } from '../state/project';
  */
 
 const press = (over: Partial<TipPress> = {}): TipPress =>
-  ({ hit: 'support', button: 'left', tool: 'select', selectStyle: 'click', active: true, contact: true, nearest: true, selected: true, ...over });
+  ({ hit: 'support', button: 'left', tool: 'select', selectStyle: 'click', active: true, contact: true, nearest: true, ...over });
 
 const point = (id: string) => ({ id, regionId: -1, position: [1, 2, 3], normal: [0, -1, 0], source: 'interior' });
 const unit = (over: Partial<PrintUnit> = {}) =>
   ({ id: 'u-a', manual: [], deleted: [], contactSettings: {}, ...over } as unknown as PrintUnit);
 
 describe('movePress', () => {
-  it('arms a move on a selected tip of the active object, under Select and Click', () => {
-    expect(movePress(press())).toBe(true);
-  });
-
   /*
-   * THE SELECTED-ONLY RULE, and it is the reason this gesture is safe to have at all: the whole body
-   * of a support maps back to its contact, so an unselected tip under the press must stay an orbit.
+   * NO SELECTING FIRST (round 42): a press on any support of the active object, under Select, arms a
+   * move; nothing in the press says whether it was selected, so the old two-step gesture cannot creep back.
    */
-  it('refuses a tip nobody selected, so an orbit can still start on a pillar', () => {
-    expect(movePress(press({ selected: false }))).toBe(false);
+  it('arms a move on any tip of the active object under Select, selected or not', () => {
+    expect(movePress(press())).toBe(true);
+    expect(Object.keys(press())).not.toContain('selected');
   });
 
   it('refuses everything that is not a left press on an active object s own contact', () => {

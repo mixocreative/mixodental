@@ -108,7 +108,7 @@ export function useSupportEdits(deps: SupportEditDeps) {
   const eraseNear = useCallback((unit: PrintUnit, local: Vector) => {
     const radius = resolveSettings(unit.settings).eraseRadius;
     const hit = contactToRemove(contactsOf(unit), local, radius);
-    if (!hit) return setStatus('No support here: right-click a support, or the model within {radius} mm of one.', { radius });
+    if (!hit) return setStatus('No support here: click a support, or the model within {radius} mm of one.', { radius });
     removeOne(unit, hit.id);
   }, [contactsOf, removeOne, setStatus]);
 
@@ -140,13 +140,13 @@ export function useSupportEdits(deps: SupportEditDeps) {
   }, [eraseNear, scene, session]);
 
   /**
-   * A SELECTED TIP DROPPED SOMEWHERE ELSE ON THE MODEL. `tipMove.ts` owns the decision; this is the
+   * A TIP DROPPED SOMEWHERE ELSE ON THE MODEL. `tipMove.ts` owns the decision; this is the
    * dispatch, and the one thing it adds is that THE SELECTION FOLLOWS THE TIP.
    *
-   * It has to. `movePress` will only drag a tip that is already selected, and an automatic tip comes
-   * out of the move with a fresh `manual-...` id - so without re-keying the selection here, every
-   * further nudge of the same support would need another click first, and the operator would watch
-   * their selection empty itself for no reason they can see.
+   * An automatic tip comes out of the move with a fresh `manual-...` id, so a SELECTED one would
+   * otherwise drop out of the selection, and the operator would watch it empty itself for no reason
+   * they can see. A tip dragged without being selected (round 42) stays unselected: the map below
+   * only renames an id that was in the selection.
    *
    * `restoreSelection` rather than two toggles: it sets the selection to exactly these ids, so a
    * multi-selection keeps its other members and the old id cannot be left behind as a stale entry.

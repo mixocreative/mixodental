@@ -42,25 +42,25 @@ export interface TipPress {
    * decided in each view: three.js compares r3f's own intersection list, Babylon the one hit it took.
    */
   nearest: boolean;
-  /** That contact is in the session's selection. */
-  selected: boolean;
 }
 
 /**
  * MAY THIS PRESS BEGIN A TIP MOVE?
  *
- * ONLY A SELECTED TIP, and that is the load-bearing condition rather than a nicety. Step 3 looks at
- * a forest of pillars, and the whole BODY of a support maps back to its contact
- * (`contactAtTriangle`), so without this every orbit that happened to start on a pillar would drag
- * a support off its spot. Requiring the tip to be selected first makes a move a deliberate two-part
- * act - click it, then drag it - and costs only that an orbit cannot begin on a selected support.
+ * ANY SUPPORT UNDER THE PRESS, SELECTED OR NOT (round 42, Fable + Codex, 2026-12-03). Until then only a
+ * SELECTED tip could be dragged, so a move was click-then-drag. The owner's review found that two-part
+ * act undiscoverable, and the reason it existed - an orbit starting on a pillar would drag a support,
+ * because the whole BODY maps back to its contact (`contactAtTriangle`) - is now paid for differently:
+ * the Select tool owns a press on a support, and an orbit starts on empty space or the model, which is
+ * what the tool's hint and every other mode already say. THE TRAP: do not put `selected` back to make
+ * orbiting on a pillar work again; that brings back the hidden two-step gesture this rule removed.
  *
  * SELECT + CLICK ONLY. Under Drag over the left button already owns a rubber-band stroke, so a
  * press on a tip there is the start of a selection and must stay one.
  */
 export function movePress(press: TipPress): boolean {
   return press.hit === 'support' && press.button === 'left' && press.contact && press.active
-    && press.nearest && press.selected && press.tool === 'select' && press.selectStyle === 'click';
+    && press.nearest && press.tool === 'select' && press.selectStyle === 'click';
 }
 
 /** A release, once a press was allowed to arm a move. `click` means: leave it to the ordinary click path. */
@@ -135,9 +135,9 @@ export type TipDrop = TipTarget;
  * spot plus a deletion at the old one - the shape `addTip` already dispatches - and its settings are
  * re-applied under the new id, because `deletion/add` strips the old id's entry on the way past.
  *
- * WHY THE SELECTION HAS TO FOLLOW. The moved tip gets a fresh `manual-...` id, and `movePress` above
- * will only drag a SELECTED tip - so without re-selecting it, every further nudge of the same
- * support would need another click first. The caller is told the id rather than left to guess it.
+ * WHY THE SELECTION HAS TO FOLLOW. The moved tip gets a fresh `manual-...` id, so a tip that was
+ * selected would silently drop out of the selection. The caller is told the id rather than left to
+ * guess it, and renames it only where it was selected.
  */
 export function moveCommands(
   unit: Pick<PrintUnit, 'id' | 'manual' | 'deleted' | 'contactSettings'>,

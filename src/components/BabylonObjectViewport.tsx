@@ -464,7 +464,6 @@ export default function BabylonObjectViewport(props: ObjectViewportProps) {
           return {
             id: unit.id,
             active: propsRef.current.scene.activeUnitId === unit.id,
-            selected: (contactId) => propsRef.current.selection.has(contactId),
             ...(supports ? { supports } : {}),
           };
         },
@@ -982,7 +981,6 @@ export default function BabylonObjectViewport(props: ObjectViewportProps) {
       window.addEventListener('pointercancel', releaseBrush);
       window.addEventListener('blur', releaseBrush);
     },
-    onShift: (held) => propsRef.current.onShift(held),
     onPaint: (ids, mode) => {
       const id = propsRef.current.scene.activeUnitId;
       if (id) propsRef.current.onPaint(id, ids, mode);
