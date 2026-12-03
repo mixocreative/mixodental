@@ -6,7 +6,7 @@ import type { SupportProblem } from '@mixo-geocore/host/core/analysis/supportChe
 import { settingLimits, type LiveSupportSettings, type SettingKey } from '@mixo-geocore/host/core/supports/settings';
 import { DENTAL_LABEL_MAX, DEFAULT_DENTAL_LABEL, filterDentalLabel } from '@mixo-geocore/host/dental/label';
 import type { DentalKind } from '@mixo-geocore/host/dental/dentalKind';
-import { t } from '../i18n';
+import { plural, t } from '../i18n';
 import { kindText } from '../denture/kindText';
 import type { RuleReason } from '../denture/check/ruleSpots';
 import { CommandButton } from './CommandButton';
@@ -86,6 +86,12 @@ export interface DentalReview {
   onShow: (problem: ReviewProblem) => void;
   onFix: (problem: ReviewProblem) => void;
   onShowRim: () => void;
+  /**
+   * Hand-added supports the build left out (`supports/addOutcome.ts` `notBuiltByHand`), and the one action
+   * that clears them. Shown in the Edit supports block, not only in Problems: Problems sits behind Details, and the
+   * operator who just clicked is looking at the tools (round 42 step 2). Absent when there are none.
+   */
+  notBuilt?: { count: number; remove: () => void };
   /** Finished aligners already on the plate, for the Add another aligner line. */
   finishedCount: number;
   /**
@@ -235,6 +241,12 @@ export function EditSupportsBlock({ gesture, ui, review, send, run, kind }: {
       <EditTools gesture={gesture} ui={ui} clickReach={review.clickReach} send={send} run={run} engaged
         onPickTool={(tool) => send({ type: 'setDentalTool', tool })} />
     </div>
+    {review.notBuilt && <div className="edit-not-built" role="status" data-ui={`${kind}-not-built`}>
+      <span className="problem-kind omitted" aria-hidden="true" />
+      <span className="problem-text">{plural(review.notBuilt.count, '1 added support was not built. Its spot is marked on the model.', '{n} added supports were not built. Their spots are marked on the model.')}</span>
+      <button type="button" className="danger" data-ui={`${kind}-not-built-remove`} onClick={review.notBuilt.remove}
+        {...hint('Remove the added supports that could not be built. Undo brings them back')}>{t('Remove')}</button>
+    </div>}
   </Panel>;
 }
 

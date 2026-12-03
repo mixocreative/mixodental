@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addOutcome, leftOutSentence } from './addOutcome';
+import { addOutcome, leftOutSentence, notBuiltByHand } from './addOutcome';
 
 const added = { contactId: 'manual-1' };
 
@@ -31,6 +31,12 @@ describe('what a clicked support came to', () => {
     expect(leftOutSentence('something-new:else')).toContain('no safe way down');
     // Never the old pointer at a Details that said nothing.
     expect(leftOutSentence('leave-out:neck')).not.toContain('Details');
+  });
+  it('lists the hand-added supports the build left out that the unit still asks for, once each', () => {
+    const leftOut = [{ id: 'manual-1', reason: 'leave-out:neck' }, { id: 'auto-7', reason: 'build-omission' }, { id: 'manual-2', reason: 'tip-check:inside' }, { id: 'manual-1', reason: 'x' }];
+    expect(notBuiltByHand(['manual-1', 'manual-3'], leftOut)).toEqual(['manual-1']);
+    expect(notBuiltByHand([], leftOut)).toEqual([]);
+    expect(notBuiltByHand(['manual-1'], undefined)).toEqual([]);
   });
   it('is gone when the scene no longer asks for it (an Undo, a remove, the unit left)', () => {
     expect(addOutcome(added, { manualIds: [] }, { manualIds: ['manual-1'], leftOut: [] })).toEqual({ kind: 'gone' });

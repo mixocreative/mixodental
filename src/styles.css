@@ -1458,6 +1458,10 @@ dialog.terms .terms-item > span { flex: none; }
 .edit-selection { display: flex; align-items: center; gap: 6px; }
 .edit-selection .edit-count { margin-right: auto; }
 .edit-selection button { margin: 0; min-height: 24px; }
+/* Hand-added supports the build left out (round 42 step 2): the same mark as the problem row, text left, Remove last. */
+.edit-not-built { display: flex; align-items: flex-start; gap: 6px; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
+.edit-not-built .problem-text { flex: 1; line-height: 1.4; }
+.edit-not-built button { margin: 0; min-height: 24px; flex: none; }
 .edit-generate { padding-top: 6px; border-top: 1px solid var(--line); }
 .edit-generate button { width: 100%; margin: 0; }
 .edit-keys { display: flex; flex-wrap: wrap; gap: 4px 12px; }

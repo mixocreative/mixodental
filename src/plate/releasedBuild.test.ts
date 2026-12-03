@@ -15,6 +15,7 @@ const full = (over: Partial<GeneratedSupportMesh> = {}): GeneratedSupportMesh =>
   dropped: ['c-1', 'c-2'],
   droppedByZones: ['c-2'],
   footprint: [[[0, 0], [10, 0], [10, 10]]],
+  leftOut: [{ id: 'manual-1', position: [0, 0, 0], reason: 'leave-out:neck' }],
   ...over,
 } as unknown as GeneratedSupportMesh);
 
@@ -31,6 +32,8 @@ describe('releasing a finished build', () => {
     expect(released.mesh.dropped).toEqual(['c-1', 'c-2']);
     expect(released.mesh.droppedByZones).toEqual(['c-2']);
     expect(released.mesh.footprint).toEqual([[[0, 0], [10, 0], [10, 10]]]);
+    // Hand-added supports the build left out stay marked after release (omittedProblem reads leftOut).
+    expect(released.mesh.leftOut).toEqual([{ id: 'manual-1', position: [0, 0, 0], reason: 'leave-out:neck' }]);
     // The SAME unit object, by reference: `currentBuild` returns a build only when `latest.unit ===
     // unit`, so releasing must not substitute an equal-looking unit or every released build would
     // read as stale and the plate would lose its outline.
@@ -66,9 +69,10 @@ describe('releasing a finished build', () => {
   it('omits a key the build never had, rather than writing it as undefined', () => {
     // `'footprint' in mesh` must stay false for a build with no outline: a present-but-undefined key
     // reads as "has an outline" to anything checking the key instead of the value.
-    const released = releaseBuild(build('a', full({ footprint: undefined, droppedByZones: undefined })));
+    const released = releaseBuild(build('a', full({ footprint: undefined, droppedByZones: undefined, leftOut: undefined })));
     expect('footprint' in released.mesh).toBe(false);
     expect('droppedByZones' in released.mesh).toBe(false);
+    expect('leftOut' in released.mesh).toBe(false);
     expect(released.mesh.dropped).toEqual(['c-1', 'c-2']);
   });
 });

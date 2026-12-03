@@ -39,6 +39,15 @@ export function addOutcome(added: { contactId: string }, scene: { manualIds: rea
 }
 
 /**
+ * The hand-added supports of the unit as it stands that its build left out (round 42 step 2): the ones the Edit supports
+ * block offers to remove. Only ids the unit still asks for count, so an Undo or a remove since the build lists nothing.
+ */
+export function notBuiltByHand(manualIds: readonly string[], leftOut: readonly LeftOut[] | undefined): string[] {
+  const wanted = new Set(manualIds);
+  return [...new Set((leftOut ?? []).map((entry) => entry.id).filter((id) => wanted.has(id)))];
+}
+
+/**
  * The status sentence for a support the build left out, from the engine's reason. The reason reads
  * `step:part - words` (geocore `generate/repair.rs`, `LeftOut::describe`); the words after ` - ` are the engine's
  * English and are not shown. Only the `step:part` code is read, and an unknown one still gets a true sentence.

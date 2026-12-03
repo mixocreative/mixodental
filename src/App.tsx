@@ -97,7 +97,7 @@ import { reorients } from './state/rotation';
 import type { ModelTransform } from '@mixo-geocore/host/state/transform';
 import { useRimDrawing } from './dental/rim/useRimDrawing';
 import { useSupportEdits } from './supports/useSupportEdits';
-import { addOutcome, leftOutSentence } from './supports/addOutcome';
+import { addOutcome, leftOutSentence, notBuiltByHand } from './supports/addOutcome';
 import { pathProblems } from './core/surfacePath/validate';
 import type { ExportKind } from '@mixo-geocore/host/supports/export';
 import type { SupportContact } from '@mixo-geocore/host/core/supports/mesh';
@@ -798,8 +798,8 @@ export default function App() {
     const unit = scene.units.find((candidate) => candidate.id === added.unitId);
     const build = built.get(added.unitId);
     const outcome = addOutcome({ contactId }, unit ? { manualIds: unit.manual.map((point) => point.id) } : undefined,
-      // A released (kept) build carries no geometry and no left-out list; it answers a click as built.
-      build ? { manualIds: build.unit.manual.map((point) => point.id), leftOut: 'leftOut' in build.mesh ? build.mesh.leftOut ?? [] : [] } : undefined,
+      // A released (kept) build keeps its left-out list (`plate/releasedBuild.ts`), so it answers a click the same way.
+      build ? { manualIds: build.unit.manual.map((point) => point.id), leftOut: build.mesh.leftOut ?? [] } : undefined,
       // Identity, as `dentalBuildFailed` reads it: only a failure of the unit as it stands answers this click.
       Boolean(unit && failedBuilds.get(unit.id) === unit));
     if (outcome.kind === 'waiting') return;
@@ -1160,7 +1160,6 @@ export default function App() {
     if (activeUnit && building(activeUnit)) setStatusMessage(BUILDING_STATUS);
   };
 
-  const onShift = useCallback((held: boolean) => send({ type: 'shift', held }), [send]);
   const onPaint = useCallback((unitId: string, ids: readonly string[], mode: BrushMode) => {
     const unit = sceneRef.current.units.find((candidate) => candidate.id === unitId);
     if (!selectsTips(sessionRef.current) || !unit || unit.id !== sceneRef.current.activeUnitId) return;
@@ -1906,6 +1905,25 @@ export default function App() {
   const reviewStructure = alignerStructure
     ? { ...alignerStructure, onStructure: onDentalStructureChange }
     : activeUnit?.denture ? { structure: { treeEnabled: false, bracesEnabled: activeUnit.denture.policy.lattice }, onStructure: (next: { bracesEnabled: boolean }) => denture.supports.setLattice(activeUnit.id, next.bracesEnabled), structureFixed: false } : undefined;
+  /*
+   * Hand-added supports the build on screen left out (round 42 step 2); released builds keep the list too.
+   * ONLY A BUILD OF THE UNIT AS IT STANDS (Codex review): the old build stays on screen while a rebuild runs, and a
+   * moved manual tip keeps its id, so its stale list would offer Remove for a tip just moved to a good spot.
+   */
+  const leftOutOf = (unit: PrintUnit, builds: ReadonlyMap<string, UnitBuild<HeldBuild>>) => {
+    const entry = builds.get(unit.id);
+    return entry?.unit === unit ? notBuiltByHand(unit.manual.map((point) => point.id), entry.mesh.leftOut) : [];
+  };
+  const notBuiltIds = activeUnit ? leftOutOf(activeUnit, built) : [];
+  const removeNotBuilt = () => {
+    const unit = sceneRef.current.units.find((candidate) => candidate.id === activeUnit?.id);
+    // Asked again at the click, of the scene and builds as they are now, not as they were when the row was drawn.
+    const ids = unit ? leftOutOf(unit, builtRef.current) : [];
+    if (!unit || ids.length === 0) return;
+    // One batch, so one Undo brings them all back - the same commands Delete uses.
+    dispatch({ type: 'batch', commands: deleteCommands(unit, ids) });
+    setStatus('Deleted 1 support.', { n: ids.length }, 'Deleted {n} supports.');
+  };
   const dentalReview: DentalReview | undefined = activeUnit && reviewStructure ? {
     settings: activeSettings,
     onSetting: onSettingChange,
@@ -1928,6 +1946,8 @@ export default function App() {
     rimGap: dentalRimGap,
     structureFallback: activeMesh?.dentalStructureFallback,
     problems: listedProblems,
+    // Wherever the Edit supports block shows (Step 3 and Edit from a card): both add supports by hand.
+    ...(notBuiltIds.length > 0 ? { notBuilt: { count: notBuiltIds.length, remove: removeNotBuilt } } : {}),
     outOfDate,
     rechecking: isRechecking,
     unitName,
@@ -2580,7 +2600,6 @@ export default function App() {
           onMoveTip={onMoveTip}
           onMoveTipCancelled={onMoveTipCancelled}
           onPaint={onPaint}
-          onShift={onShift}
           onZoneStroke={onZoneStroke}
           onDentalStroke={onDentalStroke}
           onNoBodies={onNoBodies}

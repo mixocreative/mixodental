@@ -29,8 +29,12 @@ import type { PrintUnit } from '../state/project';
  * generic, so there was no machinery to add.
  */
 
-/** What a released build keeps: the dropped lists the check list reads, and the outline the plate packs by. */
-export type KeptBuild = Pick<GeneratedSupportMesh, 'dropped' | 'droppedByZones' | 'footprint'>;
+/**
+ * What a released build keeps: the dropped and left-out lists the check list reads, and the outline the plate packs by.
+ * `leftOut` joined on 2026-12-03 (round 42): the "Supports left out" entry reads it for hand-added supports, which are
+ * never in `dropped`, so without it their marks vanished the moment a build was released.
+ */
+export type KeptBuild = Pick<GeneratedSupportMesh, 'dropped' | 'droppedByZones' | 'footprint' | 'leftOut'>;
 
 /** A build the app holds: either its full geometry, or the kept facts of a released one. */
 export type HeldBuild = GeneratedSupportMesh | KeptBuild;
@@ -61,6 +65,7 @@ export function releaseBuild(build: UnitBuild<HeldBuild>): UnitBuild<KeptBuild> 
       dropped: mesh.dropped,
       ...(mesh.droppedByZones === undefined ? {} : { droppedByZones: mesh.droppedByZones }),
       ...(mesh.footprint === undefined ? {} : { footprint: mesh.footprint }),
+      ...(mesh.leftOut === undefined ? {} : { leftOut: mesh.leftOut }),
     },
   };
 }
