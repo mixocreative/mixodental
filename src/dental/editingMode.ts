@@ -292,6 +292,8 @@ declare module '@mixo-geocore/editing/commands' {
     dentalRimAnchors?: number;
     /** Rim define mode: the drawn path is a closed loop. */
     dentalRimClosed?: boolean;
+    /** Rim define mode: the drawing on the unit is the operator's own work, not a seeded trace (`rimDraftSeeded`). */
+    dentalRimDrawn?: boolean;
     /**
      * Rim define mode: why the drawn loop cannot be used yet (a `SurfacePathProblem` code), or absent when
      * it can. Keeping the CODE, not a sentence, keeps the reason translatable where it is shown.
@@ -530,6 +532,18 @@ const rim = (s: Pick<UiState, 'mode' | 'dentalStage'>) => s.mode === 'dental' &&
  * mode shows the detected outline only - there is nothing of the operator's to close, clear or finish yet.
  */
 const drawingRim = (s: Pick<UiState, 'mode' | 'dentalStage' | 'dentalRimCase'>) => rim(s) && s.dentalRimCase !== 'detected';
+/**
+ * RIM AS STEP 1 (round 39): an aligner's rim in the forward flow is a STEP, not a mode - the title reads "Rim · 1 / 4"
+ * (DentalBar) - so it is left like Step 1 was: the Back arrow goes to the files, and ONE forward key, Next, goes on to
+ * the print angle with the rim on screen. Edit's rim detour and a denture's rim stay a mode (Cancel / Done).
+ * Why not Cancel here: Back on the print angle now OPENS this step, so a Cancel that returned to the print angle made
+ * the two keys a loop with no way to the files (Fable D, Codex B; docs/design.md round 39).
+ */
+export const isRimStep = (s: Pick<UiState, 'mode' | 'dentalStage' | 'dentalEditing' | 'dentalKind'>) =>
+  rim(s) && !s.dentalEditing && s.dentalKind !== 'denture';
+/** Rim as Step 1 with nothing of the operator's drawn, on a rim in force: Next keeps that rim and does not build. */
+export const rimStepKeeps = (s: Pick<UiState, 'mode' | 'dentalStage' | 'dentalEditing' | 'dentalKind' | 'dentalRimDrawn' | 'dentalRimCase'>) =>
+  isRimStep(s) && !s.dentalRimDrawn && s.dentalRimCase !== 'none-found';
 /** A detour of Edit: its support area (Edit support area, or after Edit rim's Done). Left by Cancel or Done, back to Edit. */
 const detour = (s: Pick<UiState, 'mode' | 'dentalStage' | 'dentalEditing'>) => area(s) && s.dentalEditing === true;
 /** Edit's own screen: a built file opened from the deck, on its supports. No step navigation lives here. */
@@ -738,10 +752,11 @@ registerCommands({
    */
   'dental.back': {
     role: 'secondary',
-    shortcut: (s) => (rim(s) || detour(s) ? 'Esc' : undefined),
+    shortcut: (s) => ((rim(s) && !isRimStep(s)) || detour(s) ? 'Esc' : undefined),
     // A detour of Edit is left with Cancel, like Edit rim: it is a mode with a way out, not a step with a step before it.
-    label: (s) => (rim(s) || detour(s) ? 'Cancel' : 'Back'),
+    label: (s) => ((rim(s) && !isRimStep(s)) || detour(s) ? 'Cancel' : 'Back'),
     hint: (s) => (detour(s) ? 'Put the support area back as it was and return to Edit'
+      : isRimStep(s) ? 'Go back to your files'
       : rim(s) ? 'Leave Edit rim. Your drawing is discarded; the rim in force stays as it was'
       : 'Return to the previous step and keep your edits'),
     // Shown in every dental step of PREPARE. Edit has no steps to go back through: it ends with Done or Discard
@@ -952,18 +967,20 @@ registerCommands({
    * `rimDoneReason` says which of the three things is in the way, in the operator's own language.
    */
   'dental.rim.done': {
-    role: 'primary', label: () => 'Done',
+    // Rim as Step 1 words it Next (`isRimStep`): one forward key, which keeps the rim in force when nothing is drawn.
+    role: 'primary', label: (s) => (isRimStep(s) ? 'Next' : 'Done'),
     /*
      * THE HINT HAS TO KNOW WHICH RIM THIS IS. "turn the aligner by hand" is true only when detection
      * found nothing - the case this mode was built for. REDRAWING a rim detection did find leaves the
      * orientation standing, and `keepsManualArea` now carries the drawn rim through Next without
      * touching it, so promising a hand turn there is simply wrong.
      */
-    hint: (s) => (s.dentalKind === 'denture' ? 'Use this rim instead of the detected one; the print angles are checked again'
+    hint: (s) => (rimStepKeeps(s) ? 'Keep this rim and go on to the print angle'
+      : s.dentalKind === 'denture' ? 'Use this rim instead of the detected one; the print angles are checked again'
       : s.dentalProposed ? 'Use this rim and keep the detected orientation' : 'Use this rim, then turn the aligner by hand'),
-    visible: drawingRim, enabled: (s) => rim(s) && rimDoneReason(s) === undefined,
+    visible: (s) => drawingRim(s) || isRimStep(s), enabled: (s) => rimStepKeeps(s) || (rim(s) && rimDoneReason(s) === undefined),
     disabledReason: (s) => {
-      if (!rim(s)) return undefined;
+      if (!rim(s) || rimStepKeeps(s)) return undefined;
       const reason = rimDoneReason(s);
       return reason === undefined ? undefined : { key: reason };
     },

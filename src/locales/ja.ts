@@ -1251,4 +1251,10 @@ export const ja: Dictionary = {
   'Nothing to restore yet: this step is as you entered it.': 'まだ元に戻すものはありません：このステップは開始時のままです。',
   'Supports built - review needed': 'サポート作成済み - 要確認',
   'The final build may leave out tips whose supports touch an unapproved face.': '最終生成では、サポートが未承認の面に触れる先端が除外されることがあります。',
+  // Round 39: Rim as an aligner's Step 1.
+  'Go back to your files': '「追加したファイル」に戻る',
+  'Keep this rim and go on to the print angle': 'この縁を維持して造形角度に進む',
+  'Go back to your files? The rim you drew is discarded; the rim in force stays as it was.': '「追加したファイル」に戻りますか？描いた縁は破棄され、現在の縁がそのまま維持されます。',
+  'Keep drawing': '描画を続ける',
+  'Discard the drawing': '描画を破棄',
 };

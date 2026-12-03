@@ -148,11 +148,15 @@ describe('rim define mode: the way back in', () => {
    */
   it('shows the drawing keys only once there is something to draw on', () => {
     const at = (rimCase: UiState['dentalRimCase']) => ({ ...step1(), dentalStage: 'rim' as const, dentalRimCase: rimCase });
-    for (const id of ['dental.rim.done', 'dental.rim.clear', 'dental.rim.deletePoint'] as const) {
+    for (const id of ['dental.rim.clear', 'dental.rim.deletePoint'] as const) {
       expect(resolve(id, at('detected')).visible, id).toBe(false);
       expect(resolve(id, at('by-hand')).visible, id).toBe(true);
       expect(resolve(id, at('edit')).visible, id).toBe(true);
     }
+    // Done is a drawing key in the MODE (Edit's detour); on Rim as Step 1 it is Next, shown on the detected rim too.
+    expect(resolve('dental.rim.done', { ...at('detected'), dentalEditing: true }).visible).toBe(false);
+    expect(resolve('dental.rim.done', { ...at('by-hand'), dentalEditing: true }).visible).toBe(true);
+    expect(resolve('dental.rim.done', at('detected'))).toMatchObject({ visible: true, label: 'Next' });
     // Never a dead key on the detected rim: it runs detection again and says what it found (owner, 2026-11-29).
     expect(resolve('dental.rim.detect', at('detected')).enabled).toBe(true);
     expect(resolve('dental.rim.detect', { ...at('detected'), dentalEditing: true }).enabled).toBe(true);
@@ -337,11 +341,12 @@ describe('rim define mode: its keys', () => {
    * error to explain it.
    */
   it('keeps Done off, with a reason, until the loop itself is sound', () => {
-    const open = at({ dentalRimAnchors: 4 });
+    // A drawing of the operator's own (`dentalRimDrawn`): with nothing drawn, Rim as Step 1's Next keeps the rim in force.
+    const open = at({ dentalRimAnchors: 4, dentalRimDrawn: true });
     expect(resolve('dental.rim.done', open).enabled).toBe(false);
     expect(resolve('dental.rim.done', open).disabledReason).toBeTruthy();
 
-    const crossing = at({ dentalRimAnchors: 4, dentalRimClosed: true, dentalRimProblem: 'SELF_INTERSECTING' });
+    const crossing = at({ dentalRimAnchors: 4, dentalRimClosed: true, dentalRimProblem: 'SELF_INTERSECTING', dentalRimDrawn: true });
     expect(resolve('dental.rim.done', crossing).enabled).toBe(false);
     expect(resolve('dental.rim.done', crossing).disabledReason).toBeTruthy();
 
@@ -350,7 +355,7 @@ describe('rim define mode: its keys', () => {
      * rim's visibility mask from arbitrary points; `dental_rim_from_points` can, so the loop is the
      * only thing left to be right about.
      */
-    const sound = at({ dentalRimAnchors: 8, dentalRimClosed: true });
+    const sound = at({ dentalRimAnchors: 8, dentalRimClosed: true, dentalRimDrawn: true });
     expect(resolve('dental.rim.done', sound).enabled).toBe(true);
     expect(resolve('dental.rim.done', sound).disabledReason).toBeUndefined();
   });
@@ -362,7 +367,8 @@ describe('rim define mode: its keys', () => {
    * leaves the MODE and nothing more: it used to leave the whole dental flow from inside a drawing.
    */
   it('wears the mode\'s own words on the way out, not the step arrow\'s', () => {
-    const back = resolve('dental.back', at({}));
+    // The MODE: Edit's rim detour (and a denture's rim). Rim as an aligner's Step 1 is a step - see the block below.
+    const back = resolve('dental.back', at({ dentalEditing: true }));
     expect(back).toMatchObject({ label: 'Cancel', shortcut: 'Esc', visible: true, enabled: true });
     /*
      * The hint has to be TRUE. It used to promise "Step 1 keeps the notice that sent you here", and the
@@ -381,6 +387,31 @@ describe('rim define mode: its keys', () => {
     expect(action.command).toBe('dental.back');
     // The step it lands on is Step 1, the notice that sent the operator here included.
     expect(run(drawing, { type: 'backDental' }).dentalStage).toBe('aligner');
+  });
+
+  /*
+   * RIM AS AN ALIGNER'S STEP 1 (round 39, Fable D). Back on the print angle now opens this step, so if its way back
+   * were Cancel - back to the print angle - the two keys would be a loop with no way to the files. Here it is the step
+   * arrow to the files, and the one forward key is Next: on a rim in force with nothing drawn it keeps that rim.
+   */
+  it('is a step on an aligner in the forward flow: Back to the files, one Next', () => {
+    const step = (change: Partial<UiState> = {}) => at({ dentalKind: 'aligner', dentalRimCase: 'detected', ...change });
+    expect(resolve('dental.back', step())).toMatchObject({ label: 'Back', shortcut: undefined, hint: 'Go back to your files' });
+    // Still a mode inside Edit and on a denture.
+    expect(resolve('dental.back', step({ dentalEditing: true })).label).toBe('Cancel');
+    expect(resolve('dental.back', step({ dentalKind: 'denture' })).label).toBe('Cancel');
+    // Nothing drawn on a rim in force: Next keeps it.
+    expect(resolve('dental.rim.done', step())).toMatchObject({ label: 'Next', enabled: true, hint: 'Keep this rim and go on to the print angle' });
+    expect(resolve('dental.rim.done', step({ dentalRimCase: 'edit' })).enabled).toBe(true);
+    // No rim in force and nothing drawn: Next has nothing to go on with, and says why.
+    const none = resolve('dental.rim.done', step({ dentalRimCase: 'none-found' }));
+    expect(none.enabled).toBe(false);
+    expect(none.disabledReason).toBeTruthy();
+    // The operator's own drawing: Next uses it, and only once the loop is sound.
+    expect(resolve('dental.rim.done', step({ dentalRimCase: 'by-hand', dentalRimDrawn: true, dentalRimAnchors: 4 })).enabled).toBe(false);
+    expect(resolve('dental.rim.done', step({ dentalRimCase: 'by-hand', dentalRimDrawn: true, dentalRimAnchors: 8, dentalRimClosed: true })).enabled).toBe(true);
+    // Esc is that step's Back, as it was on the print angle when that was Step 1.
+    expect(keyAction({ key: 'Escape', ctrl: false, shift: false, target: null, ui: step() }).command).toBe('dental.back');
   });
 
   it('keeps its keys out of every other step', () => {

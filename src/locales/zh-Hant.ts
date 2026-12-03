@@ -1256,4 +1256,10 @@ export const zhHant: Dictionary = {
   'Nothing to restore yet: this step is as you entered it.': '還沒有可還原的內容：這個步驟和剛進來時一樣。',
   'Supports built - review needed': '支撐已建立 - 需要檢查',
   'The final build may leave out tips whose supports touch an unapproved face.': '最後產生支撐時，可能會略過支撐碰到未核准面的支撐頭。',
+  // Round 39: Rim as an aligner's Step 1.
+  'Go back to your files': '返回「您的檔案」',
+  'Keep this rim and go on to the print angle': '保留此邊緣並前往列印角度',
+  'Go back to your files? The rim you drew is discarded; the rim in force stays as it was.': '要返回「您的檔案」嗎？你繪製的邊緣會被丟棄；原本採用的邊緣保持不變。',
+  'Keep drawing': '繼續繪製',
+  'Discard the drawing': '丟棄繪製內容',
 };
