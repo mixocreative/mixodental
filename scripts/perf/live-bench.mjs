@@ -175,7 +175,8 @@ async function main() {
     // The edit tools sit behind the step's folded Adjust (it remembers its state, hence the check).
     const adjust = page.locator('[data-ui="aligner-adjust-title"]');
     if ((await adjust.getAttribute('aria-expanded')) === 'false') await adjust.click();
-    await button('Add supports').click();
+    // The Add tool by its stable name (round 42: four tools, Add / Remove / Select / Drag over).
+    await page.locator('[data-ui="edit-tool-add"]:visible').first().click();
     const box = await page.locator('canvas').first().boundingBox();
     const spots = Array.from({ length: 12 }, (_, i) => 0.08 + i * 0.04).flatMap((x) => Array.from({ length: 8 }, (_, j) => [x, 0.36 + j * 0.04]));
     const hits = [];

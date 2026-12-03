@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { proposeDentalSupportRegion } from '@mixo-geocore/host/dental/dentalRegion';
 import type { DentalPolicy } from '@mixo-geocore/host/dental/dentalPolicy';
 import type { SupportJob } from '@mixo-geocore/host/core/jobs';
+import type { SupportPoint } from '@mixo-geocore/host/core/analysis/types';
 import { defaultSupportSettings, type LiveSupportSettings } from '@mixo-geocore/host/core/supports/settings';
 import { filterDentalPlacement } from '@mixo-geocore/host/dental/placement';
 import { dentalStructureOf, dentalSupportSettings } from '../../src/dental/supportPreset';
@@ -39,6 +40,32 @@ export const jobAt = (settings: LiveSupportSettings, mode: SupportJob['mode'] = 
   mesh, dental, frame: { position: [0, settings.liftHeight - lowest, 0], rotation: [0, 0, 0] }, settings,
   contacts: { points: placed.points, manual: [], deleted: [], zones: [], contactSettings: {} }, labelText: 'X', mode,
 });
+
+/**
+ * A hand-placed tip 1.5-3 mm from automatic tip `index`, facing within ~25 degrees of it: a triangle centroid, so it
+ * is ON the surface the way a click's ray hit is. For perf:check's warm add / move / remove rows (round 42 step 5).
+ * Throws rather than return a spot off the model, which would time a refusal instead of an add.
+ */
+export function spotNear(index: number): SupportPoint {
+  const from = placed.points[index];
+  if (!from) throw new Error(`no automatic tip ${index}`);
+  const { positions: p, indices } = mesh;
+  for (let t = 0; t < indices.length; t += 3) {
+    const [a, b, c] = [indices[t]! * 3, indices[t + 1]! * 3, indices[t + 2]! * 3];
+    const centre: [number, number, number] = [(p[a]! + p[b]! + p[c]!) / 3, (p[a + 1]! + p[b + 1]! + p[c + 1]!) / 3, (p[a + 2]! + p[b + 2]! + p[c + 2]!) / 3];
+    const distance = Math.hypot(centre[0] - from.position[0], centre[1] - from.position[1], centre[2] - from.position[2]);
+    if (distance < 1.5 || distance > 3) continue;
+    const u = [p[b]! - p[a]!, p[b + 1]! - p[a + 1]!, p[b + 2]! - p[a + 2]!];
+    const v = [p[c]! - p[a]!, p[c + 1]! - p[a + 1]!, p[c + 2]! - p[a + 2]!];
+    const n = [u[1]! * v[2]! - u[2]! * v[1]!, u[2]! * v[0]! - u[0]! * v[2]!, u[0]! * v[1]! - u[1]! * v[0]!];
+    const length = Math.hypot(n[0]!, n[1]!, n[2]!);
+    if (length === 0) continue;
+    const normal: [number, number, number] = [n[0]! / length, n[1]! / length, n[2]! / length];
+    if (normal[0] * from.normal[0] + normal[1] * from.normal[1] + normal[2] * from.normal[2] < 0.9) continue;
+    return { id: `manual-bench-${index}`, regionId: -1, position: centre, normal, source: 'interior' };
+  }
+  throw new Error(`no surface spot 1.5-3 mm from automatic tip ${index}`);
+}
 
 /**
  * The job after a lift change from `generatedAt` (what `liftCommands` stores): the generation frame

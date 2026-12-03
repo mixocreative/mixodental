@@ -146,6 +146,29 @@ if (outFile || checkFile) {
   };
   const current = { dentalGenerateMs: dental.medianMs, step2SliderMs: round(ms(() => step2(k++))) };
   for (const [name, change] of Object.entries(step3)) { let n = 0; current[`step3${name}Ms`] = round(ms(() => { cold(); return runSupportJob(change(n++), undefined, 0, undefined); })); }
+  /*
+   * ONE HAND EDIT ON A WARM BUILD (round 42 step 5): what the operator waits for after one click in Edit supports.
+   * Unlike the rows above these are WARM ON PURPOSE - the engine keeps the routes of the build already on screen, and
+   * that kept build is what makes an add about 1 s (round 41) - so each sample builds the untouched job first,
+   * untimed, then times the edited one. Forgetting first keeps every sample warm from the same state, not from the
+   * previous sample's edit. A different tip per sample, so no sample is a repeat of one the engine has just kept.
+   */
+  const { spotNear, placed } = await import('./test-support/referenceStep3');
+  const warmEdit = (edit) => {
+    const job = jobAt(base);
+    const samples = Array.from({ length: RUNS }, (_, n) => {
+      cold();
+      runSupportJob(job, undefined, 0, undefined);
+      const edited = { ...job, contacts: { ...job.contacts, ...edit(n * 7) } };
+      const start = performance.now();
+      runSupportJob(edited, undefined, 0, undefined);
+      return performance.now() - start;
+    });
+    return round(median(samples));
+  };
+  current.step4AddOneMs = warmEdit((at) => ({ manual: [spotNear(at)] }));
+  current.step4MoveOneMs = warmEdit((at) => ({ manual: [spotNear(at)], deleted: [placed.points[at].id] }));
+  current.step4RemoveOneMs = warmEdit((at) => ({ deleted: [placed.points[at].id] }));
   if (outFile) {
     // Every key this run does not measure is kept: the browser ones (scripts/perf/live-bench.mjs) and `target`, the
     // last known GOOD numbers a re-baseline must not erase (2026-12-03: re-baselined at a 4x-slower build, see below).

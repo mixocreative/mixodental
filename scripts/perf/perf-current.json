@@ -8,7 +8,11 @@
     "step3PillarDiameterMs": 1695,
     "step3TipSizeMs": 1290.3,
     "step3LiftHeightMs": 1306.8,
-    "step3RaftToggleMs": 1412.7
+    "step3RaftToggleMs": 1412.7,
+    "step4AddOneMs": 938.1,
+    "step4MoveOneMs": 926.5,
+    "step4RemoveOneMs": 926.1,
+    "warmWhy": "step4*: first recorded 2026-12-03 (round 42 step 5) at about 0.93 s each; the kept routes are what make them fast, so a warm row over 2x means the engine stopped keeping something."
   },
   "addOneSupportMs": 1216,
   "addOneSupportMethod": "headless Chromium (swiftshader), vite dev server, reference aligner at Supports 4 / 4: one Add supports click to the last worker reply with nothing in flight for 600 ms (scripts/perf/live-bench.mjs)",
@@ -24,5 +28,9 @@
   "step3PillarDiameterMs": 9226.8,
   "step3TipSizeMs": 8140.3,
   "step3LiftHeightMs": 8509.3,
-  "step3RaftToggleMs": 7977.5
+  "step3RaftToggleMs": 7977.5,
+  "step4AddOneMs": 938.1,
+  "step4MoveOneMs": 926.5,
+  "step4RemoveOneMs": 926.1,
+  "step4EditMethod": "median of 3, vite-node: one hand edit (add / move / remove) built on a WARM engine, the untouched job built first untimed (scripts/perf-baseline.mjs), recorded 2026-12-03 with mixo-geocore 8b20c7d"
 }
