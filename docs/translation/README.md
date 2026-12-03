@@ -67,7 +67,7 @@ python scripts/applyTranslations.py reply.txt --write "2026-11-19: what this bat
 6. Then the real gate:
 
 ```bash
-npm run vendor:check && npm test && npm run screens && npm run build && npm run walk
+npm run vendor:check && npm test && npm run screens && npm run build && npm run perf:check && npm run walk
 ```
 
 The walk must print `ALL PASS`. `SOME PASS` is not a pass of this gate.

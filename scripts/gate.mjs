@@ -46,6 +46,8 @@ const STEPS = [
   { id: 'screens', what: 'the screenshot set', cmd: ['npm', 'run', 'screens'] },
   { id: 'build', what: 'the production bundle', cmd: ['npm', 'run', 'build'], count: /(\d+) modules transformed/ },
   { id: 'wasm', what: 'the engine smoke', cmd: ['npm', 'run', 'wasm:test'] },
+  // 2026-12-03: the aligner build went 1.43 s -> 6.2 s over five weeks with no step here measuring it (scripts/perf-baseline.mjs).
+  { id: 'perf', what: 'the support build is no more than 2x its saved time', cmd: ['npm', 'run', 'perf:check'] },
   { id: 'nogl', what: 'every way the app can fail to START says so', cmd: ['npm', 'run', 'gate:nogl'], count: /gate: (\d+)\/\d+ PASS/ },
   { id: 'real', what: 'the local real scans against their baseline', cmd: ['npm', 'run', 'gate:real'], count: /ran (\d+) scan/ },
   { id: 'tier', what: 'how many real-scan test blocks this machine could run', cmd: ['npm', 'run', 'gate:tier'], count: /tier: (\d+) of \d+ blocks/ },

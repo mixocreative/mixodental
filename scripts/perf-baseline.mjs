@@ -3,6 +3,10 @@
 //      npx vite-node scripts/perf-baseline.mjs --out scripts/perf/perf-current.json   (also Step 2 / Step 3 change times)
 //      npx vite-node scripts/perf-baseline.mjs --check scripts/perf/perf-current.json (exit 1 when a median is over 2x the file's)
 // perf-baseline.json is history (--save); perf-current.json is the file --check compares to. Local only (the machine is shared).
+// --check IS PART OF THE LOCAL GATE since 2026-12-03 (`npm run perf:check`). It was not, and the aligner support build
+// went from 1.43 s (2026-10-28) to 6.19 s in five weeks with nothing saying so - a staircase over many engine updates,
+// not one commit (docs/design.md round 40). perf-current.json was re-baselined at the slow numbers so the gate stops it
+// getting WORSE; its `target` block keeps the last good ones, so "normal" is never quietly redefined.
 // Times, median of 3 (run 1 is also reported because it includes JIT warm-up):
 //   import   - reference aligner through the import worker's code path (WASM BinaryStlSession + prepare())
 //   dental   - region proposal, dental placement filter and full runSupportJob on the aligner (as jobRunner tests do)
@@ -134,8 +138,9 @@ if (outFile || checkFile) {
   const current = { dentalGenerateMs: dental.medianMs, step2SliderMs: round(ms(() => step2(k++))) };
   for (const [name, change] of Object.entries(step3)) { let n = 0; current[`step3${name}Ms`] = round(ms(() => runSupportJob(change(n++), undefined, 0, undefined))); }
   if (outFile) {
-    // The browser-only keys (scripts/perf/live-bench.mjs) are kept.
-    const kept = (() => { try { const { tiltScanMs, tiltScanMethod } = JSON.parse(readFileSync(resolve(root, outFile), 'utf8')); return tiltScanMs === undefined ? {} : { tiltScanMs, tiltScanMethod }; } catch { return {}; } })();
+    // Every key this run does not measure is kept: the browser ones (scripts/perf/live-bench.mjs) and `target`, the
+    // last known GOOD numbers a re-baseline must not erase (2026-12-03: re-baselined at a 4x-slower build, see below).
+    const kept = (() => { try { const saved = JSON.parse(readFileSync(resolve(root, outFile), 'utf8')); for (const key of ['date', 'machine', 'method', ...Object.keys(current)]) delete saved[key]; return saved; } catch { return {}; } })();
     writeFileSync(resolve(root, outFile), JSON.stringify({ ...kept, date: new Date().toISOString(), machine: { cpu: os.cpus()[0]?.model, cores: os.cpus().length, node: process.version }, method: `median of ${RUNS} in-process runs (vite-node, Node); Step 2 = Area width step: region proposal + placement filter; Step 3 = runSupportJob after one control change, one-shot session`, ...current }, null, 2) + '\n');
     console.log(JSON.stringify(current, null, 2));
   } else {
@@ -144,6 +149,10 @@ if (outFile || checkFile) {
     console.table(rows);
     if (rows.some((row) => row.over)) { console.error(`regression: ${rows.filter((row) => row.over).map((row) => row.key).join(', ')} over 2x ${checkFile}`); process.exit(1); }
     console.log(`ok: every median within 2x of ${checkFile}`);
+    // Not a failure, a reminder: how far each is from the last good numbers, so a passing gate still says it.
+    const target = saved.target ?? {};
+    const far = Object.keys(current).filter((key) => typeof target[key] === 'number').map((key) => `${key} ${(current[key] / target[key]).toFixed(1)}x`);
+    if (far.length > 0) console.log(`against the target of ${target.date}: ${far.join(', ')}`);
   }
   process.exit(0);
 }

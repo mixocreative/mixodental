@@ -91,8 +91,12 @@ repos were pushed, zero runs were read, and two of them had no run to read.
 1. **The local gate ran green**, which is what the owner's decision assumes:
 
 ```bash
-npm run vendor:check && npm test && npm run screens && npm run build && npm run walk
+npm run vendor:check && npm test && npm run screens && npm run build && npm run perf:check && npm run walk
 ```
+
+`npm run perf:check` joined on 2026-12-03: the aligner support build went from 1.43 s to 6.2 s in five weeks and
+nothing in the gate measured it (`docs/design.md` round 40). It fails only past 2x the saved time; its `target` block
+keeps the last good numbers, and the line it prints says how far off them a passing run still is.
 
 `npm run walk` is the part that matters and the part that gets skipped. It asserts a fixed
 `EXPECTED_CHECKS` on a complete run, so a check that silently stopped running fails it instead of

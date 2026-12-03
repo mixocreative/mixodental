@@ -1,17 +1,28 @@
 {
-  "tiltScanMs": 4373,
+  "tiltScanMs": 6972,
   "tiltScanMethod": "headless Chromium (swiftshader), vite dev server, reference aligner: the analysis worker's dental-tilt-scan job, post to reply (scripts/perf/live-bench.mjs)",
-  "date": "2026-10-28T12:10:06.897Z",
+  "target": {
+    "why": "The last GOOD numbers. The rest of this file was re-baselined on 2026-12-03 at a build 4x slower than these, so the gate (npm run perf:check, 2x) stops it getting worse; these say what normal was. docs/design.md round 40.",
+    "date": "2026-10-28",
+    "dentalGenerateMs": 1433.5,
+    "step3PillarDiameterMs": 1695,
+    "step3TipSizeMs": 1290.3,
+    "step3LiftHeightMs": 1306.8,
+    "step3RaftToggleMs": 1412.7
+  },
+  "addOneSupportMs": 9510,
+  "addOneSupportMethod": "headless Chromium (swiftshader), vite dev server, reference aligner at Supports 4 / 4: one Add supports click to the last worker reply with nothing in flight for 600 ms (scripts/perf/live-bench.mjs)",
+  "date": "2026-12-03T04:01:02.365Z",
   "machine": {
     "cpu": "AMD Ryzen 9 9950X 16-Core Processor            ",
     "cores": 32,
     "node": "v22.15.1"
   },
   "method": "median of 3 in-process runs (vite-node, Node); Step 2 = Area width step: region proposal + placement filter; Step 3 = runSupportJob after one control change, one-shot session",
-  "dentalGenerateMs": 1433.5,
-  "step2SliderMs": 169.2,
-  "step3PillarDiameterMs": 1695,
-  "step3TipSizeMs": 1290.3,
-  "step3LiftHeightMs": 1306.8,
-  "step3RaftToggleMs": 1412.7
+  "dentalGenerateMs": 7147.8,
+  "step2SliderMs": 186.2,
+  "step3PillarDiameterMs": 9226.8,
+  "step3TipSizeMs": 8140.3,
+  "step3LiftHeightMs": 8509.3,
+  "step3RaftToggleMs": 7977.5
 }
