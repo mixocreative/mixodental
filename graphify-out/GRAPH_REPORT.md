@@ -1,17 +1,17 @@
-# Graph Report - mixodental  (2026-12-02)
+# Graph Report - mixodental  (2026-12-03)
 
 ## Corpus Check
-- 1238 files · ~1,646,026 words
+- 1238 files · ~1,647,952 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 57 file(s) not represented in the graph (top: .stl 27, (none) 8, .css 7)
 
 ## Summary
-- 11397 nodes · 29433 edges · 859 communities (303 shown, 556 thin omitted)
-- Extraction: 90% EXTRACTED · 10% INFERRED · 0% AMBIGUOUS · INFERRED: 2872 edges (avg confidence: 0.92)
+- 11399 nodes · 29449 edges · 839 communities (285 shown, 554 thin omitted)
+- Extraction: 90% EXTRACTED · 10% INFERRED · 0% AMBIGUOUS · INFERRED: 2875 edges (avg confidence: 0.92)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `50e59677`
+- Built from commit: `5ba589c2`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -24,20 +24,20 @@
 - Generation
 - $_
 - UnitObject.tsx
-- DentalSteps.tsx
+- state/transform.ts
 - repairMesh.ts
-- src/items: the deck, and what a dropped file's card says
+- rowState.ts
 - settings.ts
 - pkg-browser/mixo_geometry_wasm.js
 - t
-- ruleSpots.real.test.ts
+- fit.mjs
 - Ship plan — one Rust geometry core, generic engine, dental as policy data
 - SettingsPanel.tsx
 - fit.mjs
 - Generation
-- vec3.ts
-- glossary.test.ts
-- gate.mjs
+- jobs.ts
+- brushBodies.test.ts
+- errors.ts
 - DentalOrientResultLike
 - Open decisions for the owner
 - profileSelect.ts
@@ -47,10 +47,10 @@
 - i18n.ts
 - compare_supported.py
 - 機能
-- AppBoundary.test.tsx
+- detectStateOf
 - supportRecipe.ts
 - regenerate.ts
-- node-engine.ts
+- DentalSession
 - LegacyFill
 - 2026-11-17 — mixoDental — the whole flow, end to end
 - Features
@@ -59,20 +59,20 @@
 - real-scan-gate.mjs
 - measure-heavy.mjs
 - WorkerTask
-- ref_node_fs
-- ref_node_path
+- rustImport.ts
+- probe-nogl.mjs
 - host-example.mjs
-- dentureCore.ts
+- TriangleMesh
 - takeFromExternrefTable0
-- IconSheet.tsx
+- thumbnail.ts
 - DentureReviewResult
-- buildViews.test.ts
-- assertTriangleCapacity
+- peelReport.ts
+- useImportFiles.ts
 - browserFloor.test.ts
 - sys
-- RepairObject
+- 🟡 Major
 - compilerOptions
-- 8. Sequence
+- Blockers
 - extract-sup-contacts.py
 - editSupport.ts
 - dentureReview.ts
@@ -80,8 +80,8 @@
 - seedFromDetected.ts
 - PrintUnit
 - dentalEngine
-- sideAnchors.ts
-- useImportFiles.ts
+- 🟡 Major
+- unitSupports.ts
 - geometry-wasm-smoke.mjs
 - serve.mjs
 - StagedProgress.tsx
@@ -96,16 +96,16 @@
 - Handoff
 - r
 - DentalOrientResult
-- liveTipLayers.ts
+- Part A — Readiness: could someone be told "finish it" tomorrow?
 - referenceStep3.ts
 - 🔴 Blockers
 - DentureLiveTiltLike
 - jobActivity
-- history.ts
-- defaultGraph
+- brushBench.ts
+- orientGraph.mjs
 - Design System: Mixo Supports
 - sceneColours.ts
-- t
+- deckRig.ts
 - DentureOrientResult
 - flatten-art.py
 - Dental rework handoff
@@ -113,7 +113,7 @@
 - 2026-11-11 — cia — Code Integrity Audit of mixoDental, 2026-11-11
 - The node plan — how a dev builds a new type from free nodes
 - AnalysisClient
-- sidePreview.mjs
+- rustRaycast.ts
 - rimSpans.ts
 - TiltDial.tsx
 - aligner
@@ -135,36 +135,36 @@
 - SupportProblemsHandle
 - projectFile.ts
 - 2026-11-07 — Import, items and the end of the flow
-- unitSupports.ts
+- `src/workers` — everything that runs off the main thread
 - 5. Command registry
 - rimLines.ts
 - Vector
-- settings.ts
+- generateSupports.ts
 - releaseTrigger.test.ts
-- sceneMap.ts
+- beginDrag
 - Majors
 - Human review walk — 2026-11-18
 - trace-art.py
-- Review and audit records
+- Design critic
 - imports.test.ts
 - cia — Code Integrity Audit of mixoDental, 2026-11-21 (cold reviewer, X6)
-- pkg-node/mixo_geometry_wasm.d.ts
+- DentalBandsResult
 - meshClient.ts
 - alignerProfiles.ts
 - Styling the UI, the CSS and the 3D colours
 - package.json
 - Dental support algorithm (shipped state)
 - getStringFromWasm0
-- 🟡 Major
-- orientGraph.mjs
+- 8. Sequence
+- clipTools
 - 2026-11-07 — Resolution — review of `docs/design/2026-11-07-import-and-items-flow.md`
 - UI spec and NN/g heuristics check (Release 2)
 - docs/dental/README.md
 - AGENTS.md
 - Design records
 - DentalSampleResult
-- generate.ts
-- Xt
+- uiStylingDoc.test.ts
+- weldParity.test.ts
 - glossary.md
 - release-2-backlog.md
 - TERMS.md
@@ -181,23 +181,23 @@
 - 2026-10-24 — Dental support rework: geometry, orientation, and three-step review
 - ui-look.mjs
 - state/project.ts
-- placeImportedUnits
+- Build order - each step proven before the next
 - DentureOrientResult
 - 2026-10-20 — Resin Supports v1 Design
 - 2026-11-18 — The card deck — what is built, and the plan for what is not
-- supportParityHarness.ts
+- settings.ts
 - updates
 - 2026-11-18 — Human review walk - the deck's auto-gen, 2026-11-18
 - Diagnosis
 - Steps in order
-- projectClient.test.ts
-- RimCanvas.tsx
+- meshWorker.ts
+- We
 - test_extract_sup_contacts.py
-- stlSession.ts
+- geometryClient.ts
 - maskLayers.ts
 - UI handoff: open work as of 2026-11-02
 - rayLayers.ts
-- Lang
+- i18n.ts
 - session.ts
 - DentureTiltPaths
 - third-party-notices.mjs
@@ -210,7 +210,7 @@
 - remove_degenerate_triangles
 - getArrayF32FromWasm0
 - Review Focus
-- layFlat.ts
+- src/README.md
 - Generation
 - Request to mixo-geocore: drop the `view.models` command
 - 2026-11-11 — Where the spatial puck lives, and what to tidy here — 2026-11-11
@@ -229,9 +229,9 @@
 - KeyedQueue
 - denture_profile_ids
 - PolicyHandle
-- probe-dental-edges.ts
+- vec3.ts
 - dentureorientresult_diagnostics
-- 2026-11-19 — Support recipes, and what the review found — plan, 2026-11-19
+- 5. Babylon render recipes
 - useBrushOverlay.ts
 - nodeGraph.mjs
 - dentureorientresult_frame
@@ -249,7 +249,7 @@
 - DentureOrientResult
 - three
 - MeshRepairResult
-- thumbnail.ts
+- liveCardView.ts
 - geometry-wasm-bench.mjs
 - 2026-10-20 — Web Resin Support Parity Design
 - MeshRepairResult
@@ -261,14 +261,14 @@
 - reviewSession.mjs
 - denturereviewresult_down_edges
 - DentalRegionResult
-- Type Lab: the command line
+- live-bench.mjs
 - DentalRegionResult
 - editingMode.ts
 - generation_stop_reason
 - PartTipsResult
 - denturearearesult_areas
 - denturearearesult_mask
-- TriangleMesh
+- analysis/types.ts
 - geometry-guard.mjs
 - denturereviewresult_box_
 - generation_take_left_out_ids
@@ -290,7 +290,7 @@
 - DentalTiltScanResult
 - DentalTiltScanResult
 - __wbg_denturereviewresult_free
-- decodeTiltPaths
+- gen-fonts-css.mjs
 - denturereviewresult_lows_outside
 - denturereviewresult_lows_outside_faces
 - GenericPolicyResult
@@ -303,8 +303,8 @@
 - DebugSection.tsx
 - denturereviewresult_chain_sizes
 - denturereviewresult_down_mask
-- The type pipeline — from the workbench to the app
-- Morning, 2026-11-12 — the overnight run across all three repos
+- contourLoop.ts
+- Handoff records
 - denturereviewresult_lows_unreached
 - denturereviewresult_lows_unreached_faces
 - denturereviewresult_no_support_mask
@@ -318,14 +318,14 @@
 - denturereviewresult_hole_info
 - estimate.ts
 - denturereviewresult_rim_closed
-- dentureParts.ts
+- partRoles.ts
 - denturereviewresult_hole_sizes
 - denturereviewresult_rim_loops
 - denturereviewresult_rim_edges
 - denturereviewresult_rim_info
 - denturereviewresult_rim_sizes
 - denturereviewresult_up_decision
-- perf-baseline.mjs
+- 3. The mode's UI
 - 2026-10-25 — Dental contour contact design
 - ci.yml
 - GenericPlacement
@@ -341,8 +341,8 @@
 - denturereviewresult_symmetry_plane
 - pkg-node/package.json
 - LegacyFill
-- ref_node_path
-- surfacePathBench.ts
+- sourcesHash.mjs
+- 2026-11-07 — Goldfish context — review of `docs/design/2026-11-07-import-and-items-flow.md`
 - pkg-node/mixo_geometry_wasm.js
 - SupportProblems
 - 2026-10-26 — Support ship gates implementation plan
@@ -684,9 +684,9 @@
 - Dental reference records
 - `src/ui` — the pieces a designer edits
 - fk
-- AddFlash.tsx
-- pkg-browser/mixo_geometry_wasm.d.ts
-- dependencies
+- Samples
+- GenericPlacement
+- useFreeTransform.ts
 - Support modules: who owns what
 - src/progress: the three kinds of waiting
 - DentureLiveTilt
@@ -705,27 +705,27 @@
 - geometrysession_dental_rim_from_points
 - __wbg_dentalrimresult_free
 - Reroute
-- paintStroke.ts
+- 2026-11-16 — Porting the drawing layers to Babylon — the plan, 2026-11-16
 - 7. Visual rules (mixo-app-style)
 - PickIndex
 - DentureOrientResultLike
 - denturezonenodes_ids
 - Roadmap after the ship (from 2026-10-28)
-- Handoff to mixo-geocore: a job stuck at 100 % must stop looking finished
+- dialSync.ts
 - PlateArrangement
 - MeshDiagnosis
 - DentureZoneNodes
 - 8. Accessibility and keyboard
 - concurrency
-- importClient.ts
+- prepareImport.ts
 - denturezonenodes_values
 - True
-- PlateArrangement
+- pkg-node/mixo_geometry_wasm.d.ts
 - docs/ — the map
 - 2026-10-23 — Reusable surface brush design
 - DentalBandsResult
 - Icons
-- dentalLayers.tsx
+- overlayMesh.test.ts
 - Diagnosis
 - diagnose_mesh
 - meshdiagnosis_take_bodies
@@ -747,14 +747,14 @@
 - repair_mesh
 - __wbg_meshdiagnosis_free
 - __wbg_meshrepairresult_free
-- 2026-10-26 — Generic and dental support ship gates
+- 🔴 Blockers
 - register_aligner_profile
 - register_denture_profile
 - Reroute
 - Dental support work: shipped state
 - geometrysession_denture_zone_nodes
 - __wbg_denturezonenodes_free
-- Type Lab
+- 2026-11-02 — CIA integrity audit: the denture flow (2026-11-02)
 - LegacyFillLike
 - 2026-11-08 — CIA audit — the deck and the dental flow, 2026-11-08
 - revisions.ts
@@ -765,43 +765,43 @@
 - DentureLiveTilt
 - Reroute
 - geocore-every-rim-loop.md
-- nodeEditor/main.tsx
+- 2026-10-20 — Object Mode and Viewport Import Design
 - BodySegmentsResult
-- babylon/tipMove.ts
+- useSupportEdits.ts
 - BodySegmentsResult
 - Final review - the night of 2026-11-27
-- PausedWorker
+- resultPath.test.ts
 - LegacyFill
-- 12. Owner-confirmable rules and open questions
-- FakeWorker
+- orientLayers.ts
+- EditAnswer
 - DentalOpeningResult
 - probe-dental-orientation.ts
-- Safety verdict
-- dropAction
-- HandWork
-- Handoff records
+- AsciiStlSession
+- DentureZoneNodes
+- pkg-browser/mixo_geometry_wasm.d.ts
+- Handoff to mixo-geocore: spatial input as a second device, beside the pointer
 - 4. Mode state machine
-- scope
+- AsciiStlSession
 - SupportProblems
 - geometrysession_surface_path
 - BinaryStlSession
 - 2. Screen anatomy and wireframes
 - DentureAreaResultLike
-- GraphLib
+- FaceOverlay
 - phase_names
 - repair_strides
-- useDentureSupports.ts
-- 2026-10-23 — Reusable Surface Brush Implementation Plan
-- rigidMove.real.test.ts
-- cssTokens.test.ts
-- The tokens
+- PrintUnit
+- Review and audit records
+- geocore: four aligner scans that do not build
+- The four that change the design
+- FIXED in this pass
 - pkg-node/mixo_geometry_wasm.js
 - WeldResult
 - denturereviewresult_allowed_cavity_mask
 - Finishing the Japanese and Taiwan Chinese strings
 - geocore-editor-destructive-roles.md
 - geocore-open-arch-rim-gap.md
-- BinaryStlSession
+- 3. Left panel brush-up
 - contacts_buried
 - part_tips
 - parttipsresult_take_face_parts
@@ -815,19 +815,17 @@
 - __wbg_parttipsresult_free
 - 2026-10-25 — Dental contour contacts implementation plan
 - `src/state` — the scene, the file, and the history
-- Command
+- useProjectFile.ts
 - Dental kinds and types — the app's side
-- uiStylingDoc.test.ts
+- TestPolicyHandle
 - 2026-10-20 — Resin Supports Core Implementation Plan
 - set_zone_graph
 - zone_graph_digest
-- Art.tsx
+- DiagnoseSession
 - 6. Copy
 - 2026-11-20 — benchwork: deciding what a type's rules are
-- useSupportChecks.ts
+- supports/mesh.ts
 - Geometry inventory
-- DentureAreaResult
-- FaceOverlay
 - stlWasmParity.test.ts
 - denturereviewresult_zone_node_ids
 - denturereviewresult_drawn_rim_problem
@@ -842,36 +840,18 @@
 - set_denture_case_flip
 - 2. The rim loop: three ways in, one tool
 - layoutFile.test.ts
-- CLAUDE.md
-- Where each screen lives
-- vendorCapabilities.test.ts
+- s
 - Diagnosis
 - geometrysession_edge_loop_near
-- stlSession.ts
-- ExportFilePlan
 - SupportProblems
 - diagnoseImported.test.ts
-- dentureClient.test.ts
 - art-block.mjs
-- assertGeometryVersion
 - PickIndex
 - make-heavy-meshes.ts
 - Handoff to mixo-geocore: orient and scan print angles from a rim the operator DREW
 - 2026-10-21 — No-support zones — design
 - Art — the coloured pixel-art set
-- iconCatalogue.test.ts
-- layerColours.ts
 - WeldResult
-- DentureZoneNodes
-- SupportProblems
-- WeldResult
-- 5. Every tool mode, and how you get out
-- 10. Stitch
-- Design records
-- 2026-11-17 — the walk drives either renderer, and what it found
-- src/scenes: which scenes exist, and which are switched on
-- The two pages, specified
-- narrowDentalLayout.test.ts
 - makePolicy
 
 ## God Nodes (most connected - your core abstractions)
@@ -880,48 +860,44 @@
 3. `Ey()` - 285 edges
 4. `TriangleMesh` - 180 edges
 5. `Vector` - 179 edges
-6. `App()` - 176 edges
+6. `App()` - 178 edges
 7. `t()` - 141 edges
 8. `PrintUnit` - 107 edges
 9. `getArrayF64FromWasm0()` - 104 edges
 10. `getArrayF64FromWasm0()` - 97 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `How to reproduce` --references--> `sampleByContent()`  [INFERRED]
+  docs/handoff/geocore-aligner-scans-that-do-not-build.md → scripts/samples.mjs
 - `Icons and tooltips` --references--> `note()`  [INFERRED]
   docs/design.md → scripts/walk.mjs
 - `The probes, which are worth more than the fixes` --references--> `readProps()`  [INFERRED]
   docs/design.md → scripts/walk.mjs
+- `The bug this measurement found, unrelated to the plan` --references--> `walkLocale()`  [INFERRED]
+  docs/design.md → scripts/walk.mjs
 - `Storage` --references--> `AutoGenStop`  [INFERRED]
   docs/design.md → src/autoGen/pipeline.ts
-- `M8 — Selection-then-entry ordering is unstated, and the obvious code is broken — 🟡` --references--> `DentalBar()`  [INFERRED]
-  docs/reviews.md → src/components/DentalBar.tsx
-- `4. Component Stylings` --references--> `Field()`  [INFERRED]
-  DESIGN.md → src/components/Field.tsx
 
 ## Import Cycles
 - None detected.
 
-## Communities (859 total, 556 thin omitted)
+## Communities (839 total, 554 thin omitted)
 
 ### Community 0 - "BabylonObjectViewport.tsx"
 Cohesion: 0.04
-Nodes (74): @babylonjs/core, applyGeometry(), BabylonObjectViewport(), CAMERA, modelColour(), useOverlaySlot(), Anchored(), AnchoredDom() (+66 more)
+Nodes (81): 1. Framework coupling (core), 2026-10-21 — Babylon migration review — support core and editing behaviour, 3. Workers, 4. Determinism and tests, 5. Structure quality, 6. Editing behaviour in React components (HEAD), 7. Specs as a UI spec, @babylonjs/core (+73 more)
 
 ### Community 1 - "DentalKind"
-Cohesion: 0.12
-Nodes (31): What survives, 3. Dental model — a new kind, like `denture`, F5 — `DentalKind` is vendored, has two values, and "Model only" has no representation · PROPOSE FIX · 4 reviewers, MA-26. About a fifth of §0–§7 argues with text the implementer cannot read, PurposeKeys(), menuPlace, PurposeMenu(), PurposeOption (+23 more)
-
-### Community 2 - "PolicyHandle"
-Cohesion: 0.04
-Nodes (3): TestPolicyHandle, DentalSession, PolicyHandle
+Cohesion: 0.10
+Nodes (39): What survives, 3. Dental model — a new kind, like `denture`, F5 — `DentalKind` is vendored, has two values, and "Model only" has no representation · PROPOSE FIX · 4 reviewers, MA-26. About a fifth of §0–§7 argues with text the implementer cannot read, 8b. End-to-end audit fixes - BUILT 2026-11-23 (Fable audited, then agreed to the fixes), menuPlace, PurposeMenu(), PurposeOption (+31 more)
 
 ### Community 3 - "dentureReviewLayers.ts"
 Cohesion: 0.08
-Nodes (41): boxEdges(), coneTriangles(), CONTACTS_FORMAT, DentureDetail, dentureReviewDetail(), describeUp(), edgesLayer(), facesWhere() (+33 more)
+Nodes (42): boxEdges(), coneTriangles(), CONTACTS_FORMAT, DentureDetail, dentureReviewDetail(), describeUp(), edgesLayer(), facesWhere() (+34 more)
 
 ### Community 4 - "Ey"
 Cohesion: 0.02
-Nodes (247): CI is milestones-only, and that is a DECISION — do not "fix" it, B13 — 7b's exit is unreachable in the doc's own order, and 7b and 7d both claim the walk rewrite — Severity: 🔴, B16 — Removing the type screen breaks four sites 7c never names, including `walk:locales` — Severity: 🔴, F18 — Accepted nits, Run the gate, On the file list (milestone 1b), Ey(), _0() (+239 more)
+Nodes (202): Ey(), _0(), $a(), A0(), Aa(), ad(), af(), Ai() (+194 more)
 
 ### Community 5 - "Generation"
 Cohesion: 0.05
@@ -929,79 +905,79 @@ Nodes (10): dental_profile_ids(), denture_profile_ids(), Generation, getArrayJsV
 
 ### Community 6 - "$_"
 Cohesion: 0.01
-Nodes (228): $_, _1(), ag(), Ah(), al(), Ap(), aS(), Ay() (+220 more)
+Nodes (240): $_, _1(), ac(), ag(), Ah(), al(), Ap(), aS() (+232 more)
 
 ### Community 7 - "UnitObject.tsx"
-Cohesion: 0.06
-Nodes (71): 7. What is already in place, and what is genuinely new, `boundaryKind` gates authority, not visibility — measured, not assumed, Correction: the overlay gate was real, and it is gone, Layer 3, the selection highlight: recolour in place, do not rebuild, Mechanics this builds on, The dental layers: SEVEN components, not one, 2026-11-06 — Consolidated review — `docs/design/2026-11-05-rim-define-mode.md`, 🔴 BLOCKER 3 — Deselecting releases the unit you are *currently reviewing*, in the ordinary one-aligner flow (+63 more)
+Cohesion: 0.04
+Nodes (101): 7. What is already in place, and what is genuinely new, `boundaryKind` gates authority, not visibility — measured, not assumed, Correction: the overlay gate was real, and it is gone, Layer 1's data path, so nobody re-derives it, Layer 2 is NOT finished, and the Babylon marker is an approximation, Layer 3, the selection highlight: recolour in place, do not rebuild, Mechanics this builds on, The dental layers: SEVEN components, not one (+93 more)
 
-### Community 8 - "DentalSteps.tsx"
-Cohesion: 0.10
-Nodes (31): 🟢 Nits, DentalAlignerPrompt(), noticeText(), PrintAngleField(), TILT_RULE_NAMES, tiltFlags(), tiltNote(), tiltProblems() (+23 more)
+### Community 8 - "state/transform.ts"
+Cohesion: 0.06
+Nodes (57): 2026-10-25 automatic-pillar clearance and modularity checkpoint, 2026-10-26 active continuation: local rim-resampling diagnostic and Step 2 controls, Round 5 — the open question was a dead screen, MIXO-02 — the print-angle confirm cannot say no, Progress, Task 4: switch placement and policy safely, areaRisks(), outsideLowPoints() (+49 more)
 
 ### Community 9 - "repairMesh.ts"
-Cohesion: 0.07
-Nodes (27): 6. Debt deliberately not taken, Previous completed step (G1/G3/G5/G7, the geocore increment, and the §8 matrix - 2026-11-09), B3 — `MAX_FILL_LOOP_MM` does not exist; step 5 is marked DONE with an unmet exit, and step 9 depends on it — Severity: 🔴, What runs next, report(), result(), exact(), records() (+19 more)
-
-### Community 10 - "src/items: the deck, and what a dropped file's card says"
 Cohesion: 0.09
-Nodes (29): Items (page 2), 10 — FALSE CLAIM: "the five reachable row states". Only three can reach a row, 2026-11-07 — EGM round 4 — resolution, Applied, B5 — Step 9 names no file, no worker side, no protocol message and no scene command — Severity: 🔴, B6 — Step 9 never replaces `PrintUnit.diagnosis`, so every repaired unit silently loses its verdict on reload; and "records that it was repaired" names no field — Severity: 🔴, BL-4. §3 puts the classifier in the one folder a guard refuses, M17 — The Items page after a project reload is unspecified — 🟡 (+21 more)
+Nodes (24): 2. The centralisation table, with its verdicts as decided, 6. Debt deliberately not taken, Rows inside geocore, Rows where one app carries a second copy, B3 — `MAX_FILL_LOOP_MM` does not exist; step 5 is marked DONE with an unmet exit, and step 9 depends on it — Severity: 🔴, exact(), records(), BODY_SCALARS (+16 more)
+
+### Community 10 - "rowState.ts"
+Cohesion: 0.07
+Nodes (40): 10 — FALSE CLAIM: "the five reachable row states". Only three can reach a row, B4 — "eight row states" / "eight row sentences" against the nine that shipped — Severity: 🔴, BL-3. "all eight row states" — there are nine, BL-4. §3 puts the classifier in the one folder a guard refuses, M4 — `DiagnoseReport | CodedError` is not the classifier's input type — 🟡, MA-1. "Two tables, each exhaustive over its own report" — there are three sources, MA-24. Terminology: three names for three types, and the mapping is never stated, MA-7. The nine→three fill-reason collapse is attributed to a classifier that does not do it (+32 more)
 
 ### Community 11 - "settings.ts"
-Cohesion: 0.05
-Nodes (67): Blender Parity Checklist, Intentionally excluded, Known differences, 9. Is the print angle really chosen on "all support performance"? Not quite - the real picture, M1, results - the three bare denture scans (run of 2026-11-21), MIXO-02 — the print-angle confirm cannot say no, 6. The build plan, appSettings() (+59 more)
+Cohesion: 0.04
+Nodes (66): 5. The support area (`field.rs`, `footprint.rs`, `cache.rs`), What the host will do with it, 9. Is the print angle really chosen on "all support performance"? Not quite - the real picture, M1, results - the three bare denture scans (run of 2026-11-21), B2. Suggested tips and even belt spacing (done), appSettings(), buildDentalReview(), DentalReviewBuild (+58 more)
 
 ### Community 12 - "pkg-browser/mixo_geometry_wasm.js"
 Cohesion: 0.06
 Nodes (31): addToExternrefTable0(), cachedTextDecoder, cachedTextEncoder, contacts_hidden_by_marker_ids(), decodeText(), DentureLiveTilt, generic_policy_contacts(), getDataViewMemory0() (+23 more)
 
 ### Community 13 - "t"
-Cohesion: 0.04
-Nodes (127): 1. The verdict said nothing about being out of date, Must fix — these destroy work or lie to the operator, Verification, What a reader saw, What it does now, What this does not do, Where the denture's Step 2 differs, on purpose, Why (+119 more)
+Cohesion: 0.05
+Nodes (120): Verification, 5. Style rules, App UX-flow review - 2026-11-27 (Fable and Codex, both must agree), Delegated decisions - 2026-11-27 (owner: "make those decisions with 2 consultants"), B3. Step 2 tools (done), react, AREA_SCREENS, css (+112 more)
 
-### Community 14 - "ruleSpots.real.test.ts"
-Cohesion: 0.14
-Nodes (15): AcceptedGroup, ORDER, splitByRule(), splitDentureSpots(), SpotSplit, nearestFaces(), SCAN, reasonOfFace() (+7 more)
+### Community 14 - "fit.mjs"
+Cohesion: 0.06
+Nodes (51): args, bestOutside, evaluate(), evidenceOf(), given, here, line(), matches (+43 more)
 
 ### Community 15 - "Ship plan — one Rust geometry core, generic engine, dental as policy data"
-Cohesion: 0.15
-Nodes (14): Adding an aligner type, Aligner profiles, 3. CREATING A TYPE, and why a CATEGORY is not on this page, Architecture rules (every unit), Contracts, Dental UX flow (owner spec, 2026-10-27), External validation (owner-supplied, separate track), Goal (+6 more)
+Cohesion: 0.10
+Nodes (16): Adding an aligner type, Aligner profiles, 4. Worker jobs, 3. CREATING A TYPE, and why a CATEGORY is not on this page, Architecture rules (every unit), Contracts, Dental UX flow (owner spec, 2026-10-27), External validation (owner-supplied, separate track) (+8 more)
 
 ### Community 16 - "SettingsPanel.tsx"
 Cohesion: 0.05
-Nodes (43): Field (`src/components/Field.tsx`), NumberField(), BooleanKey, ChoiceKey, groupUi(), MIXED_CHOICES, NumberKey, PRESET_HINTS (+35 more)
+Nodes (53): 2. What the app does today (measured, file:line), §9 — Gap register, NEW — `SettingsPanel`'s dental variant could not render *(FIXED, `cc03973`)*, Field (`src/components/Field.tsx`), NumberField(), BooleanKey, ChoiceKey, DeferNote() (+45 more)
 
 ### Community 17 - "fit.mjs"
-Cohesion: 0.06
-Nodes (62): viteNodeCli, asBits(), candidateMasks(), rankByRescore(), rankCandidates(), reachableCeiling(), signature(), tally() (+54 more)
+Cohesion: 0.10
+Nodes (39): asBits(), candidateMasks(), rankByRescore(), rankCandidates(), reachableCeiling(), signature(), tally(), A (+31 more)
 
 ### Community 18 - "Generation"
 Cohesion: 0.06
 Nodes (7): denture_profile_ids(), Generation, getArrayJsValueFromWasm0(), HandWork, phase_names(), position_ids(), rule_names()
 
-### Community 19 - "vec3.ts"
-Cohesion: 0.05
-Nodes (79): 2026-10-25 automatic-pillar clearance and modularity checkpoint, 2026-10-26 active continuation: local rim-resampling diagnostic and Step 2 controls, Round 5 — the open question was a dead screen, What this step found that nobody asked for, Task 2: Zones mode in App, Task 8: Core jobs off `PrintUnit` + WorkerTask-contract runner, ObjectViewportProps, UnitObjectProps (+71 more)
+### Community 19 - "jobs.ts"
+Cohesion: 0.07
+Nodes (45): Inventory, Reviewed with no geometry (all host-adapter), 2. Data formats and coordinate conventions, Task 2: Reuse the contract in zones without behavior change, Task 2: Zones mode in App, Task 8: Core jobs off `PrintUnit` + WorkerTask-contract runner, BuildOptions, FlatBase (+37 more)
 
-### Community 20 - "glossary.test.ts"
-Cohesion: 0.36
-Nodes (6): GLOSSARY, GlossaryEntry, SURFACE_TOOL_TEXTS, SURFACE_TOOL_WORDS, DOCS, KEYS
+### Community 20 - "brushBodies.test.ts"
+Cohesion: 0.11
+Nodes (16): The gizmo: the conversion is done, the PARENTING is the open question, eyeIn(), babylonWorld(), EULER, EYE, POSITION, worldMatrix(), GizmoKind (+8 more)
 
-### Community 21 - "gate.mjs"
-Cohesion: 0.14
-Nodes (13): dirty, failed, file, head, NOT_RUN, OUT, receipt, results (+5 more)
+### Community 21 - "errors.ts"
+Cohesion: 0.13
+Nodes (19): DETECT_CONTEXT, DETECT_FAILURE, detectFailureText(), jobVocabulary(), KINDS, VOCABULARY, formatted(), isErrorCode() (+11 more)
 
 ### Community 23 - "Open decisions for the owner"
 Cohesion: 0.29
 Nodes (7): 1. When is a result "blocked"?, 2. Low points outside the support area, 3. Damaged meshes (the knot test model), 4. The 120-second time limit, 5. Testing on more aligners (U6b), 6. Auto-orientation after a hand-drawn rim (reopened 2026-11-10), Open decisions for the owner
 
 ### Community 24 - "profileSelect.ts"
-Cohesion: 0.04
-Nodes (82): dentalModelRotation(), exportDentalRegionReview(), buildDentalAt(), dentalFrameAt(), NO_EVIDENCE, orientationEvidence, mesh, next (+74 more)
+Cohesion: 0.02
+Nodes (167): ALLOWED, root, SKIP, TEXT, faces, [hx, hy, hz, n], triangle(), dir (+159 more)
 
 ### Community 26 - "walk.mjs"
-Cohesion: 0.05
-Nodes (60): Evidence ledger (authority required / reached), Expected and observed, Step 6 report, Unknown register (§E4), 6. What the reorder costs, The alternative weighed, The bug this measurement found, unrelated to the plan, Now — the app loses work, and makes a claim it cannot support (+52 more)
+Cohesion: 0.06
+Nodes (51): What letting the walk through uncovered: Next cannot work after a failure, Now — the app loses work, and makes a claim it cannot support, MA-16. §2's icon paragraph answers a deleted question, and the art it says is missing exists, What checks it, `scripts/walk.mjs` — 4,534 → 4,351. One block taken, one check retired; the rest NOT takeable., refusedAlignerBytes(), page(), addOnUpFacingSpot() (+43 more)
 
 ### Community 27 - "getArrayF64FromWasm0"
 Cohesion: 0.04
@@ -1009,7 +985,7 @@ Nodes (6): DentureReviewResult, GenericPolicyResult, getArrayF64FromWasm0(), get
 
 ### Community 28 - "i18n.ts"
 Cohesion: 0.03
-Nodes (140): C - Ready is a gate now (`src/items/detectState.ts`, `src/autoGen/eligibility.ts`), Carried into later increments (agreed with review, 2026-11-18), Round 22 — one aligner profile, density 1 for now (Fable A, Codex A), What is already built, and what this costs, 5. What is knowingly still wrong, M4 — `DiagnoseReport | CodedError` is not the classifier's input type — 🟡, MA-1. "Two tables, each exhaustive over its own report" — there are three sources, What I expected, and what the system did (+132 more)
+Nodes (92): Round 22 — one aligner profile, density 1 for now (Fable A, Codex A), What is already built, and what this costs, 5. What is knowingly still wrong, 🟢 Nits, What I expected, and what the system did, Codex's review of the night's diff (417dc7b5..b6ca7799), Decisions taken while the owner slept (2026-11-29), Method (+84 more)
 
 ### Community 29 - "compare_supported.py"
 Cohesion: 0.17
@@ -1019,81 +995,77 @@ Nodes (8): compare(), connected_face_components(), _face_keys(), load_binary_stl
 Cohesion: 0.13
 Nodes (15): mixoDental, mixoDental の特長, [▶ mixoDental を開く](https://mixocreative.github.io/mixodental/), よく付いて、きれいに外れる接点, サポートのない箇所を確認, サポート編集モード, スマートフォン、タブレット、3 言語, フィードバック (+7 more)
 
-### Community 31 - "AppBoundary.test.tsx"
-Cohesion: 0.09
-Nodes (19): Previous completed step (Phase 0 of the three-repo plan - 2026-11-12), AppBoundary, CRASH, SENTENCE, Stopped(), StopReason, REASONS, STYLES (+11 more)
+### Community 31 - "detectStateOf"
+Cohesion: 0.11
+Nodes (21): 2. Auto-gen must land the model in STEP 3'S OWN STATE, 3. Auto-gen is an independent, modular pipeline — not code living in the deck, 4. The key appears only on an ANSWERED card, 5. "Ready" is not currently a safety gate — tighten it first, 6. Ready must also mean the MESH is usable — but "watertight" is the wrong test, C - Ready is a gate now (`src/items/detectState.ts`, `src/autoGen/eligibility.ts`), Owner's rulings on the auto-gen pipeline (2026-11-18, late), Cancel (2026-12-01 review) (+13 more)
 
 ### Community 32 - "supportRecipe.ts"
 Cohesion: 0.09
-Nodes (42): react, problem(), ConfirmModal(), Debt, written down rather than implied, How to add more, `src/recipes` — the operator's own support settings, kept on their device, Storage, and the two silent deaths it is written against, Support settings: what the words mean, where to edit, how to add more (+34 more)
+Nodes (36): problem(), Debt, written down rather than implied, How to add more, `src/recipes` — the operator's own support settings, kept on their device, Storage, and the two silent deaths it is written against, Support settings: what the words mean, where to edit, how to add more, The map, Two separate things, two names (+28 more)
 
 ### Community 33 - "regenerate.ts"
-Cohesion: 0.17
-Nodes (16): Engine 68, and the overlap rule on the generic path (2026-11-13), The denture residual is CLOSED (2026-11-13), LandedUnit, buriedSentence(), customisedSentence(), hasCustomised(), hasEdits(), hasHandWork() (+8 more)
-
-### Community 34 - "node-engine.ts"
-Cohesion: 0.06
-Nodes (38): useNodeEngine(), scans, tally, outcomeOf(), scans, bytes, mesh, files (+30 more)
+Cohesion: 0.14
+Nodes (19): Engine 68, and the overlap rule on the generic path (2026-11-13), finished(), point(), source, unitOf(), upright, buriedSentence(), customisedSentence() (+11 more)
 
 ### Community 36 - "2026-11-17 — mixoDental — the whole flow, end to end"
-Cohesion: 0.20
-Nodes (10): 10. Decided, and still open, 11. Why this took twelve revisions, recorded so it does not repeat, 1. What this app is for, 2026-11-17 — mixoDental — the whole flow, end to end, 2. Who arrives, and with what, 4. The screens this journey needs, 6. The Esc ladder, 7. Refusals — every one needs a screen (+2 more)
+Cohesion: 0.12
+Nodes (16): 10. Decided, and still open, 11. Why this took twelve revisions, recorded so it does not repeat, 12. Order of work, 1. What this app is for, 2026-11-17 — mixoDental — the whole flow, end to end, 2. Who arrives, and with what, 4. The screens this journey needs, 5. Every tool mode, and how you get out (+8 more)
 
 ### Community 37 - "Features"
 Cohesion: 0.11
 Nodes (18): Aligner supports (preview), Automatic supports, Browser walk, Check for unsupported spots, Contact tips that print well and snap off clean, Features, Feedback, For developers (+10 more)
 
 ### Community 38 - "useRimDrawing.ts"
-Cohesion: 0.05
-Nodes (73): 3. The mode's UI, Anchors, and the curve between them, Camera only — never the model, Closing the path, The two ways out: Cancel and Done, Tools, and why not "Paint", Undo, What is left (+65 more)
+Cohesion: 0.04
+Nodes (107): 4. Modularity — the loop is not aligner-only, As shipped, The dental half, What is left, Two traps that were found the hard way, 2026-11-06 — Goldfish context — rim define mode, 🔴 Blocker 1 — the flip control has no specified moment, and the two possible moments are different features, 🟡 Major 6 — the resample's own quality signal is computed and discarded (+99 more)
 
 ### Community 39 - "check-no-duplicates.mjs"
-Cohesion: 0.20
-Nodes (14): 2c — S19 host-capability table, bodyLines(), DISTINCT, files(), findDuplicates(), isModule(), isTest(), mirrors() (+6 more)
+Cohesion: 0.22
+Nodes (13): bodyLines(), DISTINCT, files(), findDuplicates(), isModule(), isTest(), mirrors(), PACKAGES (+5 more)
 
 ### Community 40 - "real-scan-gate.mjs"
-Cohesion: 0.06
-Nodes (40): 2. Setup, Previous completed step (the audit's three mechanical fixes - 2026-11-12), 3. How it works, MIXO-07 — `gate:real` exits 0 when it has nothing to verify, Verified controls, absent, args, BASELINE (+32 more)
+Cohesion: 0.07
+Nodes (36): Previous completed step (the audit's three mechanical fixes - 2026-11-12), MIXO-07 — `gate:real` exits 0 when it has nothing to verify, Verified controls, absent, args, BASELINE, batchKindOf(), coverage (+28 more)
 
 ### Community 41 - "measure-heavy.mjs"
 Cohesion: 0.16
 Nodes (12): Cdp, FILES, measure(), PORT, ROOT, RUNTIME, SHOTS, sleep() (+4 more)
 
 ### Community 42 - "WorkerTask"
-Cohesion: 0.12
-Nodes (19): §1 — The question, written for this system, 2026-11-09 — Wiring walk — the dental flow, 2026-11-09, 2a — The twenty-four sweeps, §5 — Seven questions, per connection on the primary flow, §6 — Fault injection: G2 (replay) and G4 (two actors on one scarce resource), §6b — Fault injection, second pass: G1, G3, G5 and G7, §8 — The rule traceability matrix, S15 — the four-corner table for the export, the flow this run added (+11 more)
+Cohesion: 0.14
+Nodes (20): §1 — The question, written for this system, 2026-11-09 — Wiring walk — the dental flow, 2026-11-09, 2a — The twenty-four sweeps, §5 — Seven questions, per connection on the primary flow, §6 — Fault injection: G2 (replay) and G4 (two actors on one scarce resource), §6b — Fault injection, second pass: G1, G3, G5 and G7, §8 — The rule traceability matrix, S15 — the four-corner table for the export, the flow this run added (+12 more)
 
-### Community 43 - "ref_node_fs"
-Cohesion: 0.04
-Nodes (75): Recommendations, 10. three.js boundary, three, reference(), reference(), reference(), joinMeshes(), readMeshFile() (+67 more)
+### Community 43 - "rustImport.ts"
+Cohesion: 0.13
+Nodes (20): 10. three.js boundary, three, joinMeshes(), readMeshFile(), cluster(), decimate(), nextPowerOfTwo(), Running the engine from a test (+12 more)
 
-### Community 44 - "ref_node_path"
-Cohesion: 0.07
-Nodes (22): blockWebGL(), file, OUT, pass(), ROOT, scratch, vite, playwright-core@^1.64.1 (+14 more)
+### Community 44 - "probe-nogl.mjs"
+Cohesion: 0.18
+Nodes (7): blockWebGL(), file, OUT, pass(), ROOT, scratch, vite
 
 ### Community 45 - "host-example.mjs"
 Cohesion: 0.05
 Nodes (37): angle, body, checked, composed, contacts, engine, ENUMS, facing (+29 more)
 
-### Community 46 - "dentureCore.ts"
-Cohesion: 0.08
-Nodes (45): 12. Order of work, Per item, not per plate, RuleReason, copyOf(), DentureClient, JOB_KIND, checkModelLanding(), DentureJob (+37 more)
+### Community 46 - "TriangleMesh"
+Cohesion: 0.04
+Nodes (72): Per item, not per plate, SupportBuildOptions, PointerUnit, TransformGizmoInput, applyTypeGraphs(), AcceptedGroup, ORDER, splitByRule() (+64 more)
 
 ### Community 47 - "takeFromExternrefTable0"
 Cohesion: 0.05
 Nodes (36): AsciiStlSession, _assertClass(), BinaryStlSession, body_segments(), build_pick_index(), center_positions_in_place(), check_support_problems(), contacts_buried() (+28 more)
 
-### Community 48 - "IconSheet.tsx"
-Cohesion: 0.23
-Nodes (12): Card(), folderOf(), isArt(), RULES, Shown(), SLOT_CLASS, SLOTS, SOURCE_NOTE (+4 more)
+### Community 48 - "thumbnail.ts"
+Cohesion: 0.17
+Nodes (13): onRigReset(), nextThumbnailToDraw(), prunedThumbnails(), sameRotation(), box(), mesh(), THUMB_DIRECTION, THUMB_FOV (+5 more)
 
-### Community 50 - "buildViews.test.ts"
-Cohesion: 0.09
-Nodes (34): 5. Who frees the memory, The seam is already vendored — no geocore change, Two facts revision 2 stated and then dropped, What eviction actually costs, stated rather than denied, 12 — FALSE CLAIM (partly): the four narrowings. Three are sound; `useFixSpot` is not, 3. Exit criteria, 4. Section 9 "Still open", 5. The two specific claims (+26 more)
+### Community 50 - "peelReport.ts"
+Cohesion: 0.15
+Nodes (14): distancesToSurface(), Gltf, pointTriangleDistance(), WorldMesh, JOINED, NECK_DIAMETER_MM, PEEL_LAYER_MM, PEEL_OVER_RATIO (+6 more)
 
-### Community 51 - "assertTriangleCapacity"
-Cohesion: 0.07
-Nodes (30): 3. What happens to a file on import, Component-wise, and the trap, Diagnose in the worker; repair on a press, Filling, Row progress — and which surface owns it, The import pipeline is already multi-file, The row's state — by which report, and exhaustive, Three limits the strip must not contradict (+22 more)
+### Community 51 - "useImportFiles.ts"
+Cohesion: 0.04
+Nodes (69): 3. What happens to a file on import, Component-wise, and the trap, Diagnose in the worker; repair on a press, Filling, Row progress — and which surface owns it, The import pipeline is already multi-file, The row's state — by which report, and exhaustive, Three limits the strip must not contradict (+61 more)
 
 ### Community 52 - "browserFloor.test.ts"
 Cohesion: 0.40
@@ -1103,29 +1075,33 @@ Nodes (4): FLOOR, PACKAGE, ROOT, SRC
 Cohesion: 0.06
 Nodes (8): dump_group(), node_props(), value(), contact_classes(), contact_graph(), describe_piece(), evaluated(), rings_of()
 
+### Community 54 - "🟡 Major"
+Cohesion: 0.06
+Nodes (18): MA-11. A saved verdict now outlives the session, and no surface reads it, MA-12. §5's eviction is disproportionate, and the doc's own cheaper answer is left untaken, MA-13. §5's "do not discover them" cost list omits two consumers, MA-15. The Drop page accepting GLB/glTF is scope creep against §0, MA-17. The level-1 visible label is forbidden but never stated, and the one new glossary term is left unwritten, MA-18. The Drop page's order of operations is unstated, MA-19. The neutral row tone is simultaneously "the answer" and an open question, MA-20. §6's section-`s` line numbers are wrong by 30–65 lines (+10 more)
+
 ### Community 55 - "compilerOptions"
 Cohesion: 0.08
 Nodes (24): compilerOptions, allowJs, allowSyntheticDefaultImports, checkJs, esModuleInterop, forceConsistentCasingInFileNames, isolatedModules, jsx (+16 more)
 
-### Community 56 - "8. Sequence"
-Cohesion: 0.09
-Nodes (26): 8. Sequence, 1. Can each unstarted step be started from the text alone?, B10 — 7a-remaining has no exit criterion; the one it inherits already passes and asserts the opposite flow — Severity: 🔴, B11 — Line 791 delegates a design decision, and line 802 contradicts line 790 — Severity: 🔴, B12 — 7a-remaining and 7b own the same three edits, and the union literal after each step is never stated — Severity: 🔴, B15 — The `JobActivity` suppression mechanism does not exist and is unspecified — Severity: 🔴, B17 — "Start screen up with a live dental session" is a new state with undefined consequences — Severity: 🔴, B18 — 6a hands two design decisions to the implementer, one phrased as "decide" — Severity: 🔴 (+18 more)
+### Community 56 - "Blockers"
+Cohesion: 0.07
+Nodes (32): 11 — `malformed` asserts inward faces without consulting `windingConsistent`, 13 — FALSE CLAIM: `releasedBuild.ts`'s header asserts a consumer map the same commit retracts, 14 — `takesOne: false` is not an arity option: it flips the drop out of the dental path and refuses it outright, 15 — The five-file fix is applied at one of the two `importFiles` call sites, 16 — The verdict→row pipeline is tested link by link and never joined: deleting the carry-over breaks nothing, 17 — `takesOne` has no test and no walk check at all, 19 — A second drop handler on the Items page, diverging from the module written to prevent exactly that, 20 — `isModelFile`'s doc comment is false twice, and a `.glb` is silently discarded (+24 more)
 
 ### Community 57 - "extract-sup-contacts.py"
 Cohesion: 0.11
 Nodes (21): apply(), choose_model(), closest_on_mesh(), closest_point_triangles(), cluster_points(), exact_fit(), global_align(), how_moved() (+13 more)
 
 ### Community 58 - "editSupport.ts"
-Cohesion: 0.09
-Nodes (17): AllowModelLanding, decodeMask(), decodePieces(), EditAnswer, EditOptions, EditSession, KINDS, LANDING_TIERS (+9 more)
+Cohesion: 0.06
+Nodes (36): PlacementSettings, decodeParts(), FileParts, PART_STRIDE, PartRole, partsOf(), ROLES, policyParts() (+28 more)
 
 ### Community 59 - "dentureReview.ts"
 Cohesion: 0.15
 Nodes (16): AREA_CLASS, decodeCups(), decodeDeepSockets(), decodePockets(), DeepSocket, DentureAreaComparison, DrainPocket, lows() (+8 more)
 
 ### Community 60 - "gizmoStyle.ts"
-Cohesion: 0.13
-Nodes (19): DROPPED_HANDLE, dropScreenRing(), FREE_HANDLE, FREE_TOKEN, GizmoStyleReport, holdColour(), Painted, paintHandle() (+11 more)
+Cohesion: 0.05
+Nodes (49): How an item is started, and the trap in the obvious way, F13 — The wrong `scope` claim is in three places, and `SceneScope`'s justification is now void · PROPOSE FIX · 3 reviewers, M10 — Step 3 has no status marker, is in fact unstarted, and its exit is unfalsifiable — 🟡, DROPPED_HANDLE, dropScreenRing(), FREE_HANDLE, FREE_TOKEN, GizmoStyleReport (+41 more)
 
 ### Community 61 - "seedFromDetected.ts"
 Cohesion: 0.22
@@ -1133,31 +1109,31 @@ Nodes (15): at(), degreesBetween(), gap(), headingAt(), SEED_MAX_ANCHORS, SEED_M
 
 ### Community 62 - "PrintUnit"
 Cohesion: 0.05
-Nodes (86): Auto-gen (ask 9, and the percentage in ask 3), The seam — and the flaw in my first proposal, 8 — The release condition is not maintained: `built` is missing from the effect's dependencies, AutoGenEngine, AutoGenHost, AutoGenResult, runAutoGen(), stop() (+78 more)
+Nodes (72): S23 — arrivals × perturbations, 2026-11-19 — Support recipes, and what the review found — plan, 2026-11-19, Auto-gen (ask 9, and the percentage in ask 3), Build order, Done already, Must fix — these destroy work or lie to the operator, One I am not acting on, Part 1 — what the review found (+64 more)
 
 ### Community 63 - "dentalEngine"
-Cohesion: 0.06
-Nodes (34): applyTypeGraphs(), byProfile, engineProblems(), orientGraphProblems(), TypeGraphs, zoneGraphProblems(), main(), scansUnder() (+26 more)
+Cohesion: 0.07
+Nodes (30): flatBase(), byProfile, engineProblems(), orientGraphProblems(), TypeGraphs, zoneGraphProblems(), main(), scansUnder() (+22 more)
 
-### Community 64 - "sideAnchors.ts"
-Cohesion: 0.32
-Nodes (8): SideLabel(), dot(), isAcross(), LABEL_GAP_MM, SIDE_WORDS, sideAnchors(), SideName, readoutLines()
+### Community 64 - "🟡 Major"
+Cohesion: 0.18
+Nodes (11): 1. Cancel is described wrongly, and what shipped is the dead end the feature exists to remove, 2026-11-06 — Stage 5 — Initial zoom-out review, 2. Section 6 claims "all answered" over two items that are still questions, 3. The routing question is never closed, and what shipped was neither option offered, 4. YAGNI: three exports with no production caller, one advertised as a role, 5. Line-number citations have rotted, and the document is built on them, 6. A superseded recommendation left unmarked — the one contradiction not flagged, 🔴 Blocker (+3 more)
 
-### Community 65 - "useImportFiles.ts"
+### Community 65 - "unitSupports.ts"
 Cohesion: 0.05
-Nodes (65): Build order, Previous completed step (G2/G4 fault injection, and what it caught - 2026-11-09), 6. Editing rules wiring, Smallest set that would change the verdict, `src/App.tsx` — 1,635 lines when measured; 2,478 on 2026-11-30. NOT takeable as a whole; the measurement is the reason., 11. Feedback, errors and forgiveness (Task 12), isAbort(), RUNTIME (+57 more)
+Nodes (71): Runtime contract, 11.0 Prerequisite bugs (fix before any per-support work), 11.1 Today (verified), 11.2 Rules, 11.3 Wireframes (right panel, 300 px), 11.4 Data shape (proposal), 11.5 Undo, 11.6 Port (+63 more)
 
 ### Community 66 - "geometry-wasm-smoke.mjs"
 Cohesion: 0.08
 Nodes (24): asciiBytes, asciiMesh, asciiStream, binaryStl, display, emptyAscii, emptyStl, erase (+16 more)
 
 ### Community 67 - "serve.mjs"
-Cohesion: 0.07
-Nodes (55): clashRefusal(), idLooksDated(), saveName(), saveOf(), saveRefusal(), savesByType(), STAMP, stampWords() (+47 more)
+Cohesion: 0.09
+Nodes (45): idLooksDated(), saveName(), RIM_PLACEMENT, stampNow(), createQueue(), pump(), settle(), resultKey() (+37 more)
 
 ### Community 68 - "StagedProgress.tsx"
 Cohesion: 0.11
-Nodes (35): phaseStages(), PostStage, Post, run(), StagedBar(), useStageState(), cancel(), clamp01() (+27 more)
+Nodes (32): Previous completed step (G1/G3/G5/G7, the geocore increment, and the §8 matrix - 2026-11-09), A note on the harness, because it changed what the audit could ask, rowsSettled(), phaseStages(), PostStage, Post, run(), useStageState() (+24 more)
 
 ### Community 69 - "README.md"
 Cohesion: 0.14
@@ -1169,103 +1145,103 @@ Nodes (15): mixoDental, 一次處理多個檔案, 使用方式, 功能, 匯入�
 
 ### Community 72 - "arrange.ts"
 Cohesion: 0.09
-Nodes (27): Verified against the tree before adopting, arrangePlateCases(), Builds, editedCases(), footprintKey(), footprintKeys(), PlateArrangement, plateFootprints() (+19 more)
+Nodes (23): arrangePlateCases(), editedCases(), footprintKey(), footprintKeys(), PlateArrangement, plateFootprints(), sameRotation(), box (+15 more)
 
 ### Community 73 - "islandReport.ts"
 Cohesion: 0.19
 Nodes (14): describeIsland(), describeUnresolved(), islandPoints(), IslandSettle, IslandSummary, summariseIslands(), decodeIslands(), DentureIsland (+6 more)
 
 ### Community 74 - "ZoneEditor.tsx"
-Cohesion: 0.14
-Nodes (13): autoLayout(), fixedOnly(), FROM_RIM_TAB, Graph, GraphNode, KindSpec, nodeTypes, OutputData (+5 more)
+Cohesion: 0.05
+Nodes (35): @xyflow/react@^12.12.1, @xyflow/react, addFlowCss(), mountRimCanvas(), mountZoneEditor(), Fields(), GIVES, layoutRimTab() (+27 more)
 
 ### Community 75 - "typesReady.test.ts"
-Cohesion: 0.12
-Nodes (30): 4b. The engine calls, byProfile, LANDING_OF, optionsOfRules(), optionsSeeds, rememberTypeRules(), settingsSeeds, typeOptionsSeedOf() (+22 more)
+Cohesion: 0.13
+Nodes (27): 4b. The engine calls, byProfile, LANDING_OF, optionsOfRules(), optionsSeeds, rememberTypeRules(), settingsSeeds, typeOptionsSeedOf() (+19 more)
 
 ### Community 77 - "Handoff"
-Cohesion: 0.07
-Nodes (30): Completed task log, Contact tip shapes (web and Blender add-on done; add-on b82ad6b, not pushed), Continuity protocol, Current decision, Engine 64 is vendored, and the next geocore change is specified (2026-11-12), Engine 65, and what CI could not install (2026-11-12, later), Explicitly deferred, Handoff (+22 more)
+Cohesion: 0.08
+Nodes (25): Completed task log, Continuity protocol, Current decision, Engine 68 at `1a3d62c`: one mesh fingerprint, and file_parts out of dental/ (2026-11-13, late), Explicitly deferred, Handoff, Open, in the order I would take them, Previous completed step (+17 more)
 
 ### Community 78 - "r"
-Cohesion: 0.05
-Nodes (169): a(), ai(), ak(), am(), b_(), bl(), bS(), bu() (+161 more)
+Cohesion: 0.06
+Nodes (120): a(), ak(), am(), b_(), bl(), bS(), bx(), c_() (+112 more)
 
-### Community 80 - "liveTipLayers.ts"
-Cohesion: 0.15
-Nodes (8): FrameScheduler, liveTiltThrottle, CORNERS, FACES, STATES, paths, TiltPaths, TipPathState
+### Community 80 - "Part A — Readiness: could someone be told "finish it" tomorrow?"
+Cohesion: 0.18
+Nodes (11): 2026-11-06 — Stage 9 — Implementation readiness and claim-level audit, 🔴 Blocker 2 — the state the control needs is thrown away, 🔴 Blocker 3 — two live, contradictory designs for the same control, Could not check, 🟡 Major 5 — the uncertain state cannot be reproduced, so the work cannot be verified, 🟡 Major 6 — what they would most likely break: a re-entry that silently does nothing, 🟢 Nits, Nits, all verified (+3 more)
 
 ### Community 81 - "referenceStep3.ts"
-Cohesion: 0.06
-Nodes (36): Task 4: switch placement and policy safely, ITEMS, MB(), oneshot, pile, Row, run(), changes (+28 more)
+Cohesion: 0.05
+Nodes (52): job, out, record(), sha256(), supports, ALIGNER, alignerMesh, checkFile (+44 more)
 
 ### Community 82 - "🔴 Blockers"
-Cohesion: 0.14
-Nodes (11): BL-10. The row-height token has no name and no value, and §7 then quotes the forbidden table, BL-11. §1's "the entry already exists" describes a flow whose entry predicate is never satisfied, BL-2. `fill-disabled` is called unreachable; it is now the universal case, BL-3. "all eight row states" — there are nine, BL-5. The repair-vs-diagnose-only valve has already fired, and §3 still argues the old way, BL-6. Not one operator sentence is supplied, in any of the three languages, BL-7. Neither new page's layout is specified, BL-8. "Preview" is used once and defined nowhere — and it is a peak-memory decision (+3 more)
+Cohesion: 0.12
+Nodes (16): 2026-11-07 — Goldfish Review Report — Round 4, feature spec, BL-10. The row-height token has no name and no value, and §7 then quotes the forbidden table, BL-2. `fill-disabled` is called unreachable; it is now the universal case, BL-5. The repair-vs-diagnose-only valve has already fired, and §3 still argues the old way, BL-6. Not one operator sentence is supplied, in any of the three languages, BL-7. Neither new page's layout is specified, BL-8. "Preview" is used once and defined nowhere — and it is a peak-memory decision, BL-9. `data-ui` and class-name coverage is two names for a feature that adds two pages (+8 more)
 
 ### Community 84 - "jobActivity"
-Cohesion: 0.07
-Nodes (22): Rows where one app carries a second copy, CANCEL_LINGER_MS, Entry, ETA_MIN_FRACTION, ETA_MIN_MS, fractionOf(), isAbort(), jobActivity (+14 more)
+Cohesion: 0.06
+Nodes (23): MA-14. "While the Start scene is up, the row owns the import" is a cross-cutting change the measure does not require, job(), label, mesh(), CANCEL_LINGER_MS, Entry, ETA_MIN_FRACTION, ETA_MIN_MS (+15 more)
 
-### Community 85 - "history.ts"
-Cohesion: 0.11
-Nodes (31): 7. The drawing is scene state, and the document never asks what a save does, Next cuts, for the files that matter most (size times churn), historyReducer(), denturePlay(), unit, DEFECTIVE, engine, SOUND (+23 more)
+### Community 85 - "brushBench.ts"
+Cohesion: 0.25
+Nodes (8): ALIGNER, BrushCase, BrushFixture, pct(), run(), stats(), brushHits(), BrushSession
 
-### Community 86 - "defaultGraph"
-Cohesion: 0.11
-Nodes (28): 1. What the owner asked for, 2. The journey, 4. The screen, 5. Build order, 6. Decisions for the owner, 7. Risks, and what was not verified, The reviewer overhaul: one place to test, compare and save pipelines, Where the design narrows the request, and why (+20 more)
+### Community 86 - "orientGraph.mjs"
+Cohesion: 0.05
+Nodes (59): 2. Setup, 1. What the owner asked for, 2. The journey, 3. How it works, 4. The screen, 6. Decisions for the owner, 7. Risks, and what was not verified, The reviewer overhaul: one place to test, compare and save pipelines (+51 more)
 
 ### Community 87 - "Design System: Mixo Supports"
 Cohesion: 0.12
 Nodes (15): 1. Visual Theme & Atmosphere, 2. Color Palette & Roles, 3. Typography Rules, 4. Component Stylings, 5. Layout Principles, 6. Stitch Generation Notes, 7. How a step is laid out, and the one place it is inconsistent, Accent & Interactive (+7 more)
 
 ### Community 88 - "sceneColours.ts"
-Cohesion: 0.07
-Nodes (40): rim, PrintAngleArc(), PrintAngleMark(), MODEL_TOKENS, PREVIEW_TOKENS, Read, SCENE_TOKENS, SUPPORT_TOKENS (+32 more)
+Cohesion: 0.04
+Nodes (68): 9. The owner's rulings, dependencies, @babylonjs/core@9.6.2, @babylonjs/materials@9.6.2, react@^18.3.1, react-dom@^18.3.1, @react-three/drei@^9.120.0, @react-three/fiber@^8.17.10 (+60 more)
 
-### Community 89 - "t"
-Cohesion: 0.06
-Nodes (26): ac(), t(), eS(), fx, gg(), hl(), hm(), r() (+18 more)
+### Community 89 - "deckRig.ts"
+Cohesion: 0.36
+Nodes (9): build(), deckRig, resetListeners, sizeRig(), sizeRigCanvas(), drawThumbnail(), placedModel(), viewportColours (+1 more)
 
 ### Community 91 - "flatten-art.py"
 Cohesion: 0.13
 Nodes (8): flatten(), inside(), main(), paint(), rebuild(), runs(), shapes(), targets()
 
 ### Community 92 - "Dental rework handoff"
-Cohesion: 0.08
-Nodes (26): 2026-10-24 geometry and orientation continuation, 2026-10-24 implementation checkpoint (branch `codex/dental-rework`), 2026-10-24 Step 2/3 UI checkpoint, 2026-10-25 contour-contact design shift (active), 2026-10-25 dental sidebar copy checkpoint, 2026-10-25 exact support-body collision diagnosis, 2026-10-25 explanation and retained-method record, 2026-10-25 final-build footprint validation checkpoint (+18 more)
+Cohesion: 0.07
+Nodes (27): 2026-10-24 geometry and orientation continuation, 2026-10-24 implementation checkpoint (branch `codex/dental-rework`), 2026-10-24 Step 2/3 UI checkpoint, 2026-10-25 contour-contact design shift (active), 2026-10-25 dental sidebar copy checkpoint, 2026-10-25 exact support-body collision diagnosis, 2026-10-25 explanation and retained-method record, 2026-10-25 final-build footprint validation checkpoint (+19 more)
 
 ### Community 93 - "Workbench tabs - the owner's feedback of 2026-11-23, checked against the code and planned"
-Cohesion: 0.04
-Nodes (56): 10. Rim detection as shared nodes - one node set, two presets (owner, 2026-11-21; refined by Fable), 4. How it fits what exists, Build order - each step proven before the next, Handover to the Support zones tab - what the next tab reuses, Owner rulings of 2026-11-23, and the build they unlock, Plane names - one name per plane, everywhere (code, docs, UI, three languages), The node set and the two presets, Today (geocore engine 70) (+48 more)
+Cohesion: 0.05
+Nodes (54): Decided against, with the reason, Not in this pass, with the reason, Review UX refinement — 2026-11-20, Second pass, same night (owner: "a holistic UX/UI review before you can say done"), The canvas status said "Apply" after an Apply (2026-11-23), The `/cia` audit of the edited-graph channel (same night), What changed, and how each was checked, 0. The feedback in ten lines, and my verdict on each (+46 more)
 
 ### Community 94 - "2026-11-11 — cia — Code Integrity Audit of mixoDental, 2026-11-11"
-Cohesion: 0.08
-Nodes (26): 12 — the wiring walk, 2026-11-11 — cia — Code Integrity Audit of mixoDental, 2026-11-11, 2b — The VSM map, 2d — S20 detector table, 2e — S22.10 redraw census, 2f — S22.11 vocabulary census, 2g — S19.3 parity matrix, 2h — S19.4 migration drill (+18 more)
+Cohesion: 0.07
+Nodes (27): 12 — the wiring walk, 2026-11-11 — cia — Code Integrity Audit of mixoDental, 2026-11-11, 2b — The VSM map, 2c — S19 host-capability table, 2d — S20 detector table, 2e — S22.10 redraw census, 2f — S22.11 vocabulary census, 2g — S19.3 parity matrix (+19 more)
 
 ### Community 95 - "The node plan — how a dev builds a new type from free nodes"
 Cohesion: 0.11
 Nodes (18): 1. THREE STAGES, and print tilt is not one of them, 2. THE REFERENCE VOCABULARY — the owner's location nodes, made safe, 3. STAGE 2 — zones as an ordered program, 4. CAN IT REBUILD THE ALIGNER? — the honest answer, 5. WHAT MUST NEVER BE A NODE, 5b. WHAT EXISTS NOW (2026-11-20), 6. ORDER OF WORK, Are the engine's functions already node-shaped? Mostly yes — and that is the point (+10 more)
 
 ### Community 96 - "AnalysisClient"
-Cohesion: 0.15
+Cohesion: 0.16
 Nodes (7): BUILDING THE DECK: four increments, and two of them are smaller than this document assumed, Two things on a row, kept apart, AnalysisClient, transferableCopy(), abortError(), TriangleGate, JobLabel
 
-### Community 97 - "sidePreview.mjs"
-Cohesion: 0.20
-Nodes (18): flatBaseGraph(), centreOf(), choicesChanged(), composeTurns(), cross(), OPPOSITE, previewLabel(), renamed() (+10 more)
+### Community 97 - "rustRaycast.ts"
+Cohesion: 0.24
+Nodes (9): a, b, c, inverse, local, handles, loadWithIndex(), sessionHandle() (+1 more)
 
 ### Community 98 - "rimSpans.ts"
-Cohesion: 0.12
-Nodes (19): byMesh, rimSpansForGeometry(), rimSpansForMesh(), session(), a, b, c, inverse (+11 more)
+Cohesion: 0.16
+Nodes (17): createBrushBodies(), handleFor(), handles, releaseHandle(), createSurfacePointer(), byMesh, rimSpansForGeometry(), rimSpansForMesh() (+9 more)
 
 ### Community 99 - "TiltDial.tsx"
 Cohesion: 0.24
 Nodes (14): angleVar(), degrees(), oneDecimal(), TiltDial(), angleToValue(), ARC_HALF_DEG, arcPath(), DIAL_TICK_COUNT (+6 more)
 
 ### Community 100 - "aligner"
-Cohesion: 0.11
-Nodes (20): 15 — The five-file fix is applied at one of the two `importFiles` call sites, 1. Cancel is described wrongly, and what shipped is the dead end the feature exists to remove, 🔴 Blocker, 2. The nouns, The data-ui names, by screen, denture(), aligner(), unit() (+12 more)
+Cohesion: 0.05
+Nodes (39): 🔴 Blocker 2 — a side-uncertain rim cannot be corrected, 10. Parity — can today's workflow and nodes recreate what already ships?, 1. The answer, in plain words, 2. The nouns, 3. The lifecycle of a type, 4. The bridge, concretely, 4a. The type file (PLANNED), 4c. The host side (geocore's `host/`, PLANNED) (+31 more)
 
 ### Community 101 - "conventions.ts"
 Cohesion: 0.33
@@ -1280,16 +1256,16 @@ Cohesion: 0.03
 Nodes (9): DentalRegionResult, DentalTiltScanResult, getArrayU32FromWasm0(), getUint32ArrayMemory0(), PartTipsResult, PlateArrangement, remesh_cache_stats(), repair_strides() (+1 more)
 
 ### Community 104 - "README.md"
-Cohesion: 0.07
-Nodes (16): Samples, Testing with them, The layout: `<category>/<type>/<file>`, The naming rule - read this before using any file here, The public reference aligner, What is here (2026-11-26 - this changes; `scripts/samples.mjs` reads whatever is present), Where the supports touch (automatic since 2026-11-27), More files in this folder (+8 more)
+Cohesion: 0.09
+Nodes (11): More files in this folder, src/dental: the aligner workflow, src/dental/rim: rim define mode, Step 1's detour for drawing the rim by hand, Colours and rule numbers, More files in this folder, Reading the viewer, Run it, Turning the rules, not just looking at them (+3 more)
 
 ### Community 105 - "DentalRegionResultLike"
 Cohesion: 0.20
 Nodes (3): DentalRegionResultLike, contactsOf(), proposalOf()
 
 ### Community 106 - "cli.mjs"
-Cohesion: 0.05
-Nodes (50): args, child, folders, here, missing, orientGraphFile, out, outputRoot (+42 more)
+Cohesion: 0.07
+Nodes (27): args, child, folders, here, missing, orientGraphFile, out, outputRoot (+19 more)
 
 ### Community 110 - "2026-10-27 — UI-independent WASM Geometry Migration Implementation Plan"
 Cohesion: 0.10
@@ -1300,8 +1276,8 @@ Cohesion: 0.31
 Nodes (9): isRigidPlateMove(), keepsBuild(), keptBuild(), sameBuildSettings(), Euler, matrixOf(), reorients(), rotationChanged() (+1 more)
 
 ### Community 112 - "typeInForce.ts"
-Cohesion: 0.05
-Nodes (78): 8a. D1/A1 v1 - BUILT 2026-11-22 (planned with Fable, who agreed after two reviews), PurposeCategory, DiscoveredTypes, discoverTypes(), FALLBACKS, KnownProfile, LoadedSave, refusalOf() (+70 more)
+Cohesion: 0.06
+Nodes (64): DiscoveredTypes, discoverTypes(), FALLBACKS, KnownProfile, LoadedSave, refusalOf(), RefusedType, at() (+56 more)
 
 ### Community 113 - "Human test, 2026-11-11 — what a machine could not check"
 Cohesion: 0.14
@@ -1312,20 +1288,20 @@ Cohesion: 0.29
 Nodes (6): Interface, Invariants, Overview, Side Effects, test-support, Verification
 
 ### Community 115 - "goldens/pipeline.ts"
-Cohesion: 0.05
-Nodes (65): job, out, record(), sha256(), supports, variant(), baseName(), importStl() (+57 more)
+Cohesion: 0.09
+Nodes (38): variant(), directory, add(), binaryStl(), cross(), dot(), GOLDEN_FIXTURES, GoldenFixture (+30 more)
 
 ### Community 118 - "projectFile.ts"
-Cohesion: 0.08
-Nodes (45): OpenHost, openProjectFile(), goodFile, host(), junkFile, saveOutcome(), SavePicker, useProjectFile() (+37 more)
+Cohesion: 0.12
+Nodes (22): goodFile, host(), junkFile, assertSoundMeshes(), decodeProject(), GZIP_MAGIC, inflate(), PROJECT_APP (+14 more)
 
 ### Community 119 - "2026-11-07 — Import, items and the end of the flow"
-Cohesion: 0.12
-Nodes (16): 0. The problem, the measure, and what is out of scope, 2026-11-07 — Import, items and the end of the flow, 2. Appliance and Type — per run, not per row, 4. Where the flow ends, 7. The UI, in house terms, 9. Still open, Classes the walk already depends on, `data-ui`, and why the row is the hard case (+8 more)
+Cohesion: 0.15
+Nodes (13): 0. The problem, the measure, and what is out of scope, 2026-11-07 — Import, items and the end of the flow, 2. Appliance and Type — per run, not per row, 4. Where the flow ends, 6. What the reorder costs, 9. Still open, Export writes the file and stays on Step 3, Icons and tooltips (+5 more)
 
-### Community 120 - "unitSupports.ts"
-Cohesion: 0.08
-Nodes (36): Runtime contract, bubblePointsFor(), UnitBubbles, unit, generated, source, unit, FinishedPlacement (+28 more)
+### Community 120 - "`src/workers` — everything that runs off the main thread"
+Cohesion: 0.20
+Nodes (7): scripts/fixtures: recorded inputs and expected outputs for the tests, The golden folders, Contract and parity tests, Rules for editing here, `src/workers` — everything that runs off the main thread, The shared plumbing, Why it is shaped this way
 
 ### Community 121 - "5. Command registry"
 Cohesion: 0.20
@@ -1336,32 +1312,32 @@ Cohesion: 0.20
 Nodes (13): addLine(), clampActive(), closedRole(), draftFromPath(), linesProblem(), removeLine(), RimLine, RimLineRole (+5 more)
 
 ### Community 123 - "Vector"
-Cohesion: 0.09
-Nodes (31): Layer 0's design, worked out and not yet built, BabylonPortOptions, cameraSpace, clip, createBabylonViewportPort(), direction, world, DEFAULT_SIDE (+23 more)
+Cohesion: 0.06
+Nodes (49): Layer 0's design, worked out and not yet built, Checked and TRUE — worth keeping, Confirmed true, and worth keeping, BubblePoint, SurfaceCandidate, SurfaceHit, BabylonPortOptions, cameraSpace (+41 more)
 
-### Community 124 - "settings.ts"
-Cohesion: 0.03
-Nodes (100): SupportBuildOptions, Case, manualShelf, Options, slabBase, slabCases, slabModel, tilted (+92 more)
+### Community 124 - "generateSupports.ts"
+Cohesion: 0.05
+Nodes (51): The denture residual is CLOSED (2026-11-13), buildDenture(), candidatesOf(), checkModelLanding(), placeDenture(), withPolicy(), withUnitIds(), src/denture: the denture workflow (+43 more)
 
 ### Community 125 - "releaseTrigger.test.ts"
 Cohesion: 0.50
 Nodes (3): APP, callers, SOURCES
 
-### Community 126 - "sceneMap.ts"
-Cohesion: 0.22
-Nodes (13): The modules, enabledScenes(), FLOW_END, FlowEnd, flowEndsAtExport(), SCENE_IDS, sceneEnabled(), SceneFallback (+5 more)
+### Community 126 - "beginDrag"
+Cohesion: 0.36
+Nodes (5): beginDrag(), DragEndings, DragTarget, fakeTarget(), start()
 
 ### Community 127 - "Majors"
 Cohesion: 0.11
-Nodes (20): 2. Ordering, Code reuse the plan should name, M12 — "a **successful** export" names a hook that does not exist — 🟡, M13 — Step 9's display re-run has an unstated tier branch and no key cleanup — 🟡, M14 — Step 9 cannot reuse `prepare()`, and the doc does not say what replaces it — 🟡, M16 — Per-row abandonment contradicts the whole-drop cancel, and the arrives-after-removal race is undefined — 🟡, M18 — 6a's exit cannot fail for the thing it guards — 🟡, M19 — 7d has no replacement assertions — 🟡 (+12 more)
+Nodes (18): M12 — "a **successful** export" names a hook that does not exist — 🟡, M13 — Step 9's display re-run has an unstated tier branch and no key cleanup — 🟡, M16 — Per-row abandonment contradicts the whole-drop cancel, and the arrives-after-removal race is undefined — 🟡, M18 — 6a's exit cannot fail for the thing it guards — 🟡, M19 — 7d has no replacement assertions — 🟡, M1 — `enterEditor`'s call-site count is wrong — 🟡, M20 — The three-language row sentences are assigned to 6a in one line and absent from 6a's body — 🟡, M22 — `KeptBuild` collides with an existing exported symbol — 🟡 (+10 more)
 
 ### Community 128 - "Human review walk — 2026-11-18"
 Cohesion: 0.25
 Nodes (8): 0. The entry and the deck, rebuilt on your rulings (new — start here), 1. The badge, and the cursors (fixed), 2. The way out of the flow (changed, and this is the one to argue with), 3. The case screen (most of tonight's work), 4. The art pipeline (new command), Human review walk — 2026-11-18, If you want the reasoning, The state of the gate
 
-### Community 130 - "Review and audit records"
-Cohesion: 0.03
-Nodes (76): 1. 🔴 Cancel leaves an orphan drawing, and the comment licensing the overlay says it doesn't, 1. "Done hands straight to Free transform" is not what shipped, 1. Two defects, and each stage saw half of each, 2026-11-02 — CIA integrity audit: the denture flow (2026-11-02), 2026-11-06 — Goldfish context — rim define mode, 2026-11-06 — Stage 5 — Initial zoom-out review, 2026-11-06 — Stage 6 — Comprehension / re-implementation audit, 2026-11-06 — Stage 7 — Critic review (design, structural, style) (+68 more)
+### Community 130 - "Design critic"
+Cohesion: 0.06
+Nodes (33): 1. 🔴 Cancel leaves an orphan drawing, and the comment licensing the overlay says it doesn't, 1. Two defects, and each stage saw half of each, 2026-11-06 — Consolidated review — `docs/design/2026-11-05-rim-define-mode.md`, 2026-11-06 — Stage 7 — Critic review (design, structural, style), 2026-11-06 — Stage 8 — Intermediate zoom-out (whole-shape), 2. Findings that are wrong, overstated, or rubric artefacts, 3. 🟡 The Adjust drag never takes the camera out of the gesture, 3. What every stage missed (+25 more)
 
 ### Community 131 - "imports.test.ts"
 Cohesion: 0.32
@@ -1369,67 +1345,63 @@ Nodes (6): allowedTarget(), FORBIDDEN_PACKAGES, GLOBBED, portabilityProblems(), 
 
 ### Community 132 - "cia — Code Integrity Audit of mixoDental, 2026-11-21 (cold reviewer, X6)"
 Cohesion: 0.10
-Nodes (20): 2a — Sweeps S1–S24, 2b — VSM map (31 components, 16 channels), cia — Code Integrity Audit of mixoDental, 2026-11-21 (cold reviewer, X6), Findings, For the owner — five lines, Invariant register (doctrine §8.0), MD-01 — HIGH — the fallback save says "Saved" and disarms the leave prompt without knowing a file was written, MD-02 — MEDIUM — a denture export whose files all came back empty is reported as "nothing to export", once (+12 more)
-
-### Community 133 - "pkg-node/mixo_geometry_wasm.d.ts"
-Cohesion: 0.08
-Nodes (4): AsciiStlSession, DentalBandsResult, DentureAreaResult, FaceOverlay
+Nodes (20): 2a — Sweeps S1–S24, cia — Code Integrity Audit of mixoDental, 2026-11-21 (cold reviewer, X6), Evidence ledger (authority required / reached), Expected and observed, Findings, For the owner — five lines, Invariant register (doctrine §8.0), MD-01 — HIGH — the fallback save says "Saved" and disarms the leave prompt without knowing a file was written (+12 more)
 
 ### Community 134 - "meshClient.ts"
-Cohesion: 0.15
-Nodes (14): generateCeilingMs(), ExportResult, exportTimeoutMs(), MeshProgress, Pending, SupportMeshClient, SupportMeshClientOptions, ExportedFile (+6 more)
+Cohesion: 0.14
+Nodes (16): ExportedFiles, generateCeilingMs(), ExportResult, exportTimeoutMs(), MeshProgress, Pending, SupportMeshClient, SupportMeshClientOptions (+8 more)
 
 ### Community 135 - "alignerProfiles.ts"
-Cohesion: 0.05
-Nodes (59): 2. An orientation that failed offered no way out, Prose in Step 1's notices, Still upstream, and not attempted here, The part that cannot be built here, and what it means for this change, What a reader saw, What it does now, What letting the walk through uncovered: Next cannot work after a failure, ALIGNER_PROFILES (+51 more)
+Cohesion: 0.04
+Nodes (83): 2. An orientation that failed offered no way out, Prose in Step 1's notices, Still upstream, and not attempted here, The part that cannot be built here, and what it means for this change, What a reader saw, What it does now, 5. Build order, 6. The build plan (+75 more)
 
 ### Community 136 - "Styling the UI, the CSS and the 3D colours"
-Cohesion: 0.12
-Nodes (16): Batch-review viewer tokens, How the 3D scene reads the tokens, How to change a colour, a size or a font, Icons, Panel (`src/components/Panel.tsx`), Styling the UI, the CSS and the 3D colours, The batch-review viewer, The bench (the scene with no mode) — `src/bench/` (+8 more)
+Cohesion: 0.08
+Nodes (25): 3D scene (background, light, grid, plate, model), Batch-review viewer tokens, Edit marks and layers on the model, How the 3D scene reads the tokens, How to change a colour, a size or a font, Icons, Panel (`src/components/Panel.tsx`), Print-angle dial (Step 1) (+17 more)
 
 ### Community 137 - "package.json"
 Cohesion: 0.08
-Nodes (32): browserslist, devDependencies, @fontsource/atkinson-hyperlegible-next@^5.3.0, @fontsource/noto-serif@^5.3.0, @fontsource/noto-serif-jp@^5.3.1, @fontsource/roboto-mono@^5.3.0, lucide-static@^1.68.0, subset-font@^2.9.0 (+24 more)
+Nodes (34): browserslist, devDependencies, @fontsource/atkinson-hyperlegible-next@^5.3.0, @fontsource/noto-serif@^5.3.0, @fontsource/noto-serif-jp@^5.3.1, @fontsource/roboto-mono@^5.3.0, lucide-static@^1.68.0, playwright-core@^1.64.1 (+26 more)
 
 ### Community 138 - "Dental support algorithm (shipped state)"
-Cohesion: 0.14
-Nodes (14): Dental islands outside the policy area, Dental support algorithm (shipped state), Earlier methods (reference only), Golden files, fixtures and how to regenerate, Host and guard, Islands, One `generate` call, Performance (+6 more)
+Cohesion: 0.10
+Nodes (20): Dental islands outside the policy area, Dental support algorithm (shipped state), Earlier methods (reference only), Golden files, fixtures and how to regenerate, Host and guard, Islands, One `generate` call, Performance (+12 more)
 
-### Community 140 - "🟡 Major"
-Cohesion: 0.06
-Nodes (40): 11 — `malformed` asserts inward faces without consulting `windingConsistent`, 2026-11-07 — Goldfish Review Report — Round 4, 2026-11-07 — Goldfish Review Report — Round 4, feature spec, Aside — not a document finding, BL-1. §3's status header is false on all three of its claims, Cross-scope note for the §8/§9 synthesizer, F13 — The wrong `scope` claim is in three places, and `SceneScope`'s justification is now void · PROPOSE FIX · 3 reviewers, M2 — `ImportDiagnosis`'s field count is wrong twice — 🟡 (+32 more)
+### Community 140 - "8. Sequence"
+Cohesion: 0.10
+Nodes (34): 8. Sequence, Items (page 2), 18 — The load gate is shape-deep, and both it and its docs overstate what it catches, 2026-11-07 — EGM round 4 — resolution, 2026-11-07 — Goldfish Review Report — Round 4, 22 — `sizeSummary` recomputes `meshBounds` per row on every render, contradicting its own doc, 2. Ordering, Applied (+26 more)
 
-### Community 141 - "orientGraph.mjs"
-Cohesion: 0.08
-Nodes (28): byId(), clipTools(), copyNodes(), duplicateNodes(), pasteNodes(), upstream(), clone(), addNode() (+20 more)
+### Community 141 - "clipTools"
+Cohesion: 0.54
+Nodes (7): byId(), clipTools(), copyNodes(), duplicateNodes(), pasteNodes(), upstream(), clone()
 
 ### Community 142 - "2026-11-07 — Resolution — review of `docs/design/2026-11-07-import-and-items-flow.md`"
-Cohesion: 0.15
-Nodes (13): 2026-11-07 — Resolution — review of `docs/design/2026-11-07-import-and-items-flow.md`, C1 — "No problem statement, goals, non-goals or success measure" · CONTEST IN PART · design, C2 — "The Alternatives Rule is not met for the Items row and upload-first" · ACCEPTED, recorded as a contest only because I first wanted to argue it · design, C3 — "Engine-implementation altitude in an app-flow plan" · CONTEST · zoom-out (self-flagged as weak), C4 — "`data-ui` per row may be implementation detail" · CONTEST REJECTED — accepted instead, Contested, F1 — `ledger` cannot draw what §3 specifies · PROPOSE FIX · **7 of 7 reviewers**, F2 — Export wrote the file and Exit destroyed the work · **FIXED IN CODE** · design critic (+5 more)
+Cohesion: 0.25
+Nodes (8): 2026-11-07 — Resolution — review of `docs/design/2026-11-07-import-and-items-flow.md`, C1 — "No problem statement, goals, non-goals or success measure" · CONTEST IN PART · design, C2 — "The Alternatives Rule is not met for the Items row and upload-first" · ACCEPTED, recorded as a contest only because I first wanted to argue it · design, C3 — "Engine-implementation altitude in an app-flow plan" · CONTEST · zoom-out (self-flagged as weak), C4 — "`data-ui` per row may be implementation detail" · CONTEST REJECTED — accepted instead, Contested, Not re-reported, What the review bought
 
 ### Community 146 - "Design records"
-Cohesion: 0.22
-Nodes (9): 2026-11-30 — The file list after the owner's review (rounds 19 and 20), Arrange objects left the file list (owner, 2026-11-30), Clean-up after the review (owner: "with that, a lot can be cleaned up?"), Round 19 — the stage marks (owner's suggestion; Fable and Codex both ACCEPT the merged proposal), Round 20 — one Support settings window, two doors (both ACCEPT, modified), Round 21 — "Any model" as a Generic type (designed; build waits on the owner's go), Round 23 — "Any model" has NO type (Fable N, Codex N), and milestone 1a landed, Two defaults, two names (owner, 2026-11-30) (+1 more)
+Cohesion: 0.17
+Nodes (12): 2026-11-05 — A verdict that is out of date, and an orientation that failed, 2026-11-30 — The file list after the owner's review (rounds 19 and 20), 3. The walk's `u7` check, Arrange objects left the file list (owner, 2026-11-30), Clean-up after the review (owner: "with that, a lot can be cleaned up?"), Design records, Open for the owner, Round 19 — the stage marks (owner's suggestion; Fable and Codex both ACCEPT the merged proposal) (+4 more)
 
-### Community 148 - "generate.ts"
-Cohesion: 0.31
-Nodes (9): ascii(), binary(), corpus(), decode(), text(), Tri, TRIS, dir (+1 more)
+### Community 148 - "uiStylingDoc.test.ts"
+Cohesion: 0.12
+Nodes (14): ascii(), binary(), corpus(), decode(), text(), Tri, TRIS, CSS (+6 more)
 
-### Community 149 - "Xt"
-Cohesion: 0.22
-Nodes (20): bc(), Ci(), h1(), Ic(), Ip(), j1(), jp(), kr() (+12 more)
+### Community 149 - "weldParity.test.ts"
+Cohesion: 0.24
+Nodes (4): expectWeldContract(), random(), soupOf(), weldDistance()
 
 ### Community 154 - "Blender parity harness"
 Cohesion: 0.07
 Nodes (22): glyphs(), ja, subset, Blender parity harness, Interface, Invariants, Overview, Side Effects (+14 more)
 
 ### Community 155 - "vendor-geometry.mjs"
-Cohesion: 0.10
-Nodes (34): 3. The fix list, in order, The constraint found while checking this: the two apps are 51 engine versions apart, argValue(), asBuilt(), BROWSER_OUT, check(), copyTree(), DEFAULT_SOURCES (+26 more)
+Cohesion: 0.12
+Nodes (31): argValue(), asBuilt(), BROWSER_OUT, check(), copyTree(), DEFAULT_SOURCES, FILES, findCheckout() (+23 more)
 
 ### Community 156 - "useExport.ts"
-Cohesion: 0.23
-Nodes (17): 3b. The re-vendor of mixoDental to engine 64: deferred, with a trigger (decided 2026-11-12), DONE, 2026-11-12. What the plan above got wrong, and what the residual turned into, EXPORT_PARTIAL_CODE, EXPORT_REFUSED_CODE, exportPartialRefusalText(), exportPartialText(), ExportRefusalReason, exportRefusalText() (+9 more)
+Cohesion: 0.11
+Nodes (27): 3b. The re-vendor of mixoDental to engine 64: deferred, with a trigger (decided 2026-11-12), DONE, 2026-11-12. What the plan above got wrong, and what the residual turned into, Engine 64 is vendored, and the next geocore change is specified (2026-11-12), Engine 65, and what CI could not install (2026-11-12, later), Files the doc makes claims about, ExportBatch, exportBatches(), EXPORT_PARTIAL_CODE (+19 more)
 
 ### Community 157 - "scripts"
 Cohesion: 0.08
@@ -1444,8 +1416,8 @@ Cohesion: 0.04
 Nodes (8): arrange_plate(), BodySegmentsResult, DentalRegionResult, DentalTiltScanResult, getArrayU32FromWasm0(), PickIndex, PlateArrangement, repair_strides()
 
 ### Community 162 - "supports/contactEdits.ts"
-Cohesion: 0.18
-Nodes (11): Appendix A. Verified against the code, migrateRemovals(), contactsHiddenByMarkers(), EditsEngine, engine(), flat(), hidingRemovals(), positionId() (+3 more)
+Cohesion: 0.17
+Nodes (13): Appendix A. Verified against the code, migrateRemovals(), pointsOf(), contactsHiddenByMarkers(), EditsEngine, engine(), flat(), hidingRemovals() (+5 more)
 
 ### Community 163 - "2026-10-24 — Dental support rework: geometry, orientation, and three-step review"
 Cohesion: 0.14
@@ -1456,24 +1428,24 @@ Cohesion: 0.14
 Nodes (13): ART, CURSOR, OUT, ROOT, vite, asciiStl(), CUBE_INDICES, CUBE_POSITIONS (+5 more)
 
 ### Community 165 - "state/project.ts"
-Cohesion: 0.09
-Nodes (42): 2. 🔴 `rimDraft` is written to the project file, unvalidated, and a code comment denies it, What this pass checked, and how, nodeHost(), normalizeFlip(), normalizeDrawnRim(), migrateOverhangAngle(), OLD_SCATTER_ANGLE_DEFAULT, checkedMesh() (+34 more)
+Cohesion: 0.05
+Nodes (72): 1. Re-orienting ALWAYS clears the supports, What a recipe pins, and what it must not, 2. 🔴 `rimDraft` is written to the project file, unvalidated, and a code comment denies it, 7. The drawing is scene state, and the document never asks what a save does, What this pass checked, and how, Next cuts, for the files that matter most (size times churn), nodeHost(), splitDentureSpots() (+64 more)
 
-### Community 166 - "placeImportedUnits"
-Cohesion: 0.09
-Nodes (24): 9. The owner's rulings, 13 — FALSE CLAIM: `releasedBuild.ts`'s header asserts a consumer map the same commit retracts, 14 — `takesOne: false` is not an arity option: it flips the drop out of the dental path and refuses it outright, 16 — The verdict→row pipeline is tested link by link and never joined: deleting the carry-over breaks nothing, 17 — `takesOne` has no test and no walk check at all, 18 — The load gate is shape-deep, and both it and its docs overstate what it catches, 2026-11-08 — EGM Code Review — import, Items page, and the release mechanism, 21 — The Items page's `finished`-dependent code and its tests are unreachable (+16 more)
+### Community 166 - "Build order - each step proven before the next"
+Cohesion: 0.19
+Nodes (14): 10. Rim detection as shared nodes - one node set, two presets (owner, 2026-11-21; refined by Fable), 4. How it fits what exists, Build order - each step proven before the next, Handover to the Support zones tab - what the next tab reuses, Owner rulings of 2026-11-23, and the build they unlock, Plane names - one name per plane, everywhere (code, docs, UI, three languages), The node set and the two presets, Today (geocore engine 70) (+6 more)
 
 ### Community 168 - "2026-10-20 — Resin Supports v1 Design"
 Cohesion: 0.13
 Nodes (15): Problem list (host), 2026-10-20 — Resin Supports v1 Design, Architecture, Client app, Deferred work register, Delivery files, Derived support geometry, Export and validation (+7 more)
 
 ### Community 169 - "2026-11-18 — The card deck — what is built, and the plan for what is not"
-Cohesion: 0.09
-Nodes (22): 2026-11-18 — The card deck — what is built, and the plan for what is not, 2. Auto-gen must land the model in STEP 3'S OWN STATE, 3. Auto-gen is an independent, modular pipeline — not code living in the deck, 4. The key appears only on an ANSWERED card, 5. "Ready" is not currently a safety gate — tighten it first, 6. Ready must also mean the MESH is usable — but "watertight" is the wrong test, A - the stage builders are out (`src/dental/stages.ts`), B - re-orient clears supports, and ONE EXCEPTION the plan did not know about (+14 more)
+Cohesion: 0.12
+Nodes (17): 2026-11-18 — The card deck — what is built, and the plan for what is not, A - the stage builders are out (`src/dental/stages.ts`), B - re-orient clears supports, and ONE EXCEPTION the plan did not know about, Build order, revised by every ruling above, Built, Carried into later increments (agreed with review, 2026-11-18), Clicking the name (ask 7), D - the pipeline (`src/autoGen/pipeline.ts`) (+9 more)
 
-### Community 170 - "supportParityHarness.ts"
-Cohesion: 0.05
-Nodes (78): Previous step (background building and progress bar), Task 4 — Shared full-build safety runner and mode policies, nodeEngine, buildSnapshot(), hashText(), SnapshotInput, split(), stride() (+70 more)
+### Community 170 - "settings.ts"
+Cohesion: 0.03
+Nodes (111): Blender Parity Checklist, Intentionally excluded, Known differences, Contact tip shapes (web and Blender add-on done; add-on b82ad6b, not pushed), Previous step (background building and progress bar), buildSnapshot(), hashText(), SnapshotInput (+103 more)
 
 ### Community 171 - "updates"
 Cohesion: 0.20
@@ -1485,23 +1457,23 @@ Nodes (12): 1. The card, before anything is named, 2026-11-18 — Human review w
 
 ### Community 174 - "Steps in order"
 Cohesion: 0.10
-Nodes (21): After H: dental-only mixoDental, generic supports in mixomesh (D16), B2. Suggested tips and even belt spacing (done), B4. Brace pruning (done), Cross-cutting, Decision log, Deferred until evidence, F. Print-angle search (done), H. Host deliverable (0.5 unit) (+13 more)
+Nodes (20): After H: dental-only mixoDental, generic supports in mixomesh (D16), B4. Brace pruning (done), Cross-cutting, Decision log, Deferred until evidence, F. Print-angle search (done), H. Host deliverable (0.5 unit), L. Lift as a plate offset (done) (+12 more)
 
-### Community 175 - "projectClient.test.ts"
-Cohesion: 0.14
-Nodes (12): Budgets & heavy meshes, Conventions, Defined tie rules, Jobs and workers, src/core — portable support core, file, workerOf(), Scope (+4 more)
+### Community 175 - "meshWorker.ts"
+Cohesion: 0.10
+Nodes (19): Recommendations, Budgets & heavy meshes, Conventions, Defined tie rules, Jobs and workers, src/core — portable support core, exportFiles(), resolveSources() (+11 more)
 
-### Community 176 - "RimCanvas.tsx"
-Cohesion: 0.16
-Nodes (13): Fields(), GIVES, layoutRimTab(), nodeTypes, ReportHeights(), RimCanvas(), RimCanvasProps, RimField (+5 more)
+### Community 176 - "We"
+Cohesion: 0.27
+Nodes (10): bm(), gm(), hk(), kk(), lm, pk(), sh(), Tl (+2 more)
 
 ### Community 177 - "test_extract_sup_contacts.py"
 Cohesion: 0.19
 Nodes (7): lumpy_part(), moved(), Pair, pair_files(), Register, run(), with_supports()
 
-### Community 178 - "stlSession.ts"
-Cohesion: 0.24
-Nodes (12): binaryStlTriangles(), FACET_BYTES, HEADER_BYTES, headerCount(), looksLikeText(), StlEmptyError, StlFormatError, stlKind (+4 more)
+### Community 178 - "geometryClient.ts"
+Cohesion: 0.08
+Nodes (35): engine, handle, mesh, prefer, session, times, binaryStlTriangles(), FACET_BYTES (+27 more)
 
 ### Community 179 - "maskLayers.ts"
 Cohesion: 0.29
@@ -1515,13 +1487,13 @@ Nodes (11): (a) Simplify the aligner Step 3 to the layout of the new denture Ste
 Cohesion: 0.25
 Nodes (20): add(), Arrow, ARROW_VERTICES, arrowSegments(), basis(), castRay(), cross(), dot() (+12 more)
 
-### Community 182 - "Lang"
-Cohesion: 0.30
-Nodes (7): resolveHref(), TermsDialog(), Text(), Block, Inline, parseTerms(), termsFor()
+### Community 182 - "i18n.ts"
+Cohesion: 0.05
+Nodes (51): 1. The verdict said nothing about being out of date, What a reader saw, What it does now, What this does not do, Where the denture's Step 2 differs, on purpose, Why, LanguageSelect(), ProblemList() (+43 more)
 
 ### Community 183 - "session.ts"
 Cohesion: 0.02
-Nodes (158): 1. State diagram, Task 2: Selection helpers, Task 5: Editing rules out of App (keys, session, status), vitest, BENCH_ARRIVALS, BENCH_MODE, BENCH_PROPERTIES, BENCH_REGIONS (+150 more)
+Nodes (152): Task 2: Selection helpers, vitest, BENCH_ARRIVALS, BENCH_MODE, BENCH_PROPERTIES, BENCH_REGIONS, BenchArrival, BenchProperty (+144 more)
 
 ### Community 185 - "third-party-notices.mjs"
 Cohesion: 0.23
@@ -1544,12 +1516,12 @@ Cohesion: 0.06
 Nodes (7): BodySegmentsResult, Diagnosis, FaceOverlay, getArrayF32FromWasm0(), getFloat32ArrayMemory0(), PickIndex, WeldResult
 
 ### Community 194 - "Review Focus"
-Cohesion: 0.14
-Nodes (14): 2026-10-21 — Release 2: Bug Sweep and Migration Prep — Implementation Plan, Global Constraints, Review Focus, Task 10: Clean-room replacements for GPL-derived code, Task 11: Babylon adapter notes + migration README + cia audit, Task 12: NN/g usability set (owner-approved 2026-10-21), Task 1: Golden fixtures, Task 2: Ridge angle bug (+6 more)
+Cohesion: 0.18
+Nodes (11): Review Focus, Task 10: Clean-room replacements for GPL-derived code, Task 11: Babylon adapter notes + migration README + cia audit, Task 12: NN/g usability set (owner-approved 2026-10-21), Task 1: Golden fixtures, Task 2: Ridge angle bug, Task 4: `src/core` skeleton, vec3 and conventions, Task 5: Editing rules — keys, session, status (was zones-plan Task 5) (+3 more)
 
-### Community 195 - "layFlat.ts"
-Cohesion: 0.16
-Nodes (10): flatBase(), ANY_RUN_STEPS, cross(), dot(), FLAT_BASE_GRAPH, FlatBase, rotationFromPose(), unit() (+2 more)
+### Community 195 - "src/README.md"
+Cohesion: 0.18
+Nodes (7): src/anyModel - "Any model": lay it flat, support it anywhere, Copy and language, Folders not named above, src/ — the map, Subfolders, The guards — eleven allowlists, each with a reason, The two receipts that mean "shipped"
 
 ### Community 197 - "Request to mixo-geocore: drop the `view.models` command"
 Cohesion: 0.29
@@ -1583,33 +1555,33 @@ Nodes (10): BATCH, FILES, INLINE_STYLE_EXCEPTIONS, offenders(), read(), rel(), T
 Cohesion: 0.50
 Nodes (7): commandOf(), interpretedText(), judge(), main(), shellOf(), rule(), withoutQuotedSpans()
 
-### Community 214 - "probe-dental-edges.ts"
-Cohesion: 0.05
-Nodes (83): 4. Modularity — the loop is not aligner-only, As shipped, The dental half, 🟡 Major 6 — the resample's own quality signal is computed and discarded, The geometry it builds on, bytes, connectorPathsForExport, coordinates (+75 more)
+### Community 214 - "vec3.ts"
+Cohesion: 0.06
+Nodes (51): bytes, connectorPathsForExport, coordinates, Edge, edges, exportEdgeCandidates(), global, mesh (+43 more)
 
-### Community 216 - "2026-11-19 — Support recipes, and what the review found — plan, 2026-11-19"
-Cohesion: 0.13
-Nodes (15): 2026-11-19 — Support recipes, and what the review found — plan, 2026-11-19, Done already, One I am not acting on, Part 1 — what the review found, Part 2 — the recipe system (Fable's design), Should fix — wrong words, wrong step, or a race, Still blocked, Storage (+7 more)
+### Community 216 - "5. Babylon render recipes"
+Cohesion: 0.22
+Nodes (8): 5.1 Support mesh, 5.3 Selection bodies, 5.4 Tips only: `tipsOf`, 5.5 No-support zone layer: vertex colours, 5.6 Rings, ghost tip, remove targets, 5.7 Cursor, 5.8 Camera, 5. Babylon render recipes
 
 ### Community 217 - "useBrushOverlay.ts"
 Cohesion: 0.04
-Nodes (47): DONE, 2026-11-17 — and the estimate was wrong in the one way that mattered, The drag-over brush: the last three props, and why it is its own job, Latest completed step (the `/goal` sweep: every open mixoDental finding - 2026-11-12), The fourth repo: `mixo-app-style`, fixed at the source *(`fc11115`, pushed)*, The other two repos finished the same sweep, and neither is pushed, 5.3 Selection bodies, ALIGNER, BrushCase (+39 more)
+Nodes (43): DONE, 2026-11-17 — and the estimate was wrong in the one way that mattered, The drag-over brush: the last three props, and why it is its own job, Latest completed step (the `/goal` sweep: every open mixoDental finding - 2026-11-12), The fourth repo: `mixo-app-style`, fixed at the source *(`fc11115`, pushed)*, The other two repos finished the same sweep, and neither is pushed, BrushBodiesInput, brushClip(), BrushUnit (+35 more)
 
 ### Community 218 - "nodeGraph.mjs"
 Cohesion: 0.05
-Nodes (83): geocore: rim and hole tips as Marks in the denture zone stack (a later Mark wins for them too), accepts(), addNode(), ALIGNER_KINDS, alignerGraph(), beltEdits(), beltOf(), beltProblem() (+75 more)
+Nodes (77): geocore: rim and hole tips as Marks in the denture zone stack (a later Mark wins for them too), accepts(), addNode(), ALIGNER_KINDS, alignerGraph(), beltEdits(), beltOf(), beltProblem() (+69 more)
 
 ### Community 228 - "Findings"
-Cohesion: 0.06
-Nodes (37): 1. The decision, why, and what it gives up, 2026-11-12 — Three-repo refactor: decision record and fix list, 2. The centralisation table, with its verdicts as decided, 3c. The next geocore change: one notion of "how many meshes", shared by both policies, 3d. Repair versus independent bodies: measured, and worse than assumed, 4. The re-vendor of mixoMesh: not scheduled, 5. Phase 0, done 2026-11-12, 6b. What four reviews changed, 2026-11-12 (+29 more)
+Cohesion: 0.08
+Nodes (25): 1. The decision, why, and what it gives up, 2026-11-12 — Three-repo refactor: decision record and fix list, 3c. The next geocore change: one notion of "how many meshes", shared by both policies, 3d. Repair versus independent bodies: measured, and worse than assumed, 4. The re-vendor of mixoMesh: not scheduled, 5. Phase 0, done 2026-11-12, 6b. What four reviews changed, 2026-11-12, 7. Not checked (+17 more)
 
 ### Community 232 - "three"
 Cohesion: 0.07
-Nodes (48): Layer 2 is NOT finished, and the Babylon marker is an approximation, The dental layers: SEVEN components — six built, one to wire, The gizmo: the conversion is done, the PARENTING is the open question, The layers, in the order to take them, The original reading, kept for the detail, Wiring the remaining 25 props, and the rule that makes the two views identical, 1. What mixomesh takes, 8. Proposed Task 5 (ordered, no behaviour change) (+40 more)
+Nodes (33): 8. Proposed Task 5 (ordered, no behaviour change), 11. Feedback, errors and forgiveness (Task 12), 2026-10-21 — Support editing UI spec (for re-implementation in mixomesh / Babylon.js), 2. Key table (`keyAction`, first match wins), 3. Pick table (`pickAction`, `missAction`), 5. Status message keys (en / zh-Hant / ja), 6. Colours and opacity, 7. Cursor and tolerances (+25 more)
 
-### Community 234 - "thumbnail.ts"
-Cohesion: 0.10
-Nodes (37): 7. An "enlarge" key: the card's model alone, full size, build(), deckRig, onRigReset(), resetListeners, sizeRig(), sizeRigCanvas(), drawThumbnail() (+29 more)
+### Community 234 - "liveCardView.ts"
+Cohesion: 0.24
+Nodes (15): 7. An "enlarge" key: the card's model alone, full size, closeLiveCard(), Live, openLiveCard(), paint(), turnLiveCard(), CardShot(), clamp() (+7 more)
 
 ### Community 235 - "geometry-wasm-bench.mjs"
 Cohesion: 0.14
@@ -1627,17 +1599,17 @@ Nodes (22): 0. What the owner is aiming for, in five lines, 1. What the owner me
 Cohesion: 0.38
 Nodes (7): bannerOf(), newSession(), resultId(), rowsOf(), secondsSince(), stateOf(), totalsOf()
 
-### Community 246 - "Type Lab: the command line"
-Cohesion: 0.22
-Nodes (9): First: are you adding a VARIANT or a KIND?, Fitting a setup to the owner's targets, If you are an AI picking this up, Stage 1 — shape the detection with no app in the way, Stage 2 — pin it before you tune it, Stage 3 — what the engine has to give you, Stage 5 — the gates it must pass, Type Lab: the command line (+1 more)
+### Community 246 - "live-bench.mjs"
+Cohesion: 0.33
+Nodes (8): chromiumPath(), freePort(), main(), median(), recordJobs(), REFERENCE, ROOT, RUNS
 
 ### Community 248 - "editingMode.ts"
 Cohesion: 0.04
-Nodes (83): 10. Dissolving the step machine, 1. Scenes and pages — the vocabulary, How an item is started, and the trap in the obvious way, THE BOUNDARY: one unit at a time. A shared plate is a different project., THE DECK IS THE QUEUE — the owner's conclusion, and it settles the multi-failure case, The increments, The ruling that unblocked it: the guard belongs to Apply, not to navigation, The steps become TABS, not a dissolved sequence (+75 more)
+Nodes (47): 8. Build log, 3. Rows in the command registry — **CORRECTED 2026-11-12, and this part of the ask is withdrawn**, §4 — The lifecycle state map, 🟡 Major 4 — no change surface, ReviewProblem, area(), areaGesture(), areaTool() (+39 more)
 
-### Community 253 - "TriangleMesh"
+### Community 253 - "analysis/types.ts"
 Cohesion: 0.03
-Nodes (95): 5. The support area (`field.rs`, `footprint.rs`, `cache.rs`), 1. What a rim has to be, 2026-11-05 — Rim define mode — the operator draws the rim when detection cannot, 2. The flow, 5. Verification, 6. Open for the owner — answered, except where marked, A drawn rim agrees with a detected one on the SIDE, not on the axis — measured, Do not fabricate a proposal's diagnostics (+87 more)
+Nodes (148): 1. What a rim has to be, 2026-11-05 — Rim define mode — the operator draws the rim when detection cannot, 2. The flow, 5. Verification, 6. Open for the owner — answered, except where marked, A drawn rim agrees with a detected one on the SIDE, not on the axis — measured, Do not fabricate a proposal's diagnostics, The visibility mask cannot be produced here, and it is not optional (+140 more)
 
 ### Community 254 - "geometry-guard.mjs"
 Cohesion: 0.20
@@ -1647,37 +1619,37 @@ Nodes (12): DEV_TOOLS, isTest(), LABELS, MATH_PATTERNS, mathFlag(), NOT_PRODUCTI
 Cohesion: 0.20
 Nodes (10): 0b. THE JOB DECK — the shape this document had wrong, One open item this section cannot settle, ONE WORKSPACE, not a deck page and an inspect page, Steps become tools, THE PLATE: a seam for later, but arrangement is load-bearing NOW, THE RAIL CARRIES THE ORDER, by enablement rather than by stepping, The sequence, WHAT WAS BUILT, 2026-11-08 — read this before the four increments below (+2 more)
 
-### Community 275 - "decodeTiltPaths"
-Cohesion: 0.31
-Nodes (3): DentureTiltPathsLike, decodeTiltPaths(), denturePaths()
+### Community 275 - "gen-fonts-css.mjs"
+Cohesion: 0.25
+Nodes (7): FAMILIES, JAPANESE, japaneseText, notes, out, root, wanted
 
 ### Community 285 - "DebugSection.tsx"
-Cohesion: 0.17
-Nodes (14): AngleEvidenceBlock(), DebugSection(), DebugSectionProps, swatchColor(), layers, DebugLayerStatus, layerId(), visibleLayers() (+6 more)
+Cohesion: 0.12
+Nodes (24): AngleEvidenceBlock(), DebugSection(), DebugSectionProps, swatchColor(), layers, computed, DEBUG_OPEN_KEY, DebugLayers (+16 more)
 
-### Community 288 - "The type pipeline — from the workbench to the app"
-Cohesion: 0.14
-Nodes (13): 10. Parity — can today's workflow and nodes recreate what already ships?, 1. The answer, in plain words, 3. The lifecycle of a type, 4. The bridge, concretely, 4a. The type file (PLANNED), 4c. The host side (geocore's `host/`, PLANNED), 4d. Who reads the type file, 5. The Orient stage: making start / end / step / margin editable (+5 more)
+### Community 288 - "contourLoop.ts"
+Cohesion: 0.39
+Nodes (4): ContourLoop, contourLoops(), keyAt(), longestClosedLoop()
 
-### Community 289 - "Morning, 2026-11-12 — the overnight run across all three repos"
-Cohesion: 0.29
-Nodes (7): Five things that want your word, Morning, 2026-11-12 — the overnight run across all three repos, Not done, and why, One pattern across all three repos, Three things I got wrong, written down so nobody re-derives them, What I fixed in mixodental, and the proof, What is pushed, and what is not
+### Community 289 - "Handoff records"
+Cohesion: 0.10
+Nodes (19): Five things that want your word, Handoff records, Handoff to mixo-geocore: a job stuck at 100 % must stop looking finished, Handoff to mixo-geocore: propose a support region from a rim the operator DREW, How to prove it, How to prove it fixed, Morning, 2026-11-12 — the overnight run across all three repos, Not done, and why (+11 more)
 
 ### Community 293 - "mixoDental UI structure"
-Cohesion: 0.15
-Nodes (13): 13. UI behaviour audit, 14. Project files (Save and Open), 1. Purpose, audience, principles, 3.1 Proposed order and why, 3.2 Before / after inventory, 3.3 The Click reach exception, 3. Left panel brush-up, 9.1 Diff list (+5 more)
+Cohesion: 0.11
+Nodes (19): 10.1 How this maps to Stitch, 10.2 Screen prompts, 10.3 What must not be uploaded, 10. Stitch, 12.1 Rules to confirm, 12.2 Open questions for the owner, 12.3 Gap list (14 gaps from the plan) and where each is answered, 12.4 Review dissent kept on record (+11 more)
 
 ### Community 301 - "estimate.ts"
 Cohesion: 0.23
 Nodes (8): countGltf(), ESTIMATE_HEAD_BYTES, estimateGlb(), estimateStl(), estimateTriangles(), Gltf, scene, TriangleEstimate
 
-### Community 303 - "dentureParts.ts"
-Cohesion: 0.18
-Nodes (10): AddOnTint, dentureAddOnTint(), masks, mesh, addOnFaceMask(), decodeParts(), FileParts, PART_STRIDE (+2 more)
+### Community 303 - "partRoles.ts"
+Cohesion: 0.15
+Nodes (16): DentureParts, AddOnTint, dentureAddOnTint(), masks, mesh, addOnFaceMask(), orderedParts(), placementParts() (+8 more)
 
-### Community 310 - "perf-baseline.mjs"
-Cohesion: 0.09
-Nodes (22): ALIGNER, alignerMesh, checkFile, dental, empty, fileBytes, frame, importAligner() (+14 more)
+### Community 310 - "3. The mode's UI"
+Cohesion: 0.29
+Nodes (7): 3. The mode's UI, Anchors, and the curve between them, Camera only — never the model, Closing the path, The two ways out: Cancel and Done, Tools, and why not "Paint", Undo
 
 ### Community 311 - "2026-10-25 — Dental contour contact design"
 Cohesion: 0.33
@@ -1695,21 +1667,21 @@ Nodes (9): Export is refused in some cases, How mixoDental handles an aligner, i
 Cohesion: 0.33
 Nodes (5): files, main, name, types, version
 
-### Community 326 - "ref_node_path"
-Cohesion: 0.05
-Nodes (32): faces, [hx, hy, hz, n], triangle(), FAMILIES, JAPANESE, japaneseText, notes, out (+24 more)
+### Community 326 - "sourcesHash.mjs"
+Cohesion: 0.29
+Nodes (7): bundle, root, banner(), EDITOR_SOURCES, sourcesHash(), generateBundle(), here
 
-### Community 327 - "surfacePathBench.ts"
-Cohesion: 0.25
-Nodes (6): engine, handle, mesh, prefer, session, times
+### Community 327 - "2026-11-07 — Goldfish context — review of `docs/design/2026-11-07-import-and-items-flow.md`"
+Cohesion: 0.29
+Nodes (7): 2026-11-07 — Goldfish context — review of `docs/design/2026-11-07-import-and-items-flow.md`, Known-open items the doc already declares — not findings, Project rules the doc must not violate, Rubric items to leave alone, The engine side, which is NOT in this repository, The single most useful question to ask of this doc, What would be genuinely useful to find
 
 ### Community 328 - "pkg-node/mixo_geometry_wasm.js"
 Cohesion: 0.06
 Nodes (43): addToExternrefTable0(), arrange_plate(), _assertClass(), body_segments(), build_pick_index(), center_positions_in_place(), check_support_problems(), contacts_buried() (+35 more)
 
 ### Community 330 - "2026-10-26 — Support ship gates implementation plan"
-Cohesion: 0.25
-Nodes (8): 2026-10-26 — Support ship gates implementation plan, Resume rule, Task 1 — Exact topology-birth primitive, Task 2 — Built-support path report, Task 3 — Classify intentional contact reach versus body collision, Task 5 — Dental coverage and outer-only aligners, Task 6 — UI, performance, and release evidence, Task 7 — Submission gate
+Cohesion: 0.22
+Nodes (9): 2026-10-26 — Support ship gates implementation plan, Resume rule, Task 1 — Exact topology-birth primitive, Task 2 — Built-support path report, Task 3 — Classify intentional contact reach versus body collision, Task 4 — Shared full-build safety runner and mode policies, Task 5 — Dental coverage and outer-only aligners, Task 6 — UI, performance, and release evidence (+1 more)
 
 ### Community 331 - "Rust/WASM geometry core: architecture as shipped"
 Cohesion: 0.22
@@ -1728,12 +1700,12 @@ Cohesion: 0.42
 Nodes (7): CLASS, faceDescriptors(), fitEvidence(), probeBand(), round1(), streamsOutside(), faces
 
 ### Community 579 - "Required task closure"
-Cohesion: 0.22
-Nodes (9): Required task closure, Task 1: Establish the multi-object state contract and history, Task 2: Model the complete live support settings and presets, Task 3: Preserve placement edits and generate tree topology, Task 4: Build print-ready live support geometry, Task 5: Convert import and viewport to print units, Task 6: Wire live support generation and editing UI, Task 7: Export units separately or as a whole scene (+1 more)
+Cohesion: 0.20
+Nodes (10): 2026-10-20 — Web Resin Support Parity Implementation Plan, Required task closure, Task 1: Establish the multi-object state contract and history, Task 2: Model the complete live support settings and presets, Task 3: Preserve placement edits and generate tree topology, Task 4: Build print-ready live support geometry, Task 5: Convert import and viewport to print units, Task 6: Wire live support generation and editing UI (+2 more)
 
 ### Community 590 - "Designer guide: run and keep working on mixoDental"
-Cohesion: 0.17
-Nodes (11): 10. More reading, 1. What the app is, 3. Getting models to load, 6. How to check your work, 7. Things not to touch, 8. Git workflow, 9. Troubleshooting, Controls (+3 more)
+Cohesion: 0.15
+Nodes (12): 10. More reading, 1. What the app is, 3. Getting models to load, 4. Where each screen lives, 6. How to check your work, 7. Things not to touch, 8. Git workflow, 9. Troubleshooting (+4 more)
 
 ### Community 629 - "exportBytes.test.ts"
 Cohesion: 0.25
@@ -1748,16 +1720,16 @@ Cohesion: 0.25
 Nodes (8): 1. Orientation frame (`orient.rs`, `rim.rs`, `pose.rs`), 2. Mesh graph and the outer ridge (`topology.rs`, `contour.rs`), 3. Central opening (`opening.rs`), 4. Face cut and side labels (`region.rs`, `bands.rs`), 6. Contact sampling (`sampling.rs`, `incidence.rs`), 7. Painting, Detection pipeline (dental policy), Input and output
 
 ### Community 634 - "printerProfiles.ts"
-Cohesion: 0.28
-Nodes (9): isObject(), loadPrinter(), parsePrinterProfiles(), plateSizeText(), positive(), printerById(), PrinterProfiles, PRINTERS (+1 more)
+Cohesion: 0.24
+Nodes (11): isObject(), loadPrinter(), parsePrinterProfiles(), plateSizeText(), positive(), printerById(), PrinterProfile, PrinterProfiles (+3 more)
 
 ### Community 638 - "tiltPreview.test.ts"
 Cohesion: 0.29
 Nodes (7): deg(), REASON_WORDS, scan, tips, tiltPreviewNote(), tiltPreviewOf(), TIP_STATES
 
 ### Community 639 - "scripts/ — the map"
-Cohesion: 0.10
-Nodes (18): scripts/fixtures: recorded inputs and expected outputs for the tests, The golden folders, Assets, Dental probes and references, Golden files and fixtures, More files in this folder, scripts/ — the map, Test support (+10 more)
+Cohesion: 0.18
+Nodes (11): Assets, Dental probes and references, Golden files and fixtures, More files in this folder, scripts/ — the map, Test support, The engine — vendoring and smoke, The gate — what `npm run gate` runs (+3 more)
 
 ### Community 640 - "2026-10-21 — mixomesh performance audit — for mixoDental adoption"
 Cohesion: 0.22
@@ -1772,8 +1744,8 @@ Cohesion: 0.20
 Nodes (3): DentalTiltScanResultLike, decodeBoxed(), decodeTiltScan()
 
 ### Community 663 - "Catalogue.tsx"
-Cohesion: 0.07
-Nodes (47): §9 — Gap register, Nits, formatTime(), failureText(), HOST_STAGES, JobActivityPanel(), rowText(), stageKey() (+39 more)
+Cohesion: 0.03
+Nodes (90): 2b — VSM map (31 components, 16 channels), Rows that stay per-app, and why, Previous completed step (Phase 0 of the three-repo plan - 2026-11-12), Nits, react-dom, AppBoundary, CRASH, SENTENCE (+82 more)
 
 ### Community 664 - "with"
 Cohesion: 0.29
@@ -1792,20 +1764,16 @@ Cohesion: 0.25
 Nodes (7): More files in this folder, Replace-the-file pieces, Rules for editing here, Shared controls and layout, `src/ui` — the pieces a designer edits, Theme and colour, Why it is shaped this way
 
 ### Community 669 - "fk"
-Cohesion: 0.10
-Nodes (33): ae(), Ai(), at(), bi(), ce(), Di(), Fl(), Kt() (+25 more)
+Cohesion: 0.06
+Nodes (86): ai(), bu(), M(), dm(), Dp(), eh(), ae(), at() (+78 more)
 
-### Community 670 - "AddFlash.tsx"
-Cohesion: 0.39
-Nodes (8): AddedAt, AddFlash(), AddFlashInput, drawAddFlash(), FLASH_MS, flashLook(), PENDING_BEAT_MS, pendingLook()
+### Community 670 - "Samples"
+Cohesion: 0.29
+Nodes (7): Samples, Testing with them, The layout: `<category>/<type>/<file>`, The naming rule - read this before using any file here, The public reference aligner, What is here (2026-11-26 - this changes; `scripts/samples.mjs` reads whatever is present), Where the supports touch (automatic since 2026-11-27)
 
-### Community 671 - "pkg-browser/mixo_geometry_wasm.d.ts"
-Cohesion: 0.08
-Nodes (6): AsciiStlSession, DentureZoneNodes, GenericPlacement, InitInput, InitOutput, SyncInitInput
-
-### Community 672 - "dependencies"
-Cohesion: 0.18
-Nodes (11): dependencies, @babylonjs/core@9.6.2, @babylonjs/materials@9.6.2, react@^18.3.1, react-dom@^18.3.1, @react-three/drei@^9.120.0, three@^0.173.0, @xyflow/react@^12.12.1 (+3 more)
+### Community 672 - "useFreeTransform.ts"
+Cohesion: 0.43
+Nodes (5): FREE_OFF, FreeAction, freeReducer(), FreeState, useFreeTransform()
 
 ### Community 673 - "Support modules: who owns what"
 Cohesion: 0.25
@@ -1816,8 +1784,8 @@ Cohesion: 0.18
 Nodes (10): A gap that was reported and did not exist, Adding a type, Inheritance, and what can be overridden, Seeing them, src/progress: the three kinds of waiting, The modules, The three types, The two rules a type may not override (+2 more)
 
 ### Community 678 - "Edit workflow plan - editing a finished file without walking the steps"
-Cohesion: 0.13
-Nodes (15): 1. The owner's words (2026-11-28), 3.1 Two ways to work a file, named for what they are, 3.2 What Edit offers, in one panel, cheapest first, 3.3 Edit rim - one mode, three ways, nothing added on its own, 3.4 Leaving - every exit says what happened to the work, 3.5 Undo, 3. Proposal, 4. Questions for the vote (answer each: agree / change to ... / reject, with one reason) (+7 more)
+Cohesion: 0.12
+Nodes (16): 1. The owner's words (2026-11-28), 3.1 Two ways to work a file, named for what they are, 3.2 What Edit offers, in one panel, cheapest first, 3.3 Edit rim - one mode, three ways, nothing added on its own, 3.4 Leaving - every exit says what happened to the work, 3.5 Undo, 3. Proposal, 4. Questions for the vote (answer each: agree / change to ... / reject, with one reason) (+8 more)
 
 ### Community 679 - "3. The journey"
 Cohesion: 0.29
@@ -1825,11 +1793,11 @@ Nodes (7): 3.0 The invariant: ONE DESTINATION, 3.1 They drop files, 3.2 The app 
 
 ### Community 680 - "App.tsx"
 Cohesion: 0.03
-Nodes (98): Previous completed step (the support build cycle, split by one test — 2026-11-08), The rule this step added to `src/components/README.md`, 8b. End-to-end audit fixes - BUILT 2026-11-23 (Fable audited, then agreed to the fixes), LayFlatPreview, useLayFlat(), App(), EXPORT_IDS, exportKindOf() (+90 more)
+Nodes (126): 10. Dissolving the step machine, 1. Scenes and pages — the vocabulary, Round 21 — "Any model" as a Generic type (designed; build waits on the owner's go), THE BOUNDARY: one unit at a time. A shared plate is a different project., THE DECK IS THE QUEUE — the owner's conclusion, and it settles the multi-failure case, The increments, The ruling that unblocked it: the guard belongs to Apply, not to navigation, The steps become TABS, not a dissolved sequence (+118 more)
 
-### Community 691 - "paintStroke.ts"
-Cohesion: 0.06
-Nodes (45): 2026-11-16 — Porting the drawing layers to Babylon — the plan, 2026-11-16, 2026-11-17, later — the two differences that were left open, closed, An automatic tip moves too, as a second commit, And the app's own preview pane cannot test a drag at all, And then panning and zoom, which were still by eye, How to verify a layer, Middle-drag, and the last line of the human list a machine could answer, Part 3 — item 7, a real move for a support tip (agreed with Fable, 2026-11-19) (+37 more)
+### Community 691 - "2026-11-16 — Porting the drawing layers to Babylon — the plan, 2026-11-16"
+Cohesion: 0.14
+Nodes (14): 2026-11-16 — Porting the drawing layers to Babylon — the plan, 2026-11-16, 2026-11-17, later — the two differences that were left open, closed, 2026-11-17 — the walk drives either renderer, and what it found, And then panning and zoom, which were still by eye, Five faults, and not one of them was where it hurt, How to verify a layer, Middle-drag, and the last line of the human list a machine could answer, Still open, and quantified (+6 more)
 
 ### Community 692 - "7. Visual rules (mixo-app-style)"
 Cohesion: 0.29
@@ -1839,9 +1807,9 @@ Nodes (7): 7.1 Colours by role, 7.2 Focus-mode dimming (locked regions), 7.3 Vie
 Cohesion: 0.14
 Nodes (14): 1. Is mixoDental still becoming dental-only? (D16), 2. When does three.js come out?, 3. Auto-accept, or the auto-gen key?, 4. May the deck keep a copy of a model whose original is gone?, 5. Who checks the "deferred until evidence" triggers?, Decisions waiting on the owner, In parallel, because it is owner- and engine-gated and it decides whether the rest matters, Not scheduled, and named so the silence does not un-know them (+6 more)
 
-### Community 697 - "Handoff to mixo-geocore: a job stuck at 100 % must stop looking finished"
-Cohesion: 0.29
-Nodes (7): Handoff to mixo-geocore: a job stuck at 100 % must stop looking finished, How to prove it fixed, The ask, What is NOT being asked, What the injection did, What the operator saw, Why the control that should catch this cannot fire
+### Community 697 - "dialSync.ts"
+Cohesion: 0.38
+Nodes (5): dialFollowsPose(), samePose(), ready(), rows, Vector
 
 ### Community 701 - "8. Accessibility and keyboard"
 Cohesion: 0.20
@@ -1851,13 +1819,17 @@ Nodes (8): 8.1 Focus order, 8.2 Mode entry and exit, 8.3 Inert panels, 8.4 Live 
 Cohesion: 0.67
 Nodes (4): concurrency, cancel-in-progress, group, concurrency
 
-### Community 703 - "importClient.ts"
-Cohesion: 0.36
-Nodes (7): ImportClient, keepPickIndexes(), PreparedMesh, indexes, PickIndexData, setPickIndex(), Runtime
+### Community 703 - "prepareImport.ts"
+Cohesion: 0.15
+Nodes (22): Code reuse the plan should name, M14 — Step 9 cannot reuse `prepare()`, and the doc does not say what replaces it — 🟡, ImportedMesh, RawMesh, Vector, ImportClient, keepPickIndexes(), ImportTask (+14 more)
 
 ### Community 705 - "True"
 Cohesion: 0.50
 Nodes (4): tags, True, push, workflow_dispatch
+
+### Community 706 - "pkg-node/mixo_geometry_wasm.d.ts"
+Cohesion: 0.06
+Nodes (5): DentureAreaResult, DentureZoneNodes, PlateArrangement, SupportProblems, WeldResult
 
 ### Community 707 - "docs/ — the map"
 Cohesion: 0.25
@@ -1871,105 +1843,97 @@ Nodes (7): 2026-10-23 — Reusable surface brush design, Boundary, Consumers, Pu
 Cohesion: 0.20
 Nodes (9): Drawing a new one, Icons, Rules for a replacement, See your change, Stroke weight follows the RENDERED size, not the file, The files, by name, The list is not here any more, Two sets, and the folder is the rule (+1 more)
 
-### Community 711 - "dentalLayers.tsx"
-Cohesion: 0.05
-Nodes (50): 2026-10-28 Review fixes: "Supports left out", Rust `zoned_at`, docs matched to the code, What is validated and what is not, Inventory, Reviewed with no geometry (all host-adapter), Layer 1's data path, so nobody re-derives it, 5.5 No-support zone layer: vertex colours, 2. Data formats and coordinate conventions, Progress (+42 more)
+### Community 711 - "overlayMesh.test.ts"
+Cohesion: 0.24
+Nodes (5): knotAsRecorded(), digest(), fnv(), square, tetrahedron
 
-### Community 733 - "2026-10-26 — Generic and dental support ship gates"
+### Community 733 - "🔴 Blockers"
 Cohesion: 0.33
-Nodes (6): 2026-10-26 — Generic and dental support ship gates, Body-clearance report, Event-based island report (not per-layer slicing), Performance and lifecycle, Scope and ownership, Software acceptance, not clinical certification
+Nodes (6): 1. "Done hands straight to Free transform" is not what shipped, 2. The entry contract is wrong and under-specified, 3. `dentalRimOwn` is named but never specified, 4. No behaviourally significant constant is documented, and the one described is wrong, 5. The surface-following projection rule is documented wrongly, 🔴 Blockers
 
 ### Community 737 - "Dental support work: shipped state"
 Cohesion: 0.29
 Nodes (7): Checking many aligners yourself: the folder review, Dental support work: shipped state, Other material, Real-scan gate, Running the review script for one file, The short version, Which document to read
 
-### Community 740 - "Type Lab"
-Cohesion: 0.25
-Nodes (8): Colours and rule numbers, More files in this folder, Reading the viewer, Run it, Turning the rules, not just looking at them, Type Lab, What to record, What you get
+### Community 740 - "2026-11-02 — CIA integrity audit: the denture flow (2026-11-02)"
+Cohesion: 0.33
+Nodes (6): 2026-11-02 — CIA integrity audit: the denture flow (2026-11-02), Checked and clean, Findings, Not walked at this tier, Owner questions, What each fix does
 
 ### Community 742 - "2026-11-08 — CIA audit — the deck and the dental flow, 2026-11-08"
-Cohesion: 0.15
-Nodes (13): 2026-11-08 — CIA audit — the deck and the dental flow, 2026-11-08, F1 — The tool rail had no click handler at all. HIGH, CONFIRMED, F2 — Remove also selected the row it had removed. HIGH, CONFIRMED, F3 — Opening the next item of a case wiped the case. HIGH, CONFIRMED, F4 — Starting a row did not read it. MEDIUM, CONFIRMED, F5 — Export never checks that the supports match the current orientation. HIGH, F6 — Detection failures look exactly like success, and are absent from the tally. MEDIUM, F7 — A row's detect sentence never refreshes from the unit. MEDIUM (+5 more)
+Cohesion: 0.25
+Nodes (8): 2026-11-08 — CIA audit — the deck and the dental flow, 2026-11-08, F5 — Export never checks that the supports match the current orientation. HIGH, F6 — Detection failures look exactly like success, and are absent from the tally. MEDIUM, F7 — A row's detect sentence never refreshes from the unit. MEDIUM, Honest limits of this run, OUTSTANDING — verified, not yet fixed, RELAYED, NOT VERIFIED HERE, What this changes about the plan
 
 ### Community 743 - "revisions.ts"
-Cohesion: 0.10
-Nodes (25): 1. Re-orienting ALWAYS clears the supports, Previous completed step (the job deck — 2026-11-08), 2026-11-08 — EGM review — the job deck, the tool rail, and the revisions model, Open, and deliberately not done, The walk check that was passing because of the bug, What was removed, What was wrong in the rules, What was wrong in the structure (+17 more)
+Cohesion: 0.15
+Nodes (16): Previous completed step (the job deck — 2026-11-08), 2026-11-08 — EGM review — the job deck, the tool rail, and the revisions model, Open, and deliberately not done, The walk check that was passing because of the bug, What was removed, What was wrong in the rules, What was wrong in the structure, src/deck: what the whole drop is doing (+8 more)
 
 ### Community 745 - "src/bench: the scene with no mode in hand"
 Cohesion: 0.25
 Nodes (7): Known gap, not fixed here, One place, reached four ways, src/bench: the scene with no mode in hand, The modules, The scene, region by region, Using the name, Why it needed a name
 
 ### Community 746 - "Plans and specs from the superpowers workflow"
-Cohesion: 0.14
-Nodes (14): 2026-10-20 — Object Mode and Viewport Import Design, 2026-10-20 — Object Mode Viewport Import Implementation Plan, 2026-10-20 — Web Resin Support Parity Implementation Plan, 2026-10-21 — Support Selection (Step 1) Implementation Plan, Boundaries, Global Constraints, Goal, Handoff (+6 more)
+Cohesion: 0.10
+Nodes (20): 2026-10-20 — Object Mode Viewport Import Implementation Plan, 2026-10-21 — Release 2: Bug Sweep and Migration Prep — Implementation Plan, 2026-10-21 — Support Selection (Step 1) Implementation Plan, 2026-10-23 — Reusable Surface Brush Implementation Plan, 2026-10-26 — Generic and dental support ship gates, Body-clearance report, Event-based island report (not per-layer slicing), Global Constraints (+12 more)
 
-### Community 751 - "nodeEditor/main.tsx"
-Cohesion: 0.31
-Nodes (6): addFlowCss(), mountRimCanvas(), mountZoneEditor(), PlaceNew(), ZoneEditor(), ZoneEditorProps
+### Community 751 - "2026-10-20 — Object Mode and Viewport Import Design"
+Cohesion: 0.33
+Nodes (6): 2026-10-20 — Object Mode and Viewport Import Design, Boundaries, Goal, Handoff, Interaction, Verification
 
-### Community 753 - "babylon/tipMove.ts"
-Cohesion: 0.06
-Nodes (38): Both of these closed on 2026-11-19, and the open question answered itself, Ten commits, and the plan nobody could find (2026-11-19), BubblePoint, CameraViews, attachEditClicks(), EditClicksInput, EditClickUnit, `babylon/` — the Babylon view's layers (+30 more)
+### Community 753 - "useSupportEdits.ts"
+Cohesion: 0.07
+Nodes (32): An automatic tip moves too, as a second commit, And the app's own preview pane cannot test a drag at all, Both of these closed on 2026-11-19, and the open question answered itself, Part 3 — item 7, a real move for a support tip (agreed with Fable, 2026-11-19), Still open, The guard, The rules, and why each one is that way, What building it actually cost, which was not the geometry (+24 more)
 
 ### Community 755 - "Final review - the night of 2026-11-27"
 Cohesion: 0.25
 Nodes (7): Decisions made for you (Fable and Codex both agreed), Final review - the night of 2026-11-27, Not done, and why, Scope verdict (Fable and Codex, both), The one open finding, and what it needs from you, What changed, by area, What to look at (about 15 minutes)
 
-### Community 756 - "PausedWorker"
-Cohesion: 0.29
-Nodes (3): client(), PausedWorker, releaseSessions()
+### Community 756 - "resultPath.test.ts"
+Cohesion: 0.09
+Nodes (11): FakeWorker, pool(), client(), label, PausedWorker, previewJob(), releaseSessions(), Scope (+3 more)
 
-### Community 758 - "12. Owner-confirmable rules and open questions"
-Cohesion: 0.33
-Nodes (6): 12.1 Rules to confirm, 12.2 Open questions for the owner, 12.3 Gap list (14 gaps from the plan) and where each is answered, 12.4 Review dissent kept on record, 12.5 Owner answers (2026-10-22), 12. Owner-confirmable rules and open questions
+### Community 758 - "orientLayers.ts"
+Cohesion: 0.47
+Nodes (4): OrientLayer, orientLayers(), UP_LINE_MM, OrientNodeValue
 
 ### Community 761 - "probe-dental-orientation.ts"
-Cohesion: 0.05
-Nodes (57): 11.0 Prerequisite bugs (fix before any per-support work), 11.1 Today (verified), 11.2 Rules, 11.3 Wireframes (right panel, 300 px), 11.4 Data shape (proposal), 11.5 Undo, 11.6 Port, 11.7 Copy (proposed, all **[new]**) (+49 more)
+Cohesion: 0.07
+Nodes (38): Handoff to mixo-geocore: build a `DentalRim` from operator-drawn points, How to verify it, `openingHint`, and why the host sends it, Reasons (stable codes, not prose), The ask, The input is a general surface loop, not an aligner thing, What mixoDental does meanwhile, What only the engine can do, and why this call exists (+30 more)
 
-### Community 762 - "Safety verdict"
-Cohesion: 0.33
-Nodes (5): Route preflight: removed, Safety verdict, geocore: a path between two surface points that stays on the surface and prefers the edge, describe_raft(), reach()
+### Community 764 - "pkg-browser/mixo_geometry_wasm.d.ts"
+Cohesion: 0.07
+Nodes (7): BinaryStlSession, DentureAreaResult, FaceOverlay, HandWork, InitInput, InitOutput, SyncInitInput
 
-### Community 763 - "dropAction"
-Cohesion: 0.33
-Nodes (8): 4. Where each screen lives, 19 — A second drop handler on the Items page, diverging from the module written to prevent exactly that, M10 — Step 3 has no status marker, is in fact unstarted, and its exit is unfalsifiable — 🟡, dropAction, isModelFile(), act(), file(), isProject()
-
-### Community 765 - "Handoff records"
-Cohesion: 0.12
-Nodes (17): 1. The rail is the order. There is no wizard., 3. Where to look when something is wrong, Handoff records, Handoff to mixo-geocore: propose a support region from a rim the operator DREW, Handoff to mixo-geocore: spatial input as a second device, beside the pointer, How to prove it, The ask, The four states, in the order they are tested (+9 more)
+### Community 765 - "Handoff to mixo-geocore: spatial input as a second device, beside the pointer"
+Cohesion: 0.17
+Nodes (12): 3. The fix list, in order, 1. A quaternion in `host/core` — small, pure, and the only part with maths in it, 2. A device record and a port — mirroring `PointerRecord` and `ViewportPort`, Handoff to mixo-geocore: spatial input as a second device, beside the pointer, The ask, in three parts of very different size, The constraint found while checking this: the two apps are 51 engine versions apart, The one design question inside this, with a recommendation, The owner is right, and geocore already set the pattern (+4 more)
 
 ### Community 766 - "4. Mode state machine"
 Cohesion: 0.29
 Nodes (7): 4.1 States, 4.2 Diagram, 4.3 Transitions, 4.4 What each region does per state, 4.5 Lock behaviour details, 4.6 Framework-free shape, 4. Mode state machine
 
-### Community 767 - "scope"
-Cohesion: 0.33
-Nodes (8): PAINT(), Non-negotiable rules, asCurrent(), classesOf(), dropArtboard(), scope(), scopeIcon(), scopeNames()
-
 ### Community 771 - "2. Screen anatomy and wireframes"
 Cohesion: 0.29
 Nodes (7): 2.1 Regions (desktop, 1366 × 768), 2.2 Wireframe legend, 2.3 The bench — no mode ("setup" in this document), 2.4 Support Edit Mode, Add tool, 2.5 Support Edit Mode, Select → Drag over, 37 supports selected, 2.6 No-support zones (focus mode), 2. Screen anatomy and wireframes
 
-### Community 776 - "useDentureSupports.ts"
-Cohesion: 0.12
-Nodes (32): BubbleResolve, Landed, point, UnresolvedBubble(), DentureMesh, allFinish(), awaitedBuild(), landedFinish() (+24 more)
+### Community 776 - "PrintUnit"
+Cohesion: 0.06
+Nodes (61): 7. Orient, redesigned, The override you asked for has two homes, and you need both, The rule for what is a node (used in sections 7, 8 and 9), The three nodes of a denture, What changes, historyReducer(), AreaRisks, denturePlay() (+53 more)
 
-### Community 777 - "2026-10-23 — Reusable Surface Brush Implementation Plan"
+### Community 777 - "Review and audit records"
 Cohesion: 0.40
-Nodes (5): 2026-10-23 — Reusable Surface Brush Implementation Plan, Task 1: Pure shared stamp helper, Task 3: Dental profile uses the same contract, not zone commands, Task 4: Profiled UI extraction at the dental-flow stage, Task 5: Verification and trail
+Nodes (5): 2026-11-06 — Stage 6 — Comprehension / re-implementation audit, Automated, Browser smoke test, Review and audit records, Verification — 2026-10-20
 
-### Community 778 - "rigidMove.real.test.ts"
-Cohesion: 0.05
-Nodes (45): Engine 68 at `1a3d62c`: one mesh fingerprint, and file_parts out of dental/ (2026-11-13, late), geocore: four aligner scans that do not build, How to reproduce, Ours, not geocore's, What is asked of geocore (and only this), What the operator meets, every, files (+37 more)
-
-### Community 779 - "cssTokens.test.ts"
+### Community 778 - "geocore: four aligner scans that do not build"
 Cohesion: 0.33
-Nodes (4): CSS, declared, SOURCES, STYLESHEETS
+Nodes (5): geocore: four aligner scans that do not build, How to reproduce, Ours, not geocore's, What is asked of geocore (and only this), What the operator meets
 
-### Community 780 - "The tokens"
-Cohesion: 0.22
-Nodes (9): 3D scene (background, light, grid, plate, model), Edit marks and layers on the model, Print-angle dial (Step 1), States (marks that tell the user where something stands), Supports, The docks (the 3D view's grid), The tokens, UI (the page, panels, buttons) (+1 more)
+### Community 779 - "The four that change the design"
+Cohesion: 0.40
+Nodes (5): F1 — `ledger` cannot draw what §3 specifies · PROPOSE FIX · **7 of 7 reviewers**, F2 — Export wrote the file and Exit destroyed the work · **FIXED IN CODE** · design critic, F3 — Import repair was never decided, and would have departed silently from a stated rule · PROPOSE FIX · 4 reviewers, F4 — The reorder deletes the bench's only doors · PROPOSE FIX · zoom-out, The four that change the design
+
+### Community 780 - "FIXED in this pass"
+Cohesion: 0.40
+Nodes (5): F1 — The tool rail had no click handler at all. HIGH, CONFIRMED, F2 — Remove also selected the row it had removed. HIGH, CONFIRMED, F3 — Opening the next item of a case wiped the case. HIGH, CONFIRMED, F4 — Starting a row did not read it. MEDIUM, CONFIRMED, FIXED in this pass
 
 ### Community 781 - "pkg-node/mixo_geometry_wasm.js"
 Cohesion: 0.07
@@ -1979,6 +1943,10 @@ Nodes (26): cachedTextDecoder, cachedTextEncoder, contacts_hidden_by_marker_ids(
 Cohesion: 0.40
 Nodes (4): Finishing the Japanese and Taiwan Chinese strings, The files, The rule this folder is built around, The steps
 
+### Community 787 - "3. Left panel brush-up"
+Cohesion: 0.50
+Nodes (4): 3.1 Proposed order and why, 3.2 Before / after inventory, 3.3 The Click reach exception, 3. Left panel brush-up
+
 ### Community 799 - "2026-10-25 — Dental contour contacts implementation plan"
 Cohesion: 0.29
 Nodes (7): 2026-10-25 — Dental contour contacts implementation plan, Handoff after every checkpoint, Task 0: establish exact contour-face incidence (completed checkpoint), Task 1: freeze current behavior and isolate detection (completed checkpoint), Task 2: classify central-opening state, Task 3: certify exterior-side strips, Task 5: operator flow and validation
@@ -1987,21 +1955,17 @@ Nodes (7): 2026-10-25 — Dental contour contacts implementation plan, Handoff a
 Cohesion: 0.22
 Nodes (8): Getting geometry in, History, Migration, More files in this folder, Rules for editing here, `src/state` — the scene, the file, and the history, The contract, Why it is shaped this way
 
+### Community 801 - "useProjectFile.ts"
+Cohesion: 0.10
+Nodes (25): OpenHost, openProjectFile(), UndoToast(), saveOutcome(), SavePicker, useProjectFile(), PRODUCT_NAMING, packProject() (+17 more)
+
 ### Community 802 - "Dental kinds and types — the app's side"
 Cohesion: 0.25
 Nodes (7): After vendoring a new CATEGORY, After vendoring a new TYPE, Dental kinds and types — the app's side, The guards that will catch you, The single UI list, The two words, as the app uses them, Wording
 
-### Community 803 - "uiStylingDoc.test.ts"
-Cohesion: 0.25
-Nodes (3): SOURCES, STYLESHEETS, USED
-
 ### Community 804 - "2026-10-20 — Resin Supports Core Implementation Plan"
 Cohesion: 0.33
 Nodes (6): 2026-10-20 — Resin Supports Core Implementation Plan, Task 1: Toolchain and typed analysis domain, Task 2: Deterministic placement worker, Task 3: Derived geometry and export, Task 4: Interactive React workspace, Task 5: GitHub Pages, documentation, and release verification
-
-### Community 807 - "Art.tsx"
-Cohesion: 0.39
-Nodes (5): Art, FILES, OWN_ATTRS, propName(), ChoiceKey()
 
 ### Community 808 - "6. Copy"
 Cohesion: 0.40
@@ -2011,9 +1975,9 @@ Nodes (5): 6.1 Naming rules, 6.2 Header, left panel, viewport, modes, 6.3 Right 
 Cohesion: 0.17
 Nodes (12): 2026-11-20 — benchwork: deciding what a type's rules are, Done when, Status, The error this record made, The owner's ask, in their words, The owner's rulings, 2026-11-20, Toggling exists. Reordering does not, and must not be offered, What benchwork mechanically is (+4 more)
 
-### Community 810 - "useSupportChecks.ts"
-Cohesion: 0.09
-Nodes (42): Previous completed step (App.tsx broken into modules — 2026-11-08), Final fix re-review Minors, New Breakage in the Fix Diff, Not fixed in final round (implementer list), Open from /cia 2026-10-22 (fix/tips-and-drag-select), Release 3 backlog (deferred Minors from Release 2 reviews), 2026-10-21 — No-support Zones Implementation Plan, Global Constraints (+34 more)
+### Community 810 - "supports/mesh.ts"
+Cohesion: 0.04
+Nodes (96): 5. Who frees the memory, The seam is already vendored — no geocore change, Two facts revision 2 stated and then dropped, What eviction actually costs, stated rather than denied, Previous completed step (the support build cycle, split by one test — 2026-11-08), The rule this step added to `src/components/README.md`, Final fix re-review Minors, New Breakage in the Fix Diff (+88 more)
 
 ### Community 811 - "Geometry inventory"
 Cohesion: 0.40
@@ -2024,48 +1988,24 @@ Cohesion: 0.22
 Nodes (3): Finished, AsciiStlSession, BinaryStlSession
 
 ### Community 826 - "2. The rim loop: three ways in, one tool"
-Cohesion: 0.33
-Nodes (6): 2. The rim loop: three ways in, one tool, Done, One tool, and what's under the press decides the act, Three ways a rim comes to exist, Two traps that were found the hard way, What the pointer looks like
+Cohesion: 0.18
+Nodes (11): 1. The rail is the order. There is no wizard., 2. The rim loop: three ways in, one tool, 3. Where to look when something is wrong, Done, One tool, and what's under the press decides the act, The four states, in the order they are tested, The lines you will actually hit, Three ways a rim comes to exist (+3 more)
 
 ### Community 827 - "layoutFile.test.ts"
 Cohesion: 0.40
 Nodes (4): KNOBS, LAYOUT, STYLES, THEME
 
-### Community 828 - "CLAUDE.md"
-Cohesion: 0.50
-Nodes (3): code principle, graphify, two graphs, two jobs, one source of truth
-
-### Community 829 - "Where each screen lives"
-Cohesion: 0.29
-Nodes (6): Find anything in two moves, Known rough edge, written down (code principle rule 8), Recipes - the five changes people make most, The screens, in the order an operator meets them, What is the same on every screen, Where each screen lives
-
-### Community 830 - "vendorCapabilities.test.ts"
-Cohesion: 0.50
-Nodes (3): AWAITED, AwaitedCapability, SURFACES
-
-### Community 833 - "stlSession.ts"
-Cohesion: 0.25
-Nodes (10): readStl(), Progress, DISAGREEMENTS, ON_DISK, Recorded, rust(), finishStl(), openStlSession() (+2 more)
-
-### Community 834 - "ExportFilePlan"
-Cohesion: 0.43
-Nodes (3): ExportBatch, exportBatches(), ExportFilePlan
+### Community 828 - "s"
+Cohesion: 0.07
+Nodes (77): CI is milestones-only, and that is a DECISION — do not "fix" it, code principle, graphify, two graphs, two jobs, one source of truth, 7. The UI, in house terms, Classes the walk already depends on, `data-ui`, and why the row is the hard case, Drop (page 1) (+69 more)
 
 ### Community 836 - "diagnoseImported.test.ts"
 Cohesion: 0.40
 Nodes (3): engine, TETRA_FACES, TETRA_POINTS
 
-### Community 837 - "dentureClient.test.ts"
-Cohesion: 0.33
-Nodes (3): job(), label, mesh()
-
 ### Community 838 - "art-block.mjs"
 Cohesion: 0.40
 Nodes (4): g, layers, runs(), solid
-
-### Community 839 - "assertGeometryVersion"
-Cohesion: 0.33
-Nodes (5): assertGeometryVersion(), GeometryVersionMismatch, GEOMETRY_GLUE, GEOMETRY_WASM, loadGeometryEngine()
 
 ### Community 841 - "make-heavy-meshes.ts"
 Cohesion: 0.40
@@ -2083,57 +2023,25 @@ Nodes (7): 2026-10-21 — No-support zones — design, Check supports, Data, Flo
 Cohesion: 0.33
 Nodes (5): After an Illustrator re-export, run `npm run art`, Art — the coloured pixel-art set, Rules for a file here, Two of these are HAND-DRAWN, and that is the loop working, Where these came from, and which tool to reach for
 
-### Community 845 - "iconCatalogue.test.ts"
-Cohesion: 0.33
-Nodes (3): ART_FILES, FILES, ICON_FILES
-
-### Community 846 - "layerColours.ts"
-Cohesion: 0.40
-Nodes (5): layer(), LAYER_COLOURS, tokenNumber(), TOKENS, tokensCss
-
-### Community 851 - "5. Every tool mode, and how you get out"
-Cohesion: 0.40
-Nodes (5): 5. Every tool mode, and how you get out, Aligner — four tools, At every step, Denture — two tools, Two exits that need work — one unnamed, one unreachable by Esc
-
-### Community 852 - "10. Stitch"
-Cohesion: 0.50
-Nodes (4): 10.1 How this maps to Stitch, 10.2 Screen prompts, 10.3 What must not be uploaded, 10. Stitch
-
-### Community 853 - "Design records"
-Cohesion: 0.50
-Nodes (4): 2026-11-05 — A verdict that is out of date, and an orientation that failed, 3. The walk's `u7` check, Design records, Open for the owner
-
-### Community 854 - "2026-11-17 — the walk drives either renderer, and what it found"
-Cohesion: 0.50
-Nodes (4): 2026-11-17 — the walk drives either renderer, and what it found, Five faults, and not one of them was where it hurt, Still open, and quantified, The probes, which are worth more than the fixes
-
-### Community 855 - "src/scenes: which scenes exist, and which are switched on"
-Cohesion: 0.50
-Nodes (3): src/scenes: which scenes exist, and which are switched on, The planned multi-object workflow, Why the table is data, not a comment
-
-### Community 856 - "The two pages, specified"
-Cohesion: 0.67
-Nodes (3): Drop (page 1), Memory on quit, restated for these pages, The two pages, specified
-
 ## Knowledge Gaps
 - **438 isolated node(s):** `memory`, `__wbg_asciistlsession_free`, `__wbg_binarystlsession_free`, `__wbg_bodysegmentsresult_free`, `__wbg_dentalbandsresult_free` (+433 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 4511 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **556 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **554 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `vitest` connect `session.ts` to `BabylonObjectViewport.tsx`, `DentalKind`, `dentureReviewLayers.ts`, `UnitObject.tsx`, `DentalSteps.tsx`, `repairMesh.ts`, `settings.ts`, `t`, `ruleSpots.real.test.ts`, `SettingsPanel.tsx`, `fit.mjs`, `vec3.ts`, `glossary.test.ts`, `profileSelect.ts`, `i18n.ts`, `AppBoundary.test.tsx`, `supportRecipe.ts`, `useRimDrawing.ts`, `check-no-duplicates.mjs`, `real-scan-gate.mjs`, `ref_node_fs`, `ref_node_path`, `dentureCore.ts`, `buildViews.test.ts`, `assertTriangleCapacity`, `browserFloor.test.ts`, `fitEvidence.mjs`, `gizmoStyle.ts`, `seedFromDetected.ts`, `PrintUnit`, `dentalEngine`, `sideAnchors.ts`, `useImportFiles.ts`, `serve.mjs`, `StagedProgress.tsx`, `arrange.ts`, `islandReport.ts`, `typesReady.test.ts`, `liveTipLayers.ts`, `referenceStep3.ts`, `🔴 Blockers`, `history.ts`, `defaultGraph`, `sceneColours.ts`, `Workbench tabs - the owner's feedback of 2026-11-23, checked against the code and planned`, `sidePreview.mjs`, `rimSpans.ts`, `TiltDial.tsx`, `cli.mjs`, `rigidMove.ts`, `typeInForce.ts`, `goldens/pipeline.ts`, `exportBytes.test.ts`, `projectFile.ts`, `unitSupports.ts`, `printerProfiles.ts`, `Vector`, `rimLines.ts`, `releaseTrigger.test.ts`, `sceneMap.ts`, `tiltPreview.test.ts`, `imports.test.ts`, `package.json`, `orientGraph.mjs`, `Catalogue.tsx`, `Blender parity harness`, `useExport.ts`, `AddFlash.tsx`, `state/project.ts`, `App.tsx`, `supportParityHarness.ts`, `projectClient.test.ts`, `stlSession.ts`, `maskLayers.ts`, `Lang`, `third-party-notices.mjs`, `renderer.ts`, `layFlat.ts`, `dentalLayers.tsx`, `noColourLiterals.test.ts`, `shell-guard.mjs`, `KeyedQueue`, `probe-dental-edges.ts`, `nodeGraph.mjs`, `revisions.ts`, `three`, `thumbnail.ts`, `babylon/tipMove.ts`, `reviewSession.mjs`, `editingMode.ts`, `probe-dental-orientation.ts`, `dropAction`, `TriangleMesh`, `geometry-guard.mjs`, `scope`, `useDentureSupports.ts`, `rigidMove.real.test.ts`, `cssTokens.test.ts`, `DebugSection.tsx`, `uiStylingDoc.test.ts`, `Art.tsx`, `estimate.ts`, `stlWasmParity.test.ts`, `dentureParts.ts`, `layoutFile.test.ts`, `vendorCapabilities.test.ts`, `stlSession.ts`, `ExportFilePlan`, `diagnoseImported.test.ts`, `dentureClient.test.ts`, `ref_node_path`, `iconCatalogue.test.ts`, `narrowDentalLayout.test.ts`?**
-  _High betweenness centrality (0.127) - this node is a cross-community bridge._
+- **Why does `vitest` connect `session.ts` to `BabylonObjectViewport.tsx`, `DentalKind`, `dentureReviewLayers.ts`, `UnitObject.tsx`, `state/transform.ts`, `rowState.ts`, `settings.ts`, `t`, `fit.mjs`, `Ship plan — one Rust geometry core, generic engine, dental as policy data`, `SettingsPanel.tsx`, `fit.mjs`, `jobs.ts`, `brushBodies.test.ts`, `errors.ts`, `profileSelect.ts`, `i18n.ts`, `supportRecipe.ts`, `regenerate.ts`, `useRimDrawing.ts`, `check-no-duplicates.mjs`, `real-scan-gate.mjs`, `rustImport.ts`, `TriangleMesh`, `thumbnail.ts`, `peelReport.ts`, `useImportFiles.ts`, `browserFloor.test.ts`, `fitEvidence.mjs`, `gizmoStyle.ts`, `seedFromDetected.ts`, `PrintUnit`, `dentalEngine`, `unitSupports.ts`, `serve.mjs`, `StagedProgress.tsx`, `arrange.ts`, `islandReport.ts`, `typesReady.test.ts`, `jobActivity`, `orientGraph.mjs`, `sceneColours.ts`, `Workbench tabs - the owner's feedback of 2026-11-23, checked against the code and planned`, `rimSpans.ts`, `TiltDial.tsx`, `cli.mjs`, `rigidMove.ts`, `typeInForce.ts`, `goldens/pipeline.ts`, `exportBytes.test.ts`, `projectFile.ts`, `rimLines.ts`, `Vector`, `printerProfiles.ts`, `releaseTrigger.test.ts`, `beginDrag`, `tiltPreview.test.ts`, `imports.test.ts`, `package.json`, `8. Sequence`, `uiStylingDoc.test.ts`, `weldParity.test.ts`, `Catalogue.tsx`, `Blender parity harness`, `useExport.ts`, `useFreeTransform.ts`, `state/project.ts`, `App.tsx`, `settings.ts`, `geometryClient.ts`, `maskLayers.ts`, `i18n.ts`, `third-party-notices.mjs`, `dialSync.ts`, `renderer.ts`, `prepareImport.ts`, `overlayMesh.test.ts`, `noColourLiterals.test.ts`, `shell-guard.mjs`, `KeyedQueue`, `vec3.ts`, `nodeGraph.mjs`, `revisions.ts`, `three`, `liveCardView.ts`, `useSupportEdits.ts`, `reviewSession.mjs`, `resultPath.test.ts`, `orientLayers.ts`, `editingMode.ts`, `probe-dental-orientation.ts`, `analysis/types.ts`, `geometry-guard.mjs`, `PrintUnit`, `DebugSection.tsx`, `contourLoop.ts`, `useProjectFile.ts`, `supports/mesh.ts`, `estimate.ts`, `stlWasmParity.test.ts`, `partRoles.ts`, `layoutFile.test.ts`, `diagnoseImported.test.ts`, `sourcesHash.mjs`?**
+  _High betweenness centrality (0.135) - this node is a cross-community bridge._
 - **Are the 73 inferred relationships involving `$_` (e.g. with `al()` and `av()`) actually correct?**
   _`$_` has 73 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `memory`, `__wbg_asciistlsession_free`, `__wbg_binarystlsession_free` to the rest of the system?**
   _438 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `BabylonObjectViewport.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.041448842419716206 - nodes in this community are weakly interconnected._
-- **Why does `$_` connect `$_` to `Ey`, `r`, `Xt`, `8. Sequence`, `t`, `fk`?**
-  _High betweenness centrality (0.086) - this node is a cross-community bridge._
+  _Cohesion score 0.04291564291564291 - nodes in this community are weakly interconnected._
+- **Why does `$_` connect `$_` to `Ey`, `r`, `We`, `Blockers`, `s`, `fk`?**
+  _High betweenness centrality (0.093) - this node is a cross-community bridge._
 - **Are the 18 inferred relationships involving `Ey()` (e.g. with `bi()` and `ed()`) actually correct?**
   _`Ey()` has 18 INFERRED edges - model-reasoned connections that need verification._
 - **Should `DentalKind` be split into smaller, more focused modules?**
-  _Cohesion score 0.11923076923076924 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.10285714285714286 - nodes in this community are weakly interconnected._
