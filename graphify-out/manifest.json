@@ -120,15 +120,15 @@
     "semantic_hash": ""
   },
   "scripts/walk.mjs": {
-    "mtime": 1796296726.8709116,
-    "seen": 1796301030.3822327,
-    "ast_hash": "92c86b7cd6e3d66ec1ae6b0f4134e0db",
+    "mtime": 1796314734.4498081,
+    "seen": 1796319768.1769168,
+    "ast_hash": "cea729ef5c81c6d4c5429141e047f561",
     "semantic_hash": ""
   },
   "src/App.tsx": {
-    "mtime": 1796260843.2957766,
-    "seen": 1796265014.650769,
-    "ast_hash": "4b5ddd0232192ac50513b9da1a15f37d",
+    "mtime": 1796308848.3345969,
+    "seen": 1796319768.1769168,
+    "ast_hash": "17adef722928248d50082a8f9e10d0ff",
     "semantic_hash": ""
   },
   "src/components/BrandLogo.tsx": {
@@ -144,9 +144,9 @@
     "semantic_hash": ""
   },
   "src/components/DentalBar.test.tsx": {
-    "mtime": 1796195182.343157,
-    "seen": 1796198414.7433596,
-    "ast_hash": "d67e8f587cfc608d733ce6913c03e604",
+    "mtime": 1796304804.759241,
+    "seen": 1796319768.1769168,
+    "ast_hash": "b589ec37d3a730953ba8ae85334dc42f",
     "semantic_hash": ""
   },
   "src/components/DentalBar.tsx": {
@@ -156,9 +156,9 @@
     "semantic_hash": ""
   },
   "src/components/EditBar.tsx": {
-    "mtime": 1796173503.3124397,
-    "seen": 1796179782.1398182,
-    "ast_hash": "097271e09f5ffdb83431a5d732f15730",
+    "mtime": 1796303593.972317,
+    "seen": 1796319768.1769168,
+    "ast_hash": "c8e2faeed76a0ec3319030d76a76046b",
     "semantic_hash": ""
   },
   "src/components/JobActivity.test.ts": {
@@ -204,9 +204,9 @@
     "semantic_hash": ""
   },
   "src/components/ObjectViewport.tsx": {
-    "mtime": 1795928630.5890324,
-    "seen": 1795932968.6941984,
-    "ast_hash": "321bf5d644d5693c86ceb3e17e8c3a47",
+    "mtime": 1796302934.896185,
+    "seen": 1796319768.1769168,
+    "ast_hash": "93f94c8d637e0d51d244e79cdd9c32ed",
     "semantic_hash": ""
   },
   "src/components/ProblemList.tsx": {
@@ -222,9 +222,9 @@
     "semantic_hash": ""
   },
   "src/components/Segmented.tsx": {
-    "mtime": 1793846418.505061,
-    "seen": 1793902315.4000866,
-    "ast_hash": "9bef0f67486fe547f4f499114ea3e650",
+    "mtime": 1796303235.7353828,
+    "seen": 1796319768.1769168,
+    "ast_hash": "96f39f43fde5e8890417e562f1667d0d",
     "semantic_hash": ""
   },
   "src/components/SettingsPanel.test.tsx": {
@@ -354,9 +354,9 @@
     "semantic_hash": ""
   },
   "src/components/viewport/UnitObject.tsx": {
-    "mtime": 1795964539.8407133,
-    "seen": 1795968358.074009,
-    "ast_hash": "7f06b08eff9008ab723d36cd7c2ef64a",
+    "mtime": 1796315306.1365104,
+    "seen": 1796319768.1774414,
+    "ast_hash": "25079a244e8e58d76d86c9accbf46409",
     "semantic_hash": ""
   },
   "src/components/viewport/cameras.tsx": {
@@ -402,9 +402,9 @@
     "semantic_hash": ""
   },
   "src/components/viewport/types.ts": {
-    "mtime": 1795928630.5896847,
-    "seen": 1795932968.6947024,
-    "ast_hash": "cf949cacd3f576bb79b028c3ef5c5f19",
+    "mtime": 1796302940.2569413,
+    "seen": 1796319768.1774414,
+    "ast_hash": "43598a58ec531f4bc7c1428eaa301c00",
     "semantic_hash": ""
   },
   "src/components/viewport/useScreenBrush.ts": {
@@ -564,15 +564,15 @@
     "semantic_hash": ""
   },
   "src/locales/ja.ts": {
-    "mtime": 1796260889.2753062,
-    "seen": 1796265014.6517677,
-    "ast_hash": "ad45ab2ba98a7896badb22d72e014909",
+    "mtime": 1796304579.527689,
+    "seen": 1796319768.177981,
+    "ast_hash": "63e3c22fa3bd1ec84a4350479d4b6ef4",
     "semantic_hash": ""
   },
   "src/locales/zh-Hant.ts": {
-    "mtime": 1796260891.830899,
-    "seen": 1796265014.6517677,
-    "ast_hash": "cb7a5ef81e07a38a5e97a8ad74780582",
+    "mtime": 1796304579.5298045,
+    "seen": 1796319768.177981,
+    "ast_hash": "ac07cb0e8d31604f96453f63e7f96ae9",
     "semantic_hash": ""
   },
   "src/main.tsx": {
@@ -1291,9 +1291,9 @@
     "semantic_hash": ""
   },
   "scripts/geometry-allowlist.json": {
-    "mtime": 1796039468.9775114,
-    "seen": 1796042237.9716089,
-    "ast_hash": "d51e427f0c9a4d453bba6a4f17e1b3f1",
+    "mtime": 1796315416.865479,
+    "seen": 1796319768.176386,
+    "ast_hash": "3944c10b962a78c996455eadb0e6ea65",
     "semantic_hash": ""
   },
   "docs/SHIP-PLAN.md": {
@@ -1303,9 +1303,9 @@
     "semantic_hash": ""
   },
   "scripts/perf-baseline.mjs": {
-    "mtime": 1796293326.594018,
-    "seen": 1796301030.3822327,
-    "ast_hash": "e9110c375a07b8dd2a5ae6a9def054fe",
+    "mtime": 1796303540.2741227,
+    "seen": 1796319768.1769168,
+    "ast_hash": "a9f190c990243b47220c4576d72c051d",
     "semantic_hash": ""
   },
   "src/core/analysis/dentalOrient.test.ts": {
@@ -1591,9 +1591,9 @@
     "semantic_hash": ""
   },
   "scripts/fixtures/golden/safety-two-walls.json": {
-    "mtime": 1793482154.0103092,
-    "seen": 1793482162.80845,
-    "ast_hash": "e052fd05a451d691e872480d4b22458c",
+    "mtime": 1796304787.0167873,
+    "seen": 1796319768.176386,
+    "ast_hash": "27327c9520d204be084563e06878b343",
     "semantic_hash": ""
   },
   "scripts/fixtures/golden/import-stl-corpus.json": {
@@ -2785,9 +2785,9 @@
     "semantic_hash": ""
   },
   "scripts/perf/live-bench.mjs": {
-    "mtime": 1796269561.237649,
-    "seen": 1796275713.2097583,
-    "ast_hash": "0d8cabf1681bed0b59f7eab095c41201",
+    "mtime": 1796305095.4516687,
+    "seen": 1796319768.1769168,
+    "ast_hash": "a8da15d18c878a36e58ef05cda9a7a1d",
     "semantic_hash": ""
   },
   "scripts/perf/live-engine.ts": {
@@ -2815,9 +2815,9 @@
     "semantic_hash": ""
   },
   "scripts/test-support/referenceStep3.ts": {
-    "mtime": 1793268306.3522382,
-    "seen": 1793268328.170727,
-    "ast_hash": "5b3ca1742566d75fa9e1bec132389af1",
+    "mtime": 1796303532.568246,
+    "seen": 1796319768.1769168,
+    "ast_hash": "4526f2e713fee811d836a5f688f49acd",
     "semantic_hash": ""
   },
   "src/supports/liftPlate.test.ts": {
@@ -2869,500 +2869,500 @@
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/SOURCE.json": {
-    "mtime": 1796293557.2532134,
-    "seen": 1796301030.3837478,
-    "ast_hash": "a3720f8891d994d548bb58a1896f7cd7",
+    "mtime": 1796304233.9117815,
+    "seen": 1796319768.179041,
+    "ast_hash": "431b7528c6e3bdfab3b990141d58b17e",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/editing/ViewportPort.ts": {
-    "mtime": 1796293557.0092926,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6702838,
+    "seen": 1796319768.179041,
     "ast_hash": "dd51df94dda5956a7f38b997a969922b",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/editing/addTip.ts": {
-    "mtime": 1796293556.9918706,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.650241,
+    "seen": 1796319768.179041,
     "ast_hash": "dae892719cd0aa50cabc4e700d3b1a8f",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/editing/arrange.ts": {
-    "mtime": 1796293556.9933743,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6507628,
+    "seen": 1796319768.179041,
     "ast_hash": "e1fddd3d2a544e9b358f3e0a46ee1620",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/editing/brushScheduler.ts": {
-    "mtime": 1796293556.9938843,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6518228,
+    "seen": 1796319768.179041,
     "ast_hash": "d6bbc877a0f14648c1d97639ac99aedc",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/editing/check.ts": {
-    "mtime": 1796293556.9954023,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6528833,
+    "seen": 1796319768.179041,
     "ast_hash": "1bdd8ddad4129a76043c4ec53f61d1f1",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/editing/commands.ts": {
-    "mtime": 1796293556.9954023,
-    "seen": 1796301030.3837478,
-    "ast_hash": "be09a6ea6036b2438359b7bfbbd33984",
+    "mtime": 1796304233.6528833,
+    "seen": 1796319768.179041,
+    "ast_hash": "c1d675cb03e6249bfbfb082036a766b9",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/editing/contactEdits.ts": {
-    "mtime": 1796293556.9964023,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.65389,
+    "seen": 1796319768.179041,
     "ast_hash": "8a2ae124d18aefbddf6610ce10842762",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/editing/dragOver.ts": {
-    "mtime": 1796293556.9964023,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6541946,
+    "seen": 1796319768.179041,
     "ast_hash": "7299899a648e0968be5d6152ee154e45",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/editing/errors.ts": {
-    "mtime": 1796293556.9964023,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.654704,
+    "seen": 1796319768.179041,
     "ast_hash": "d748d6ba183f7b0817480363c91c06cf",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/editing/genericPlacement.ts": {
-    "mtime": 1796293556.9964023,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6552398,
+    "seen": 1796319768.179041,
     "ast_hash": "2637386c9f5d3d4e02c8004de7f3f5c2",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/editing/genericPolicy.ts": {
-    "mtime": 1796293556.9979053,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6557631,
+    "seen": 1796319768.179041,
     "ast_hash": "ca2678b2efc83fb15a67be8dca8bb1a9",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/editing/gesture.ts": {
-    "mtime": 1796293556.9986649,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6564388,
+    "seen": 1796319768.179041,
     "ast_hash": "bcaffb5c970f0d34e9da5ee19f6ef975",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/editing/hoverProbe.ts": {
-    "mtime": 1796293556.9991968,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6569636,
+    "seen": 1796319768.179041,
     "ast_hash": "6064276be80b1d6d08f15453bb8d318c",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/editing/islandProblems.ts": {
-    "mtime": 1796293556.9991968,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6574924,
+    "seen": 1796319768.179041,
     "ast_hash": "62578d7fb5f6f5233283d480fb4a47de",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/editing/keys.ts": {
-    "mtime": 1796293556.9997218,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6580253,
+    "seen": 1796319768.179041,
     "ast_hash": "4a25f498232cc775baaa55832cec39f4",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/editing/landing.ts": {
-    "mtime": 1796293557.0002427,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6585531,
+    "seen": 1796319768.179041,
     "ast_hash": "27328ed7102cf29232bd4842eda71bc7",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/editing/locks.ts": {
-    "mtime": 1796293557.0002427,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6596222,
+    "seen": 1796319768.179041,
     "ast_hash": "52ea77f5ffecb59446b1ea6fd454b2b8",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/editing/numberInput.ts": {
-    "mtime": 1796293557.0012465,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6601443,
+    "seen": 1796319768.179041,
     "ast_hash": "7ca4c7250b83eb236ea95e47f0f9ed4d",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/editing/omittedProblem.ts": {
-    "mtime": 1796293557.0012465,
-    "seen": 1796301030.3837478,
-    "ast_hash": "81aa0b5e51e902b2226583e012c20b17",
+    "mtime": 1796304233.6606631,
+    "seen": 1796319768.179041,
+    "ast_hash": "eb460b4dff2cc067fd9cd2d9a25526ce",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/editing/pick.ts": {
-    "mtime": 1796293557.002753,
-    "seen": 1796301030.3837478,
-    "ast_hash": "5f86e03fe7ca26408e18022f827e6876",
+    "mtime": 1796304233.661198,
+    "seen": 1796319768.179041,
+    "ast_hash": "982148b3ee54784605a07149221002ef",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/editing/project.ts": {
-    "mtime": 1796293557.002753,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6622381,
+    "seen": 1796319768.179041,
     "ast_hash": "c832048f90f8fc749ce99de5508f1bf9",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/editing/regenerate.ts": {
-    "mtime": 1796293557.003268,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6622381,
+    "seen": 1796319768.179041,
     "ast_hash": "f03ad9da0548e95dadc7a23d226495d8",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/editing/removal.ts": {
-    "mtime": 1796293557.003268,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6627693,
+    "seen": 1796319768.179041,
     "ast_hash": "ccac1ac9e52cfe668a9179c12a38e84a",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/editing/screenBrush.ts": {
-    "mtime": 1796293557.003268,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.663828,
+    "seen": 1796319768.179041,
     "ast_hash": "216c70eaa4c33f5a8e7ad988832ca5ce",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/editing/selection.ts": {
-    "mtime": 1796293557.0047796,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.664362,
+    "seen": 1796319768.179041,
     "ast_hash": "c6d94417bee5c9f83aae3fedda1510a2",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/editing/selectionHighlight.ts": {
-    "mtime": 1796293557.0047796,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6648777,
+    "seen": 1796319768.179041,
     "ast_hash": "530b345448f6827b0b9bcfb069bb2fe5",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/editing/session.ts": {
-    "mtime": 1796293557.005785,
-    "seen": 1796301030.3837478,
-    "ast_hash": "3469ea2b5d66cd0b44ea759e95b388f3",
+    "mtime": 1796304233.6654165,
+    "seen": 1796319768.179041,
+    "ast_hash": "9977756f952dfffcdb9af823832c742e",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/editing/shapeEdit.ts": {
-    "mtime": 1796293557.005785,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6654165,
+    "seen": 1796319768.179041,
     "ast_hash": "08e1462eecb112d3383ec40861835e52",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/editing/status.ts": {
-    "mtime": 1796293557.005785,
-    "seen": 1796301030.3837478,
-    "ast_hash": "0a712920680834cd1a001ec68596ec87",
+    "mtime": 1796304233.666427,
+    "seen": 1796319768.179041,
+    "ast_hash": "efe3671ba6072711245fd5f2eb5829ff",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/editing/stroke.ts": {
-    "mtime": 1796293557.0072885,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6670873,
+    "seen": 1796319768.179041,
     "ast_hash": "8aff07925e22f25edff63aff92ac9edc",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/editing/strokeQueue.ts": {
-    "mtime": 1796293557.0072885,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6676223,
+    "seen": 1796319768.179041,
     "ast_hash": "692ef3731ffb8b32d56cdedf2e030e0a",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/editing/surfaceBrush.ts": {
-    "mtime": 1796293557.0072885,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6681616,
+    "seen": 1796319768.179041,
     "ast_hash": "0394b07416265d41020e12b3135eb1e7",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/editing/toast.ts": {
-    "mtime": 1796293557.008293,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6686935,
+    "seen": 1796319768.179041,
     "ast_hash": "6dd46b82aba235aba3048acef9542645",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/editing/types.ts": {
-    "mtime": 1796293557.008293,
-    "seen": 1796301030.3837478,
-    "ast_hash": "6a2b9ab0fd044bffc923f132f19db2bb",
+    "mtime": 1796304233.6692102,
+    "seen": 1796319768.179041,
+    "ast_hash": "840204d868ea5b54cb3d9126a01220dc",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/editing/view.ts": {
-    "mtime": 1796293557.0092926,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6697528,
+    "seen": 1796319768.179041,
     "ast_hash": "a4babb9389c0f66c3e180b9709549718",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/editing/zones.ts": {
-    "mtime": 1796293557.0102925,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.670816,
+    "seen": 1796319768.179041,
     "ast_hash": "680c8072a20988346a73813de47c8e8f",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/core/analysis/mesh.ts": {
-    "mtime": 1796293556.9488552,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6004264,
+    "seen": 1796319768.179041,
     "ast_hash": "57b4511a3570cc0b9ea24388d6789aa9",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/core/analysis/supportCheck.ts": {
-    "mtime": 1796293556.9503603,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6009612,
+    "seen": 1796319768.179041,
     "ast_hash": "e185d6a84ecb7eed9dddecf16ecbd37b",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/core/analysis/types.ts": {
-    "mtime": 1796293556.9509459,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.602022,
+    "seen": 1796319768.179041,
     "ast_hash": "a54ecfc43d44a9728e28b84c044dd135",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/core/budget.ts": {
-    "mtime": 1796293556.9509459,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6030617,
+    "seen": 1796319768.179041,
     "ast_hash": "530274b3aec8f6fbee819475dc8b0b56",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/core/jobGate.ts": {
-    "mtime": 1796293556.9524603,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.603591,
+    "seen": 1796319768.179041,
     "ast_hash": "f65fd69789ce3fb7c73a8457fd755336",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/core/jobs.ts": {
-    "mtime": 1796293556.9529774,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6041145,
+    "seen": 1796319768.179041,
     "ast_hash": "d0b68f490b19f9c6c9d4dd607575bdc7",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/core/progress.ts": {
-    "mtime": 1796293556.9529774,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6046455,
+    "seen": 1796319768.179041,
     "ast_hash": "3c00d12908f0f6f7d6d54842e6dfad7c",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/core/supports/mesh.ts": {
-    "mtime": 1796293556.955937,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6094122,
+    "seen": 1796319768.179041,
     "ast_hash": "77bf030bcf504664573ce62b01c5e368",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/core/supports/meshQuery.ts": {
-    "mtime": 1796293556.9574478,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6104188,
+    "seen": 1796319768.179041,
     "ast_hash": "0d46c7af6a02011d1f9f6ce75eb47e99",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/core/supports/settings.ts": {
-    "mtime": 1796293556.9574478,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6112962,
+    "seen": 1796319768.179041,
     "ast_hash": "7f6dc96aa5b18d8da594bf5ba68fef01",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/core/supports/zones.ts": {
-    "mtime": 1796293556.9584525,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6118424,
+    "seen": 1796319768.179041,
     "ast_hash": "fab7e26f739b7fd6224f87bddbe24aef",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/core/transform.ts": {
-    "mtime": 1796293556.9584525,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6123834,
+    "seen": 1796319768.179041,
     "ast_hash": "3293c938bc2828350dbddeb20f5fdf44",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/core/vec3.ts": {
-    "mtime": 1796293556.9594526,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6129062,
+    "seen": 1796319768.179041,
     "ast_hash": "726b8fc582358f81b10a8d74c53e0f79",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/geometryVersion.js": {
-    "mtime": 1796293556.9734802,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6309528,
+    "seen": 1796319768.179041,
     "ast_hash": "46bb36366a4a8684a511512c222abe8c",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/loadGeometry.js": {
-    "mtime": 1796293556.973983,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.631487,
+    "seen": 1796319768.179041,
     "ast_hash": "6259acb93801078b00e0dec1e774fa4f",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/state/projectTypes.ts": {
-    "mtime": 1796293556.973983,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6320019,
+    "seen": 1796319768.179041,
     "ast_hash": "c4bc18a905413a7ab518ebb7a33d0939",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/state/transform.ts": {
-    "mtime": 1796293556.973983,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6325445,
+    "seen": 1796319768.179041,
     "ast_hash": "99b3d2cbc85c8c3af01fecddf30e2e94",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/state/transformEngine.ts": {
-    "mtime": 1796293556.9754853,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6330645,
+    "seen": 1796319768.179041,
     "ast_hash": "c20a1358fa2601034f1f259a3e5c03de",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/supports/checkSupports.ts": {
-    "mtime": 1796293556.9754853,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6341465,
+    "seen": 1796319768.179041,
     "ast_hash": "f8310cfee82c9d6a4abba220d1747982",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/supports/contactEdits.ts": {
-    "mtime": 1796293556.9764886,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6346633,
+    "seen": 1796319768.179041,
     "ast_hash": "1c42a24d9759b86b4812e827ab80b227",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/supports/export.ts": {
-    "mtime": 1796293556.9782562,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6362507,
+    "seen": 1796319768.179041,
     "ast_hash": "cc21aa0b2d8def36ecd588d25659f098",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/supports/exportGate.ts": {
-    "mtime": 1796293556.9787796,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6367798,
+    "seen": 1796319768.179041,
     "ast_hash": "bcfe0f6612edc26e88b5cb84b4096d38",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/supports/generateSupports.ts": {
-    "mtime": 1796293556.9803405,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6389022,
+    "seen": 1796319768.179041,
     "ast_hash": "eb217b1cc03990862ef99892ae6e41cd",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/supports/genericPlacement.ts": {
-    "mtime": 1796293556.9803405,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6394389,
+    "seen": 1796319768.179041,
     "ast_hash": "fbf6381a9beb617a094c2e18eb8f422b",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/supports/genericPolicy.ts": {
-    "mtime": 1796293556.9813445,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.639984,
+    "seen": 1796319768.179041,
     "ast_hash": "02156ca3530f6aad54d5793cb3579e93",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/supports/jobRunner.ts": {
-    "mtime": 1796293556.9823442,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.64052,
+    "seen": 1796319768.179041,
     "ast_hash": "7df61c1b0861d1d3649a804035071bd4",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/supports/supportBuildWasm.ts": {
-    "mtime": 1796293556.984358,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6422577,
+    "seen": 1796319768.179041,
     "ast_hash": "6b45bc085293331b036412a89afd71bb",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/supports/supportEngine.ts": {
-    "mtime": 1796293556.984358,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6427917,
+    "seen": 1796319768.179041,
     "ast_hash": "78d80f7a999ca1110e7c89ef35bd0959",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/supports/supportFrame.ts": {
-    "mtime": 1796293556.984358,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.643311,
+    "seen": 1796319768.179041,
     "ast_hash": "df165630646d7c69eba3816120a9ce0a",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/supports/unitSupports.ts": {
-    "mtime": 1796293556.9853635,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6438456,
+    "seen": 1796319768.179041,
     "ast_hash": "2d17df9b8d2a9fa41cd2fa10caa7befe",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/supports/zoneCheck.ts": {
-    "mtime": 1796293556.9853635,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6438456,
+    "seen": 1796319768.179041,
     "ast_hash": "d6f2cc706a207efd2cb8271da8fdc7ba",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/workers/WorkerTask.ts": {
-    "mtime": 1796293556.9908705,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.649169,
+    "seen": 1796319768.179041,
     "ast_hash": "e1b004a6bb3a471b7b6b9c143d5dc463",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/workers/buildSessions.ts": {
-    "mtime": 1796293556.986365,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.644377,
+    "seen": 1796319768.179041,
     "ast_hash": "1def91f69f5fa9f43073cbef502713c0",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/workers/geometryClient.ts": {
-    "mtime": 1796293556.986365,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6449072,
+    "seen": 1796319768.179041,
     "ast_hash": "8d4243e37f161c4e6c45f461ac874c31",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/workers/jobActivity.ts": {
-    "mtime": 1796293556.987363,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6459777,
+    "seen": 1796319768.179041,
     "ast_hash": "5df7995f4b65295318da70f7a1bcd6b9",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/workers/meshClient.ts": {
-    "mtime": 1796293556.9888659,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6465101,
+    "seen": 1796319768.179041,
     "ast_hash": "76c8a3186a273f796f704e5a998ec607",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/workers/meshProtocol.ts": {
-    "mtime": 1796293556.9888659,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.64704,
+    "seen": 1796319768.179041,
     "ast_hash": "fb3368a4039d1c16dcaff5736934c932",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/workers/meshWorker.ts": {
-    "mtime": 1796293556.9898705,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6475585,
+    "seen": 1796319768.179041,
     "ast_hash": "2995c6aa3c385010265c261f8e8bb927",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/workers/serveTask.ts": {
-    "mtime": 1796293556.9898705,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6480954,
+    "seen": 1796319768.179041,
     "ast_hash": "3252295d3691c48ee66db695770b73cf",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/workers/sourceCache.ts": {
-    "mtime": 1796293556.9908705,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6486292,
+    "seen": 1796319768.179041,
     "ast_hash": "5bb181b1ec743c8fcb11886b3f1a8f5e",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/pkg-browser/mixo_geometry_wasm.d.ts": {
-    "mtime": 1796293556.9383254,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.59089,
+    "seen": 1796319768.179041,
     "ast_hash": "22672ee2118e11296ccd6e3ae5867d75",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/pkg-browser/mixo_geometry_wasm.js": {
-    "mtime": 1796293556.935319,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.5877411,
+    "seen": 1796319768.179041,
     "ast_hash": "36cfcbde8582401efccf72459d3ac1e4",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/pkg-node/mixo_geometry_wasm.d.ts": {
-    "mtime": 1796293556.9433439,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.5950832,
+    "seen": 1796319768.179041,
     "ast_hash": "25c66ef39cd46eeb1256ddd5cc7f2805",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/pkg-node/mixo_geometry_wasm.js": {
-    "mtime": 1796293556.9398305,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.5919447,
+    "seen": 1796319768.179041,
     "ast_hash": "cbf1944dac7fb35e1b74027d2f95e0ad",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/pkg-node/mixo_geometry_wasm_bg.wasm.d.ts": {
-    "mtime": 1796293556.9448512,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.5959692,
+    "seen": 1796319768.179041,
     "ast_hash": "7d817a4e0c87e82e91a0a0768b55d985",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/pkg-node/package.json": {
-    "mtime": 1796293556.9448512,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.5967436,
+    "seen": 1796319768.179041,
     "ast_hash": "0bfb6a81cd03011e652143db77cfafe5",
     "semantic_hash": ""
   },
@@ -3385,110 +3385,110 @@
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/editing/modes.ts": {
-    "mtime": 1796293557.0012465,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6596222,
+    "seen": 1796319768.179041,
     "ast_hash": "d1457b279f6148a8c2d9482c3e72e7a8",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/dental/alignerProfiles.ts": {
-    "mtime": 1796293556.9594526,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6139588,
+    "seen": 1796319768.179041,
     "ast_hash": "7342eda8bd3f90d52b1a6a185ce9c5a6",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/dental/dental.ts": {
-    "mtime": 1796293556.9604523,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6144943,
+    "seen": 1796319768.179041,
     "ast_hash": "bd623319c4db3dfe9e977657827b2814",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/dental/dentalContactBand.ts": {
-    "mtime": 1796293556.9604523,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6150298,
+    "seen": 1796319768.179041,
     "ast_hash": "7d3a245ca8145c4640963ee3f0b743a9",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/dental/dentalContactFootprint.ts": {
-    "mtime": 1796293556.9604523,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6155548,
+    "seen": 1796319768.179041,
     "ast_hash": "54085a08925ef72607d7af21319883a5",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/dental/dentalContourContacts.ts": {
-    "mtime": 1796293556.9619555,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6166253,
+    "seen": 1796319768.179041,
     "ast_hash": "f37868c0e800823be5c8345c07f01578",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/dental/dentalContours.ts": {
-    "mtime": 1796293556.9619555,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6166253,
+    "seen": 1796319768.179041,
     "ast_hash": "aa092fb65d866f1e416efab67d8d744e",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/dental/dentalEngine.ts": {
-    "mtime": 1796293556.9629605,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6171446,
+    "seen": 1796319768.179041,
     "ast_hash": "090970bbe2ed877fe0b477d6699f66d1",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/dental/dentalOrient.ts": {
-    "mtime": 1796293556.9634645,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6187332,
+    "seen": 1796319768.179041,
     "ast_hash": "abef65f3ba9fe82ad7e53e422713ab54",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/dental/dentalPolicy.ts": {
-    "mtime": 1796293556.9634645,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.619267,
+    "seen": 1796319768.179041,
     "ast_hash": "26c732846507b0d685241d32839dcd41",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/dental/dentalRegion.ts": {
-    "mtime": 1796293556.964466,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.619795,
+    "seen": 1796319768.179041,
     "ast_hash": "5132eda9548f48106d35e84867ef482d",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/dental/dentalTilt.ts": {
-    "mtime": 1796293556.964466,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6203272,
+    "seen": 1796319768.179041,
     "ast_hash": "f128f61a6f0ef55cf920dd20e30fe7df",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/dental/dentalTuning.ts": {
-    "mtime": 1796293556.965466,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.620843,
+    "seen": 1796319768.179041,
     "ast_hash": "e354e3d3ac926f6d77ed45bd75d01967",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/dental/label.ts": {
-    "mtime": 1796293556.9699748,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6267967,
+    "seen": 1796319768.179041,
     "ast_hash": "8f1bb4a7be7041385a8879c1653f7dcf",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/dental/legacyArea.ts": {
-    "mtime": 1796293556.9699748,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.627329,
+    "seen": 1796319768.179041,
     "ast_hash": "cbfb15f7284bf083701173deafef708c",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/dental/placement.ts": {
-    "mtime": 1796293556.9714768,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6283805,
+    "seen": 1796319768.179041,
     "ast_hash": "e78e088d3ebd644f53fa20838e7d4fed",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/dental/profileFiles.ts": {
-    "mtime": 1796293556.9714768,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6289144,
+    "seen": 1796319768.179041,
     "ast_hash": "8317a1db65f4c69b325bdbad2d3253b1",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/dental/tuning.ts": {
-    "mtime": 1796293556.9724803,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6289144,
+    "seen": 1796319768.179041,
     "ast_hash": "317e7d24c9a791811f7deeb53574a197",
     "semantic_hash": ""
   },
@@ -3547,9 +3547,9 @@
     "semantic_hash": ""
   },
   "src/dental/editing/status.test.ts": {
-    "mtime": 1795085789.820111,
-    "seen": 1795101935.8055215,
-    "ast_hash": "b23bfb270f60f3340bb9a580b627f5c9",
+    "mtime": 1796304806.1784074,
+    "seen": 1796319768.177981,
+    "ast_hash": "6911acab48f66d22f32254d7f1dd2330",
     "semantic_hash": ""
   },
   "src/dental/editing/uiFixture.ts": {
@@ -3601,8 +3601,8 @@
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/core/removeDegenerate.ts": {
-    "mtime": 1796293556.955411,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6083424,
+    "seen": 1796319768.179041,
     "ast_hash": "0f04aedae874a2d65404b94877045890",
     "semantic_hash": ""
   },
@@ -3643,38 +3643,38 @@
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/dental/dentalKind.ts": {
-    "mtime": 1796293556.9629605,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6182015,
+    "seen": 1796319768.179041,
     "ast_hash": "12b10e2b6f5acb445b42024e3214c6bf",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/dental/dentureOrient.ts": {
-    "mtime": 1796293556.96697,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6224272,
+    "seen": 1796319768.179041,
     "ast_hash": "b24aa566d8da8bf6738b8257189ec5ad",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/dental/denturePolicy.ts": {
-    "mtime": 1796293556.9679759,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6234877,
+    "seen": 1796319768.179041,
     "ast_hash": "3867a8be4a9f281ee652385490011339",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/dental/dentureProfileFiles.ts": {
-    "mtime": 1796293556.9679759,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6240194,
+    "seen": 1796319768.179041,
     "ast_hash": "9b6241e5cbaf143b974bbb262fa1ecbe",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/dental/dentureProfiles.ts": {
-    "mtime": 1796293556.9689775,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6245568,
+    "seen": 1796319768.179041,
     "ast_hash": "29e30c1e63fdbdbc9955d3f11a94d095",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/dental/dentureTilt.ts": {
-    "mtime": 1796293556.9699748,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.626261,
+    "seen": 1796319768.179041,
     "ast_hash": "dcac94f05b150179f9573b51b03c042e",
     "semantic_hash": ""
   },
@@ -3787,38 +3787,38 @@
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/dental/dentureReview.ts": {
-    "mtime": 1796293556.9689775,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.625607,
+    "seen": 1796319768.179041,
     "ast_hash": "f4115db6591fac9ab22571aa9782d518",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/dental/dentureGenerate.ts": {
-    "mtime": 1796293556.965466,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6213665,
+    "seen": 1796319768.179041,
     "ast_hash": "64c8955c1bfecb6684ba7b760ca6e2e8",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/supports/generateLimits.ts": {
-    "mtime": 1796293556.9793057,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6373148,
+    "seen": 1796319768.179041,
     "ast_hash": "ba164d3e75bf01cfa1bfe9cc75a3421e",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/supports/editSupport.ts": {
-    "mtime": 1796293556.9772096,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6357121,
+    "seen": 1796319768.179041,
     "ast_hash": "5cb93fb059cadce761208fd77b7f7277",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/supports/generateRules.ts": {
-    "mtime": 1796293556.9798133,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6378498,
+    "seen": 1796319768.179041,
     "ast_hash": "82db7cd0886989d66f5c99595474f8b1",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/dental/dentureIslands.ts": {
-    "mtime": 1796293556.9664657,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6218913,
+    "seen": 1796319768.179041,
     "ast_hash": "22dd3174425f19f8dc62371381fd6ed3",
     "semantic_hash": ""
   },
@@ -3829,14 +3829,14 @@
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/dental/dentureParts.ts": {
-    "mtime": 1796293556.96697,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6229546,
+    "seen": 1796319768.179041,
     "ast_hash": "9cc3004c2ddd22aa5218996af54f3871",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/supports/plateArrange.ts": {
-    "mtime": 1796293556.983848,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6417334,
+    "seen": 1796319768.179041,
     "ast_hash": "3e093eefc0923cac2453d3e7614ca3d6",
     "semantic_hash": ""
   },
@@ -4249,9 +4249,9 @@
     "semantic_hash": ""
   },
   "src/denture/kindText.ts": {
-    "mtime": 1795897132.5415325,
-    "seen": 1795901692.5577655,
-    "ast_hash": "57bdc69aaaf0639cd280033d668e41a0",
+    "mtime": 1796302856.0728252,
+    "seen": 1796319768.177981,
+    "ast_hash": "be9d66a44c883fe999407d68662924b0",
     "semantic_hash": ""
   },
   "src/denture/kindText.test.ts": {
@@ -4483,9 +4483,9 @@
     "semantic_hash": ""
   },
   "src/components/DentalReviewBlocks.tsx": {
-    "mtime": 1796007488.9301555,
-    "seen": 1796024949.8615255,
-    "ast_hash": "f58f736176843244a0d8f923298311df",
+    "mtime": 1796302282.1132238,
+    "seen": 1796319768.1769168,
+    "ast_hash": "a9decb549ad54bdcef529c67d1639344",
     "semantic_hash": ""
   },
   "src/denture/steps/supports/DentureReviewPanel.test.tsx": {
@@ -4789,9 +4789,9 @@
     "semantic_hash": ""
   },
   "src/supports/useSupportEdits.ts": {
-    "mtime": 1796173424.3203526,
-    "seen": 1796179782.1398182,
-    "ast_hash": "7e9a0aaa02cd2eef8b060271c94ca5f7",
+    "mtime": 1796303338.9413748,
+    "seen": 1796319768.178518,
+    "ast_hash": "6cca24093ebd954b52df76dfdf697d02",
     "semantic_hash": ""
   },
   "src/ui/ChoiceKey.test.tsx": {
@@ -4855,9 +4855,9 @@
     "semantic_hash": ""
   },
   "src/assets/fonts/japanese-subset.txt": {
-    "mtime": 1796025585.1459172,
-    "seen": 1796028227.2416093,
-    "ast_hash": "844aa51b70196f0dffec934afd948c2f",
+    "mtime": 1796304581.6848712,
+    "seen": 1796319768.179041,
+    "ast_hash": "479760479b3935df6b4b927c7163f71a",
     "semantic_hash": ""
   },
   "src/dental/README.md": {
@@ -5005,8 +5005,8 @@
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/core/repairMesh.ts": {
-    "mtime": 1796293556.955937,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6094122,
+    "seen": 1796319768.179041,
     "ast_hash": "6a2a4f8d808e40d68cdb8fb4a83b41d6",
     "semantic_hash": ""
   },
@@ -5101,15 +5101,15 @@
     "semantic_hash": ""
   },
   "src/plate/releasedBuild.test.ts": {
-    "mtime": 1794048429.018368,
-    "seen": 1794058596.9345043,
-    "ast_hash": "a6b900532a44a28cc12269379f59dd5a",
+    "mtime": 1796302148.2170732,
+    "seen": 1796319768.177981,
+    "ast_hash": "f7b0288e91baece7a02d83d3014fa1bf",
     "semantic_hash": ""
   },
   "src/plate/releasedBuild.ts": {
-    "mtime": 1794048408.7660925,
-    "seen": 1794058596.9345043,
-    "ast_hash": "e8977c539d873647636390a857585ec2",
+    "mtime": 1796302152.2413301,
+    "seen": 1796319768.177981,
+    "ast_hash": "e5d792ec42c7fb618e8db996c1f83bcf",
     "semantic_hash": ""
   },
   "src/components/viewport/drawThumbnail.ts": {
@@ -5233,9 +5233,9 @@
     "semantic_hash": ""
   },
   "src/components/README.md": {
-    "mtime": 1796268574.355319,
-    "seen": 1796275713.2117767,
-    "ast_hash": "b65e16de5fe7ccad1e903e9ea36856ed",
+    "mtime": 1796303873.3453834,
+    "seen": 1796319768.179041,
+    "ast_hash": "9665eaf8331999c07f3a6aa70ac6e6cf",
     "semantic_hash": ""
   },
   "src/components/useSupportBuilds.ts": {
@@ -5605,20 +5605,20 @@
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/core/arity.ts": {
-    "mtime": 1796293556.9509459,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6025345,
+    "seen": 1796319768.179041,
     "ast_hash": "5ff84d825dac0b43fbec939ea086f3ca",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/supports/buriedContacts.ts": {
-    "mtime": 1796293556.9754853,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6336026,
+    "seen": 1796319768.179041,
     "ast_hash": "6d2e6f11d543c8946b47737b794af1af",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/supports/partTips.ts": {
-    "mtime": 1796293556.9823442,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6410465,
+    "seen": 1796319768.179041,
     "ast_hash": "771fd4fa2dc3b24ad9d06fc5c5dc1926",
     "semantic_hash": ""
   },
@@ -5665,8 +5665,8 @@
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/editing/buriedProblem.ts": {
-    "mtime": 1796293556.9943976,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6523476,
+    "seen": 1796319768.179041,
     "ast_hash": "dcf21ae830f06cce84f349c739a69d66",
     "semantic_hash": ""
   },
@@ -5743,9 +5743,9 @@
     "semantic_hash": ""
   },
   "src/components/BabylonObjectViewport.tsx": {
-    "mtime": 1795964546.6809554,
-    "seen": 1795968358.0730073,
-    "ast_hash": "6c81c35654ef81d029590777e0e64c6a",
+    "mtime": 1796303335.609627,
+    "seen": 1796319768.1769168,
+    "ast_hash": "14ba80e14b6478b8e5790987ee228705",
     "semantic_hash": ""
   },
   "src/ui/assets/icons/language.svg": {
@@ -5821,9 +5821,9 @@
     "semantic_hash": ""
   },
   "src/components/viewport/babylon/editClicks.ts": {
-    "mtime": 1795085789.8097694,
-    "seen": 1795101935.8055215,
-    "ast_hash": "58ea35c4c6764d3e97fd2151a63c9cf6",
+    "mtime": 1796315415.6274066,
+    "seen": 1796319768.1774414,
+    "ast_hash": "998792943cfe67bc385bbf76f1086c44",
     "semantic_hash": ""
   },
   "src/components/viewport/babylon/editPreview.ts": {
@@ -5929,9 +5929,9 @@
     "semantic_hash": ""
   },
   "src/components/viewport/useBrushOverlay.ts": {
-    "mtime": 1795085789.8170023,
-    "seen": 1795101935.8055215,
-    "ast_hash": "b6c12368a26a44bc9b3ebd3b2c3d3ba3",
+    "mtime": 1796302934.7537627,
+    "seen": 1796319768.1774414,
+    "ast_hash": "2b79951a9945a34fe21e3ce095cb9981",
     "semantic_hash": ""
   },
   "src/components/viewport/vertexNormals.test.ts": {
@@ -6283,15 +6283,15 @@
     "semantic_hash": ""
   },
   "src/supports/tipMove.test.ts": {
-    "mtime": 1795085789.8364286,
-    "seen": 1795101935.806523,
-    "ast_hash": "773715e5592452d98d0910ba5c1f7c59",
+    "mtime": 1796303319.0108278,
+    "seen": 1796319768.178518,
+    "ast_hash": "36f0fc30ef2e088112237ff6b90713d1",
     "semantic_hash": ""
   },
   "src/supports/tipMove.ts": {
-    "mtime": 1795085789.8364286,
-    "seen": 1795101935.806523,
-    "ast_hash": "e8abd08c095a66851fc2641e59e8a32d",
+    "mtime": 1796303343.0442865,
+    "seen": 1796319768.178518,
+    "ast_hash": "f772e58bde0755d168148ead93db42f0",
     "semantic_hash": ""
   },
   "docs/translation/2026-11-19-missing-strings.txt": {
@@ -6313,9 +6313,9 @@
     "semantic_hash": ""
   },
   "src/components/viewport/babylon/tipMove.ts": {
-    "mtime": 1795085789.812282,
-    "seen": 1795101935.8055215,
-    "ast_hash": "c72cf327d8f02170dde6322d7def27a4",
+    "mtime": 1796303355.281376,
+    "seen": 1796319768.1774414,
+    "ast_hash": "a8a31ba3ac77e78bd707c92e21d48177",
     "semantic_hash": ""
   },
   "src/components/viewport/dragSession.test.ts": {
@@ -6337,9 +6337,9 @@
     "semantic_hash": ""
   },
   "docs/design.md": {
-    "mtime": 1796300866.5674088,
-    "seen": 1796301030.3837478,
-    "ast_hash": "e8c4909e0309f1b572c1a8d1b68f6227",
+    "mtime": 1796315339.653766,
+    "seen": 1796319768.179041,
+    "ast_hash": "ba67d41c0ba88f8ae35b35393041f3b8",
     "semantic_hash": ""
   },
   "docs/handoff-records.md": {
@@ -6367,15 +6367,15 @@
     "semantic_hash": ""
   },
   "src/components/viewport/babylon/README.md": {
-    "mtime": 1795085789.8067544,
-    "seen": 1795101935.806523,
-    "ast_hash": "9b0a89cc33e248140943b4522535ab51",
+    "mtime": 1796303355.2818933,
+    "seen": 1796319768.179041,
+    "ast_hash": "82ddb538f4593703639f383334705c97",
     "semantic_hash": ""
   },
   "src/supports/README.md": {
-    "mtime": 1796173767.0081258,
-    "seen": 1796179782.1408198,
-    "ast_hash": "7a88b87e9370468e8f859949e7098929",
+    "mtime": 1796303873.343809,
+    "seen": 1796319768.179041,
+    "ast_hash": "3b65d71a41ee35e5f2cb7ac836a162b5",
     "semantic_hash": ""
   },
   "docs/PLAN.md": {
@@ -6415,8 +6415,8 @@
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/dental/zoneGraph.ts": {
-    "mtime": 1796293556.9724803,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6304328,
+    "seen": 1796319768.179041,
     "ast_hash": "8534f73c8ad42bbd095f1f401bbf4308",
     "semantic_hash": ""
   },
@@ -6457,8 +6457,8 @@
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/dental/registerProfile.ts": {
-    "mtime": 1796293556.9714768,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6289144,
+    "seen": 1796319768.179041,
     "ast_hash": "167b3e3b0c66f89be2a8c9eb6786a25d",
     "semantic_hash": ""
   },
@@ -6547,14 +6547,14 @@
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/dental/dentureDrawnRim.ts": {
-    "mtime": 1796293556.965466,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6213665,
+    "seen": 1796319768.179041,
     "ast_hash": "fd0e1bda99e8d57709a6cdcc2c44b2cb",
     "semantic_hash": ""
   },
   "vendor/mixo-geocore/host/dental/orientGraph.ts": {
-    "mtime": 1796293556.9709737,
-    "seen": 1796301030.3837478,
+    "mtime": 1796304233.6278567,
+    "seen": 1796319768.179041,
     "ast_hash": "a395f4dcaba8ccb971280df84bb21413",
     "semantic_hash": ""
   },
@@ -6661,9 +6661,9 @@
     "semantic_hash": ""
   },
   "scripts/perf/perf-current.json": {
-    "mtime": 1796293779.253808,
-    "seen": 1796301030.3822327,
-    "ast_hash": "ce9582bf96b323bc2d8f621f2eceb430",
+    "mtime": 1796305091.6073797,
+    "seen": 1796319768.1769168,
+    "ast_hash": "96da09bbbb8be2dee67b88cb48c6eb92",
     "semantic_hash": ""
   },
   "typelab/batch.ts": {
@@ -7795,15 +7795,15 @@
     "semantic_hash": ""
   },
   "src/supports/addOutcome.test.ts": {
-    "mtime": 1796173399.2006755,
-    "seen": 1796179782.1398182,
-    "ast_hash": "11c62f829e82a098b7377290d4326149",
+    "mtime": 1796302058.358747,
+    "seen": 1796319768.178518,
+    "ast_hash": "8da4a1ec5a86b998308f5d5c307f39bd",
     "semantic_hash": ""
   },
   "src/supports/addOutcome.ts": {
-    "mtime": 1796173394.5127566,
-    "seen": 1796179782.1398182,
-    "ast_hash": "20f077a8995c2344e0689fb08f54c2d5",
+    "mtime": 1796302053.6665483,
+    "seen": 1796319768.178518,
+    "ast_hash": "9860ee4b4d05e5b24ac330a4d7a26fec",
     "semantic_hash": ""
   },
   "src/dental/stepCount.test.ts": {
