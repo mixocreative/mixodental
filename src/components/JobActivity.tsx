@@ -72,6 +72,28 @@ export function rowText(row: JobRow): { label: string; meta: string } {
 }
 
 /**
+ * What the hidden live region says, given the rows now and what was said before: a job that appears and how a job ended
+ * badly, once each; never the ticking percent. `announced` (row id -> phase) is updated in place and pruned to the rows
+ * still listed.
+ *
+ * THE TRAP IT CLOSES: the region kept its last sentence for good, so after a build had finished it still read "Building
+ * supports for X…" to a screen reader or a walk that looked (round 37 debt). Once no row is running or ended badly, the
+ * region is emptied - clearing a live region announces nothing, so this costs the listener nothing.
+ */
+export function nextAnnouncement(rows: readonly JobRow[], announced: Map<number, string>, last: string): string {
+  for (const id of announced.keys()) if (!rows.some((row) => row.id === id)) announced.delete(id);
+  const fresh: string[] = [];
+  for (const row of rows) {
+    const phase = row.state === 'failed' || row.state === 'cancelled' ? row.state : 'running';
+    if (row.state === 'done' || announced.get(row.id) === phase) continue;
+    announced.set(row.id, phase);
+    fresh.push(phase === 'running' ? `${translateMessage(row.label)}…` : rowText(row).label);
+  }
+  if (fresh.length > 0) return fresh.join(' ');
+  return rows.some((row) => row.state !== 'done') ? last : '';
+}
+
+/**
  * The one place every background job shows (shared heavy-mesh spec §5): nothing for the first
  * 400 ms, then an indeterminate bar with a plain label, a determinate bar with percent and stage
  * once the worker reports progress, Cancel for cancellable jobs, and failures in plain words with
@@ -89,17 +111,10 @@ export default function JobActivityPanel({ activity = jobActivity, stagedBar }: 
   }, [busy]);
   const rows = activity.view();
   const blocking = rows.some((row) => row.blocking && (row.state === 'indeterminate' || row.state === 'determinate'));
-  // Announced politely, once each: a job that appears, and how a job ended badly; never the ticking percent.
+  // Announced politely, once each (`nextAnnouncement`), and emptied once nothing is running or ended badly.
   const announced = useRef(new Map<number, string>());
   const lastAnnouncement = useRef('');
-  const fresh: string[] = [];
-  for (const row of rows) {
-    const phase = row.state === 'failed' || row.state === 'cancelled' ? row.state : 'running';
-    if (row.state === 'done' || announced.current.get(row.id) === phase) continue;
-    announced.current.set(row.id, phase);
-    fresh.push(phase === 'running' ? `${translateMessage(row.label)}…` : rowText(row).label);
-  }
-  if (fresh.length > 0) lastAnnouncement.current = fresh.join(' ');
+  lastAnnouncement.current = nextAnnouncement(rows, announced.current, lastAnnouncement.current);
   const announcement = lastAnnouncement.current;
   return <>
     {blocking && <div className="job-veil" aria-hidden="true" />}
