@@ -90,7 +90,7 @@ const stepUi = { mode: 'dental', dentalStage: 'review', dentalReviewReady: true,
     expect(reviewHtml).toContain('Supports ready. Every point is held.');
     expect(reviewHtml.indexOf('aligner-review-summary')).toBeLessThan(reviewHtml.indexOf('aligner-adjust'));
     expect(reviewHtml).toMatch(/data-ui="aligner-adjust-title" aria-expanded="false"/);
-    for (const word of ['Tip size', 'Lift height', 'Tree branches', 'Cross-braces', 'Add supports']) expect(reviewHtml).not.toContain(word);
+    for (const word of ['Tip size', 'Lift height', 'Tree branches', 'Cross-braces', 'edit-tool-add']) expect(reviewHtml).not.toContain(word);
     // The ID label is OUT of the fold, one row above Adjust (Fable + Codex review, 2026-11-27).
     expect(reviewHtml.indexOf('aligner-id-label')).toBeLessThan(reviewHtml.indexOf('aligner-adjust'));
     // Opened, Adjust leads with the tools and puts the settings after them (finding 12: at 1280x720 the
@@ -99,8 +99,8 @@ const stepUi = { mode: 'dental', dentalStage: 'review', dentalReviewReady: true,
     try {
       const openHtml = renderToStaticMarkup(<DentalBar gesture={review} unitName="sample" ui={stepUi} reviewReady review={base} send={() => {}} run={() => {}} />);
       expect(openHtml).toMatch(/data-ui="aligner-adjust-title" aria-expanded="true"/);
-      expect(openHtml.indexOf('Add supports')).toBeGreaterThan(0);
-      expect(openHtml.indexOf('Add supports')).toBeLessThan(openHtml.indexOf('Tip size'));
+      expect(openHtml.indexOf('edit-tool-add')).toBeGreaterThan(0);
+      expect(openHtml.indexOf('edit-tool-add')).toBeLessThan(openHtml.indexOf('Tip size'));
     } finally {
       vi.unstubAllGlobals();
     }

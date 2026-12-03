@@ -12,6 +12,8 @@ export type SegmentedOption<V extends string> = {
   lang?: string;
   /** The choice's own setting, stacked under its button (Drag over → Circle size). */
   under?: ReactNode;
+  /** The button's stable `data-ui` name, for a designer and for the walk when two groups share a word. */
+  ui?: string;
 } & ({ hint: string; /** The registry key shown after the hint. */ shortcut?: string } | { title: string });
 
 /**
@@ -30,7 +32,7 @@ export function Segmented<V extends string>({ options, value, onChange, label, c
 }) {
   return <div className={className} {...(label ? { role: 'group', 'aria-label': label } : {})}>
     {options.map((option) => {
-      const button = <button key={option.value} lang={option.lang} aria-pressed={value === option.value} onClick={() => onChange(option.value)} disabled={disabled} {...('hint' in option ? hint(option.hint, undefined, option.shortcut) : { title: option.title })}>{option.icon}{option.label}</button>;
+      const button = <button key={option.value} lang={option.lang} aria-pressed={value === option.value} data-ui={option.ui} onClick={() => onChange(option.value)} disabled={disabled} {...('hint' in option ? hint(option.hint, undefined, option.shortcut) : { title: option.title })}>{option.icon}{option.label}</button>;
       return 'under' in option ? <div key={option.value} className="tool-stack">{button}{option.under}</div> : button;
     })}
   </div>;

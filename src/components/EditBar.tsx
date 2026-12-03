@@ -3,7 +3,7 @@ import type { EditGesture } from '@mixo-geocore/editing/gesture';
 import type { SessionEvent } from '@mixo-geocore/editing/session';
 import { settingLimits } from '@mixo-geocore/host/core/supports/settings';
 import { t } from '../i18n';
-import { kindText } from '../denture/kindText';
+import { kindText, type WordKind } from '../denture/kindText';
 import { CommandButton } from './CommandButton';
 import { KeyCaps } from './KeyCaps';
 import { NumberField } from './NumberField';
@@ -12,6 +12,42 @@ import { Segmented } from './Segmented';
 import { Icon } from '../ui/Icon';
 
 export type { EditGesture };
+
+/*
+ * ONE EDITOR, FOUR TOOLS (round 42, Fable + Codex, 2026-12-03; `docs/design.md`). Add | Remove | Select | Drag over, one
+ * switch, the same in the dental step's panel and in the plain editor's bar over the viewport. They used to be two
+ * levels - Add supports (then "What a click does": Add | Remove) and Select supports (then "How to select": Click |
+ * Drag over) - and a second way to remove sat on the right button and on Ctrl+click in every tool, with a held Shift
+ * flipping what a Drag over stroke did. Now the tool in hand is the whole answer to "what will this click do": no
+ * modifier changes it (`editing/pick.ts`), and every option is a visible control.
+ *
+ * The four map onto the session's existing fields, so nothing saved or undone changes shape: Add and Remove are the
+ * `add` tool with its `addAction`, Select and Drag over the `select` tool with its `selectStyle`.
+ */
+
+/** The tool in hand, as the switch names it. */
+export type EditToolChoice = 'add' | 'remove' | 'select' | 'drag';
+
+/** The switch's value for a gesture; undefined: no tool in hand yet. */
+export function toolChoiceOf(gesture: EditGesture | undefined): EditToolChoice | undefined {
+  if (gesture === undefined) return undefined;
+  if (gesture.kind === 'add') return gesture.remove ? 'remove' : 'add';
+  return gesture.kind === 'drag' ? 'drag' : 'select';
+}
+
+/** What a click does with each tool, in the panel's one line (completed by the strong label before it). */
+function toolLine(choice: EditToolChoice, kind: WordKind | undefined): string {
+  switch (choice) {
+    case 'add': return kindText('click the aligner to add a support.', kind);
+    case 'remove': return 'click a support to remove it.';
+    case 'select': return 'click a support to select it, or drag its tip to move it.';
+    case 'drag': return 'drag over supports to select them, then press Delete.';
+  }
+}
+
+const TOOL_LABEL: Record<EditToolChoice, string> = {
+  add: 'Adding supports:', remove: 'Removing supports:', select: 'Selecting supports:', drag: 'Selecting supports:',
+};
 
 /** The edit bar's own actions, before Done. */
 const EDIT_BAR_COMMANDS = ['edit.generate', 'edit.clearSelection', 'edit.deleteSelection'] as const;
@@ -26,7 +62,7 @@ export function DoneButton({ ui, run, secondary = false }: { ui: UiState; run: (
 const BADGE = {
   add: 'Click the model to add supports',
   remove: 'Click a support to remove it',
-  pick: 'Click supports to select',
+  pick: 'Click a support to select it, or drag its tip to move it',
   drag: 'Drag over supports to select',
   dragUnselect: 'Drag over supports to unselect',
 } as const;
@@ -56,15 +92,47 @@ export function EditBar({ gesture, unitName, ui, clickReach, send, run }: {
   </>;
 }
 
+/** The four tools as one switch. `onPickTool`: how a dental step picks (and arms) the session tool; default sets it. */
+function ToolSwitch({ gesture, send, run, onPickTool, className }: {
+  gesture: EditGesture | undefined;
+  send: (event: SessionEvent) => void;
+  run: (id: CommandId) => void;
+  onPickTool: ((tool: 'add' | 'select') => void) | undefined;
+  className: string;
+}) {
+  const pick = (choice: EditToolChoice) => {
+    const tool = choice === 'add' || choice === 'remove' ? 'add' : 'select';
+    if (onPickTool) onPickTool(tool); else send({ type: 'setTool', tool });
+    if (tool === 'add') run(choice === 'add' ? 'edit.add' : 'edit.remove');
+    else send({ type: 'setSelectStyle', style: choice === 'drag' ? 'brush' : 'click' });
+  };
+  return <Segmented className={className} label={t('Edit tool')} value={toolChoiceOf(gesture)} onChange={pick} options={[
+    { value: 'add', ui: 'edit-tool-add', label: t('Add'), hint: 'Click the model to add supports' },
+    { value: 'remove', ui: 'edit-tool-remove', label: t('Remove'), hint: 'Click a support to remove it' },
+    { value: 'select', ui: 'edit-tool-select', icon: <Icon name="tool-pointer" />, label: t('Select'), hint: 'Click a support to select it, or drag its tip to move it' },
+    { value: 'drag', ui: 'edit-tool-drag', icon: <Icon name="tool-brush" />, label: t('Drag over'), hint: 'Drag over the model or its supports to select many at once. A drag that starts on empty space turns the view' },
+  ]} />;
+}
+
+/** The options of the tool in hand: Click reach for Remove, Select | Unselect and the circle for Drag over. */
+function ToolOptions({ gesture, ui, clickReach, send, run }: {
+  gesture: EditGesture | undefined;
+  ui: UiState;
+  clickReach: { value: number; onChange: (value: number, edit?: string) => void };
+  send: (event: SessionEvent) => void;
+  run: (id: CommandId) => void;
+}) {
+  if (gesture?.kind === 'add' && gesture.remove) return <ClickReachField ui={ui} {...clickReach} />;
+  if (gesture?.kind === 'drag') return <DragOptions gesture={gesture} ui={ui} send={send} run={run} />;
+  return null;
+}
+
 /**
- * The tools of Support Edit Mode without its frame, badge or Done: the tool switch, how to select,
- * what a click does, the selection's actions. Dental Step 3 reuses them; `children` end the last row.
+ * The tools of Support Edit Mode without its frame, badge or Done: the tool switch, its options, the selection's
+ * actions. Dental steps reuse them (`engaged`: the one-column panel block); `children` end the last row.
  */
 export function EditTools({ gesture, ui, clickReach, send, run, children, engaged, onPickTool }: {
-  /**
-   * The tool in hand, or undefined where there is none yet: a dental step opens with nothing picked, the
-   * way a drawing program does, and until one is picked the model is inert and a drag turns the view.
-   */
+  /** The tool in hand, or undefined where there is none yet. */
   gesture: EditGesture | undefined;
   /** A dental step's panel: the one-column block (`PanelEditTools`) that names the tool in hand and what a click does. */
   engaged?: boolean;
@@ -79,23 +147,10 @@ export function EditTools({ gesture, ui, clickReach, send, run, children, engage
   if (engaged) return <PanelEditTools gesture={gesture} ui={ui} clickReach={clickReach} send={send} run={run} onPickTool={onPickTool}>{children}</PanelEditTools>;
   return <>
     <div className="edit-row">
-      <Segmented label={t('Edit tool')} value={gesture === undefined ? undefined : gesture.kind === 'add' ? 'add' : 'select'}
-        onChange={(tool) => (onPickTool ? onPickTool(tool) : send({ type: 'setTool', tool }))} options={[
-        { value: 'add', label: t('Add supports'), hint: 'Click the model to add a support; right-click or Ctrl+click a support to remove it' },
-        { value: 'select', label: t('Select supports'), hint: 'Pick supports to delete several at once' },
-      ]} />
-      {gesture !== undefined && gesture.kind !== 'add' && <SelectStyleSwitch gesture={gesture} ui={ui} send={send} run={run} />}
+      <ToolSwitch gesture={gesture} send={send} run={run} onPickTool={onPickTool} className="segmented" />
+      <ToolOptions gesture={gesture} ui={ui} clickReach={clickReach} send={send} run={run} />
     </div>
-    {gesture !== undefined && gesture.kind === 'add' && <div className="edit-row">
-      <Segmented label={t('What a click does')} value={ui.addAction} onChange={(action) => run(action === 'add' ? 'edit.add' : 'edit.remove')} options={(['edit.add', 'edit.remove'] as const).map((id) => {
-        const { label, hint: text } = resolve(id, ui);
-        return { value: id === 'edit.add' ? 'add' as const : 'remove' as const, label: t(label), hint: text };
-      })} />
-      <ClickReachField ui={ui} {...clickReach} />
-    </div>}
     <div className="edit-row">
-      {/* Selecting: Ctrl+click selects like a plain click, so only right-click removes. */}
-      <span className="edit-hint"><kbd>{t('Right-click')}</kbd>{gesture?.kind === 'add' && <> / <kbd>Ctrl</kbd>+<kbd>{t('Click')}</kbd></>} {t('remove')}</span>
       <span className="edit-hint"><KeyCaps shortcut={resolve('history.undo', ui).shortcut!} /> {t('undo')}</span>
       {ui.customisedActive > 0 && <span className="edit-hint">{t('Supports with their own settings carry a ring.')}</span>}
       {ui.selection > 0 && <span className="edit-count">{t('{n} selected', { n: ui.selection })}</span>}
@@ -105,13 +160,12 @@ export function EditTools({ gesture, ui, clickReach, send, run, children, engage
   </>;
 }
 
-
 /**
  * THE EDIT SUPPORTS BLOCK IN A DENTAL STEP'S PANEL, one column in the order a hand works it (owner's review,
- * 2026-12-02: "the button sizes and positions and groups arent optimal"; Stitch variant V1, Fable + Codex round 37,
- * `docs/design.md`): the tool, that tool's options under a hairline, one line saying what a click does, the selection's
- * actions only while something is selected, Generate on its own row (it rebuilds everything), and the keys last. The
- * overlay bar of the plain editor keeps its own row layout (`EditTools` without `engaged`).
+ * 2026-12-02; Stitch variant V1, Fable + Codex round 37, `docs/design.md`): the tool, that tool's options under a
+ * hairline, one line saying what a click does, the selection's actions only while something is selected, Generate on
+ * its own row (it rebuilds everything), and the undo key last. The plain editor's overlay bar shows the same switch and
+ * options in its own row layout (`EditTools` without `engaged`).
  */
 function PanelEditTools({ gesture, ui, clickReach, send, run, onPickTool, children }: {
   gesture: EditGesture | undefined;
@@ -124,29 +178,12 @@ function PanelEditTools({ gesture, ui, clickReach, send, run, onPickTool, childr
 }) {
   const generate = resolve('edit.generate', ui);
   const selectionActions = (['edit.clearSelection', 'edit.deleteSelection'] as const).map((id) => resolve(id, ui)).filter((command) => command.visible);
-  // MOVE IS A SELECTED TIP DRAGGED (`supports/tipMove.ts`: Select tool, Click style, the tip selected first). It worked
-  // and nothing said so - the owner asked whether a support could be moved at all - so the line says it here.
-  const line = gesture === undefined ? undefined
-    : gesture.kind === 'add' ? kindText('click the aligner to add one; right-click or Ctrl+click removes.', ui.dentalKind)
-      : gesture.kind === 'drag' ? 'drag over supports to select them, then press Delete.'
-        : 'click a support to select it, then drag it to move it.';
+  const choice = toolChoiceOf(gesture);
   return <div className="edit-stack">
-    <Segmented className="segmented edit-tool-switch" label={t('Edit tool')} value={gesture === undefined ? undefined : gesture.kind === 'add' ? 'add' : 'select'}
-      onChange={(tool) => (onPickTool ? onPickTool(tool) : send({ type: 'setTool', tool }))} options={[
-        { value: 'add', label: t('Add supports'), hint: 'Click the model to add a support; right-click or Ctrl+click a support to remove it' },
-        { value: 'select', label: t('Select supports'), hint: 'Pick supports to move or delete them' },
-      ]} />
-    {gesture !== undefined && <div className="edit-options">
-      {gesture.kind === 'add'
-        ? <>
-          <Segmented className="segmented" label={t('What a click does')} value={ui.addAction} onChange={(action) => run(action === 'add' ? 'edit.add' : 'edit.remove')} options={(['edit.add', 'edit.remove'] as const).map((id) => {
-            const { label, hint: text } = resolve(id, ui);
-            return { value: id === 'edit.add' ? 'add' as const : 'remove' as const, label: t(label), hint: text };
-          })} />
-          <ClickReachField ui={ui} {...clickReach} />
-        </>
-        : <SelectStyleSwitch gesture={gesture} ui={ui} send={send} run={run} compact />}
-      {line && <p className="tool-engaged" role="status"><strong>{gesture.kind === 'add' ? t('Adding supports:') : t('Selecting supports:')}</strong> {t(line)}</p>}
+    <ToolSwitch gesture={gesture} send={send} run={run} onPickTool={onPickTool} className="segmented edit-tool-switch" />
+    {choice !== undefined && <div className="edit-options">
+      <ToolOptions gesture={gesture} ui={ui} clickReach={clickReach} send={send} run={run} />
+      <p className="tool-engaged" role="status"><strong>{t(TOOL_LABEL[choice])}</strong> {t(toolLine(choice, ui.dentalKind))}</p>
     </div>}
     {ui.selection > 0 && selectionActions.length > 0 && <div className="edit-selection">
       <span className="edit-count">{t('{n} selected', { n: ui.selection })}</span>
@@ -154,7 +191,6 @@ function PanelEditTools({ gesture, ui, clickReach, send, run, onPickTool, childr
     </div>}
     {generate.visible && <div className="edit-generate"><CommandButton command={generate} run={run} /></div>}
     <div className="edit-keys">
-      <span className="edit-hint"><kbd>{t('Right-click')}</kbd>{gesture?.kind === 'add' && <> / <kbd>Ctrl</kbd>+<kbd>{t('Click')}</kbd></>} {t('remove')}</span>
       <span className="edit-hint"><KeyCaps shortcut={resolve('history.undo', ui).shortcut!} /> {t('undo')}</span>
       {ui.customisedActive > 0 && <span className="edit-hint">{t('Supports with their own settings carry a ring.')}</span>}
     </div>
@@ -162,56 +198,42 @@ function PanelEditTools({ gesture, ui, clickReach, send, run, onPickTool, childr
   </div>;
 }
 
-/** How to select: Click picks one at a time; Drag over paints a selection with the circle (its Select | Unselect switch, Shift hint and size under it). */
-export function SelectStyleSwitch({ gesture, ui, send, run, compact = false }: {
+/** Drag over's own options: Select | Unselect (what a stroke does) and the circle's size. No held key changes either. */
+function DragOptions({ gesture, ui, send, run }: {
+  gesture: Extract<EditGesture, { kind: 'drag' }>;
+  ui: UiState;
+  send: (event: SessionEvent) => void;
+  run: (id: CommandId) => void;
+}) {
+  return <div className="drag-under">
+    <DragActionSwitch ui={ui} run={run} />
+    <RangeField
+      layout="stack" label="Circle size" ui="select-circle-size" unit="{n} px" hint="Radius of the circle around the pointer, in screen pixels: supports it passes over are selected"
+      min={8} max={80} step={4} value={gesture.brush.radius}
+      onChange={(radius) => send({ type: 'setBrushRadius', radius })}
+      onAdjust={(sizing) => send({ type: 'setBrushSizing', sizing })}
+    />
+  </div>;
+}
+
+/** How to select, for the dental area step (Step 2): Click picks one at a time; Drag over paints a selection with the circle. */
+export function SelectStyleSwitch({ gesture, ui, send, run }: {
   gesture: Exclude<EditGesture, { kind: 'add' }>;
   ui: UiState;
   send: (event: SessionEvent) => void;
   run: (id: CommandId) => void;
-  /** A dental panel's compact form: a plain segmented switch, Drag over's own settings under it rather than inside it. */
-  compact?: boolean;
 }) {
-  if (compact) {
-    return <>
-      <Segmented className="segmented" label={t('How to select')} value={gesture.kind === 'drag' ? 'brush' : 'click'} onChange={(style) => send({ type: 'setSelectStyle', style })} options={[
-        { value: 'click', icon: <Icon name="tool-pointer" />, label: t('Click'), hint: 'Click supports one at a time to select them' },
-        { value: 'brush', icon: <Icon name="tool-brush" />, label: t('Drag over'), hint: 'Drag over the model or its supports to select many at once. A drag that starts on empty space turns the view' },
-      ]} />
-      {gesture.kind === 'drag' && <div className="drag-under">
-        <DragActionSwitch ui={ui} run={run} />
-        <span className="drag-shift-hint">{t(gesture.flipped ? (gesture.base === 'select' ? 'Release Shift to select' : 'Release Shift to unselect') : gesture.base === 'select' ? 'Hold Shift to unselect' : 'Hold Shift to select')}</span>
-        <RangeField
-          layout="stack" label="Circle size" ui="select-circle-size" unit="{n} px" hint="Radius of the circle around the pointer, in screen pixels: supports it passes over are selected"
-          min={8} max={80} step={4} value={gesture.brush.radius}
-          onChange={(radius) => send({ type: 'setBrushRadius', radius })}
-          onAdjust={(sizing) => send({ type: 'setBrushSizing', sizing })}
-        />
-      </div>}
-    </>;
-  }
   return <Segmented className="tool-choice" label={t('How to select')} value={gesture.kind === 'drag' ? 'brush' : 'click'} onChange={(style) => send({ type: 'setSelectStyle', style })} options={[
-        { value: 'click', icon: <Icon name="tool-pointer" />, label: t('Click'), hint: 'Click supports one at a time to select them' },
-        {
-          value: 'brush', icon: <Icon name="tool-brush" />, label: t('Drag over'), hint: 'Drag over the model or its supports to select many at once. A drag that starts on empty space turns the view',
-          // The tool's own size, under it: shown only while Drag over is the way to select.
-          under: gesture.kind === 'drag' && <div className="drag-under">
-            <DragActionSwitch ui={ui} run={run} />
-            <span className="drag-shift-hint">{t(gesture.flipped ? (gesture.base === 'select' ? 'Release Shift to select' : 'Release Shift to unselect') : gesture.base === 'select' ? 'Hold Shift to unselect' : 'Hold Shift to select')}</span>
-            <RangeField
-              layout="stack" label="Circle size" ui="select-circle-size" unit="{n} px" hint="Radius of the circle around the pointer, in screen pixels: supports it passes over are selected"
-              min={8} max={80} step={4} value={gesture.brush.radius}
-              onChange={(radius) => send({ type: 'setBrushRadius', radius })}
-              onAdjust={(sizing) => send({ type: 'setBrushSizing', sizing })}
-            />
-          </div>,
-        },
-      ]} />;
+    { value: 'click', icon: <Icon name="tool-pointer" />, label: t('Click'), hint: 'Click supports one at a time to select them' },
+    {
+      value: 'brush', icon: <Icon name="tool-brush" />, label: t('Drag over'), hint: 'Drag over the model or its supports to select many at once. A drag that starts on empty space turns the view',
+      // The tool's own size, under it: shown only while Drag over is the way to select.
+      under: gesture.kind === 'drag' && <DragOptions gesture={gesture} ui={ui} send={send} run={run} />,
+    },
+  ]} />;
 }
 
-/**
- * Select | Unselect (registry edit.dragSelect, edit.dragUnselect): the pressed one is what a drag
- * does now, so holding Shift moves the press to the other one and releasing it moves it back.
- */
+/** Select | Unselect (registry edit.dragSelect, edit.dragUnselect): the pressed one is what a drag does. */
 export function DragActionSwitch({ ui, run }: { ui: UiState; run: (id: CommandId) => void }) {
   return <div className="segmented" role="group" aria-label={t('Dragging over supports')}>
     {(['edit.dragSelect', 'edit.dragUnselect'] as const).map((id) => <CommandButton key={id} command={resolve(id, ui)} run={run} />)}

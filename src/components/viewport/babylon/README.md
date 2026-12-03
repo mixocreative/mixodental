@@ -12,11 +12,11 @@ one is a module outside this folder that both views ask:
 |---|---|---|
 | `editClicks.ts` | a click in edit mode | `@mixo-geocore/editing/pick` — `pickAction`, and `CLICK_TOLERANCE` telling a click from an orbit |
 | `rimDraw.ts` | placing, inserting and dragging rim anchors | `src/dental/rim/rimTarget.ts` — the target under the press decides |
-| `tipMove.ts` | dragging a selected support tip | `src/supports/tipMove.ts` — may this press begin a move, what the release meant, what commands it makes |
+| `tipMove.ts` | dragging a support tip under Select | `src/supports/tipMove.ts` — may this press begin a move, what the release meant, what commands it makes |
 | `paintStroke.ts` | a brush stroke on the surface | `@mixo-geocore/editing/stroke` + `surfaceBrush` — spacing, and filling the gap between two samples |
 
 **The test of whether a seam held:** if a file here grows an `if` about what a gesture means — a
-tolerance, a selected-only rule, which button — the rule has leaked and the two views have begun to
+tolerance, which tool, which button — the rule has leaked and the two views have begun to
 drift. That is not hypothetical: the renderers disagreed about which press may begin a tip move until
 the condition moved into `movePress` on 2026-11-19, and the one that was wrong was the one holding the
 rule locally.
@@ -29,7 +29,7 @@ rule locally.
 |---|---|
 | `editClicks.ts` | add, erase, remove, select or report a miss — the click adapter over `pickAction` |
 | `rimDraw.ts` | rim define mode: place an anchor, pick one up, insert one into the line, drag it |
-| `tipMove.ts` | drag a selected support tip to a new spot |
+| `tipMove.ts` | drag a support tip to a new spot, no selecting first |
 | `paintStroke.ts` | one brush stroke: no-support zones, or the dental support area |
 | `transformGizmo.ts` | move and turn a unit with Babylon's `GizmoManager`, acting on its transform node |
 | `orbit.ts` | how the camera answers the pointer — **every number in it is drei's OrbitControls, read out of `three-stdlib`** |

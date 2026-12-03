@@ -68,16 +68,26 @@ export interface EditClicksInput {
 /** Attaches the click handling and returns its detacher. */
 export function attachEditClicks(input: EditClicksInput): () => void {
   const { canvas, pointer } = input;
-  let press: { x: number; y: number; button: number } | undefined;
+  let press: { x: number; y: number; button: number; furthest: number } | undefined;
+  // The one distance this module measures (scripts/geometry-allowlist.json allows it exactly one hypot).
+  const from = (start: { x: number; y: number }, event: PointerEvent) => Math.hypot(event.clientX - start.x, event.clientY - start.y);
 
   const onDown = (event: PointerEvent) => {
-    press = { x: event.clientX, y: event.clientY, button: event.button };
+    press = { x: event.clientX, y: event.clientY, button: event.button, furthest: 0 };
+  };
+  /*
+   * THE FURTHEST THE POINTER WENT, not where it let go (Codex review, round 42). Since a tip drags without being
+   * selected, a drag that wanders off and comes back within 4 px of its start is a MOVE (`tipMove.ts` measures the
+   * furthest point too) - and measured press-to-release it was also a click, so it toggled the moved tip's selection.
+   */
+  const onMove = (event: PointerEvent) => {
+    if (press) press.furthest = Math.max(press.furthest, from(press, event));
   };
 
   const act = (event: PointerEvent, right: boolean) => {
     const start = press;
     press = undefined;
-    const travel = start ? Math.hypot(event.clientX - start.x, event.clientY - start.y) : 0;
+    const travel = start ? Math.max(start.furthest, from(start, event)) : 0;
     const gesture = input.gesture();
     // Rim define mode and the dental area brush own the click: none of the readings below applies.
     if (modeOwnsClick(gesture.kind)) return;
@@ -97,7 +107,6 @@ export function attachEditClicks(input: EditClicksInput): () => void {
       const action = pickAction({
         hit: candidate.kind,
         button: right ? 'right' : 'left',
-        ctrl: event.ctrlKey || event.metaKey,
         shift: event.shiftKey,
         travel,
         mode,
@@ -154,9 +163,12 @@ export function attachEditClicks(input: EditClicksInput): () => void {
   };
 
   canvas.addEventListener('pointerdown', onDown);
+  // On the window: a drag that leaves the canvas and comes back still counts the distance it went.
+  window.addEventListener('pointermove', onMove);
   canvas.addEventListener('pointerup', onUp);
   canvas.addEventListener('contextmenu', onContext);
   return () => {
+    window.removeEventListener('pointermove', onMove);
     canvas.removeEventListener('pointerdown', onDown);
     canvas.removeEventListener('pointerup', onUp);
     canvas.removeEventListener('contextmenu', onContext);

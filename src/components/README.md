@@ -313,7 +313,7 @@ header; open the file for the rest.
 | `DentalSteps.tsx` | the dental steps' shared dock pieces, including the blocking wait (the one moment nothing else can be done) |
 | `DentalReviewBlocks.tsx` · `ReviewSummary.tsx` | the blocks of the supports step's side panel, shared by the aligner's Step 3 and the denture's Step 2; and the one-sentence verdict with the action that answers it |
 | `EarlierChoices.tsx` · `RestoreStepButton.tsx` | Edit's earlier choices (the steps a built file was made through, offered back as named actions that say what they cost); and putting a dental step back the way it began |
-| `OrientationBar.tsx` · `EditBar.tsx` · `ZonesBar.tsx` · `SurfaceBrushBar.tsx` · `ShapeBand.tsx` | Step 1's free-transform and orient bar; Support Edit Mode's frame, badge and tools; Zones mode's frame and bar; the shared brush controls for a surface painter; and the first row of the right panel (how many supports follow the defaults) |
+| `OrientationBar.tsx` · `EditBar.tsx` · `ZonesBar.tsx` · `SurfaceBrushBar.tsx` · `ShapeBand.tsx` | Step 1's free-transform and orient bar; Support Edit Mode's frame, badge and tools (one switch of four: Add / Remove / Select / Drag over, the same in a dental step's panel, round 42); Zones mode's frame and bar; the shared brush controls for a surface painter; and the first row of the right panel (how many supports follow the defaults) |
 | `ModeEntry.tsx` · `CommandButton.tsx` | the buttons that enter a mode and run a registry command, resolved from `@mixo-geocore/editing/commands` |
 | `SettingsPanel.tsx` · `PlatePanel.tsx` · `ObjectList.tsx` | the left panel: support settings, plate layout, and the list of objects |
 | `ProblemList.tsx` · `problemText.ts` | the check's findings and the words for each |

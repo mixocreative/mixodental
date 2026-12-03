@@ -31,7 +31,7 @@ const DENTURE: Readonly<Record<string, string>> = {
     '{n} denture finished and ready on the plate. Export STL (right panel) or Save project to keep your work.',
   '{n} aligners finished and ready on the plate. Export STL (right panel) or Save project to keep your work.':
     '{n} dentures finished and ready on the plate. Export STL (right panel) or Save project to keep your work.',
-  'click the aligner to add one; right-click or Ctrl+click removes.': 'click the denture to add one; right-click or Ctrl+click removes.',
+  'click the aligner to add a support.': 'click the denture to add a support.',
   'Diameter of each support tip where it touches the aligner': 'Diameter of each support tip where it touches the denture',
   'How high the aligner stands above the plate. Supports are placed again': 'How high the denture stands above the plate. Supports are placed again',
   'Letters, digits and "-" only, up to 8. Embossed on the raft so printed aligners can be told apart':

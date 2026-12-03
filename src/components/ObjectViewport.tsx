@@ -160,7 +160,6 @@ export default function ObjectViewport(props: ObjectViewportProps) {
       onMoveTip={props.onMoveTip}
       onMoveTipCancelled={props.onMoveTipCancelled}
       onPaint={props.onPaint}
-      onShift={props.onShift}
       onZoneStroke={props.onZoneStroke}
       onDentalStroke={props.onDentalStroke}
       onNoBodies={props.onNoBodies}

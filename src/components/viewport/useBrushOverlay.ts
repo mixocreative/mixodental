@@ -3,8 +3,6 @@ import type { GeneratedSupportMesh } from '@mixo-geocore/host/core/supports/mesh
 import { createBrushScheduler, type Brush, type FrameTest } from '@mixo-geocore/editing/brushScheduler';
 import { createDragOver } from '@mixo-geocore/editing/dragOver';
 import { createHoverProbe } from '@mixo-geocore/editing/hoverProbe';
-import { takesText } from '@mixo-geocore/editing/keys';
-import { effectiveBrushMode } from '@mixo-geocore/editing/selection';
 import { bodySegments, type BodySegments } from '@mixo-geocore/editing/screenBrush';
 import type { Stroke } from '@mixo-geocore/editing/stroke';
 import type { BrushMode } from '@mixo-geocore/editing/types';
@@ -13,7 +11,7 @@ import { geometryNow } from '@mixo-geocore/host/workers/geometryClient';
 /*
  * Drag over, with NO RENDERER IN IT. Hit rules live in `editing/screenBrush`, pointer rules in
  * `editing/dragOver`, the frame loop in `editing/brushScheduler`; this hook is the part between
- * them and the DOM: the circle element, the pointer and Shift listeners, the hover probe, and the
+ * them and the DOM: the circle element, the pointer listeners, the hover probe, and the
  * resting point a rebuild has to ask about again.
  *
  * WHY IT IS SPLIT OUT rather than parameterised in place: `useScreenBrush` calls `useThree`, which
@@ -62,7 +60,7 @@ function tipSegments(tips: readonly { id: string; position: readonly number[]; n
 const measureBrushFrame = import.meta.env?.DEV ? (start: number) => void performance.measure('mixo-brush-frame', { start }) : undefined;
 
 export interface BrushOverlayOptions {
-  /** `mode` is the Select | Unselect switch; Shift flips it as the pointer reports it (`event.shiftKey`). */
+  /** `mode` is the Select | Unselect switch. No held key flips it (round 42: every option is a visible control). */
   brush: Brush | undefined;
   supports: GeneratedSupportMesh | undefined;
   /** Without support bodies (dental Step 2): the tips to select. */
@@ -70,8 +68,6 @@ export interface BrushOverlayOptions {
   selection: ReadonlySet<string>;
   stroke: Stroke;
   beginStroke: () => void;
-  /** Whether Shift is down, as the latest pointer event or Shift key press saw it (the switch shows it). */
-  onShift: (held: boolean) => void;
   onPaint: (ids: readonly string[], mode: BrushMode) => void;
   /** A press with the brush live while there are no support bodies to hit. */
   onNoBodies: () => void;
@@ -103,8 +99,6 @@ export function useBrushOverlay(options: BrushOverlayOptions): { brushed: readon
   const refreshHover = useRef<() => void>(() => undefined);
   /** Where the pointer rests over the canvas, outside a stroke: a rebuild of the listeners (new supports) asks about it again. */
   const resting = useRef<readonly [number, number] | undefined>(undefined);
-  /** The latest `shiftKey` seen on a pointer event or a Shift key press: refreshed by each, never held across them. */
-  const shift = useRef(false);
   const live = useRef({ options, view });
   live.current = { options, view };
   // Outlives the support mesh: a rebuild mid-stroke keeps the queued samples.
@@ -121,17 +115,14 @@ export function useBrushOverlay(options: BrushOverlayOptions): { brushed: readon
     });
     return { scheduler, dragOver: createDragOver(options.stroke, scheduler, () => live.current.options.beginStroke()) };
   });
-  // Select ↔ Unselect (the switch, or Shift) with the pointer at rest: the circle and the preview redo at once.
+  // Select ↔ Unselect (the switch) with the pointer at rest: the circle and the preview redo at once.
   const mode = options.brush?.mode;
   useEffect(() => refreshHover.current(), [mode]);
-  // The brush going off (tool or mode changed): a re-enabled one starts with no resting spot and no Shift.
+  // The brush going off (tool or mode changed): a re-enabled one starts with no resting spot.
   useEffect(() => {
     if (!wanted) return;
-    const { onShift } = live.current.options;
     return () => {
       resting.current = undefined;
-      shift.current = false;
-      onShift(false);
     };
   }, [wanted]);
   useEffect(() => {
@@ -159,19 +150,6 @@ export function useBrushOverlay(options: BrushOverlayOptions): { brushed: readon
       view.resize(rect.width, rect.height);
       return [event.clientX - rect.left, event.clientY - rect.top] as const;
     };
-    /** The brush as the pointer's Shift makes it; one object reused, so a move allocates nothing. */
-    const shifted: Brush = { radius: 0, mode: 'select' };
-    const shiftedBrush = (brush: Brush): Brush => {
-      shifted.radius = brush.radius;
-      shifted.mode = effectiveBrushMode(brush.mode, shift.current);
-      return shifted;
-    };
-    /** A stroke keeps the Shift it started with (its circle too); the next event after it sees the real one. */
-    const seeShift = (held: boolean) => {
-      if (options.stroke.active) return;
-      shift.current = held;
-      live.current.options.onShift(held);
-    };
     const show = ([x, y]: readonly [number, number], brush: Brush) => {
       setOver(true);
       circle.hidden = false;
@@ -194,7 +172,7 @@ export function useBrushOverlay(options: BrushOverlayOptions): { brushed: readon
       onAnswer: (onObject) => {
         const { brush: base } = live.current.options;
         if (!hover || !base || options.stroke.active) return;
-        const brush = shiftedBrush(base);
+        const brush = base;
         if (dragOver.move(hover, { held: false, onCanvas: true, onObject }, brush)) show(hover, brush);
         else hide();
       },
@@ -202,7 +180,7 @@ export function useBrushOverlay(options: BrushOverlayOptions): { brushed: readon
     refreshHover.current = () => {
       const { brush: base } = live.current.options;
       if (!base || options.stroke.active) return;
-      const brush = shiftedBrush(base);
+      const brush = base;
       circle.dataset.mode = brush.mode;
       if (!hover) return;
       if (dragOver.move(hover, { held: false, onCanvas: true, onObject: probe.answer }, brush)) show(hover, brush);
@@ -211,8 +189,7 @@ export function useBrushOverlay(options: BrushOverlayOptions): { brushed: readon
     const move = (event: PointerEvent) => {
       const { brush: base } = live.current.options;
       if (!base) return;
-      seeShift(event.shiftKey);
-      const brush = shiftedBrush(base);
+      const brush = base;
       const at = locate(event);
       const held = (event.buttons & 1) !== 0;
       const onCanvas = event.target === canvas;
@@ -233,16 +210,9 @@ export function useBrushOverlay(options: BrushOverlayOptions): { brushed: readon
       const { brush: base } = live.current.options;
       if (!base) return;
       options.stroke.end();
-      seeShift(event.shiftKey);
-      const brush = shiftedBrush(base);
+      const brush = base;
       const at = locate(event);
       if (dragOver.down(event.button, at, brush, event.button === 0 && objectAt(at, brush.radius))) show(at, brush);
-    };
-    // Shift pressed or released with the pointer at rest: the circle and the preview redo. A key in a text field is not the brush's.
-    const key = (event: KeyboardEvent) => {
-      if (event.key !== 'Shift' || takesText(event.target as HTMLElement | null)) return;
-      seeShift(event.shiftKey);
-      refreshHover.current();
     };
     const leave = () => {
       hover = undefined;
@@ -257,14 +227,10 @@ export function useBrushOverlay(options: BrushOverlayOptions): { brushed: readon
     canvas.addEventListener('pointerdown', down, { capture: true });
     canvas.addEventListener('pointerleave', leave);
     window.addEventListener('pointermove', move);
-    window.addEventListener('keydown', key);
-    window.addEventListener('keyup', key);
     return () => {
       canvas.removeEventListener('pointerdown', down, { capture: true });
       canvas.removeEventListener('pointerleave', leave);
       window.removeEventListener('pointermove', move);
-      window.removeEventListener('keydown', key);
-      window.removeEventListener('keyup', key);
       probe.reset();
       refreshHover.current = () => undefined;
       circle.remove();
