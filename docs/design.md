@@ -8107,6 +8107,20 @@ is built yet; it is the order of work.
 **Not taken, with the reason:** Babylon sweep ghost, a "More for this support" section and the foot drag wait until
 asked for; the biggest risk Codex named is that a chosen foot constrains routing into more left-out supports.
 
+**Step 1 built (same day, owner: "Yes, start step 1").** What the code showed first: a refused hand-placed tip DOES
+reach the engine's `leftOut` list (geocore `generate/repair.rs`, the tip-check loop after `mesh_dropped`), so the add
+status always had its answer. The gap was the host. The "Supports left out" entry read `dropped`, which holds
+automatic supports only, so a hand-added support the build left out was marked nowhere. Meanwhile the status said
+"It is marked on the model; Details says why", and no Details anywhere said why. Now:
+- `editing/omittedProblem.ts` (geocore 3d43222) reads `leftOut` as well as `dropped`, still skipping zone drops; its
+  new test fails on the old code.
+- `src/supports/addOutcome.ts`: `leftOutSentence` turns the reason code (`leave-out:pillar`, `leave-out:neck`,
+  `tip-check:neck-inward|inside|cone|facing|fold`, anything else) into one of six sentences, ja and zh-Hant via
+  Gemini. A click whose build FAILED now resolves as `failed` and releases its ring. Before, it stayed open and
+  breathing for good; the build's own error status already says what happened.
+- Walk x8b (the add status always resolves) reads the new wording. No new walk check: the marked spot gets one in step
+  2, where a known left-out spot is needed anyway.
+
 **After this, "Generic" names the aligner type, so the "Any model" type of round 21 is named "Any model".**
 
 ### Round 21 — "Any model" as a Generic type (designed; build waits on the owner's go)

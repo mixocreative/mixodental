@@ -20,13 +20,46 @@ export type AddOutcome =
   /** Built: it is drawn. */
   | { kind: 'built' }
   /** The build left it out: nothing new is drawn, so the operator must be told why. */
-  | { kind: 'left-out'; reason: string };
+  | { kind: 'left-out'; reason: string }
+  /** The build of the unit as it stands now failed: its own status already says so; close the ring quietly. */
+  | { kind: 'failed' };
 
+/**
+ * `failed`: the build of the unit as it stands now failed (App.tsx's `failedBuilds` holds this very unit). Without it a
+ * failed build left the ring held open and breathing for good - a click that never resolves, which is what the ring
+ * exists to prevent.
+ */
 export function addOutcome(added: { contactId: string }, scene: { manualIds: readonly string[] } | undefined,
-  build: { manualIds: readonly string[]; leftOut: readonly LeftOut[] } | undefined): AddOutcome {
+  build: { manualIds: readonly string[]; leftOut: readonly LeftOut[] } | undefined, failed = false): AddOutcome {
   if (!scene || !scene.manualIds.includes(added.contactId)) return { kind: 'gone' };
   // A build of an older version of the unit does not answer this click: only one that was asked to make it does.
-  if (!build || !build.manualIds.includes(added.contactId)) return { kind: 'waiting' };
+  if (!build || !build.manualIds.includes(added.contactId)) return failed ? { kind: 'failed' } : { kind: 'waiting' };
   const left = build.leftOut.find((entry) => entry.id === added.contactId);
   return left ? { kind: 'left-out', reason: left.reason } : { kind: 'built' };
+}
+
+/**
+ * The status sentence for a support the build left out, from the engine's reason. The reason reads
+ * `step:part - words` (geocore `generate/repair.rs`, `LeftOut::describe`); the words after ` - ` are the engine's
+ * English and are not shown. Only the `step:part` code is read, and an unknown one still gets a true sentence.
+ *
+ * Until 2026-12-03 every reason got one sentence ending "Details says why", and nothing on screen said why.
+ */
+export function leftOutSentence(reason: string): string {
+  switch (reason.split(' - ')[0]) {
+    case 'leave-out:pillar':
+      return 'No support was built there: its pillar would cross the model. The spot is marked on the model.';
+    case 'leave-out:neck':
+    case 'tip-check:neck-inward':
+      return 'No support was built there: its neck would run into the model. The spot is marked on the model.';
+    case 'tip-check:inside':
+      return 'No support was built there: its path would run inside the model. The spot is marked on the model.';
+    case 'tip-check:cone':
+      return 'No support was built there: its tip would cut into the surface beside it. The spot is marked on the model.';
+    case 'tip-check:facing':
+    case 'tip-check:fold':
+      return 'No support was built there: the surface gives the tip nothing to push on. The spot is marked on the model.';
+    default:
+      return 'No support was built there: no safe way down to the plate was found. The spot is marked on the model.';
+  }
 }

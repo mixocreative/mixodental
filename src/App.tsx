@@ -97,7 +97,7 @@ import { reorients } from './state/rotation';
 import type { ModelTransform } from '@mixo-geocore/host/state/transform';
 import { useRimDrawing } from './dental/rim/useRimDrawing';
 import { useSupportEdits } from './supports/useSupportEdits';
-import { addOutcome } from './supports/addOutcome';
+import { addOutcome, leftOutSentence } from './supports/addOutcome';
 import { pathProblems } from './core/surfacePath/validate';
 import type { ExportKind } from '@mixo-geocore/host/supports/export';
 import type { SupportContact } from '@mixo-geocore/host/core/supports/mesh';
@@ -799,12 +799,15 @@ export default function App() {
     const build = built.get(added.unitId);
     const outcome = addOutcome({ contactId }, unit ? { manualIds: unit.manual.map((point) => point.id) } : undefined,
       // A released (kept) build carries no geometry and no left-out list; it answers a click as built.
-      build ? { manualIds: build.unit.manual.map((point) => point.id), leftOut: 'leftOut' in build.mesh ? build.mesh.leftOut ?? [] : [] } : undefined);
+      build ? { manualIds: build.unit.manual.map((point) => point.id), leftOut: 'leftOut' in build.mesh ? build.mesh.leftOut ?? [] : [] } : undefined,
+      // Identity, as `dentalBuildFailed` reads it: only a failure of the unit as it stands answers this click.
+      Boolean(unit && failedBuilds.get(unit.id) === unit));
     if (outcome.kind === 'waiting') return;
     setAdded((current) => (current?.seq === added.seq ? { ...current, pending: false } : current));
     if (outcome.kind === 'built') setStatus('Support added.');
-    else if (outcome.kind === 'left-out') setStatus('That spot cannot hold a support, so none was built there. It is marked on the model; Details says why.');
-  }, [added, built, scene.units, setStatus]);
+    // The mark is real: the check's "Supports left out" entry reads the build's `leftOut` (editing/omittedProblem.ts).
+    else if (outcome.kind === 'left-out') setStatus(leftOutSentence(outcome.reason));
+  }, [added, built, failedBuilds, scene.units, setStatus]);
 
 
   // ---- Dental Steps 1 and 2 (orient, detect the area): components/useDentalFlow ------------

@@ -4854,12 +4854,12 @@ async function walk(url, scratch, dentalFixture) {
        * already said "Support added.". Now the click answers "Adding a support…" at once, and only the build that holds
        * the tip turns that into "Support added." or the sentence saying the spot could not hold one.
        */
-      for (let wait = 0; added && wait < 120 && !/^(Support added\.|That spot cannot hold a support)/.test(addSaid.last); wait += 1) {
+      for (let wait = 0; added && wait < 120 && !/^(Support added\.|No support was built there)/.test(addSaid.last); wait += 1) {
         addSaid.last = await d.status();
-        if (!/^(Support added\.|That spot cannot hold a support)/.test(addSaid.last)) await d.idle(500);
+        if (!/^(Support added\.|No support was built there)/.test(addSaid.last)) await d.idle(500);
       }
       check('x8b a hand-added support says "Adding a support…" at once, then what its build made of it',
-        added && /^Adding a support/.test(addSaid.first) && /^(Support added\.|That spot cannot hold a support)/.test(addSaid.last), JSON.stringify(addSaid));
+        added && /^Adding a support/.test(addSaid.first) && /^(Support added\.|No support was built there)/.test(addSaid.last), JSON.stringify(addSaid));
 
       const raft = named('aligner-raft');
       await raft.uncheck();
