@@ -218,6 +218,7 @@ export const face_mask_contour_segments: (a: number, b: number, c: number, d: nu
 export const face_mask_overlay: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number];
 export const faceoverlay_take_normals: (a: number) => [number, number];
 export const faceoverlay_take_positions: (a: number) => [number, number];
+export const forget_kept_builds: () => void;
 export const generation_contact_fits: (a: number) => [number, number];
 export const generation_island_reason: (a: number) => [number, number];
 export const generation_reason: (a: number) => [number, number];
@@ -275,6 +276,7 @@ export const geometrysession_build_supports: (a: number, b: number, c: number, d
 export const geometrysession_cast_down: (a: number, b: number, c: number, d: number, e: number) => [number, number, number, number];
 export const geometrysession_dental_legacy_fill: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number, n: number, o: number, p: number, q: number, r: number, s: number) => [number, number, number];
 export const geometrysession_dental_policy: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number, n: number, o: number, p: number, q: number, r: number, s: number, t: number, u: number, v: number, w: number) => [number, number, number];
+export const geometrysession_dental_region_from_loops: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number, n: number) => [number, number, number];
 export const geometrysession_dental_rim_from_points: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => [number, number, number];
 export const geometrysession_dental_tilt_scan: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => [number, number, number];
 export const geometrysession_denture_compare_areas: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => [number, number, number];

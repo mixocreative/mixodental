@@ -847,6 +847,10 @@ export class GeometrySession {
      */
     dental_policy(model: number, profile: string, kind: number, tuning: Float64Array, stamps: Float64Array, saved_allowed_faces: Uint8Array, saved_contact_faces: Uint8Array, saved_outer_edges: Uint32Array, saved_opening_edges: Uint32Array, structure: Uint8Array, frame: Float64Array, manual_positions: Float64Array): PolicyHandle;
     /**
+     * A support region from drawn loops - an outer loop and its holes (mixodental rim plan step 4).
+     */
+    dental_region_from_loops(model: number, outer: Float32Array, hole_counts: Uint32Array, holes: Float32Array, prefer: Uint32Array, tuning: Float64Array, profile: string): DentalRegionResult;
+    /**
      * The rim for a hand-drawn loop, for an aligner whose rim detection found none: the same
      * scalars, loop points and 96 x 96 visibility mask an orient result carries, built by the same
      * rasteriser. Which way the opening faces comes from the floor rule detection itself uses, not
@@ -1475,6 +1479,14 @@ export function face_mask_contour_segments(positions: Float32Array, pairs: Uint3
 export function face_mask_overlay(positions: Float32Array, indices: Uint32Array, allowed: Uint8Array): FaceOverlay;
 
 /**
+ * Drops what support builds keep between calls on one model (routes and crossing answers,
+ * `supports/generate/kept.rs`), so the next build is cold. For a bench that times cold builds in one
+ * process (the second build of a model is otherwise warm and fast) and a host that wants the memory
+ * back. Additive: no engine version change (MAINTAINING.md rule 2).
+ */
+export function forget_kept_builds(): void;
+
+/**
  * `generic_policy`: the contacts of a unit (unit-local space): automatic minus deleted and zoned,
  * plus manual. `face_count` is the source mesh's face count.
  */
@@ -1862,6 +1874,7 @@ export interface InitOutput {
     readonly face_mask_overlay: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number];
     readonly faceoverlay_take_normals: (a: number) => [number, number];
     readonly faceoverlay_take_positions: (a: number) => [number, number];
+    readonly forget_kept_builds: () => void;
     readonly generation_contact_fits: (a: number) => [number, number];
     readonly generation_island_reason: (a: number) => [number, number];
     readonly generation_reason: (a: number) => [number, number];
@@ -1917,6 +1930,7 @@ export interface InitOutput {
     readonly genericpolicyresult_take_structures: (a: number) => [number, number];
     readonly geometrysession_dental_legacy_fill: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number, n: number, o: number, p: number, q: number, r: number, s: number) => [number, number, number];
     readonly geometrysession_dental_policy: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number, n: number, o: number, p: number, q: number, r: number, s: number, t: number, u: number, v: number, w: number) => [number, number, number];
+    readonly geometrysession_dental_region_from_loops: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number, n: number) => [number, number, number];
     readonly geometrysession_dental_rim_from_points: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => [number, number, number];
     readonly geometrysession_dental_tilt_scan: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => [number, number, number];
     readonly geometrysession_denture_compare_areas: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => [number, number, number];

@@ -2827,6 +2827,36 @@ class GeometrySession {
         return PolicyHandle.__wrap(ret[0]);
     }
     /**
+     * A support region from drawn loops - an outer loop and its holes (mixodental rim plan step 4).
+     * @param {number} model
+     * @param {Float32Array} outer
+     * @param {Uint32Array} hole_counts
+     * @param {Float32Array} holes
+     * @param {Uint32Array} prefer
+     * @param {Float64Array} tuning
+     * @param {string} profile
+     * @returns {DentalRegionResult}
+     */
+    dental_region_from_loops(model, outer, hole_counts, holes, prefer, tuning, profile) {
+        const ptr0 = passArrayF32ToWasm0(outer, wasm.__wbindgen_malloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ptr1 = passArray32ToWasm0(hole_counts, wasm.__wbindgen_malloc);
+        const len1 = WASM_VECTOR_LEN;
+        const ptr2 = passArrayF32ToWasm0(holes, wasm.__wbindgen_malloc);
+        const len2 = WASM_VECTOR_LEN;
+        const ptr3 = passArray32ToWasm0(prefer, wasm.__wbindgen_malloc);
+        const len3 = WASM_VECTOR_LEN;
+        const ptr4 = passArrayF64ToWasm0(tuning, wasm.__wbindgen_malloc);
+        const len4 = WASM_VECTOR_LEN;
+        const ptr5 = passStringToWasm0(profile, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len5 = WASM_VECTOR_LEN;
+        const ret = wasm.geometrysession_dental_region_from_loops(this.__wbg_ptr, model, ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3, ptr4, len4, ptr5, len5);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return DentalRegionResult.__wrap(ret[0]);
+    }
+    /**
      * The rim for a hand-drawn loop, for an aligner whose rim detection found none: the same
      * scalars, loop points and 96 x 96 visibility mask an orient result carries, built by the same
      * rasteriser. Which way the opening faces comes from the floor rule detection itself uses, not
@@ -5300,6 +5330,17 @@ function face_mask_overlay(positions, indices, allowed) {
     return FaceOverlay.__wrap(ret[0]);
 }
 exports.face_mask_overlay = face_mask_overlay;
+
+/**
+ * Drops what support builds keep between calls on one model (routes and crossing answers,
+ * `supports/generate/kept.rs`), so the next build is cold. For a bench that times cold builds in one
+ * process (the second build of a model is otherwise warm and fast) and a host that wants the memory
+ * back. Additive: no engine version change (MAINTAINING.md rule 2).
+ */
+function forget_kept_builds() {
+    wasm.forget_kept_builds();
+}
+exports.forget_kept_builds = forget_kept_builds;
 
 /**
  * `generic_policy`: the contacts of a unit (unit-local space): automatic minus deleted and zoned,
