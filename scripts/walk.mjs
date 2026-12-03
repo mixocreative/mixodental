@@ -833,6 +833,14 @@ function makeDriver(page) {
   const settled = async () => { await idle(1000); await quiet(); await idle(400); };
   const button = (name, exact = true) => page.getByRole('button', { name, exact }).first();
   /**
+   * One of the four edit tools (round 42) by its `data-ui` name: add, remove, select, drag. By name and not by
+   * word, because "Select" is both a tool and a choice of the Drag over switch. `:visible` because the bench's
+   * overlay and a dental step's panel can both hold the switch.
+   */
+  const tool = (name) => page.locator(`[data-ui="edit-tool-${name}"]:visible`).first();
+  /** The Drag over tool's own Select | Unselect switch. */
+  const dragChoice = (name) => page.getByRole('group', { name: 'Dragging over supports' }).getByRole('button', { name, exact: true }).first();
+  /**
    * Strokes across the canvas until one selects something, and returns what it selected. Each line
    * is a different height and width, so between them they cross the model wherever it sits and
    * whatever shape it is. Throws when every line comes up empty, which is a real failure.
@@ -927,7 +935,7 @@ function makeDriver(page) {
     await page.mouse.up({ button: which ?? 'left' });
   };
   return {
-    page, idle, props, footer, status, counts, quiet, settle, settled, button, editButton, zonesButton, stroke, strokeUntilSelected, paintZoneOnModel,
+    page, idle, props, footer, status, counts, quiet, settle, settled, button, tool, dragChoice, editButton, zonesButton, stroke, strokeUntilSelected, paintZoneOnModel,
     async measureCanvas() { box = await page.locator('canvas').first().boundingBox(); },
     at,
     /** Generates the supports; with `whileBuilding`, presses Drag over in the window where the first build is still running. */
@@ -953,8 +961,6 @@ function makeDriver(page) {
           };
           document.querySelector('.panel.left .mode-button').previousElementSibling.click();
           await pause(150);
-          press('Select supports');
-          await pause(150);
           press('Drag over');
           await pause(250);
           // Drag over really is the engaged tool: otherwise the check below would read the status of something else.
@@ -977,11 +983,10 @@ function makeDriver(page) {
       await this.counts();
       await this.measureCanvas();
     },
-    async enterDragOver(mode = 'Select supports') {
+    async enterDragOver() {
       await editButton().click();
-      await button(mode).click();
-      await button('Drag over').click();
-      await button('Select').click();
+      await tool('drag').click();
+      await dragChoice('Select').click();
       await idle(2500);
     },
     async exitMode() {
@@ -1129,7 +1134,7 @@ async function walk(url, scratch, dentalFixture) {
         await d.stroke(from, to, moves);
         picked.push((await d.settle()).selected);
       }
-      await d.button('Unselect').click();
+      await d.dragChoice('Unselect').click();
       await d.stroke([0.4, 0.45], [0.6, 0.55], 15);
       picked.push((await d.settle()).selected);
       check('a2 drag over: fixed selection counts', picked.join() === BASE.dragSelected.join(), `selected ${picked.join(', ')} (baseline ${BASE.dragSelected.join(', ')})`);
@@ -1191,10 +1196,11 @@ async function walk(url, scratch, dentalFixture) {
        * disproved. A second one blamed Escape, which was a real flaw in the probe and still did not
        * account for it. Measure before writing a cause down; the comment outlives the guess.
        */
-      await d.button('Click').click();
+      await d.tool('select').click();
       await d.idle(600);
       // A click on a support selects it; a click on the model selects nothing, so a miss simply
       // leaves the count at zero and the hunt moves on - no clearing between tries.
+      const huntBase = await d.counts();
       let press;
       hunt: for (const fy of [0.57, 0.50, 0.63, 0.44, 0.69]) {
         for (const fx of [0.37, 0.45, 0.30, 0.52, 0.60]) {
@@ -1212,11 +1218,71 @@ async function walk(url, scratch, dentalFixture) {
          * that should not have. Counting it as skipped-by-design would let the ONLY guard this
          * gesture has excuse itself while the gate still printed ALL PASS with the tally satisfied.
          */
-        check('a4m dragging a selected automatic tip moves it: deleted where it was, manual where it went, same number of tips',
-          false, 'no click in the hunt landed on a single support tip, so there was nothing selected to drag');
-        skippedByDesign += 1;
-        note('a4n skipped: a4m never found a tip to drag');
+        check('a4m dragging an automatic tip, not selected first, moves it: deleted where it was, manual where it went, same number of tips',
+          false, 'no click in the hunt landed on a single support tip, so there was nothing to drag');
+        skippedByDesign += 5;
+        note('a4k, a4c, a4w, a4n and a4o skipped: a4m never found a tip to drag');
       } else {
+        /*
+         * a4k UNDER 4 PX IS A CLICK (round 42 step 4): the hunt's own press never travelled, so it must have
+         * SELECTED and moved nothing. Now that any tip arms a move, this is what keeps a click a click.
+         */
+        const clicked = await d.counts();
+        check('a4k a press on a tip that does not travel is a click: it selects and moves nothing',
+          (await d.props()).selected === 1 && clicked.manual === huntBase.manual && clicked.removed === huntBase.removed,
+          `selected ${(await d.props()).selected}, counts ${JSON.stringify(huntBase)} -> ${JSON.stringify(clicked)}`);
+        // NOT SELECTED FIRST: the first Esc only drops the selection, so the drags below start on a tip nobody chose.
+        await page.keyboard.press('Escape');
+        await d.idle(400);
+        /*
+         * a4c OFF THE MODEL CANCELS: a drag from the tip that lets go on empty canvas leaves it where it was and
+         * says so (`moveRelease`). It also proves the press ARMED - an orbit would have turned the view and
+         * said nothing - so it runs before the real move, on the same tip.
+         */
+        await d.stroke(press, [0.96, 0.06], 24, { pace: 30 });
+        await d.settled();
+        const offModel = await d.counts();
+        const offSaid = await d.status();
+        check('a4c a tip dragged off the model stays where it was, and the app says so',
+          offModel.manual === clicked.manual && offModel.removed === clicked.removed && /left where it was/i.test(offSaid),
+          `counts ${JSON.stringify(clicked)} -> ${JSON.stringify(offModel)}, the app said "${offSaid}"`);
+        /*
+         * a4w OUT AND BACK IS A DRAG, NOT A CLICK (Codex review, round 42): the move reads the FURTHEST the pointer
+         * went, and the click used to read press-to-release, so a drag that wandered and came home was both - and the
+         * click half toggled the tip's selection. Nothing is selected here (Esc above), so a click would show as 1.
+         * Whatever the release did to the tip is undone, so a4m below still drags an automatic tip.
+         */
+        {
+          /*
+           * ARMED, NOT ORBITED: a4c armed a move at this very spot a moment ago, and the view must be the same picture
+           * after (an armed drag that comes home leaves the camera alone; an orbit out and back is not pixel-exact).
+           * Without that, "selected 0" would also be the result of a drag that never touched the tip.
+           */
+          // Both shots with the pointer parked on the same empty spot: a pointer over a tip tints it (hover).
+          const shot = async () => { await page.mouse.move(...d.at(0.96, 0.06)); await d.idle(400); return page.locator('canvas').first().screenshot(); };
+          const viewBefore = await shot();
+          const [sx, sy] = d.at(...press);
+          const [ox, oy] = d.at(press[0] + 0.06, press[1] - 0.04);
+          await page.mouse.move(sx, sy);
+          await d.idle(200);
+          await page.mouse.down();
+          for (let i = 1; i <= 12; i += 1) { await page.mouse.move(sx + (ox - sx) * i / 12, sy + (oy - sy) * i / 12); await d.idle(30); }
+          for (let i = 11; i >= 0; i -= 1) { await page.mouse.move(sx + (ox - sx) * i / 12, sy + (oy - sy) * i / 12); await d.idle(30); }
+          await page.mouse.up();
+          await d.settled();
+          const wandered = (await d.props()).selected;
+          const afterWander = await d.counts();
+          const sameView = viewBefore.equals(await shot());
+          check('a4w a tip drag that goes out and comes back to its start does not select it',
+            wandered === 0 && sameView, `selected ${wandered}, same view ${sameView}, counts ${JSON.stringify(offModel)} -> ${JSON.stringify(afterWander)}`);
+          if (afterWander.manual !== offModel.manual || afterWander.removed !== offModel.removed) {
+            await page.keyboard.press('Control+z');
+            await d.settled();
+          }
+          // TRAP: Escape with NOTHING selected is Done (geocore editing/keys.ts), which leaves the mode and turned a4m
+          // into an orbit. Only clear a selection that is there.
+          if (wandered > 0) { await page.keyboard.press('Escape'); await d.idle(300); }
+        }
         const before = await d.counts();
         let moved;
         // The drop must land ON the model (off it cancels, by design), so a couple of targets are
@@ -1241,10 +1307,11 @@ async function walk(url, scratch, dentalFixture) {
         }
         const after = moved?.after ?? await d.counts();
         const picked = await d.settle();
-        check('a4m dragging a selected automatic tip moves it: deleted where it was, manual where it went, same number of tips',
+        // A tip dragged without being selected stays unselected (`onMoveTip` renames only a selected id).
+        check('a4m dragging an automatic tip, not selected first, moves it: deleted where it was, manual where it went, same number of tips',
           moved !== undefined && after.manual === before.manual + 1 && after.removed === before.removed + 1
             && after.auto === before.auto - 1 && after.auto + after.manual === before.auto + before.manual
-            && picked.selectedIds.length === 1 && picked.selectedIds[0] === (await d.props()).units[0]?.lastManualId,
+            && picked.selectedIds.length === 0 && Boolean((await d.props()).units[0]?.lastManualId),
           `before ${JSON.stringify(before)}, after ${JSON.stringify(after)}, dropped at ${moved ? JSON.stringify(moved.target) : 'nowhere that took it'}, selection ${JSON.stringify(picked.selectedIds)}, scene holds ${JSON.stringify((await d.props()).units[0]?.lastManualId ?? null)}`);
         /*
          * AN OPEN QUESTION, KEPT AS A NOTE because it is not understood and a gate may not go red on
@@ -1308,6 +1375,23 @@ async function walk(url, scratch, dentalFixture) {
             back.auto === before.auto && back.manual === before.manual && back.removed === before.removed,
             `before ${JSON.stringify(before)}, after undo ${JSON.stringify(back)}`);
         }
+        /*
+         * a4o A DRAG ON EMPTY SPACE STILL TURNS THE VIEW in Select, now that a drag on any support moves it.
+         * Read off the canvas pixels, and the instrument is proved first: two shots with no input between them
+         * must be identical, or "the picture changed" would pass on render noise alone. Dragged back after.
+         */
+        const canvasShot = () => page.locator('canvas').first().screenshot();
+        const still = [await canvasShot(), await canvasShot()];
+        const beforeOrbit = await d.counts();
+        await d.stroke([0.04, 0.12], [0.2, 0.12], 20);
+        await d.idle(600);
+        const turned = await canvasShot();
+        const afterOrbit = await d.counts();
+        check('a4o in Select, a drag that starts on empty space turns the view and changes no support',
+          still[0].equals(still[1]) && !turned.equals(still[1]) && afterOrbit.manual === beforeOrbit.manual && afterOrbit.removed === beforeOrbit.removed,
+          `still shots equal ${still[0].equals(still[1])}, view changed ${!turned.equals(still[1])}, counts ${JSON.stringify(beforeOrbit)} -> ${JSON.stringify(afterOrbit)}`);
+        await d.stroke([0.2, 0.12], [0.04, 0.12], 20);
+        await d.idle(600);
       }
       /*
        * AND THE SELECT STYLE GOES BACK, because this block is the only thing in the file that asks
@@ -1315,7 +1399,7 @@ async function walk(url, scratch, dentalFixture) {
        * Click is not a clear failure: it is four "Clear selection failed" notes and later counts
        * quietly including what an earlier line left selected.
        */
-      await d.button('Drag over').click();
+      await d.tool('drag').click();
       await d.idle(600);
       await d.exitMode();
 
@@ -1356,13 +1440,27 @@ async function walk(url, scratch, dentalFixture) {
       const restored = await d.counts();
       check('d2 Undo after the export brings the deleted supports back', restored.removed === 0, `removed ${restored.removed}`);
 
-      // e. Right-click remove, then add at the same spot; Undo and Redo.
+      // e. Remove (the tool), then add at the same spot; Undo and Redo.
       await d.editButton().click();
-      await d.button('Add supports').click();
+      await d.idle(600);
+      // Round 42: the mode opens on Select whatever it was left on (section a left it on Drag over), so a stray
+      // first click selects rather than changes the model.
+      const opensOn = await d.tool('select').getAttribute('aria-pressed');
+      check('e0 Support Edit Mode opens on Select', opensOn === 'true', `Select pressed: ${opensOn}`);
+      await d.tool('add').click();
       await d.idle(2000);
       const base = await d.counts();
+      /** Remove is a tool now (round 42), not the right button: one click with it, and back to Add. */
+      const removeAt = async (at) => {
+        await d.tool('remove').click();
+        await d.idle(300);
+        await page.mouse.click(...d.at(...at));
+        await d.settled();
+        await d.tool('add').click();
+        await d.idle(300);
+      };
       // The spot has to be ON THE MODEL, and the only way to know that is that a click adds a support there.
-      // Finding it by right-clicking until a support vanished pointed at the SUPPORT instead, so the re-add
+      // Finding it by removing until a support vanished pointed at the SUPPORT instead, so the re-add
       // afterwards landed on empty space and the app rightly said "Nothing under the cursor".
       let spot;
       search: for (const fy of [0.42, 0.48, 0.36, 0.54, 0.30, 0.60, 0.66]) {
@@ -1377,8 +1475,7 @@ async function walk(url, scratch, dentalFixture) {
           // below is a no-op and there is nothing for Undo and Redo to walk.
           await page.keyboard.press('Control+z');
           await d.settled();
-          await page.mouse.click(...d.at(fx, fy), { button: 'right' });
-          await d.settled();
+          await removeAt([fx, fy]);
           if ((await d.counts()).removed === base.removed + 1) {
             await page.keyboard.press('Control+z');
             await d.settled();
@@ -1387,13 +1484,19 @@ async function walk(url, scratch, dentalFixture) {
           }
         }
       }
-      if (!spot) check('e right-click remove', false, 'no spot on the model took a support');
+      if (!spot) check('e Remove tool at a spot', false, 'no spot on the model took a support');
       else {
         const step = async () => { await d.settled(); return d.counts(); };
-        // The spot is on the model, so a right-click there takes the AUTOMATIC support within click reach -
-        // which is what this check has always been about: a removal and a manual add at the same place, both
-        // surviving undo and redo.
+        // A RIGHT-CLICK REMOVES NOTHING (round 42): it used to remove in every tool, a second, buttonless way to
+        // destroy work. On a spot proved to carry a support within click reach, so a live rule would show here.
         await page.mouse.click(...d.at(...spot), { button: 'right' });
+        const rightClicked = await step();
+        check('e1 a right-click removes nothing and adds nothing', rightClicked.removed === base.removed && rightClicked.manual === base.manual,
+          `removed ${base.removed} -> ${rightClicked.removed}, manual ${base.manual} -> ${rightClicked.manual}`);
+        // The spot is on the model, so Remove there takes the AUTOMATIC support within click reach - which is
+        // what this check has always been about: a removal and a manual add at the same place, both surviving
+        // undo and redo.
+        await removeAt(spot);
         const removed = await step();
         await page.mouse.click(...d.at(...spot));
         const added = await step();
@@ -1527,8 +1630,20 @@ async function walk(url, scratch, dentalFixture) {
       try {
         await d.strokeUntilSelected();
         await d.settle();
+        const customisedBefore = (await d.props()).customised;
         await page.keyboard.press('Delete');
         await d.settled();
+        /*
+         * THIS STROKE CAN PICK EXACTLY WHAT f1 CUSTOMISED: both stroke the first line that works from Bottom view. On
+         * 2026-12-03 one run deleted all 56 customised supports here and failed i1; the next run deleted 45 others and
+         * passed - which set the line catches is chance. Deleting them leaves i1 nothing customised to save, so a
+         * delete that took them all is undone; the removals i1 needs are already there from e.
+         */
+        if (customisedBefore > 0 && (await d.props()).customised === 0) {
+          await page.keyboard.press('Control+z');
+          await d.settled();
+          note(`i: the delete before the save took every customised support (${customisedBefore}); undone`);
+        }
       } catch {
         note('no stroke found supports to delete before the save; the earlier removals carry i1');
       }
@@ -4727,7 +4842,7 @@ async function walk(url, scratch, dentalFixture) {
       // textContent, not innerText: the theme sets every panel title in caps, so "Problems" reads "PROBLEMS".
       const side = (await page.locator('.dental-side').textContent()).toLowerCase();
       check(`x1 Step 3 lists tip size, lift height, raft, Tree, Brace, the support tools, problems, the ID label, ${WAY_ON} and Add another aligner`,
-        ['tip size', 'lift height', 'raft', 'tree branches', 'cross-braces', 'add supports', 'problems', 'id label', WAY_ON.toLowerCase(), 'add another aligner'].every((word) => side.includes(word)), side.replace(/\s+/g, ' ').slice(0, 200));
+        ['tip size', 'lift height', 'raft', 'tree branches', 'cross-braces', 'drag over', 'problems', 'id label', WAY_ON.toLowerCase(), 'add another aligner'].every((word) => side.includes(word)), side.replace(/\s+/g, ' ').slice(0, 200));
       // U1: every notice in the panel uses its full width, its buttons on their own row below the text, inside the scroll content.
       const notices = await page.evaluate(() => {
         const panel = document.querySelector('.dental-side');
@@ -4764,8 +4879,7 @@ async function walk(url, scratch, dentalFixture) {
       check('x4 the typed label is stored with the aligner', (await d.props()).units[0]?.label === 'L-1', `label "${(await d.props()).units[0]?.label}"`);
 
       // Delete a drag-selected group of supports, then add one by hand.
-      await d.button('Select supports').click();
-      await d.button('Drag over').click();
+      await d.tool('drag').click();
       await d.idle(2500);
       const before = await d.counts();
       /*
@@ -4796,7 +4910,7 @@ async function walk(url, scratch, dentalFixture) {
       const afterDelete = await d.counts();
       check('x7 Delete removes the selected supports', canDelete && afterDelete.removed > before.removed,
         canDelete ? `removed ${before.removed} -> ${afterDelete.removed}` : 'nothing was selected to delete');
-      await d.button('Add supports').click();
+      await d.tool('add').click();
       let added = false;
       /** What the status said at the add, and once its build had landed (x8b). */
       const addSaid = { first: '', last: '' };
@@ -4844,7 +4958,7 @@ async function walk(url, scratch, dentalFixture) {
           break;
         }
       }
-      const handWork = await d.counts();
+      let handWork = await d.counts();
       await page.screenshot({ path: path.join(scratch, 'ux-b-x8.png') });
       check('x8 Add supports adds one by hand', added, `manual ${afterDelete.manual} -> ${handWork.manual}, status "${await d.status()}"`);
       /*
@@ -4860,6 +4974,59 @@ async function walk(url, scratch, dentalFixture) {
       }
       check('x8b a hand-added support says "Adding a support…" at once, then what its build made of it',
         added && /^Adding a support/.test(addSaid.first) && /^(Support added\.|No support was built there)/.test(addSaid.last), JSON.stringify(addSaid));
+
+      /*
+       * x8c: A HAND-ADDED SUPPORT THE BUILD LEFT OUT IS SHOWN AND CAN BE REMOVED (round 42 step 2). Until then the status
+       * said "It is marked on the model; Details says why" and neither was true. Which spots the build leaves out is
+       * the engine's call, so this PROBES: it adds at grid spots, Undoes each one that was built, and stops at the
+       * first the build leaves out (round 37 saw most hand adds on this aligner left out, so a few tries suffice).
+       * Then the Edit supports block must show the not-built row, Remove must take exactly those supports out in one
+       * step, and Done must still be pressable once the rebuild lands.
+       */
+      {
+        const notBuilt = page.locator('[data-ui="aligner-not-built"]');
+        let found = await notBuilt.isVisible().catch(() => false);
+        let tries = 0;
+        for (const point of grid.slice(5)) {
+          if (found || tries >= 24) break;
+          const before = await d.counts();
+          const [px, py] = d.at(...point);
+          const mark = await page.evaluate(() => window.__statusSeen.length);
+          await page.mouse.click(px, py);
+          await d.idle(300);
+          if ((await d.counts()).manual <= before.manual) continue;
+          tries += 1;
+          let said = '';
+          for (let wait = 0; wait < 60 && !/^(Support added\.|No support was built there)/.test(said); wait += 1) {
+            said = await page.evaluate((from) => window.__statusSeen.slice(from).find((text) => /^(Support added\.|No support was built there)/.test(text)) ?? '', mark);
+            if (!said) await d.idle(500);
+          }
+          if (said.startsWith('No support was built there')) { found = true; break; }
+          await page.keyboard.press('Control+z');
+          await d.quiet();
+        }
+        await d.quiet();
+        const shown = found && await notBuilt.isVisible().catch(() => false);
+        const rowText = shown ? await notBuilt.innerText() : '';
+        const n = Number(/^(\d+) added supports/.exec(rowText)?.[1] ?? (/^1 added support/.test(rowText) ? 1 : 0));
+        const beforeRemove = await d.counts();
+        if (shown) { await page.locator('[data-ui="aligner-not-built-remove"]').click(); await d.quiet(); }
+        const afterRemove = await d.counts();
+        const gone = shown && !(await notBuilt.isVisible().catch(() => false));
+        /*
+         * The way on stays pressable with hand supports left out (Fable, round 42): only a running build disables it.
+         * The LAST key of the footer's step-nav row is the way on in both places this block appears: Done in Edit,
+         * the step's way on (`reviewWayOn`) in Step 3. TRAP (Codex review, round 42): this used to look only for
+         * `edit-done` and count its absence as a pass - and Step 3, where this runs, has no Done, so it passed vacuously.
+         */
+        const wayOn = page.locator('.dental-finish .step-nav button').last();
+        const doneEnabled = (await wayOn.count()) > 0 && await wayOn.isEnabled().catch(() => false);
+        await page.screenshot({ path: path.join(scratch, 'ux-b-x8c.png') });
+        check('x8c a hand-added support the build left out is listed in Edit supports, and Remove takes exactly those out',
+          shown && n > 0 && afterRemove.manual === beforeRemove.manual - n && gone && doneEnabled,
+          `found ${found} after ${tries} tries, row "${rowText}", manual ${beforeRemove.manual} -> ${afterRemove.manual}, row gone ${gone}, Done enabled ${doneEnabled}`);
+        handWork = afterRemove;
+      }
 
       const raft = named('aligner-raft');
       await raft.uncheck();
@@ -4933,8 +5100,8 @@ async function walk(url, scratch, dentalFixture) {
       const notes = await page.locator('.dental-side .problems li:has(.problem-kind.outside)').count();
       check('x10 Check supports inside Step 3 reports into the problem list (each finding has Show me and Fix; the outside-area note only Show me)', listed === 0 || (await page.locator('.dental-side .problems li button').count()) >= 2 * listed - notes, `${listed} listed, ${notes} outside-area note`);
       if (listed > notes) {
-        const addButton = page.locator('.dental-side').getByRole('button', { name: 'Add supports' });
-        await page.locator('.dental-side').getByRole('button', { name: 'Select supports', exact: true }).click();
+        const addButton = page.locator('.dental-side [data-ui="edit-tool-add"]');
+        await page.locator('.dental-side [data-ui="edit-tool-select"]').click();
         await d.idle(300);
         const addBefore = await addButton.getAttribute('aria-pressed');
         await page.locator('.dental-side .problems li').first().getByRole('button', { name: 'Fix' }).click();
@@ -5876,7 +6043,7 @@ if (unknownProbes.length) {
  * It applies only to a COMPLETE run. `--only`, `--probes`, `--locales` and a crash resume each walk
  * less by design, and each already says so in the verdict line.
  */
-const EXPECTED_CHECKS = 228;   // 228 on 2026-12-03 with u5l0, Back on the print angle opening Rim as Step 1 (round 39); 227 on 2026-12-02 with m12i, a card's stages one group of four with Rim first (round 38); 226 with m12h, a card showing only its highlighted Auto-gen and the ID label typed on it, and x8b, a hand-added support said only once its build lands (owner's review); 224 on 2026-12-01 with a12p, the Lay flat face shown before the turn (round 33, A); 223 with m14, a refused aligner cleaned and read (round 33); 222 with m13c, a type picked on a supported Any model card asking first; 221 on 2026-11-30 with m13 (m13b, Set all -> Any model, came and went with Set all itself the same day), an Any model card laid flat and supported by its Auto-gen; 220 with a12 and a13, Lay flat on a slab and its refusal on the knot ("Any model", round 23); 218 on 2026-11-30 with m12b2, Detect again pressed inside the Edit rim detour (was registry-only); 217 on 2026-11-29 with u5c2, u5c3 and u9b3, Snap rim refused on a cube and taking the detected loop on a real aligner; 214 with u9b2, Detect again running on the detected rim; 188 until 2026-11-14, when g and g-pre retired to mixo-geocore editing/strokeQueue.test.ts; 187 on 2026-11-17 with u5m, the bench's way back to the case; 190 on 2026-11-18 with m11b, the deck's purpose question; 191 with s9a, the preselect; 188 when the deck's tool rail left and m4d became one measured check in place of m4d/m4e/m9/m10; 190 on 2026-11-18 with m12 and m12b, the deck's auto-gen queue end to end; 191 on 2026-11-19 with x0p, the editor-versus-auto-gen parity comparison; 195 on 2026-11-19 with u5p and u5q, an area made BY HAND carried through to Step 3 - the one dental path no walk had ever reached - plus the two-check hole in u8's own skip, which `note` printed and nothing counted; 197 with a4m and a4n, the support-tip drag (build-order item 7), which no unit test and no preview pane can see; 199 with u5r and u5s, Escape abandoning an anchor drag - the shared `viewport/dragSession.ts` rule, whose failure is that the key reaches App.tsx instead and steps the operator out of the mode mid-drag; 200 on 2026-11-21 with u5t, the step card's close - the only way to the files inside a dental step once the header key went; 201 on 2026-11-21 with h0, the outside-request detector shown to catch before its silence is believed (cia MD-04); 202 on 2026-11-28 with m4l (m4e is a retired id); 203 with m12c, Edit saying what Done and Discard changes did to the work, and doing it; 204 with m12d, the deck taking a drop after Done (UX sweep D1); 205 with f0, the Step 1 note above the canvas (A1); 206 with u10r, a file left at Step 2 reopening there (D3); 207 with m12e, Remove on a built card asking (P5a); 208 with m12f, the "Not saved" chip (P5b), the live card and the enlarge view actually on screen - a canvas clipped below its hidden still had hidden both for ten days; 209 on 2026-11-29 with f3b, a hand-chosen print angle kept through a reopen (D6); 210 with f3a, a file started from the bench keeping its type on the deck (A12); 211 with x18c, the deck's "STL exported" chip (P5b); 212 with f3c, a hand angle kept through a FRESH scan (D6's real path); 213 with m12g, a FAILED Auto-gen run giving its area back (D5 / R7), on the per-job lever `__faultJobKind`
+const EXPECTED_CHECKS = 235;   // 235 on 2026-12-03 with a4w, a tip drag that goes out and comes back not selecting it (Codex review, round 42); 234 on 2026-12-03 with e0 (the mode opens on Select), e1 (a right-click removes nothing), and a4k, a4c and a4o (a tip dragged without selecting it first: a click stays a click, off the model cancels, empty space still orbits) - round 42 steps 3 and 4; 229 on 2026-12-03 with x8c, a hand-added support the build left out listed in Edit supports and removed (round 42 step 2); 228 on 2026-12-03 with u5l0, Back on the print angle opening Rim as Step 1 (round 39); 227 on 2026-12-02 with m12i, a card's stages one group of four with Rim first (round 38); 226 with m12h, a card showing only its highlighted Auto-gen and the ID label typed on it, and x8b, a hand-added support said only once its build lands (owner's review); 224 on 2026-12-01 with a12p, the Lay flat face shown before the turn (round 33, A); 223 with m14, a refused aligner cleaned and read (round 33); 222 with m13c, a type picked on a supported Any model card asking first; 221 on 2026-11-30 with m13 (m13b, Set all -> Any model, came and went with Set all itself the same day), an Any model card laid flat and supported by its Auto-gen; 220 with a12 and a13, Lay flat on a slab and its refusal on the knot ("Any model", round 23); 218 on 2026-11-30 with m12b2, Detect again pressed inside the Edit rim detour (was registry-only); 217 on 2026-11-29 with u5c2, u5c3 and u9b3, Snap rim refused on a cube and taking the detected loop on a real aligner; 214 with u9b2, Detect again running on the detected rim; 188 until 2026-11-14, when g and g-pre retired to mixo-geocore editing/strokeQueue.test.ts; 187 on 2026-11-17 with u5m, the bench's way back to the case; 190 on 2026-11-18 with m11b, the deck's purpose question; 191 with s9a, the preselect; 188 when the deck's tool rail left and m4d became one measured check in place of m4d/m4e/m9/m10; 190 on 2026-11-18 with m12 and m12b, the deck's auto-gen queue end to end; 191 on 2026-11-19 with x0p, the editor-versus-auto-gen parity comparison; 195 on 2026-11-19 with u5p and u5q, an area made BY HAND carried through to Step 3 - the one dental path no walk had ever reached - plus the two-check hole in u8's own skip, which `note` printed and nothing counted; 197 with a4m and a4n, the support-tip drag (build-order item 7), which no unit test and no preview pane can see; 199 with u5r and u5s, Escape abandoning an anchor drag - the shared `viewport/dragSession.ts` rule, whose failure is that the key reaches App.tsx instead and steps the operator out of the mode mid-drag; 200 on 2026-11-21 with u5t, the step card's close - the only way to the files inside a dental step once the header key went; 201 on 2026-11-21 with h0, the outside-request detector shown to catch before its silence is believed (cia MD-04); 202 on 2026-11-28 with m4l (m4e is a retired id); 203 with m12c, Edit saying what Done and Discard changes did to the work, and doing it; 204 with m12d, the deck taking a drop after Done (UX sweep D1); 205 with f0, the Step 1 note above the canvas (A1); 206 with u10r, a file left at Step 2 reopening there (D3); 207 with m12e, Remove on a built card asking (P5a); 208 with m12f, the "Not saved" chip (P5b), the live card and the enlarge view actually on screen - a canvas clipped below its hidden still had hidden both for ten days; 209 on 2026-11-29 with f3b, a hand-chosen print angle kept through a reopen (D6); 210 with f3a, a file started from the bench keeping its type on the deck (A12); 211 with x18c, the deck's "STL exported" chip (P5b); 212 with f3c, a hand angle kept through a FRESH scan (D6's real path); 213 with m12g, a FAILED Auto-gen run giving its area back (D5 / R7), on the per-job lever `__faultJobKind`
 const complete = ONLY.size === 0 && PROBES.size === 0 && !LOCALES && resumed.length === 0;
 if (complete && results.length + skippedByDesign !== EXPECTED_CHECKS) {
   check('walk check count', false,

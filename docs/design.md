@@ -8121,6 +8121,64 @@ automatic supports only, so a hand-added support the build left out was marked n
 - Walk x8b (the add status always resolves) reads the new wording. No new walk check: the marked spot gets one in step
   2, where a known left-out spot is needed anyway.
 
+**Steps 2 to 5 and 8 built (same day, owner: "complete all steps").**
+- **2, not built + Remove.** Released builds dropped `leftOut` on the way to the host, so the panel could not know
+  which hand supports were left out; `plate/releasedBuild.ts` now keeps it. `supports/addOutcome.ts`
+  `notBuiltByHand` lists the hand-added ids the build left out, and Edit supports shows "{n} added supports were not
+  built" with one Remove (one batch, one Undo). Done stays enabled, as decided. Walk x8c.
+- **3, four tools.** `EditBar.tsx` is one switch, Add / Remove / Select / Drag over, with stable `data-ui` names
+  (`edit-tool-*`; "Select" is also a word on Drag over's own switch, so the walk finds tools by name). Right-click and
+  Ctrl+click remove nothing (geocore `editing/pick.ts`, its rule table pins every tool's right button to `none`), the
+  held-Shift flip is gone with the whole `onShift` chain, and Support Edit Mode opens on Select whatever it was left on
+  (geocore `editing/session.ts` `withMode`; the dental steps already did). The three.js support click had its own
+  trap: it fell through on `none`, which would have kept right-click removal alive in that view. Walk e0 and e1.
+- **4, drag a tip directly.** `supports/tipMove.ts` `movePress` no longer asks whether the tip is selected; the field
+  left `TipPress`, so it cannot creep back. The cost Fable named is real and accepted: in Select, a press on a
+  support moves it rather than orbiting, so an orbit starts on empty space or the model. A tip dragged unselected
+  stays unselected. Walk a4k (a click stays a click), a4c (off the model cancels, and says so), a4m (moved without
+  selecting), a4o (empty space still orbits, read off the canvas pixels with the instrument proved first).
+- **5, add / move / remove in perf:check.** In-process rows, not the browser bench: `step4AddOneMs`,
+  `step4MoveOneMs`, `step4RemoveOneMs` time one hand edit on a WARM build (the untouched job built first, untimed),
+  because the kept routes are what make an edit fast and a cold row would not see them go. The spot is a surface
+  triangle 1.5 to 3 mm from an automatic tip (`scripts/test-support/referenceStep3.ts` `spotNear`).
+- **7, cold build: measured, not taken.** The cheap first test for the `own whole` judge already exists in geocore:
+  the capsule filter, on for dentures, off for aligners. It may only skip the mesh judge where the capsule refuses, so
+  it is safe only if the capsule never refuses what the mesh judge takes. On the reference it does: 10 such columns
+  unpainted and 28 painted everywhere on `own whole`, more on the neck rows (geocore
+  `docs/requests/aligner-build-time.md`, "Ask 4, measured"). Turning it on would build different supports, which the
+  step's own proof (same output hash) forbids, so the cold build stays about 5 s. The Add an operator waits on is
+  the warm build, about 1 s (round 41). Next lever written there, not built.
+- **8, one editor from both entries.** The plain bench and the dental panel render the same `ToolSwitch` and
+  `ToolOptions`. **Not taken: deleting the bench's overlay bar** for the panel. mixo-app-style prescribes the
+  top-right bar for a viewport tool mode, and the bench has no side panel to host it, so the same controls stay in
+  both layouts. Walk sections a and e run the overlay, x the panel, with the same tool names.
+
+**Codex review of rounds 41-42 (owner: "let codex double check ... and find out why u didn't").** Three findings, all
+checked against the code and all real; all three fixed before the push.
+1. **A stale not-built list.** The panel read `leftOut` from the unit's last build without asking whether that build
+   was of the unit as it is now. Between an edit and its rebuild landing, the map still holds the previous build, so
+   Remove could delete hand supports by ids from a build of a different unit. Fix: `App.tsx` `leftOutOf` takes the
+   list only when `entry.unit === unit`, and Remove asks again at click time through `builtRef`.
+   *Why I missed it:* I tested the rule (`notBuiltByHand`, pure, fixtures) and not the freshness of what feeds it.
+   The `built` map lagging the scene is the same trap `useSupportBuilds.ts` already names; I did not reread it.
+2. **A tip drag that wanders and comes back toggled the selection.** `tipMove.ts` measures the FURTHEST the pointer
+   went; both click paths measured press to release. A drag out and back within 4 px was a move AND a click. Fix:
+   Babylon `editClicks.ts` tracks the furthest point; three.js `UnitObject.tsx` reads the finished drag's travel
+   (`tipReleased`, 500 ms, not read-once because r3f offers one click to the support and then to the model).
+   *Why I missed it:* two modules read one gesture and I reviewed each alone. Walk a4k proved a short click stays a
+   click; no check drove the wander-and-return case, so the disagreement had no instrument. Walk a4w does now, and
+   was run with the three.js fix reverted: it failed (`selected 1`), so it can fail. Its first draft ended with
+   Escape, which with nothing selected is Done (geocore `editing/keys.ts`) and left the mode - a4m then orbited.
+3. **A walk check that could not fail.** x8c counted a missing Done as "Done enabled", and x8c runs in Step 3, which
+   has no Done. Fix: it reads the last key of the footer's step-nav row, the way on in both Step 3 and Edit, and
+   requires it to exist. *Why I missed it:* the gate's second question - did the instrument reach it - was never
+   asked of this check; I wrote the fallback for a surface I assumed instead of opening the one it runs on.
+
+Found while proving the fixes, not by Codex: walk i1 (the saved work holds every kind of hand edit) failed once with
+`customised 0`. The delete before the save strokes the same first working line from Bottom view that f1 customised,
+and on that run it caught all 56 customised supports; the next run caught 45 others and passed. Chance, not the app:
+the walk now undoes a delete that took every customised support, since e already made the removals i1 needs.
+
 **After this, "Generic" names the aligner type, so the "Any model" type of round 21 is named "Any model".**
 
 ### Round 21 — "Any model" as a Generic type (designed; build waits on the owner's go)
