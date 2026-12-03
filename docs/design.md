@@ -8179,6 +8179,14 @@ Found while proving the fixes, not by Codex: walk i1 (the saved work holds every
 and on that run it caught all 56 customised supports; the next run caught 45 others and passed. Chance, not the app:
 the walk now undoes a delete that took every customised support, since e already made the removals i1 needs.
 
+DEBT, written down rather than taken: two of round 42's pushed commits probably do not typecheck alone (CANDIDATE, read
+from the diffs, not built). 9a726357 drops `onShift` from `viewport/types.ts` while `App.tsx` (311d9c05) and
+`BabylonObjectViewport.tsx` (4896c357) still pass it, and 4896c357 drops `selected` from the Babylon tip move before
+`App.tsx` lands. The files carried both steps' hunks and were committed whole, by path. The tip (4dab852b) is what the
+gate ran. Not fixed because the fix is a force-push rewrite of `main`, which is shared. If a `git bisect` ever lands
+between f2af3836 and 311d9c05, `git bisect skip` those two. Next time a file carries two steps, stage it by hunk
+(`git apply --cached` of a cut patch), not whole.
+
 **After this, "Generic" names the aligner type, so the "Any model" type of round 21 is named "Any model".**
 
 ### Round 21 — "Any model" as a Generic type (designed; build waits on the owner's go)
