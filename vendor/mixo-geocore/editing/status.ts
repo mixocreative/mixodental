@@ -9,9 +9,9 @@ import type { EditMode, StatusMessage } from './types';
 /** What a click or drag does now, per gesture: the current tool in Support Edit Mode, the brush in zones mode. */
 const GESTURE_STATUS = {
   zones: 'Paint where supports must not grow; drag on the model.',
-  add: 'Support Edit Mode: click the model to add, right-click a support to remove.',
+  add: 'Support Edit Mode: click the model to add a support.',
   remove: 'Support Edit Mode: click a support, or the model next to one, to remove it.',
-  pick: 'Support Edit Mode: click supports to select them, right-click a support to remove.',
+  pick: 'Support Edit Mode: click a support to select it, or drag its tip to move it.',
   drag: 'Support Edit Mode: drag the circle over supports to select them. Supports hidden behind the model are skipped.',
   dragUnselect: 'Support Edit Mode: drag the circle over supports to unselect them. Supports hidden behind the model are skipped.',
 } as const;
@@ -28,7 +28,7 @@ const gestureStatus = (press: Gesture): string | undefined => (press.kind === 'n
  * Nothing in Drag over: a press on empty space turns the view, and a tap on the object already selected what the circle covered.
  */
 const MISS_STATUS = {
-  add: 'Nothing under the cursor: click the model to add, right-click a support to remove.',
+  add: 'Nothing under the cursor: click the model to add a support.',
   remove: 'Nothing under the cursor: click a support, or the model next to one, to remove it.',
   pick: 'No support here: click a support to select it.',
 } as const;

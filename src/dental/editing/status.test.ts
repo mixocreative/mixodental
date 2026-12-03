@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { initialSession, reduceSession, type EditSession, type SessionEvent } from '@mixo-geocore/editing/session';
 import { busyStatus, editStatus, importRefusal, importStatus, missStatus, sessionStatus } from '@mixo-geocore/editing/status';
 
-const ADD = 'Support Edit Mode: click the model to add, right-click a support to remove.';
-const CLICK = 'Support Edit Mode: click supports to select them, right-click a support to remove.';
+const ADD = 'Support Edit Mode: click the model to add a support.';
+const CLICK = 'Support Edit Mode: click a support to select it, or drag its tip to move it.';
 const BRUSH = 'Support Edit Mode: drag the circle over supports to select them. Supports hidden behind the model are skipped.';
 const ZONES = 'Paint where supports must not grow; drag on the model.';
 
@@ -36,8 +36,9 @@ describe('sessionStatus', () => {
   const editing = at({ mode: 'edit' });
 
   it('entering Support Edit Mode or switching tool says what the tool does', () => {
-    expect(after(active, { type: 'enterEdit' })).toEqual({ key: ADD });
-    expect(after(editing, { type: 'setTool', tool: 'select' })).toEqual({ key: CLICK });
+    // Support Edit Mode opens on Select (round 42), so entering says what Select does.
+    expect(after(active, { type: 'enterEdit' })).toEqual({ key: CLICK });
+    expect(after(at({ mode: 'edit', tool: 'add' }), { type: 'setTool', tool: 'select' })).toEqual({ key: CLICK });
     expect(after(at({ mode: 'edit', tool: 'select' }), { type: 'setSelectStyle', style: 'brush' })).toEqual({ key: BRUSH });
   });
 
@@ -83,7 +84,7 @@ describe('sessionStatus', () => {
 
 describe('missStatus', () => {
   it('says what to click instead, per tool', () => {
-    expect(missStatus(at({ mode: 'edit', tool: 'add' }))).toEqual({ key: 'Nothing under the cursor: click the model to add, right-click a support to remove.' });
+    expect(missStatus(at({ mode: 'edit', tool: 'add' }))).toEqual({ key: 'Nothing under the cursor: click the model to add a support.' });
     expect(missStatus(at({ mode: 'edit', tool: 'select', selectStyle: 'click' }))).toEqual({ key: 'No support here: click a support to select it.' });
   });
 
@@ -97,7 +98,7 @@ describe('missStatus', () => {
 });
 
 describe('editStatus and missStatus over every mode and tool (table)', () => {
-  const MISS_ADD = 'Nothing under the cursor: click the model to add, right-click a support to remove.';
+  const MISS_ADD = 'Nothing under the cursor: click the model to add a support.';
   const MISS_CLICK = 'No support here: click a support to select it.';
   const table: [EditSession['mode'], EditSession['tool'], EditSession['selectStyle'], string | undefined, string | undefined][] = [
     // mode, tool, select style, editStatus, missStatus
