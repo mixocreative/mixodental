@@ -115,8 +115,9 @@ the workers move to mixomesh unchanged. "Jobs and workers" below has the app's p
 - **Latest wins.** Analysis jobs are keyed (`place:<unit>`, `check:<unit>`): a new job replaces a
   queued one and stops a running one at once (its worker is replaced); the replaced job resolves
   `undefined`. Mesh builds are keyed by unit and mode: a newer build replaces a queued one
-  (`undefined`), and a running one only once it has run 800 ms (`RESTART_AFTER_MS`), so short
-  builds finish and keep the caches. The app joins a second check of an unchanged unit to the
+  (`undefined`), and a running one is never cut for it (since 2026-12-03): it finishes undelivered
+  and the newer one runs next on the same warm worker, which keeps the model and the engine's kept
+  routes and crossing answers (a cut used to make the next build cold; `docs/design.md` round 41). The app joins a second check of an unchanged unit to the
   running one (`editing/check.ts` `joinRun`) and counts a replaced check as not finished, never
   as clean.
 - **Admission.** Placements, builds and exports pass a `TriangleGate` (`core/jobGate.ts`) as

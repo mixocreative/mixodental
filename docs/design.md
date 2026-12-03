@@ -8033,6 +8033,80 @@ new step-4 rows). Two causes, both measured:
 - Same round: the job panel's screen-reader line no longer repeats a finished job (`nextAnnouncement`,
   `src/components/JobActivity.tsx`), which left "Building supports..." announced after the build was done.
 
+**Round 41 (2026-12-03): an Add takes about 1 s, not 9.5 s.** Owner: *"Carry on"*, then *"Yes do all what is good"* and
+*"adding tips has heavy delay"*. Fable alone (Codex out) chose the request's ask 3 first: two laps in mixo-geocore
+`generate/repair.rs` showed the quarter of the build no lap covered was the repair's crossing checks (22%) and the
+build after planning (5%), and that the final review (21%) re-checks the build the repair just checked. Then, on the
+owner's go, built in mixo-geocore (request `docs/requests/aligner-build-time.md`, asks 1, 2 and 5 done):
+- **Routes kept between builds of one model** (`generate/kept.rs`): the route cache survives from one `generate` to
+  the next under a key of the model's every vertex and triangle, the settings, the rules and the preferred neck; each
+  plan is also keyed by a hash of its whole contact and tip, so a support whose shape changed is planned again.
+- **Crossing answers kept per part** (`safety/kept_checks.rs`): a part whose triangles and tag did not change gets its
+  earlier answer; on only in the repair's checks and the final review.
+- **The host no longer cuts a running build** for a newer one of the same unit (`host/workers/meshClient.ts`): a cut
+  restarted the worker cold, losing both caches, so three quick adds paid three cold builds.
+- **Proof**: a gated geocore test builds the reference cold, again with everything kept, and after one candidate more:
+  mesh bit for bit, contacts, left-out list, trials and verdict equal. Re-vendored here (engine still 71).
+- **Measured** (`scripts/perf/live-bench.mjs`, headless Chromium): one Add 9.5 s -> 0.9-1.2 s; three adds a second apart
+  16.6 s -> 3.8 s (15.1 s with the caches but the old cut); a settings change seen before (Tip size, Lift height, Raft)
+  ~8.6 s -> 1.6 s. `npm run perf:check` now forgets what is kept before every timed build
+  (`forget_kept_builds`, a new additive wasm export), so it still measures COLD builds: 5.4 s, 3.8x the 1.43 s
+  target, unchanged by this round. In `stage_times` a rebuild of the reference goes 4.9 s -> 1.2 s, most of the rest being the
+  test's own tilt row, region and policy. A cold build (first build, a settings change not seen before) is unchanged.
+- **The walk's x8b read a sample, and the faster build stepped over it**: it read the status 500 ms after the click and
+  expected "Adding a support…", but the build now lands inside that wait, so it saw "Support added." twice and failed a
+  working app. It now records every status the footer shows (a MutationObserver) and reads the ones after the click.
+- **Asked, not built: moving a pillar by hand.** Edit supports moves a hand-added tip and changes one support's
+  shape; where a pillar stands is the engine's route. Placing a pillar needs an engine input (a chosen foot or route
+  per support) that does not exist; left for the owner's call.
+- **Debt**: memory held in the preview worker by the kept routes and answers is not measured; four models are kept,
+  oldest out first, and no wasm export drops them when a unit is deleted (that would bump the engine version).
+
+**Round 42 (2026-12-03): one Edit supports mode, end to end - the plan, both votes.**
+
+The owner asked how the whole Edit supports mode becomes coherent, makes sense for editing and moving, and has no lag.
+Fable and Codex answered the same brief independently (codex exec, then a Fable tie-break on the splits). Nothing below
+is built yet; it is the order of work.
+
+**Agreed by both:**
+- One editor. The generic bench's overlay EditBar row goes; both entries use the panel tools (`PanelEditTools`).
+- Hand-added tips get routed by the engine (lift the `Origin::Manual` exclusion in geocore `plan/mod.rs`); the tip
+  stays where the user put it and is never re-aimed. This is the answer to "can I move a pillar": the pillar follows
+  the tip. A geocore request, gated on bench numbers.
+- One per-support outcome: built, left out with a reason, or refused with a reason. Today the Problems entry reads
+  `dropped` and the add status reads `leftOut`, and a tip-check-refused manual tip can reach neither
+  (`omittedProblem.ts`, `addOutcome.ts`, geocore `build.rs`).
+- Per-support settings stay Tip size plus "Use the file settings". Escape never exits. Cold build (ask 4, the
+  `own whole` judge) is the remaining lag; warm edits at about 1 s are acceptable with the add ring showing.
+
+**Splits, both votes, Fable's decision:**
+
+| Question | Fable (first answer) | Codex | Decided (Fable) |
+|---|---|---|---|
+| Tools | Add / Remove / Select | Add / Remove / Select / Drag over | **Four.** Fable changed its view: with the sweep folded into Select, a drag that starts on a support is ambiguous |
+| Right-click remove, Ctrl+click remove, Shift-held flip | keep as silent extras | remove | **Remove all three.** Shift becomes a visible Select/Unselect choice on Drag over; Remove tool and Undo cover the rest |
+| Moving a tip | drag directly | select first, then drag | **Drag directly, in the Select tool.** Same 4 px click threshold, off-model release cancels, one Undo |
+| Pillar foot drag | no | yes, as a chosen-foot proposal | **Later, as a proposal.** Route manual tips first, count what is still left out |
+| Done with hand supports left out | allowed | blocked until resolved | **Allowed**, shown in Problems; Done is disabled only while a build runs |
+| Tool on entry | (not said) | Select | **Select**: entering must not let a stray click change the model |
+
+**Order of work, each with its proof:**
+1. One outcome: `omittedProblems` reads `leftOut`; a refused manual tip resolves with a reason. Unit tests on
+   `omittedProblem.ts` and `addOutcome.ts`; a walk check that the add status always resolves.
+2. "Not built" marker with a Remove action in Problems. Walk check: add at a left-out spot, marker shows, Remove clears
+   it, Done stays enabled.
+3. Four tools, opening on Select, the three extras removed. Unit test on the `pick.ts` rule table; walk check on the
+   entry tool; `EXPECTED_CHECKS` updated. Trap: walk checks that use right-click or Ctrl+click must move first.
+4. Drag a tip without selecting it first. Playwright walk: move, under-4 px click, off-model cancel, empty-space orbit.
+5. Live bench rows for add, move and remove in `perf:check`, warm targets saved.
+6. Geocore request: route manual tips, tip fixed. Identical cold vs warm output, round-37 left-out count down,
+   `perf:check` within 2x.
+7. Cold build, the `own whole` judge (ask 4). Cold bench down from 5-6 s, same output hash.
+8. Generic bench adopts the panel; the overlay EditBar row is deleted. The same walk checks pass from both entries.
+
+**Not taken, with the reason:** Babylon sweep ghost, a "More for this support" section and the foot drag wait until
+asked for; the biggest risk Codex named is that a chosen foot constrains routing into more left-out supports.
+
 **After this, "Generic" names the aligner type, so the "Any model" type of round 21 is named "Any model".**
 
 ### Round 21 — "Any model" as a Generic type (designed; build waits on the owner's go)
