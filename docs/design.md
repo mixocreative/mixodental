@@ -8010,6 +8010,29 @@ the thing to avoid.
 - Walk: u5b-u5b3 rewritten (Rim with no rim found is a step), u5k3 and u9c press Next, s9 and s17/s18 leave by Rim's
   Back, new **u5l0** (EXPECTED_CHECKS 228).
 
+**Round 40 (2026-12-03): adding one support takes 9.5 s, and nothing measured the build.** Found while timing the
+Supports step's Add: one click in the browser takes 9.5 s, three clicks a second apart 16.6 s (`scripts/perf/live-bench.mjs`,
+new step-4 rows). Two causes, both measured:
+- **The engine build got 4-5x slower in five weeks.** The node aligner build was 1.43 s on 2026-10-28 and is 6.2-7.1 s
+  now. A first-parent bisect of the vendored engine: 2.9 s (10-30), 7.3 s at engine 26 (11-01, the supports review:
+  left-out tips, peel and strength report), 10-14 s at engines 28-31, 5.5-8.8 s from 11-02 to 11-19, 6.2 s today. No
+  single later engine caused it; it is a staircase.
+- **Bursts cut the build.** `meshClient` cuts a build that has run 800 ms when a newer one of the same unit arrives, and
+  the restarted worker loses its caches, so three quick adds pay for a cold build each time.
+- **Fable decided, alone (Codex is out; no second opinion this round): A, then B, then C.** A: `npm run perf:check` joins
+  the gate (fails past 2x the saved time), the baseline re-saved at today's numbers with the 1.43 s kept as its `target`
+  block, and the check prints how far off target a passing run is. B: a local-only timing test in mixo-geocore that splits
+  one aligner generate by stage (tests only). C: a geocore request in its `docs/requests/` with this staircase and B's
+  table. **Not taken:** queueing builds in the vendored `meshClient` (D) - three adds would be about 28 s, and the vendor
+  is not edited here; making the cut smarter (E) before the engine numbers exist.
+- **B's table** (mixo-geocore `stage_times`, the reference aligner unpainted, trees off as the app's profile has them,
+  5.4 s whole): own-route planning 31% (2 builds), the final clearance review 22%, about 26% inside build-and-repair
+  that no lap splits, the island verdict 3%, outside `generate` 16%. The laps cover 84%. The review passes are 25%,
+  under Fable's 30% line, so **C leads with keeping the route cache between builds of one model** and a repair trial
+  that re-plans only what it changed, not with skipping reviews: mixo-geocore `docs/requests/aligner-build-time.md`.
+- Same round: the job panel's screen-reader line no longer repeats a finished job (`nextAnnouncement`,
+  `src/components/JobActivity.tsx`), which left "Building supports..." announced after the build was done.
+
 **After this, "Generic" names the aligner type, so the "Any model" type of round 21 is named "Any model".**
 
 ### Round 21 — "Any model" as a Generic type (designed; build waits on the owner's go)
