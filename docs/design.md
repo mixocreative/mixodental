@@ -8192,6 +8192,8 @@ by path. The tip is what the gate ran. Not fixed, because the fix is a force-pus
 `git bisect` that lands on f2af3836, 9a726357 or 4896c357 should `git bisect skip` it. What stops it happening again is a
 guard, not a note: `npm run commits:check` (`scripts/commits-check.mjs`) typechecks every unpushed commit alone and runs
 last before a push (CLAUDE.md). Run on 9cc194c3..311d9c05 it fails exactly these three; on 311d9c05..0c61f931 it passes.
+DECIDED 2026-12-04, Fable B + Codex B: history stays as it is. A force-push of the shared `main` would break every
+other local session's checkout to spare a bisect three skips. This is closed, not deferred.
 
 **After this, "Generic" names the aligner type, so the "Any model" type of round 21 is named "Any model".**
 
