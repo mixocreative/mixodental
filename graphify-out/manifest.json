@@ -1,8 +1,8 @@
 {
   "package.json": {
-    "mtime": 1795686656.2583158,
-    "seen": 1795689740.3456352,
-    "ast_hash": "2d9b72ddc16b9eda3162bc99c94b4923",
+    "mtime": 1796270468.0653424,
+    "seen": 1796275713.2097583,
+    "ast_hash": "40708461a2ed91ae2650bfd38e59db1a",
     "semantic_hash": ""
   },
   "scripts/dental-reference/compare_supported.py": {
@@ -162,15 +162,15 @@
     "semantic_hash": ""
   },
   "src/components/JobActivity.test.ts": {
-    "mtime": 1794467689.9256752,
-    "seen": 1794470121.5860338,
-    "ast_hash": "69dbb26a4700590f71f89cafba3fdb5b",
+    "mtime": 1796268559.5248072,
+    "seen": 1796275713.2097583,
+    "ast_hash": "9b8969b6af312bea13822c0b5f65948a",
     "semantic_hash": ""
   },
   "src/components/JobActivity.tsx": {
-    "mtime": 1794467689.9256752,
-    "seen": 1794470121.5860338,
-    "ast_hash": "8f647a6462e67bddfbff6774f76e0639",
+    "mtime": 1796268553.8822627,
+    "seen": 1796275713.2097583,
+    "ast_hash": "60af005bcb058fe2b8bc746ab9f00183",
     "semantic_hash": ""
   },
   "src/components/KeyCaps.tsx": {
@@ -967,9 +967,9 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1795101650.5760956,
-    "seen": 1795101935.806523,
-    "ast_hash": "0b72eae45e8adb6eb2afb38eb1c796b4",
+    "mtime": 1796270656.6805923,
+    "seen": 1796275713.2117767,
+    "ast_hash": "f4bc614f4450f3d50183dd501ff97ded",
     "semantic_hash": ""
   },
   "DESIGN.md": {
@@ -1303,9 +1303,9 @@
     "semantic_hash": ""
   },
   "scripts/perf-baseline.mjs": {
-    "mtime": 1795686635.1783898,
-    "seen": 1795689740.3471384,
-    "ast_hash": "d6ac4ba202104e38359df04ffd8c01aa",
+    "mtime": 1796270642.5515504,
+    "seen": 1796275713.2097583,
+    "ast_hash": "0a49b4b58f0e9e11a4552bce94e91a9c",
     "semantic_hash": ""
   },
   "src/core/analysis/dentalOrient.test.ts": {
@@ -2785,9 +2785,9 @@
     "semantic_hash": ""
   },
   "scripts/perf/live-bench.mjs": {
-    "mtime": 1795686635.2097268,
-    "seen": 1795689740.3471384,
-    "ast_hash": "6f782c1eee37dddd2ed3d0bf2c1502a2",
+    "mtime": 1796269561.237649,
+    "seen": 1796275713.2097583,
+    "ast_hash": "0d8cabf1681bed0b59f7eab095c41201",
     "semantic_hash": ""
   },
   "scripts/perf/live-engine.ts": {
@@ -5233,9 +5233,9 @@
     "semantic_hash": ""
   },
   "src/components/README.md": {
-    "mtime": 1796164428.1533096,
-    "seen": 1796169341.0356655,
-    "ast_hash": "06e6323e14d62483c702e198177c24fb",
+    "mtime": 1796268574.355319,
+    "seen": 1796275713.2117767,
+    "ast_hash": "b65e16de5fe7ccad1e903e9ea36856ed",
     "semantic_hash": ""
   },
   "src/components/useSupportBuilds.ts": {
@@ -5569,9 +5569,9 @@
     "semantic_hash": ""
   },
   "scripts/gate.mjs": {
-    "mtime": 1795131785.718284,
-    "seen": 1795132374.7344573,
-    "ast_hash": "1c2ccf9185d7c7f9a458fb7b9eeedca8",
+    "mtime": 1796270654.227947,
+    "seen": 1796275713.2097583,
+    "ast_hash": "9b6d12ff5d3d000a492f79e6a6b4bcfb",
     "semantic_hash": ""
   },
   "src/components/PanelBoundary.test.tsx": {
@@ -5683,9 +5683,9 @@
     "semantic_hash": ""
   },
   "scripts/README.md": {
-    "mtime": 1796172635.261429,
-    "seen": 1796179782.1408198,
-    "ast_hash": "87e8cfa941979612c44e064dd84cd218",
+    "mtime": 1796270666.332891,
+    "seen": 1796275713.2117767,
+    "ast_hash": "cb9f260e5a72925309596b8b2819fc5b",
     "semantic_hash": ""
   },
   "scripts/test-support/README.md": {
@@ -6301,9 +6301,9 @@
     "semantic_hash": ""
   },
   "docs/translation/README.md": {
-    "mtime": 1795085789.7651567,
-    "seen": 1795101935.806523,
-    "ast_hash": "5376a1aea9bfee6d8ce7af9218fe047b",
+    "mtime": 1796270657.81362,
+    "seen": 1796275713.2117767,
+    "ast_hash": "d75ef877aeb5ae898f6b72bbf5b5d2e9",
     "semantic_hash": ""
   },
   "scripts/applyTranslations.py": {
@@ -6337,9 +6337,9 @@
     "semantic_hash": ""
   },
   "docs/design.md": {
-    "mtime": 1796261141.871147,
-    "seen": 1796265014.6522732,
-    "ast_hash": "94dbfeb148b5a4dfbb5d98ecf41f1d24",
+    "mtime": 1796271261.6611824,
+    "seen": 1796275713.2117767,
+    "ast_hash": "c0024ac054c043e1b41654518e157b22",
     "semantic_hash": ""
   },
   "docs/handoff-records.md": {
@@ -6661,9 +6661,9 @@
     "semantic_hash": ""
   },
   "scripts/perf/perf-current.json": {
-    "mtime": 1793257773.8865457,
-    "seen": 1795689740.3471384,
-    "ast_hash": "95aba7c0db5e0e65845ee463d71efc31",
+    "mtime": 1796270462.3691187,
+    "seen": 1796275713.2097583,
+    "ast_hash": "f88e60bd5f2ea004cb9bf054f541274e",
     "semantic_hash": ""
   },
   "typelab/batch.ts": {
