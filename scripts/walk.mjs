@@ -4800,6 +4800,20 @@ async function walk(url, scratch, dentalFixture) {
       let added = false;
       /** What the status said at the add, and once its build had landed (x8b). */
       const addSaid = { first: '', last: '' };
+      /*
+       * x8b READS A RECORD, NOT A SAMPLE. It used to read the status 500 ms after the click and expect "Adding a
+       * support…" there. That held while a build took ~5 s; on 2026-12-03 the engine started keeping routes and
+       * crossing answers between builds (docs/design.md round 41) and the build landed INSIDE the 500 ms, so the
+       * sample saw "Support added." twice and failed a working app. A fixed wait steps over a short state (CLAUDE.md,
+       * "Timeouts are not the fix"); this observer writes down every status the footer shows, in order, and the
+       * check reads the ones after the click that added the tip.
+       */
+      await page.evaluate(() => {
+        window.__statusSeen = [];
+        const read = () => { const text = document.querySelector('footer strong')?.innerText ?? ''; if (text !== window.__statusSeen.at(-1)) window.__statusSeen.push(text); };
+        read();
+        new MutationObserver(read).observe(document.body, { subtree: true, childList: true, characterData: true });
+      });
       // The print angle (F) decides where the aligner sits in view: a few fixed spots, then a grid,
       // all left of the Step 3 panel (a click on the panel would change the tool).
       const grid = Array.from({ length: 12 }, (_, i) => 0.08 + i * 0.04).flatMap((x) => Array.from({ length: 8 }, (_, j) => [x, 0.36 + j * 0.04]));
@@ -4817,12 +4831,18 @@ async function walk(url, scratch, dentalFixture) {
       }) : [];
       for (const point of [...along, [0.5, 0.3], [0.5, 0.7], [0.3, 0.5], [0.4, 0.4], [0.35, 0.65], ...grid]) {
         const [px, py] = d.at(...point);
+        const mark = await page.evaluate(() => window.__statusSeen.length);
         await page.mouse.click(px, py);
         // A slow runner needs longer for the click's effect to reach the counts than this machine
         // does: x8 went red in CI with `manual 0 -> 0` and the PREVIOUS action's status still on
         // screen, which is what "the add had not landed yet" looks like from here.
         await d.idle(process.env.CI ? 1500 : 500);
-        if ((await d.counts()).manual > afterDelete.manual) { added = true; addSaid.first = await d.status(); break; }
+        if ((await d.counts()).manual > afterDelete.manual) {
+          added = true;
+          // The first status this click produced (recorded, so a build that landed during the idle cannot hide it).
+          addSaid.first = await page.evaluate((from) => window.__statusSeen.slice(from).find((text) => text !== '') ?? '', mark);
+          break;
+        }
       }
       const handWork = await d.counts();
       await page.screenshot({ path: path.join(scratch, 'ux-b-x8.png') });
