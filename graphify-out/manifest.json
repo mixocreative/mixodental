@@ -1,8 +1,8 @@
 {
   "package.json": {
-    "mtime": 1796270468.0653424,
-    "seen": 1796275713.2097583,
-    "ast_hash": "40708461a2ed91ae2650bfd38e59db1a",
+    "mtime": 1796324464.2904823,
+    "seen": 1796324583.1707444,
+    "ast_hash": "e698c6a6074fe6f44fe4a4c4e4f79393",
     "semantic_hash": ""
   },
   "scripts/dental-reference/compare_supported.py": {
@@ -967,9 +967,9 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1796270656.6805923,
-    "seen": 1796275713.2117767,
-    "ast_hash": "f4bc614f4450f3d50183dd501ff97ded",
+    "mtime": 1796320309.6918414,
+    "seen": 1796324583.1723077,
+    "ast_hash": "13ab891afdcae1c85c22858fbfb6de09",
     "semantic_hash": ""
   },
   "DESIGN.md": {
@@ -5683,9 +5683,9 @@
     "semantic_hash": ""
   },
   "scripts/README.md": {
-    "mtime": 1796293708.4132156,
-    "seen": 1796301030.3837478,
-    "ast_hash": "0eab57cc558ea8276bd8f542008ff294",
+    "mtime": 1796320307.576781,
+    "seen": 1796324583.1730113,
+    "ast_hash": "e9251a2398d45bf7c9f8418397c58242",
     "semantic_hash": ""
   },
   "scripts/test-support/README.md": {
@@ -6337,9 +6337,9 @@
     "semantic_hash": ""
   },
   "docs/design.md": {
-    "mtime": 1796315339.653766,
-    "seen": 1796319768.179041,
-    "ast_hash": "ba67d41c0ba88f8ae35b35393041f3b8",
+    "mtime": 1796320312.0627818,
+    "seen": 1796324583.1730113,
+    "ast_hash": "6439a4a3dcd6c717da184b5a0d5b5904",
     "semantic_hash": ""
   },
   "docs/handoff-records.md": {
@@ -7816,6 +7816,12 @@
     "mtime": 1796194977.3830228,
     "seen": 1796198414.74392,
     "ast_hash": "0eb3682f24f1ef590fa6395ac0cb9f0d",
+    "semantic_hash": ""
+  },
+  "scripts/commits-check.mjs": {
+    "mtime": 1796320151.6401906,
+    "seen": 1796324583.1707444,
+    "ast_hash": "01f88b3c9abf89c0a9619e0e9f58ad6e",
     "semantic_hash": ""
   }
 }
