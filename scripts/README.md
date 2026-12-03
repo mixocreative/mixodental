@@ -48,7 +48,7 @@ instead.
 |---|---|
 | `vendor-geometry.mjs` | brings the built engine in from mixo-geocore (`npm run vendor:geometry`, `--check`). **Writes `SOURCE.json`**: the engine commit, its version, and a sha256 per file. Its freshness guard refuses a package older than the last engine commit |
 | `geometry-wasm-smoke.mjs` | the wasm answers at all (`npm run wasm:test`) |
-| `geometry-wasm-bench.mjs` · `measure-heavy.mjs` · `perf-baseline.mjs` · `perf/` | timing, and the baseline it is compared against. `npm run perf:check` (perf-baseline `--check`, 2x) is a gate step since 2026-12-03; `perf/perf-current.json`'s `target` block holds the last good numbers. `perf/live-bench.mjs` is the browser side, adding one support included |
+| `geometry-wasm-bench.mjs` · `measure-heavy.mjs` · `perf-baseline.mjs` · `perf/` | timing, and the baseline it is compared against. `npm run perf:check` (perf-baseline `--check`, 2x) is a gate step since 2026-12-03; `perf/perf-current.json`'s `target` block holds the last good numbers. Every timed build is COLD (`forget_kept_builds` first): the engine keeps a model's routes and crossing answers between builds since 2026-12-03, so a warm median would hide a cold-build regression. `perf/live-bench.mjs` is the browser side, adding one support included |
 | `geometry_wasm_browser_smoke.py` · `geometry_wasm_full_import.py` · `geometry_wasm_heavy_import.py` | the same questions asked from Python, for when a browser result and a node result disagree |
 | `node-engine.ts` · `viteNodeCli.mjs` · `host-example.mjs` | running the engine outside the app: the node harness, the vite-node CLI, and a worked host example |
 

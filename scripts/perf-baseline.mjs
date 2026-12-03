@@ -28,6 +28,13 @@ const { prepare, centerImportedWithWasm, decimateWithWasm } = await import('../s
 const { proposeDentalSupportRegion } = await import('@mixo-geocore/host/dental/dentalRegion');
 const { REFERENCE_PROFILE, referenceTuning } = await import('./test-support/referenceProfile');
 const { runSupportJob } = await import('@mixo-geocore/host/supports/jobRunner');
+// COLD BUILDS ONLY. Since 2026-12-03 the engine keeps a model's routes and crossing answers between builds
+// (mixo-geocore generate/kept.rs), so runs 2 and 3 of the same build would be warm and several times faster, and the
+// median this gate compares would quietly stop measuring the cold build the 1.43 s target is about. Every timed
+// support build forgets what is kept first. Both module instances are cleared: the one node-engine registered
+// (imported) and the required one this file loads, in case vite-node gives them separate wasm instances.
+const nodeEngine = await import('../vendor/mixo-geocore/pkg-node/mixo_geometry_wasm.js');
+const cold = () => { engine.forget_kept_builds(); nodeEngine.forget_kept_builds(); };
 const { filterDentalPlacement } = await import('@mixo-geocore/host/dental/placement');
 const { defaultSupportSettings } = await import('@mixo-geocore/host/core/supports/settings');
 const { GOLDEN_FIXTURES } = await import('../src/goldens/fixtures');
@@ -93,6 +100,7 @@ const policyRim = {
   visibilityResolution: 1, visibilityMin: [-1, -1], visibilityMax: [1, 1],
 };
 const dental = time('aligner dental Generate (region + filter + runSupportJob)', () => {
+  cold();
   const region = proposeDentalSupportRegion(alignerMesh, referenceTuning, REFERENCE_PROFILE);
   if (region.kind !== 'proposal') throw new Error(`aligner region ${region.reason}`);
   const policy = { kind: 'two-contour', profileId: REFERENCE_PROFILE, region, stamps: [], rim: policyRim };
@@ -108,6 +116,7 @@ const knotFixture = GOLDEN_FIXTURES.find((fixture) => fixture.name === 'knot');
 if (!knotFixture) throw new Error("golden fixture 'knot' not found");
 const knot = time("knot Generate (golden default: placement + preview mesh)", () => {
   const unit = supportedUnit(knotFixture, 'default');
+  cold();
   const built = unitSupportMesh(unit, 0, 'preview');
   return { sourceTriangles: unit.source.indices.length / 3, contacts: unit.placement.points.length, supportTriangles: built.indices.length / 3 };
 });
@@ -136,7 +145,7 @@ if (outFile || checkFile) {
     RaftToggle: (n) => jobAt({ ...base, raftEnabled: n % 2 === 0 ? !base.raftEnabled : base.raftEnabled }),
   };
   const current = { dentalGenerateMs: dental.medianMs, step2SliderMs: round(ms(() => step2(k++))) };
-  for (const [name, change] of Object.entries(step3)) { let n = 0; current[`step3${name}Ms`] = round(ms(() => runSupportJob(change(n++), undefined, 0, undefined))); }
+  for (const [name, change] of Object.entries(step3)) { let n = 0; current[`step3${name}Ms`] = round(ms(() => { cold(); return runSupportJob(change(n++), undefined, 0, undefined); })); }
   if (outFile) {
     // Every key this run does not measure is kept: the browser ones (scripts/perf/live-bench.mjs) and `target`, the
     // last known GOOD numbers a re-baseline must not erase (2026-12-03: re-baselined at a 4x-slower build, see below).

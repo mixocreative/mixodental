@@ -1,5 +1,5 @@
 {
-  "tiltScanMs": 6972,
+  "tiltScanMs": 6453,
   "tiltScanMethod": "headless Chromium (swiftshader), vite dev server, reference aligner: the analysis worker's dental-tilt-scan job, post to reply (scripts/perf/live-bench.mjs)",
   "target": {
     "why": "The last GOOD numbers. The rest of this file was re-baselined on 2026-12-03 at a build 4x slower than these, so the gate (npm run perf:check, 2x) stops it getting worse; these say what normal was. docs/design.md round 40.",
@@ -10,7 +10,7 @@
     "step3LiftHeightMs": 1306.8,
     "step3RaftToggleMs": 1412.7
   },
-  "addOneSupportMs": 9510,
+  "addOneSupportMs": 1216,
   "addOneSupportMethod": "headless Chromium (swiftshader), vite dev server, reference aligner at Supports 4 / 4: one Add supports click to the last worker reply with nothing in flight for 600 ms (scripts/perf/live-bench.mjs)",
   "date": "2026-12-03T04:01:02.365Z",
   "machine": {
