@@ -94,6 +94,9 @@ repos were pushed, zero runs were read, and two of them had no run to read.
 npm run vendor:check && npm test && npm run screens && npm run build && npm run perf:check && npm run walk
 ```
 
+Then, last before `git push`, `npm run commits:check` (joined 2026-12-04): `build` checks only the tip, and round 42
+pushed three commits that each failed `tsc` alone because files carrying two steps were committed whole.
+
 `npm run perf:check` joined on 2026-12-03: the aligner support build went from 1.43 s to 6.2 s in five weeks and
 nothing in the gate measured it (`docs/design.md` round 40). It fails only past 2x the saved time; its `target` block
 keeps the last good numbers, and the line it prints says how far off them a passing run still is.

@@ -8189,8 +8189,9 @@ checked out with `git archive` and run through `tsc --noEmit`, and the tip's own
 
 311d9c05 and every commit after it typecheck. The cause is that files carrying hunks of two steps were committed whole,
 by path. The tip is what the gate ran. Not fixed, because the fix is a force-push rewrite of the shared `main`. A
-`git bisect` that lands on f2af3836, 9a726357 or 4896c357 should `git bisect skip` it. Next time a file carries two
-steps, stage it by hunk (`git apply --cached` of a cut patch), or typecheck each commit before the push.
+`git bisect` that lands on f2af3836, 9a726357 or 4896c357 should `git bisect skip` it. What stops it happening again is a
+guard, not a note: `npm run commits:check` (`scripts/commits-check.mjs`) typechecks every unpushed commit alone and runs
+last before a push (CLAUDE.md). Run on 9cc194c3..311d9c05 it fails exactly these three; on 311d9c05..0c61f931 it passes.
 
 **After this, "Generic" names the aligner type, so the "Any model" type of round 21 is named "Any model".**
 

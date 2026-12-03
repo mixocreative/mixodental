@@ -19,6 +19,7 @@
     "screens": "vite-node scripts/step-screens.mjs",
     "look": "node scripts/ui-look.mjs",
     "walk": "node scripts/walk.mjs",
+    "commits:check": "node scripts/commits-check.mjs",
     "perf:check": "vite-node scripts/perf-baseline.mjs --check scripts/perf/perf-current.json",
     "walk:locales": "node scripts/walk.mjs --locales=en,ja,zh-Hant",
     "check:duplicates": "node scripts/check-no-duplicates.mjs",
