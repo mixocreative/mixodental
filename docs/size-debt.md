@@ -1,9 +1,15 @@
 # Size debt — the register
 
-The rule (the owner's code principle, rule 5): **size is debt with a date.** Over ~600 lines a
-file is named here with its next cut written down; over ~1000 the cut is taken, not named.
+The rule (the owner's code principle, rule 5, as revised 2026-11-15): **size is what makes you look; it is never
+the reason.** Over ~600 lines a file is named here with its next cut written down. No line count forces a split:
+a cut is taken when a second consumer appears, or when a routine change makes you read unrelated code - and only
+if the piece hands back less than it takes (rule 1).
 
-**Status: two files over the cut limit, and BOTH are measured as not takeable by moving text** —
+**2026-12-05, the owner asked for the big files to be split where a split is meaningful.** Every file over 600
+lines was measured block by block; the cuts that passed rule 1 were taken (the commits from 76056c48 on), and the
+ones that did not are written down below with their measurement. The locale tables are not counted (end of file).
+
+**Status (2026-11-14): two files over the cut limit, and BOTH are measured as not takeable by moving text** —
 each extraction would make a hub, and rule 1 of the principle comes before rule 5. Both carry
 their measurement below, and the shape change that would make a cut possible. The vacuous-pass
 guard on the walk landed anyway, on its own merit.
@@ -125,9 +131,35 @@ sites in `App.tsx`), so moving them is motion that looks like modularity and lea
 functions they route to, and `history.test.ts` tests the routing (a swapped undo/redo arm fails it). Done for
 the test, not the line count.
 
+**`runCommand` measured group by group, 2026-12-05 (App.tsx 2,681 lines):** about 65 cases, 25 bindings in its dependency
+list. The trivial groups (history/view, export, project, mode) pass rule 1 but are one-line forwards - moving them
+moves nothing. The edit-tool table needs 10 bindings and only forwards. The **rim group** (11 cases) needs 10
+inputs, one of them `detourStart`, which the dental cases also write, so it cannot leave alone; its home would be
+`useRimDrawing`, which already takes six of them - the closest thing to a cut left, and still a hub by count. The
+**dental group** (12 cases) needs about 25 inputs, four declared after `runCommand`. Not taken.
+
 **The shape change that would make a real cut possible** (a redesign, not a refactor, and its own
 plan): one reducer per area instead of one component holding every area's wiring. That is a
 different review from this register.
+
+## `src/components/BabylonObjectViewport.tsx` — 1,179 → 1,056 (2026-12-05). One cut taken; the rest measured.
+
+**Taken:** the scene shell (engine, scene, camera, lights, floor, and the token colours that find the lights and
+floor by name) into `viewport/babylon/viewportScene.ts` - one canvas in, one scene and camera out.
+
+**Not taken, and why:** two clusters are hubs. The pointer wiring (about 15 inputs, 9 refs and setters out) and
+the per-unit rebuild effect (about 25 inputs; it writes `unitNodes`, `drawnSupports` and `highlights` and calls the
+overlay redraws directly). The small overlays after it (selection recolour, paint layer, ghost, tip markers) are
+clean on their own inputs but stay because the rebuild effect owns the maps they read and pokes their redraws.
+**The shape change:** let the rebuild effect publish its maps through one small store the overlays subscribe to;
+then each overlay is a `draw*` unit like the rest of `viewport/babylon/`.
+
+## `src/components/viewport/UnitObject.tsx` — 759. Measured 2026-12-05; no cut passes.
+
+Every cluster (tip drag, rim drag, brush stroke, selection colours, hover and click) shares `controls`, `dragEnd`,
+`commit` and `hover` with the others, so each would take nearly as much as it gives back. The tip-drag RULES are
+already shared with Babylon in `src/supports/tipMove.ts`; what both adapters still repeat is about four lines of
+travel tracking and release dispatch, and a shared function for it would add as many lines as it removes.
 
 ## In the debt band (~600–1000), named, no cut owed
 
