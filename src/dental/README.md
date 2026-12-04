@@ -4,7 +4,7 @@ The dental flow's aligner job: the edit mode and its command registry, the Step 
 the support area, and rim define mode. The denture job lives in `src/denture`; the docks and the
 viewport live in `src/components`. Engine calls go through `@mixo-geocore/host`, never direct.
 
-The flow is a state machine, not a set of screens. `editingMode.ts` owns the stages
+The flow is a state machine, not a set of screens. The dental edit mode (`editingMode.ts` and the four files it is made of, below) owns the stages
 (`aligner → area → review`, with `rim` as Step 1's detour) and every command, key and refusal
 that belongs to them; everything else here is either a pure helper it reads or a piece of one stage.
 
@@ -20,11 +20,15 @@ the rim in force when nothing is drawn. Only Edit's rim detour and a denture's r
 
 There is **no `type` stage** — this line said there was until 2026-11-19. The appliance kind is
 chosen per run on the Drop page, because detection takes the profile as an argument, so asking inside
-the flow was always one screen too late (`editingMode.ts`'s own header says so).
+the flow was always one screen too late (the `DentalStage` comment in `dentalSession.ts` says so).
 
 | Module | Purpose |
 |---|---|
-| `editingMode.ts` | The dental edit mode: its stages, events, gestures, keys and the whole command registry. The one place a dental control's label, hint, shortcut and disabled reason are decided. |
+| `editingMode.ts` | The dental edit mode's registration: gestures, keys, status lines, locks. Importing it registers the mode and, through `dentalCommands.ts`, its buttons. |
+| `dentalSession.ts` | The mode's types only: stages, notices, events, gestures, and the `declare module` blocks that add its session fields, tools and command ids to the shared editor. |
+| `dentalReducer.ts` | What each dental session event does to the session (`reduceDental`). Pure. |
+| `dentalPredicates.ts` | Which step the flow is on (`area`, `reviewing`, `rim`, `isRimStep`, `editing`, ...), said once for the mode and the buttons. |
+| `dentalCommands.ts` | The whole dental button registry. The one place a dental control's label, hint, shortcut and disabled reason are decided. |
 | `editing/` | Its tests, by subject — one file per stage (`dentalStep2`, `dentalStep3`, `rimStage`), plus commands, keys, locks, status and the shared `uiFixture.ts`. |
 | `stepCount.ts` | **The order of a job's steps**, one list: numbers each step's title ("Print angle · 2 / 4") and orders a deck card's stage marks, so the two never count differently. An aligner has four since round 38, Rim first; a denture two. |
 | `stages.ts` | **The flow's stage decisions as plain functions** - the settings a new aligner starts with, what a detected area becomes, what the tilt scan is asked to try, the confirm order, the starting label, the turn-with-re-layout pairing. `useDentalFlow` and the deck's auto-gen pipeline both call these and neither restates one, which is what keeps auto-gen from quietly making different supports from the editor. |

@@ -5,7 +5,7 @@ import type { EditGesture } from '@mixo-geocore/editing/gesture';
 import type { SessionEvent } from '@mixo-geocore/editing/session';
 import { plural, t } from '../../i18n';
 import { adjustRemembered, rememberAdjust } from '../adjustMemory';
-import { reviewWayOn } from '../editingMode';
+import { reviewWayOn } from '../dentalCommands';
 import { reviewLine } from '../../denture/steps/supports/reviewLineText';
 import { CommandButton } from '../../components/CommandButton';
 import { BackAskBlock, CheckKey, EditSupportsBlock, IdLabelBlock, ProblemsBlock, SelectedSupportsBlock, SupportSettingsBlock, reviewNotes, type DentalReview } from '../../components/DentalReviewBlocks';

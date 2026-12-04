@@ -1,6 +1,7 @@
 import type { CommandId, UiState } from '@mixo-geocore/editing/commands';
 import { noticeText } from '../../components/DentalSteps';
-import { isRimStep, type DentalNotice } from '../editingMode';
+import { isRimStep } from '../dentalPredicates';
+import type { DentalNotice } from '../dentalSession';
 import { Icon } from '../../ui/Icon';
 import { resolve } from '@mixo-geocore/editing/commands';
 import { CommandButton } from '../../components/CommandButton';

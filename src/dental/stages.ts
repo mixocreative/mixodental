@@ -11,7 +11,7 @@ import { manualAreaPolicy } from './manualArea';
 import { dentalLabelOf } from '@mixo-geocore/host/dental/label';
 import { arrangeCommands as arrangeAlignerCommands } from '@mixo-geocore/editing/arrange';
 import type { PrintUnit, SceneCommand, SupportSettings } from '../state/project';
-import type { DentalNotice } from './editingMode';
+import type { DentalNotice } from './dentalSession';
 import type { DentalOrientation } from '@mixo-geocore/host/dental/dentalOrient';
 import type { Vector } from '@mixo-geocore/host/core/vec3';
 import type { DentalPolicy, DentalStructure } from '@mixo-geocore/host/dental/dentalPolicy';

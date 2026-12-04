@@ -4,7 +4,7 @@ import type { SessionEvent } from '@mixo-geocore/editing/session';
 import { profileById, profilesWithoutOpening } from '@mixo-geocore/host/dental/alignerProfiles';
 import { t, type Lang } from '../i18n';
 import { kindText } from '../denture/kindText';
-import type { DentalNotice } from '../dental/editingMode';
+import type { DentalNotice } from '../dental/dentalSession';
 import { CommandButton } from './CommandButton';
 import { PrintAngleField, noticeText, tiltNote } from './DentalSteps';
 import { Progress } from '../progress/Progress';

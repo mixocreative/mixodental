@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import type { Gesture } from '@mixo-geocore/editing/gesture';
-import type { DentalNotice } from '../dental/editingMode';
+import type { DentalNotice } from '../dental/dentalSession';
 import { Progress } from '../progress/Progress';
 import { t, translateMessage } from '../i18n';
 import { TiltDial } from '../ui/parts/TiltDial';

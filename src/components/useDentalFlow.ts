@@ -4,7 +4,7 @@ import type { Vector } from '@mixo-geocore/host/core/vec3';
 import type { GizmoMode, ViewRequest } from './viewport/types';
 import type { PrintScene, PrintUnit, SceneCommand } from '../state/project';
 import type { EditSession, SessionEvent } from '@mixo-geocore/editing/session';
-import type { DentalNotice } from '../dental/editingMode';
+import type { DentalNotice } from '../dental/dentalSession';
 import type { AnalysisClient } from '../workers/analysisClient';
 import type { DentalPolicy } from '@mixo-geocore/host/dental/dentalPolicy';
 import type { SupportRecipe } from '../recipes/supportRecipe';

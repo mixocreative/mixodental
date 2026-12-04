@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { SupportContact } from '@mixo-geocore/host/core/supports/mesh';
 import type { DentalProposal } from '@mixo-geocore/host/dental/dental';
 import { gesture } from '@mixo-geocore/editing/gesture';
-import { acceptsDentalDrop } from '../editingMode';
+import { acceptsDentalDrop } from '../dentalPredicates';
 import { FIX_TOOL_EVENTS, initialSession, reduceSession, startsEditing, type EditSession, type SessionEvent } from '@mixo-geocore/editing/session';
 
 const contact = (id: string) => ({ id, position: [0, 0, 0], normal: [0, -1, 0] }) as unknown as SupportContact;

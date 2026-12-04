@@ -1,4 +1,4 @@
-import type { DentalStage } from '../../dental/editingMode';
+import type { DentalStage } from '../../dental/dentalSession';
 import { isDentureJob } from '../jobKind';
 
 /*

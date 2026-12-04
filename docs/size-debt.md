@@ -131,8 +131,12 @@ different review from this register.
 
 ## In the debt band (~600–1000), named, no cut owed
 
-`src/state/project.ts` (730) · `scripts/probe-dental-edges.ts` (700) ·
-`src/dental/editingMode.ts` (694) · `src/state/project.test.ts` (628).
+`scripts/probe-dental-edges.ts` (700) · `src/state/project.test.ts` (628).
+
+**Cut 2026-12-05, by job, not by count:** `src/state/project.ts` (949) became the reducer (`project.ts`), the
+validators (`sceneNormalize.ts`) and the file encoding (`projectEncoding.ts`); `src/dental/editingMode.ts` (1,023)
+became its registration plus `dentalSession.ts` (types), `dentalReducer.ts`, `dentalPredicates.ts` and
+`dentalCommands.ts` (the buttons). Each piece hands back less than it takes, which is the test rule 1 sets.
 
 ## Not counted, and why
 

@@ -15,7 +15,7 @@ import { PlateLedger, type PlateScene } from '../core/plateLedger';
 import { estimateTriangles, ESTIMATE_HEAD_BYTES } from '../core/import/estimate';
 import type { PrintScene, PrintUnit, SceneCommand } from '../state/project';
 import { defaultSupportSettings } from '@mixo-geocore/host/core/supports/settings';
-import { acceptsDentalDrop } from '../dental/editingMode';
+import { acceptsDentalDrop } from '../dental/dentalPredicates';
 import { dropKeepsOneFile, filesToImport } from '../items/dropGrain';
 import { refusalOf } from '../items/refusalOf';
 import type { ImportRefusal } from '../items/rowState';

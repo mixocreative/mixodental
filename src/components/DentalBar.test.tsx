@@ -6,7 +6,7 @@ import type { DentalReview } from '../dental/supports/DentalSupportsStep';
 import { defaultSupportSettings } from '@mixo-geocore/host/core/supports/settings';
 import type { Gesture } from '@mixo-geocore/editing/gesture';
 import { resolve, type UiState } from '@mixo-geocore/editing/commands';
-import { reviewWayOn } from '../dental/editingMode';
+import { reviewWayOn } from '../dental/dentalCommands';
 
 describe('DentalBar', () => {
   it('Step 1 asks for the file, then reads it, and shows a bad-file message in place', () => {

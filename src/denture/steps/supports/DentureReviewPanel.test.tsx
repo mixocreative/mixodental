@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { resolve, type UiState } from '@mixo-geocore/editing/commands';
-import { reviewWayOn } from '../../../dental/editingMode';
+import { reviewWayOn } from '../../../dental/dentalCommands';
 import type { EditGesture } from '@mixo-geocore/editing/gesture';
 import { defaultSupportSettings } from '@mixo-geocore/host/core/supports/settings';
 import type { UnresolvedPoint } from '@mixo-geocore/host/core/supports/mesh';

@@ -43,7 +43,7 @@ when you save a file.
    Colours are NAMES (`--ink`, `--red`, `--paper`, `--line` ...): change a name's value, never type a raw `#hex` into a
    rule, or that one place stops matching the rest of the app. To find the rule for one element, right-click it in the
    browser, choose Inspect, and read its `class` and which file the rule came from - then search that file.
-3. **Change what a button says, its hint, or why it is greyed out.** `src/dental/editingMode.ts` - search for the
+3. **Change what a button says, its hint, or why it is greyed out.** `src/dental/dentalCommands.ts` - search for the
    button's English label. Each button is one entry: `label`, `hint`, `visible`, `enabled`, `disabledReason`. Change
    the words there (and in the two locale files, recipe 1). An index at the top of its button list says which
    buttons belong to which screen. What the button DOES is NOT here - see the table below. The general editor
@@ -77,7 +77,7 @@ requires before a push is in `CLAUDE.md` (`npm run vendor:check`, `npm test`, `n
 
 ## What is the same on every screen
 
-- **A button's label, hint, shortcut, and when and why it is greyed out:** `src/dental/editingMode.ts` - one entry per
+- **A button's label, hint, shortcut, and when and why it is greyed out:** `src/dental/dentalCommands.ts` - one entry per
   button (search its label). Both 3D views and every panel read these, so a button is changed in one place.
 - **What a button DOES when pressed:** the `runCommand` switch in `src/App.tsx` - search for the button's id, for
   example `'dental.rim.snap'`. Most steps hand the work to their own hook, in their own folder:
@@ -116,7 +116,7 @@ requires before a push is in `CLAUDE.md` (`npm run vendor:check`, `npm test`, `n
 
 ## Known rough edge, written down (code principle rule 8)
 
-What one step does is spread over three places: its state and buttons in `editingMode.ts` (979 lines), its button
+What one step does is spread over three places: its state and buttons in `src/dental/` (`dentalReducer.ts` and `dentalCommands.ts` since 2026-12-05), its button
 handling in `App.tsx` (2,478 lines), and its work in a hook. Edit rim is the one step with a folder of its own
 (`src/dental/rim/`), and it is the model the others should follow. A CANDIDATE cut, not a decided one: give each step
 its folder and move its `runCommand` cases into that step's hook, as `useRimDrawing` took Edit rim's. Each move has to

@@ -8,7 +8,7 @@ import { Panel } from '../../../components/Panel';
 import { RestoreStepButton, type StepRestore } from '../../../components/RestoreStepButton';
 import { EditEnds } from '../../../components/EditEnds';
 import { EarlierChoices } from '../../../components/EarlierChoices';
-import { reviewWayOn } from '../../../dental/editingMode';
+import { reviewWayOn } from '../../../dental/dentalCommands';
 import { BackAskBlock, CheckKey, EditSupportsBlock, IdLabelBlock, ProblemsBlock, SelectedSupportsBlock, SupportSettingsBlock, reviewNotes, type DentalReview } from '../../../components/DentalReviewBlocks';
 import type { DentureMesh } from '../../engine/dentureCore';
 import { PartsList } from '../../parts/PartsList';
