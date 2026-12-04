@@ -636,3 +636,19 @@ describe('an Any model card while its Auto-gen runs', () => {
     expect(at(1)).not.toContain('data-ui="items-any-autogen-u-any"');
   });
 });
+
+/*
+ * THE ENLARGED CARD'S OPEN IS THE CARD'S OWN OPEN, FOR AN ANY MODEL TOO (cia 2026-12-05, verified on screen). It called
+ * `onStart` for every card, and on an Any model `onStart` walks the aligner steps: "Print angle · 2/4" on a model with no
+ * type, where a re-orient drops its supports. A static render cannot press the overlay's key, so this reads the source
+ * the overlay is wired in; it fails if the enlarge's Open stops routing an Any model to `onAnyOpen`.
+ */
+describe('the enlarged card', () => {
+  const SOURCE = Object.values(import.meta.glob<string>(['./ItemsPage.tsx'], { query: '?raw', import: 'default', eager: true }))[0]!;
+  it('opens an Any model the way its card does', () => {
+    const from = SOURCE.indexOf('<CardEnlarge');
+    const wiring = SOURCE.slice(from, SOURCE.indexOf('/> : null}', from));
+    expect(wiring).toContain('onOpen=');
+    expect(wiring).toContain('if (enlarged.anyModel) onAnyOpen(enlarged.id)');
+  });
+});

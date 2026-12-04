@@ -405,8 +405,10 @@ export function ItemsPage({ saveState, exportedNow, units, refused, detected, th
     {/* A model on its own, full size, over the deck. Unmounted when closed, so it holds nothing. */}
     {enlarged ? <CardEnlarge unit={enlarged} supports={supportMeshes.get(enlarged.id)} shot={thumbnails.get(enlarged.id)?.url}
       onClose={() => setEnlargedId(undefined)}
-      /* The card's own Open, so the overlay cannot land somewhere the card would not. */
-      onOpen={() => { setEnlargedId(undefined); onStart(enlarged); }} /> : null}
+      /* The card's own Open, so the overlay cannot land somewhere the card would not. TRAP: an Any model card's Open
+         is `onAnyOpen`, not `onStart` - `onStart` walks the aligner steps, which re-orient the model and drop its
+         supports (cia 2026-12-05, verified on screen: "Print angle · 2/4" on an Any model). */
+      onOpen={() => { setEnlargedId(undefined); if (enlarged.anyModel) onAnyOpen(enlarged.id); else onStart(enlarged); }} /> : null}
 
     <div className="items-footer">
       {/*
