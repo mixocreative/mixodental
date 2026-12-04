@@ -109,3 +109,17 @@ describe('the background-work list', () => {
     for (const mount of mounts) expect(mount, mount).toContain('stagedBar=');
   });
 });
+
+/*
+ * EVERY WAY OFF RIM AS STEP 1 ASKS BEFORE A DRAWING GOES (cia 2026-12-05, UX sweep D4). Back asked ("The rim you drew is
+ * discarded"); the step card's x on the same screen dropped the drawing through `leaveFor` and said "Progress kept in
+ * this session." Both exits are in App's own closures, which no unit test can press, so this reads them.
+ */
+describe('leaving Rim as Step 1', () => {
+  it('asks on the x as it does on Back', () => {
+    const app = SOURCES['./App.tsx']!;
+    const from = app.indexOf('const closeStep = () => {');
+    const prepare = app.slice(from, app.indexOf('return leaveFor(', from));
+    expect(prepare).toContain('if (atRimStep && unit?.rimDraft && !unit.rimDraftSeeded) return setRimBackAsk(true);');
+  });
+});

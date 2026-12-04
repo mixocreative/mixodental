@@ -2106,6 +2106,10 @@ export default function App() {
     // Prepare's x says where the file will open again (Fable, D3): Step 2 work is kept and resumed; Step 1 starts over.
     if (!dentalEditing) {
       const unit = sceneRef.current.units.find((candidate) => candidate.id === sessionRef.current.dentalUnitId);
+      // Rim as Step 1: the x asks before a drawing goes, as Back does (`dental.back`). It used to drop the drawing and
+      // say "Progress kept in this session." (cia 2026-12-05, UX sweep D4).
+      const atRimStep = isRimStep({ mode: 'dental', dentalStage, dentalEditing, dentalKind: wordKindOf(sessionRef.current.dentalProfile) });
+      if (atRimStep && unit?.rimDraft && !unit.rimDraftSeeded) return setRimBackAsk(true);
       const name = editedName();
       return leaveFor(dentalStage === 'area' && unit && opensAtArea(unit, sessionRef.current.dentalProfile)
         ? { key: 'Kept {name} at Step 2. Open it to go on.', vars: { name } }
