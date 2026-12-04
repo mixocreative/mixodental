@@ -126,9 +126,9 @@
     "semantic_hash": ""
   },
   "src/App.tsx": {
-    "mtime": 1796308848.3345969,
-    "seen": 1796319768.1769168,
-    "ast_hash": "17adef722928248d50082a8f9e10d0ff",
+    "mtime": 1796402363.6919286,
+    "seen": 1796406539.2600968,
+    "ast_hash": "d7bffd3aba76684db851c2d3cce3071d",
     "semantic_hash": ""
   },
   "src/components/BrandLogo.tsx": {
@@ -144,9 +144,9 @@
     "semantic_hash": ""
   },
   "src/components/DentalBar.test.tsx": {
-    "mtime": 1796304804.759241,
-    "seen": 1796319768.1769168,
-    "ast_hash": "b589ec37d3a730953ba8ae85334dc42f",
+    "mtime": 1796402363.79099,
+    "seen": 1796406539.2600968,
+    "ast_hash": "948f8d2650f1c7617c7eff8364d2d5a8",
     "semantic_hash": ""
   },
   "src/components/DentalBar.tsx": {
@@ -546,9 +546,9 @@
     "semantic_hash": ""
   },
   "src/i18n.test.ts": {
-    "mtime": 1795978518.3021102,
-    "seen": 1795981392.354029,
-    "ast_hash": "a58a77b19f9a36421a0341442baee722",
+    "mtime": 1796402461.6942296,
+    "seen": 1796406539.2616053,
+    "ast_hash": "b56a4ab28804349d05cc28b9e260695d",
     "semantic_hash": ""
   },
   "src/i18n.ts": {
@@ -588,15 +588,15 @@
     "semantic_hash": ""
   },
   "src/state/history.test.ts": {
-    "mtime": 1793601143.789302,
-    "seen": 1793602139.0126343,
-    "ast_hash": "daf55f9e222aab03fcc245c39a6d9e95",
+    "mtime": 1796402162.1943445,
+    "seen": 1796406539.2616053,
+    "ast_hash": "d790e9f01defbcae7dd36f0a49dce98f",
     "semantic_hash": ""
   },
   "src/state/history.ts": {
-    "mtime": 1793601143.789302,
-    "seen": 1793602139.0126343,
-    "ast_hash": "0ee1c762ab435c1f3251b64e783cc9a2",
+    "mtime": 1796402131.8171,
+    "seen": 1796406539.2616053,
+    "ast_hash": "771ebe71e99c0a884e97ee0adb58b1b6",
     "semantic_hash": ""
   },
   "src/state/import.test.ts": {
@@ -618,15 +618,15 @@
     "semantic_hash": ""
   },
   "src/state/project.test.ts": {
-    "mtime": 1796042359.2946787,
-    "seen": 1796045620.5353227,
-    "ast_hash": "4715ef94658c8a78efbd405c36d79215",
+    "mtime": 1796402008.181417,
+    "seen": 1796406539.2616053,
+    "ast_hash": "6583cf631e7e14ca89dadd4da0c2c74b",
     "semantic_hash": ""
   },
   "src/state/project.ts": {
-    "mtime": 1796042331.7079847,
-    "seen": 1796045620.5353227,
-    "ast_hash": "f72e6d94be8feb115186bfedc4f13bf8",
+    "mtime": 1796402036.4201055,
+    "seen": 1796406539.2616053,
+    "ast_hash": "7a5cbfc1e14f46ac7c40ffae945b7980",
     "semantic_hash": ""
   },
   "src/state/projectFile.test.ts": {
@@ -636,9 +636,9 @@
     "semantic_hash": ""
   },
   "src/state/projectFile.ts": {
-    "mtime": 1795085789.8339064,
-    "seen": 1795101935.806523,
-    "ast_hash": "3282a971d1ae89159706d5da1e921f34",
+    "mtime": 1796402008.0852997,
+    "seen": 1796406539.2616053,
+    "ast_hash": "52d7772deaa8faf4688febaa53257dfd",
     "semantic_hash": ""
   },
   "src/state/runtime.ts": {
@@ -1291,9 +1291,9 @@
     "semantic_hash": ""
   },
   "scripts/geometry-allowlist.json": {
-    "mtime": 1796315416.865479,
-    "seen": 1796319768.176386,
-    "ast_hash": "3944c10b962a78c996455eadb0e6ea65",
+    "mtime": 1796402708.2389414,
+    "seen": 1796406539.2600968,
+    "ast_hash": "c729cbd25cb06a154d9f4b7ff88f5a5b",
     "semantic_hash": ""
   },
   "docs/SHIP-PLAN.md": {
@@ -1327,9 +1327,9 @@
     "semantic_hash": ""
   },
   "src/components/DentalSteps.tsx": {
-    "mtime": 1795897132.537988,
-    "seen": 1795901692.5577655,
-    "ast_hash": "00aeb4698a8cda5f1c1bd5aba44cba67",
+    "mtime": 1796402363.8377266,
+    "seen": 1796406539.2600968,
+    "ast_hash": "b8480625f246a47c16b2cd1d759b42da",
     "semantic_hash": ""
   },
   "src/importOracleBoundary.test.ts": {
@@ -1489,9 +1489,9 @@
     "semantic_hash": ""
   },
   "src/dental/manualArea.test.ts": {
-    "mtime": 1794229446.4194777,
-    "seen": 1794236959.2490795,
-    "ast_hash": "553c5f8ce06af9a86b2c7fbeb8c53a3e",
+    "mtime": 1796402008.2347171,
+    "seen": 1796406539.2611012,
+    "ast_hash": "0fd4b50507d305239779c077508e6d8a",
     "semantic_hash": ""
   },
   "src/dental/savedPolicy.test.ts": {
@@ -2689,9 +2689,9 @@
     "semantic_hash": ""
   },
   "src/components/useDentalFlow.ts": {
-    "mtime": 1795919042.6896932,
-    "seen": 1795921636.3709052,
-    "ast_hash": "532b360f89ecc0ca70b3f1c230c69960",
+    "mtime": 1796402363.8628962,
+    "seen": 1796406539.2611012,
+    "ast_hash": "52cc3f07d863814f33b73ada83b6a3e1",
     "semantic_hash": ""
   },
   "scripts/dental-region-review/profile.ts": {
@@ -3493,9 +3493,9 @@
     "semantic_hash": ""
   },
   "src/dental/editingMode.ts": {
-    "mtime": 1796260787.4020114,
-    "seen": 1796265014.650769,
-    "ast_hash": "1178135b7f5dd3be1cdead95933b5568",
+    "mtime": 1796402454.2256992,
+    "seen": 1796406539.2611012,
+    "ast_hash": "b17b18a0c9074ed61dd1bfbabdb86777",
     "semantic_hash": ""
   },
   "src/workers/engineSource.ts": {
@@ -3541,9 +3541,9 @@
     "semantic_hash": ""
   },
   "src/dental/editing/session.test.ts": {
-    "mtime": 1795357718.2305734,
-    "seen": 1795359974.3135643,
-    "ast_hash": "e6d7c6e662868812dee27199dfb9ca47",
+    "mtime": 1796402363.9611342,
+    "seen": 1796406539.2611012,
+    "ast_hash": "cc328e10bf4db8dce2e4c69e7b9d5217",
     "semantic_hash": ""
   },
   "src/dental/editing/status.test.ts": {
@@ -3733,9 +3733,9 @@
     "semantic_hash": ""
   },
   "src/components/OrientationBar.tsx": {
-    "mtime": 1795887552.7759845,
-    "seen": 1795897036.7694795,
-    "ast_hash": "5a20dcb44dee46a0d6512e5800bbd6e9",
+    "mtime": 1796402363.8513672,
+    "seen": 1796406539.2600968,
+    "ast_hash": "9e8358f19bea93a504c7c2c3c11326f2",
     "semantic_hash": ""
   },
   "src/ui/assets/icons/orient.svg": {
@@ -4003,9 +4003,9 @@
     "semantic_hash": ""
   },
   "src/denture/state/dentureStages.ts": {
-    "mtime": 1793561339.947428,
-    "seen": 1793561358.7454224,
-    "ast_hash": "adfefab16991510066b17d4bc8773457",
+    "mtime": 1796402364.1624732,
+    "seen": 1796406539.2611012,
+    "ast_hash": "1f16e285291137e09cb9298a5eb5b19b",
     "semantic_hash": ""
   },
   "src/denture/state/dentureState.test.ts": {
@@ -4489,15 +4489,15 @@
     "semantic_hash": ""
   },
   "src/denture/steps/supports/DentureReviewPanel.test.tsx": {
-    "mtime": 1795743131.490203,
-    "seen": 1795748290.9333184,
-    "ast_hash": "8554a5accab2c5ebe1856f2eb664cc1b",
+    "mtime": 1796402364.2132032,
+    "seen": 1796406539.2616053,
+    "ast_hash": "764b1aaa4e6f8b2738bfa3fbf29c4298",
     "semantic_hash": ""
   },
   "src/denture/steps/supports/DentureReviewPanel.tsx": {
-    "mtime": 1795978518.3031085,
-    "seen": 1795981392.354029,
-    "ast_hash": "0843a2d4e6a42503516237a5a5989edb",
+    "mtime": 1796402364.2236328,
+    "seen": 1796406539.2616053,
+    "ast_hash": "1a0d210a6bad8029e20a93e6094ec304",
     "semantic_hash": ""
   },
   "src/denture/steps/supports/reviewLineText.test.ts": {
@@ -4741,9 +4741,9 @@
     "semantic_hash": ""
   },
   "src/dental/rim/DentalRimStep.tsx": {
-    "mtime": 1796260853.750772,
-    "seen": 1796265014.650769,
-    "ast_hash": "ec1dfc2f546e4c260378d2498dbfaf86",
+    "mtime": 1796402364.0122602,
+    "seen": 1796406539.2611012,
+    "ast_hash": "3092d1f3b8867bfba9c3c084fa38082e",
     "semantic_hash": ""
   },
   "src/dental/rim/drawnRim.test.ts": {
@@ -4861,9 +4861,9 @@
     "semantic_hash": ""
   },
   "src/dental/README.md": {
-    "mtime": 1796261143.7728605,
-    "seen": 1796265014.6522732,
-    "ast_hash": "1e35dc59ec5671adfb0e8135702eeef9",
+    "mtime": 1796402757.6917112,
+    "seen": 1796406539.2616053,
+    "ast_hash": "c0d2f9c191286b208b7d254001612818",
     "semantic_hash": ""
   },
   "src/ui/assets/icons/back.svg": {
@@ -5089,9 +5089,9 @@
     "semantic_hash": ""
   },
   "src/items/verdictPipeline.test.ts": {
-    "mtime": 1794048294.5227294,
-    "seen": 1794058596.9345043,
-    "ast_hash": "b2949b762d1bab04a2a139922f276e38",
+    "mtime": 1796402008.2865057,
+    "seen": 1796406539.2616053,
+    "ast_hash": "391ac824916769bb59f606b69f1486c3",
     "semantic_hash": ""
   },
   "src/plate/releaseTrigger.test.ts": {
@@ -5221,9 +5221,9 @@
     "semantic_hash": ""
   },
   "src/components/useImportFiles.ts": {
-    "mtime": 1795085789.8062365,
-    "seen": 1795101935.8055215,
-    "ast_hash": "66ddb3ecc3d61073520301c1cf191a46",
+    "mtime": 1796402363.9153838,
+    "seen": 1796406539.2611012,
+    "ast_hash": "3248063479535377b7a1e485d002a662",
     "semantic_hash": ""
   },
   "src/components/useSupportChecks.ts": {
@@ -5629,9 +5629,9 @@
     "semantic_hash": ""
   },
   "src/state/README.md": {
-    "mtime": 1796164446.662884,
-    "seen": 1796169341.0356655,
-    "ast_hash": "3088c23d32b0a06aa10559c34c91f8e2",
+    "mtime": 1796402100.7350235,
+    "seen": 1796406539.2616053,
+    "ast_hash": "31765b3d46c7113a86f0281a7f6aa54d",
     "semantic_hash": ""
   },
   "src/ui/README.md": {
@@ -5677,9 +5677,9 @@
     "semantic_hash": ""
   },
   "docs/size-debt.md": {
-    "mtime": 1795972900.4903023,
-    "seen": 1795975575.9032822,
-    "ast_hash": "8c1fcc8025815d1388799095ef946222",
+    "mtime": 1796403110.0361993,
+    "seen": 1796406539.2616053,
+    "ast_hash": "2313e98ca55a4a8d03e9c2c1054f1618",
     "semantic_hash": ""
   },
   "scripts/README.md": {
@@ -5743,9 +5743,9 @@
     "semantic_hash": ""
   },
   "src/components/BabylonObjectViewport.tsx": {
-    "mtime": 1796303335.609627,
-    "seen": 1796319768.1769168,
-    "ast_hash": "14ba80e14b6478b8e5790987ee228705",
+    "mtime": 1796402899.448366,
+    "seen": 1796406539.2600968,
+    "ast_hash": "2a425e38e6b9a482cb983490c0067339",
     "semantic_hash": ""
   },
   "src/ui/assets/icons/language.svg": {
@@ -6121,9 +6121,9 @@
     "semantic_hash": ""
   },
   "src/state/projectEncoding.test.ts": {
-    "mtime": 1795085789.8329062,
-    "seen": 1795101935.806523,
-    "ast_hash": "7de34446ff7f370f4a95859a0f087212",
+    "mtime": 1796402008.1402216,
+    "seen": 1796406539.2616053,
+    "ast_hash": "c7247e036314f5b7b936e7259225925d",
     "semantic_hash": ""
   },
   "src/dental/stages.test.ts": {
@@ -6133,9 +6133,9 @@
     "semantic_hash": ""
   },
   "src/dental/stages.ts": {
-    "mtime": 1795104966.18357,
-    "seen": 1795109449.178573,
-    "ast_hash": "e81483ba4099f192a9730f08c60a1aef",
+    "mtime": 1796402364.064732,
+    "seen": 1796406539.2611012,
+    "ast_hash": "8b7973542ea5176c7bf87d3e3d287e13",
     "semantic_hash": ""
   },
   "src/autoGen/autoGenText.ts": {
@@ -6337,9 +6337,9 @@
     "semantic_hash": ""
   },
   "docs/design.md": {
-    "mtime": 1796320312.0627818,
-    "seen": 1796324583.1730113,
-    "ast_hash": "6439a4a3dcd6c717da184b5a0d5b5904",
+    "mtime": 1796324633.6734464,
+    "seen": 1796406539.2616053,
+    "ast_hash": "5b8b720f5b3b17ae963b0865128ab378",
     "semantic_hash": ""
   },
   "docs/handoff-records.md": {
@@ -6367,9 +6367,9 @@
     "semantic_hash": ""
   },
   "src/components/viewport/babylon/README.md": {
-    "mtime": 1796303355.2818933,
-    "seen": 1796319768.179041,
-    "ast_hash": "82ddb538f4593703639f383334705c97",
+    "mtime": 1796403039.895072,
+    "seen": 1796406539.2616053,
+    "ast_hash": "7d4d9bc046d613ff1a00c5bd5c96bc07",
     "semantic_hash": ""
   },
   "src/supports/README.md": {
@@ -7561,9 +7561,9 @@
     "semantic_hash": ""
   },
   "docs/STEPS.md": {
-    "mtime": 1796261154.2882264,
-    "seen": 1796265014.6522732,
-    "ast_hash": "ff99cfda7b3cdd89578a63dbb18160ac",
+    "mtime": 1796402746.0876005,
+    "seen": 1796406539.2616053,
+    "ast_hash": "9569dd173cda5262e9d09f0a927df4c1",
     "semantic_hash": ""
   },
   "src/dental/area/DentalAreaStep.tsx": {
@@ -7579,9 +7579,9 @@
     "semantic_hash": ""
   },
   "src/dental/supports/DentalSupportsStep.tsx": {
-    "mtime": 1795978468.9817574,
-    "seen": 1795981392.353027,
-    "ast_hash": "b001975ddaa1236e7dd462e4338cbaba",
+    "mtime": 1796402364.116346,
+    "seen": 1796406539.2611012,
+    "ast_hash": "7c0726f25a8851815fc2080c8c861099",
     "semantic_hash": ""
   },
   "src/dental/supports/useSupportsStep.ts": {
@@ -7822,6 +7822,48 @@
     "mtime": 1796320151.6401906,
     "seen": 1796324583.1707444,
     "ast_hash": "01f88b3c9abf89c0a9619e0e9f58ad6e",
+    "semantic_hash": ""
+  },
+  "src/components/viewport/babylon/viewportScene.ts": {
+    "mtime": 1796402920.8355596,
+    "seen": 1796406539.2611012,
+    "ast_hash": "448b316231bd23bc6415b22c7a5eb60d",
+    "semantic_hash": ""
+  },
+  "src/dental/dentalCommands.ts": {
+    "mtime": 1796402418.2575383,
+    "seen": 1796406539.2611012,
+    "ast_hash": "57fb5dfff39d26e91e9931545bc1ad61",
+    "semantic_hash": ""
+  },
+  "src/dental/dentalPredicates.ts": {
+    "mtime": 1796402443.265475,
+    "seen": 1796406539.2611012,
+    "ast_hash": "4c8b198dd7e1defd127b175ca74098d1",
+    "semantic_hash": ""
+  },
+  "src/dental/dentalReducer.ts": {
+    "mtime": 1796402443.2183568,
+    "seen": 1796406539.2611012,
+    "ast_hash": "77c76e7269fc6770954122496e29f534",
+    "semantic_hash": ""
+  },
+  "src/dental/dentalSession.ts": {
+    "mtime": 1796402443.1719978,
+    "seen": 1796406539.2611012,
+    "ast_hash": "871c2991edcdf475fbd613795a638ad0",
+    "semantic_hash": ""
+  },
+  "src/state/projectEncoding.ts": {
+    "mtime": 1796401982.8130097,
+    "seen": 1796406539.2616053,
+    "ast_hash": "afa1ee3b2410258366e01a417441a97c",
+    "semantic_hash": ""
+  },
+  "src/state/sceneNormalize.ts": {
+    "mtime": 1796402038.5088952,
+    "seen": 1796406539.2616053,
+    "ast_hash": "2ca3491a925c50d1d34113911cc268b0",
     "semantic_hash": ""
   }
 }
