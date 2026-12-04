@@ -234,6 +234,9 @@
   "src/state/project.ts": {
     "label": "host-adapter"
   },
+  "src/state/sceneNormalize.ts": {
+    "label": "host-adapter"
+  },
   "src/supports/buriedCache.ts": {
     "label": "host-adapter"
   },
