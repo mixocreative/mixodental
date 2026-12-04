@@ -23,6 +23,10 @@ rule locally.
 
 ## The files
 
+**The scene shell:** `viewportScene.ts` builds the engine, scene, camera, lights and floor for one canvas
+(`createViewportScene`, returns its own `dispose`) and colours them from the tokens (`applySceneColours`). The
+two share a file because the colours find the sky light and the floor material by the names the builder gives them.
+
 **Pointer handling** (each `attach*` returns its own detacher, and the viewport collects them):
 
 | file | its one job |
