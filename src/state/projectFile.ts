@@ -1,6 +1,8 @@
 import { refusalLimit } from '@mixo-geocore/host/core/budget';
 import { ProjectFileError, ProjectTooLarge } from '@mixo-geocore/editing/project';
-import { normalizeScene, sceneJsonReplacer, sceneJsonReviver, type PrintScene, type PrintUnit } from './project';
+import type { PrintScene, PrintUnit } from './project';
+import { sceneJsonReplacer, sceneJsonReviver } from './projectEncoding';
+import { normalizeScene } from './sceneNormalize';
 
 /** The project file: the scene's own JSON (project.ts) under a header that names the app and the format version. */
 export const PROJECT_APP = 'mixodental';

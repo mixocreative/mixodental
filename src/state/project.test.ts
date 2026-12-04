@@ -3,7 +3,8 @@ import { Object3D } from 'three';
 import type { SupportPoint, TriangleMesh } from '@mixo-geocore/host/core/analysis/types';
 import type { ZoneStamp } from '@mixo-geocore/host/core/supports/zones';
 import type { DentalPolicy } from '@mixo-geocore/host/dental/dentalPolicy';
-import { deserializeScene, emptyScene, identityTransform, reduceScene, serializeScene, type PrintScene, type PrintUnit } from './project';
+import { emptyScene, identityTransform, reduceScene, type PrintScene, type PrintUnit } from './project';
+import { deserializeScene, serializeScene } from './projectEncoding';
 
 const source: TriangleMesh = {
   positions: new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0]),

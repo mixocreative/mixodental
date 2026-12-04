@@ -1,7 +1,7 @@
 // Copyright (c) Mixo Creative.
 
 import { describe, expect, it } from 'vitest';
-import { sceneJsonReplacer, sceneJsonReviver } from './project';
+import { sceneJsonReplacer, sceneJsonReviver } from './projectEncoding';
 
 /**
  * HOW A MESH IS WRITTEN INTO A PROJECT FILE, and the crash that makes it worth a test of its own.

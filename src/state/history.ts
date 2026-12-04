@@ -1,4 +1,6 @@
-import { normalizeScene, reduceScene, sceneJsonReplacer, sceneJsonReviver, type PrintScene, type SceneCommand } from './project';
+import { reduceScene, type PrintScene, type SceneCommand } from './project';
+import { sceneJsonReplacer, sceneJsonReviver } from './projectEncoding';
+import { normalizeScene } from './sceneNormalize';
 
 export interface SceneHistory {
   past: PrintScene[];
