@@ -98,6 +98,19 @@ export function redoScene(history: SceneHistory): SceneHistory {
   return { past: [...history.past, history.present], present: next, future: history.future.slice(1) };
 }
 
+/** Everything the app's `useReducer` can ask of the history. Moved here from App.tsx 2026-12-05 to get a test. */
+export type HistoryAction = { type: 'command'; command: SceneCommand; edit?: string } | { type: 'cancelEdit'; edit: string } | { type: 'undo' } | { type: 'redo' } | { type: 'replace'; scene: PrintScene } | { type: 'restore'; scene: PrintScene };
+
+/** The `useReducer` reducer: one action to one of the functions above, nothing else. */
+export function historyReducer(history: SceneHistory, action: HistoryAction): SceneHistory {
+  if (action.type === 'undo') return undoScene(history);
+  if (action.type === 'redo') return redoScene(history);
+  if (action.type === 'replace') return replaceScene(history, action.scene);
+  if (action.type === 'restore') return restoreScene(history, action.scene);
+  if (action.type === 'cancelEdit') return cancelSceneEdit(history, action.edit);
+  return withSceneCommand(history, action.command, action.edit);
+}
+
 export function serializeSceneHistory(history: SceneHistory): string {
   return JSON.stringify({
     past: history.past.map(normalizeScene),

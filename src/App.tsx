@@ -89,7 +89,7 @@ import { isProjectFile } from './state/projectFile';
 import { hint } from './components/hint';
 import { isOrientationStep, NO_SUPPORT_MESHES, shownProblems } from './dental/step1View';
 import { LanguageSelect } from './components/LanguageSelect';
-import { cancelSceneEdit, canUndo as historyCanUndo, createSceneHistory, redoScene, replaceScene, restoreScene, sameData, undoScene, withSceneCommand, type SceneHistory } from './state/history';
+import { canUndo as historyCanUndo, createSceneHistory, historyReducer, sameData } from './state/history';
 import { meshTier, refusalLimit } from '@mixo-geocore/host/core/budget';
 import { TriangleGate } from '@mixo-geocore/host/core/jobGate';
 import { emptyScene, reduceScene, type ContactSettings, type PrintScene, type PrintUnit, type SceneCommand, type SupportSettings } from './state/project';
@@ -153,17 +153,6 @@ import TermsDialog from './components/TermsDialog';
 import { onBench } from './bench/benchScene';
 import type { BrushMode } from '@mixo-geocore/editing/types';
 import { detectLanguage, plural, setLanguage, t, translateMessage, type Lang, type Message } from './i18n';
-
-type HistoryAction = { type: 'command'; command: SceneCommand; edit?: string } | { type: 'cancelEdit'; edit: string } | { type: 'undo' } | { type: 'redo' } | { type: 'replace'; scene: PrintScene } | { type: 'restore'; scene: PrintScene };
-
-function historyReducer(history: SceneHistory, action: HistoryAction): SceneHistory {
-  if (action.type === 'undo') return undoScene(history);
-  if (action.type === 'redo') return redoScene(history);
-  if (action.type === 'replace') return replaceScene(history, action.scene);
-  if (action.type === 'restore') return restoreScene(history, action.scene);
-  if (action.type === 'cancelEdit') return cancelSceneEdit(history, action.edit);
-  return withSceneCommand(history, action.command, action.edit);
-}
 
 const NO_OVERRIDES: ContactSettings = {};
 const NO_CONTACTS: readonly SupportContact[] = [];

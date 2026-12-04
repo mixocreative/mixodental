@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Object3D } from 'three';
 import type { TriangleMesh } from '@mixo-geocore/host/core/analysis/types';
-import { cancelSceneEdit, canUndo, createSceneHistory, deserializeSceneHistory, HISTORY_LIMIT, redoScene, restoreScene, serializeSceneHistory, undoScene, withSceneCommand } from './history';
+import { cancelSceneEdit, canUndo, createSceneHistory, deserializeSceneHistory, HISTORY_LIMIT, historyReducer, redoScene, replaceScene, restoreScene, serializeSceneHistory, undoScene, withSceneCommand } from './history';
 import { emptyScene, identityTransform, type PrintUnit } from './project';
 
 const source: TriangleMesh = { positions: new Float32Array([0, 0, 0]), indices: new Uint32Array() };
@@ -201,5 +201,20 @@ describe('Restore step', () => {
   });
   it('does nothing when the step is unchanged', () => {
     expect(restoreScene(start, floor)).toBe(start);
+  });
+});
+
+describe('historyReducer', () => {
+  // The app's useReducer goes through this table and nothing else; a wrong arm would undo on Redo or drop a command.
+  it('routes each action to its history function and nothing else', () => {
+    const added = historyReducer(createSceneHistory(emptyScene), { type: 'command', command: { type: 'unit/add', unit }, edit: 'move' });
+    expect(added).toEqual(withSceneCommand(createSceneHistory(emptyScene), { type: 'unit/add', unit }, 'move'));
+    const undone = historyReducer(added, { type: 'undo' });
+    expect(undone).toEqual(undoScene(added));
+    expect(historyReducer(undone, { type: 'redo' })).toEqual(redoScene(undone));
+    expect(historyReducer(added, { type: 'cancelEdit', edit: 'move' })).toEqual(cancelSceneEdit(added, 'move'));
+    const other = { ...emptyScene, selectedUnitIds: [] };
+    expect(historyReducer(added, { type: 'replace', scene: other })).toEqual(replaceScene(added, other));
+    expect(historyReducer(added, { type: 'restore', scene: other })).toEqual(restoreScene(added, other));
   });
 });

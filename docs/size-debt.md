@@ -121,9 +121,9 @@ sites in `App.tsx`), so moving them is motion that looks like modularity and lea
 `src/plate/buildViews.ts` and `src/components/useSupportBuilds.ts` are what came out of that area
 *instead*, and they passed the test.
 
-**The one clean extraction left, and it is not a cut:** `historyReducer` (line 140) is already a
-top-level pure function. It belongs in `src/state/` beside `project.ts`, with its own test — a
-pure reducer nothing tests today. Worth doing for the test, not for the line count.
+**TAKEN 2026-12-05:** `historyReducer` and `HistoryAction` now live in `src/state/history.ts` beside the
+functions they route to, and `history.test.ts` tests the routing (a swapped undo/redo arm fails it). Done for
+the test, not the line count.
 
 **The shape change that would make a real cut possible** (a redesign, not a refactor, and its own
 plan): one reducer per area instead of one component holding every area's wiring. That is a
