@@ -126,9 +126,9 @@
     "semantic_hash": ""
   },
   "src/App.tsx": {
-    "mtime": 1796402363.6919286,
-    "seen": 1796406539.2600968,
-    "ast_hash": "d7bffd3aba76684db851c2d3cce3071d",
+    "mtime": 1796408945.5408998,
+    "seen": 1796413499.433657,
+    "ast_hash": "835ed9e9fff5f7138a8a53d273fcc36f",
     "semantic_hash": ""
   },
   "src/components/BrandLogo.tsx": {
@@ -4609,9 +4609,9 @@
     "semantic_hash": ""
   },
   "src/commandWiring.test.ts": {
-    "mtime": 1795085789.7982724,
-    "seen": 1795101935.8055215,
-    "ast_hash": "53b535337cd9ea64d073919e8f1b27b7",
+    "mtime": 1796408940.2711315,
+    "seen": 1796413499.433657,
+    "ast_hash": "850e709cbe09c93acea746ac82ec5ce2",
     "semantic_hash": ""
   },
   "src/components/ConfirmModal.tsx": {
@@ -5029,15 +5029,15 @@
     "semantic_hash": ""
   },
   "src/items/ItemsPage.test.tsx": {
-    "mtime": 1796172719.5684533,
-    "seen": 1796179782.1398182,
-    "ast_hash": "6d29a12af259d1db8b11069ec62642e6",
+    "mtime": 1796408881.9992642,
+    "seen": 1796413499.4346566,
+    "ast_hash": "5ca025b49b6fccc98d2fcb0dc1d29240",
     "semantic_hash": ""
   },
   "src/items/ItemsPage.tsx": {
-    "mtime": 1796172695.9590816,
-    "seen": 1796179782.1398182,
-    "ast_hash": "76e2900d6c6cd71ac73d5ba33fd270f8",
+    "mtime": 1796408894.3043034,
+    "seen": 1796413499.4346566,
+    "ast_hash": "cad64234c11f61bbe546cc7380d1b587",
     "semantic_hash": ""
   },
   "src/items/dropGrain.test.ts": {
@@ -6691,9 +6691,9 @@
     "semantic_hash": ""
   },
   "typelab/dentureReviewLayers.ts": {
-    "mtime": 1795770505.8506134,
-    "seen": 1795771358.4282317,
-    "ast_hash": "344fc36accb715c7170cf19c03a8db5b",
+    "mtime": 1796409077.6413102,
+    "seen": 1796413499.4346566,
+    "ast_hash": "f01ae81ad1ca1458791cef76d89c6f85",
     "semantic_hash": ""
   },
   "typelab/glbWorld.ts": {
@@ -7129,9 +7129,9 @@
     "semantic_hash": ""
   },
   "typelab/README.md": {
-    "mtime": 1796164454.4141667,
-    "seen": 1796169341.0356655,
-    "ast_hash": "555d3bb296c02a8722019a8a4e5b49e4",
+    "mtime": 1796409050.6911118,
+    "seen": 1796413499.4351602,
+    "ast_hash": "69d701d48efe375075b0c77967fe5302",
     "semantic_hash": ""
   },
   "typelab/viewer.html": {
@@ -7864,6 +7864,300 @@
     "mtime": 1796402038.5088952,
     "seen": 1796406539.2616053,
     "ast_hash": "2ca3491a925c50d1d34113911cc268b0",
+    "semantic_hash": ""
+  },
+  "docs/UX-SWEEP-2026-12-05.md": {
+    "mtime": 1796409163.3262045,
+    "seen": 1796413499.4351602,
+    "ast_hash": "7384e43536253b05150c12e650731428",
+    "semantic_hash": ""
+  },
+  "docs/audits/cia-audit-report-2026-12-05.md": {
+    "mtime": 1796413278.736236,
+    "seen": 1796413499.4351602,
+    "ast_hash": "edfcebd0c471ed8df7b8a60c42947e24",
+    "semantic_hash": ""
+  },
+  "docs/egm/consolidated_review_report.md": {
+    "mtime": 1796413373.530856,
+    "seen": 1796413499.4351602,
+    "ast_hash": "e982f8c3e202d5c4658ca742653ae6a7",
+    "semantic_hash": ""
+  },
+  "docs/egm/critic_report.md": {
+    "mtime": 1796413373.545903,
+    "seen": 1796413499.4351602,
+    "ast_hash": "228be25d58735d5a0adc4809e050307d",
+    "semantic_hash": ""
+  },
+  "docs/egm/goldfish_review_report.md": {
+    "mtime": 1796413373.5529275,
+    "seen": 1796413499.4351602,
+    "ast_hash": "51cad5b35addcd25a7251bf969b98327",
+    "semantic_hash": ""
+  },
+  "docs/egm/zoom_out_report.md": {
+    "mtime": 1796413373.5594397,
+    "seen": 1796413499.4351602,
+    "ast_hash": "8d5edae22b7847248e03313492f96463",
+    "semantic_hash": ""
+  },
+  "src/EGM.md": {
+    "mtime": 1796413372.3921933,
+    "seen": 1796413499.4351602,
+    "ast_hash": "edbd194758a5d220dd18f30b0aec32da",
+    "semantic_hash": ""
+  },
+  "src/anyModel/EGM.md": {
+    "mtime": 1796413370.410244,
+    "seen": 1796413499.4351602,
+    "ast_hash": "b39f10f75d25a9847f300fb3ce8b7068",
+    "semantic_hash": ""
+  },
+  "src/autoGen/EGM.md": {
+    "mtime": 1796413370.478816,
+    "seen": 1796413499.4351602,
+    "ast_hash": "f70afc09f1cc3990fac8d89ec39473e7",
+    "semantic_hash": ""
+  },
+  "src/bench/EGM.md": {
+    "mtime": 1796413370.5526874,
+    "seen": 1796413499.4351602,
+    "ast_hash": "a6fe9a6355de21396052b41d26dbf3e1",
+    "semantic_hash": ""
+  },
+  "src/components/EGM.md": {
+    "mtime": 1796413370.6253288,
+    "seen": 1796413499.4351602,
+    "ast_hash": "db0f6c5c9b609a8021a8f386d9e6b9ae",
+    "semantic_hash": ""
+  },
+  "src/components/viewport/EGM.md": {
+    "mtime": 1796413370.7620585,
+    "seen": 1796413499.4351602,
+    "ast_hash": "a5ed1a7db12d2ab7c8b9407924e48809",
+    "semantic_hash": ""
+  },
+  "src/components/viewport/babylon/EGM.md": {
+    "mtime": 1796413370.6953866,
+    "seen": 1796413499.4351602,
+    "ast_hash": "f87afe18627bf23bd634b902e039f4c4",
+    "semantic_hash": ""
+  },
+  "src/config/EGM.md": {
+    "mtime": 1796413370.8327305,
+    "seen": 1796413499.4351602,
+    "ast_hash": "5433cd30fae87c6db6a985434fd215a0",
+    "semantic_hash": ""
+  },
+  "src/core/EGM.md": {
+    "mtime": 1796413370.8989625,
+    "seen": 1796413499.4351602,
+    "ast_hash": "8b4fd49261e1a493556c4d5ffba85079",
+    "semantic_hash": ""
+  },
+  "src/core/import/EGM.md": {
+    "mtime": 1796413370.9768722,
+    "seen": 1796413499.4351602,
+    "ast_hash": "cecd312cc0e16130cc12010691354507",
+    "semantic_hash": ""
+  },
+  "src/core/surfacePath/EGM.md": {
+    "mtime": 1796413371.0518887,
+    "seen": 1796413499.4351602,
+    "ast_hash": "fb5b2444dad4e5c805ec844614856936",
+    "semantic_hash": ""
+  },
+  "src/deck/EGM.md": {
+    "mtime": 1796413371.126506,
+    "seen": 1796413499.4351602,
+    "ast_hash": "f48346675c294c359ecbdcbcaf29a729",
+    "semantic_hash": ""
+  },
+  "src/dentalTypes/EGM.md": {
+    "mtime": 1796413371.5301614,
+    "seen": 1796413499.4351602,
+    "ast_hash": "7a743230558cff1851ec665e8efaf3e0",
+    "semantic_hash": ""
+  },
+  "src/dental/EGM.md": {
+    "mtime": 1796413371.3279607,
+    "seen": 1796413499.4351602,
+    "ast_hash": "99b36520e415012d36eefe9f34c20dbe",
+    "semantic_hash": ""
+  },
+  "src/dental/area/EGM.md": {
+    "mtime": 1796413371.190583,
+    "seen": 1796413499.4351602,
+    "ast_hash": "e7268f06320b15e65cbc9b1650b506f1",
+    "semantic_hash": ""
+  },
+  "src/dental/editing/EGM.md": {
+    "mtime": 1796413371.258147,
+    "seen": 1796413499.4351602,
+    "ast_hash": "0b9009cb4286d1bfb36e706702027399",
+    "semantic_hash": ""
+  },
+  "src/dental/rim/EGM.md": {
+    "mtime": 1796413371.3976617,
+    "seen": 1796413499.4351602,
+    "ast_hash": "02b0d4ea6a09413da59600b6167cc097",
+    "semantic_hash": ""
+  },
+  "src/dental/supports/EGM.md": {
+    "mtime": 1796413371.4670846,
+    "seen": 1796413499.4351602,
+    "ast_hash": "a6f17812be092ff2fd808ccbce620b8e",
+    "semantic_hash": ""
+  },
+  "src/denture/EGM.md": {
+    "mtime": 1796413371.6735125,
+    "seen": 1796413499.4351602,
+    "ast_hash": "25bb18858f5eeed327614be2666b6c09",
+    "semantic_hash": ""
+  },
+  "src/denture/check/EGM.md": {
+    "mtime": 1796413371.6028497,
+    "seen": 1796413499.4351602,
+    "ast_hash": "997f49be17b6d718167ea7e33e022eb2",
+    "semantic_hash": ""
+  },
+  "src/denture/engine/EGM.md": {
+    "mtime": 1796413371.7438812,
+    "seen": 1796413499.4351602,
+    "ast_hash": "28b2a066c0343dbb0f6f3b7ac2a3296a",
+    "semantic_hash": ""
+  },
+  "src/denture/parts/EGM.md": {
+    "mtime": 1796413371.8130095,
+    "seen": 1796413499.4351602,
+    "ast_hash": "87d9c9c125f8ea5a63aca9a9ea8165a2",
+    "semantic_hash": ""
+  },
+  "src/denture/progress/EGM.md": {
+    "mtime": 1796413371.883204,
+    "seen": 1796413499.4351602,
+    "ast_hash": "6380cc32007d6c1f533cf80d04d632f9",
+    "semantic_hash": ""
+  },
+  "src/denture/settings/EGM.md": {
+    "mtime": 1796413371.9536524,
+    "seen": 1796413499.4351602,
+    "ast_hash": "8acb246f87bdad553f64d542a369c9a7",
+    "semantic_hash": ""
+  },
+  "src/denture/state/EGM.md": {
+    "mtime": 1796413372.0266588,
+    "seen": 1796413499.4351602,
+    "ast_hash": "d18c13bdee715b11da016988841e45a7",
+    "semantic_hash": ""
+  },
+  "src/denture/steps/EGM.md": {
+    "mtime": 1796413372.0990632,
+    "seen": 1796413499.4351602,
+    "ast_hash": "eb25d2234e36feab5b177f64a282b5c8",
+    "semantic_hash": ""
+  },
+  "src/denture/steps/orient/EGM.md": {
+    "mtime": 1796413372.1691608,
+    "seen": 1796413499.4351602,
+    "ast_hash": "df2ae79d678375819610ab426c715b77",
+    "semantic_hash": ""
+  },
+  "src/denture/steps/start/EGM.md": {
+    "mtime": 1796413372.2366135,
+    "seen": 1796413499.4351602,
+    "ast_hash": "baf95f089c0a357d5d74441e6acfb2b5",
+    "semantic_hash": ""
+  },
+  "src/denture/steps/supports/EGM.md": {
+    "mtime": 1796413372.3134167,
+    "seen": 1796413499.4351602,
+    "ast_hash": "fde09fcdc74b8da1b3b83e5ef1740a1c",
+    "semantic_hash": ""
+  },
+  "src/goldens/EGM.md": {
+    "mtime": 1796413372.4717298,
+    "seen": 1796413499.4351602,
+    "ast_hash": "441b6ff3ec8dd38a226045d44e51ff47",
+    "semantic_hash": ""
+  },
+  "src/items/EGM.md": {
+    "mtime": 1796413372.543317,
+    "seen": 1796413499.4351602,
+    "ast_hash": "0a10c5cf6179a3467d7a431935bc1310",
+    "semantic_hash": ""
+  },
+  "src/kit/EGM.md": {
+    "mtime": 1796413372.6210954,
+    "seen": 1796413499.4351602,
+    "ast_hash": "fa6f302878e38e48b8234143d2136527",
+    "semantic_hash": ""
+  },
+  "src/locales/EGM.md": {
+    "mtime": 1796413372.6997797,
+    "seen": 1796413499.4351602,
+    "ast_hash": "86a52ead26b9a853c7013ef2867c8dda",
+    "semantic_hash": ""
+  },
+  "src/plate/EGM.md": {
+    "mtime": 1796413372.7740736,
+    "seen": 1796413499.4351602,
+    "ast_hash": "8a6aee75dd0c7cdb7924b0289a6df54f",
+    "semantic_hash": ""
+  },
+  "src/progress/EGM.md": {
+    "mtime": 1796413372.8503332,
+    "seen": 1796413499.4351602,
+    "ast_hash": "4e744529941818b80613686b53cf9eac",
+    "semantic_hash": ""
+  },
+  "src/recipes/EGM.md": {
+    "mtime": 1796413372.926314,
+    "seen": 1796413499.4351602,
+    "ast_hash": "4054cafe35137a6b95c6c1acaeb8c459",
+    "semantic_hash": ""
+  },
+  "src/scenes/EGM.md": {
+    "mtime": 1796413372.9955356,
+    "seen": 1796413499.4351602,
+    "ast_hash": "cd0b5a114a4f80a08b02c0a7518f799b",
+    "semantic_hash": ""
+  },
+  "src/state/EGM.md": {
+    "mtime": 1796413373.0757985,
+    "seen": 1796413499.4351602,
+    "ast_hash": "be29880ebec90cf47ed343bfb26b5b0c",
+    "semantic_hash": ""
+  },
+  "src/supports/EGM.md": {
+    "mtime": 1796413373.1502862,
+    "seen": 1796413499.4351602,
+    "ast_hash": "0b8515e57fc2431cd860c693f4e0f85f",
+    "semantic_hash": ""
+  },
+  "src/supports/unresolved/EGM.md": {
+    "mtime": 1796413373.2218807,
+    "seen": 1796413499.4351602,
+    "ast_hash": "7d674aeac6e1360d4e8d66de74355744",
+    "semantic_hash": ""
+  },
+  "src/ui/EGM.md": {
+    "mtime": 1796413373.2916625,
+    "seen": 1796413499.4351602,
+    "ast_hash": "30608fed179bf3ff375dc30df5793c2a",
+    "semantic_hash": ""
+  },
+  "src/ui/parts/EGM.md": {
+    "mtime": 1796413373.3671308,
+    "seen": 1796413499.4351602,
+    "ast_hash": "1bcf35b0fed04e76bf5623b97ba77308",
+    "semantic_hash": ""
+  },
+  "src/workers/EGM.md": {
+    "mtime": 1796413373.4393723,
+    "seen": 1796413499.4351602,
+    "ast_hash": "9a6b0ec2cec6078e4182746ed9e74a2f",
     "semantic_hash": ""
   }
 }
