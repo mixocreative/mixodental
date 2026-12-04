@@ -16,10 +16,8 @@
  * Names carry no file or patient data. Layer names start with the prefixes viewer.html's GROUPS list.
  */
 import { existsSync, readFileSync } from 'node:fs';
-import * as THREE from 'three';
 import type { TriangleMesh } from '@mixo-geocore/host/core/analysis/types';
 import type { Vector } from '@mixo-geocore/host/core/vec3';
-import type { JobTransform } from '@mixo-geocore/host/core/jobs';
 import { dentureRules } from './profileSelect';
 import { AREA_CLASS, compareDentureAreas, reviewDenture, TRAP_LEVEL, type DentureAreaComparison, type DentureReview } from '@mixo-geocore/host/dental/dentureReview';
 import { zoneGraphDigest } from '@mixo-geocore/host/dental/zoneGraph';
@@ -265,15 +263,6 @@ export function targetComparison(bare: string, mesh: TriangleMesh, centre: Vecto
     targetReason: match?.reason ?? (ownerFile && !linedUp
       ? `its contact points do not sit on this scan (median ${medianMm === undefined ? '-' : medianMm.toFixed(2)} mm, the limit is ${CONTACT_MAPPING_LIMIT_MM} mm)` : null),
   };
-}
-
-/** The displayed transform: the GLB scene node (translation, then Euler XYZ rotation), as orientationGlb sets it. */
-export function displayedMatrix(frame: JobTransform): THREE.Matrix4 {
-  return new THREE.Matrix4().compose(
-    new THREE.Vector3(...frame.position),
-    new THREE.Quaternion().setFromEuler(new THREE.Euler(...frame.rotation)),
-    new THREE.Vector3(1, 1, 1),
-  );
 }
 
 
