@@ -1528,7 +1528,10 @@ export default function App() {
         const unitId = sessionRef.current.dentalUnitId;
         if (unitId && sceneRef.current.units.find((candidate) => candidate.id === unitId)?.rimDraft) dispatch({ type: 'rim/clear', unitId });
         send({ type: 'setDentalRimByHand', byHand: true });
-        return setStatus('Place points along the rim, close the loop, then press Done. Done replaces the detected support area.');
+        // Rim as Step 1 goes on with Next, the Edit detour with Done: the line names the key on screen (cia MD-09).
+        return setStatus(isRimStep({ mode: 'dental', dentalStage: sessionRef.current.dentalStage, dentalEditing: sessionRef.current.dentalEditing, dentalKind: wordKindOf(sessionRef.current.dentalProfile) })
+          ? 'Place points along the rim, close the loop, then press Next. Next replaces the detected support area.'
+          : 'Place points along the rim, close the loop, then press Done. Done replaces the detected support area.');
       }
       case 'dental.rim.detect': return detectRimAgain();
       // Edit rim's own keys are pressed in Edit rim's folder (`src/dental/rim/useRimDrawing.ts` `onRimCommand`).

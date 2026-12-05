@@ -14,6 +14,7 @@ import { DentalSupportsStep, type DentalReview } from '../dental/supports/Dental
 import { DentalRimStep } from '../dental/rim/DentalRimStep';
 import { DentalAreaStep } from '../dental/area/DentalAreaStep';
 import { rimNowText } from '../dental/rim/rimStepText';
+import { isRimStep } from '../dental/dentalPredicates';
 import { Icon } from '../ui/Icon';
 import type { DentalTiltState } from './useDentalFlow';
 import type { AreaRisk } from '../dental/areaRisk';
@@ -135,7 +136,7 @@ export function DentalBar({ gesture, unitName, ui, tipCount = 0, previewStatus =
           is a detour that comes back there, "Edit rim" with no number; a denture's rim is an edit after its print angle.
         */}
         <strong>{ui.dentalEditing || ui.dentalKind === 'denture' ? t('Edit rim') : stepTitle('Rim', 'rim', false)}</strong><span>{unitName}</span>
-        <b>{t(rimNowText(ui))}</b>
+        <b>{t(rimNowText({ ...ui, stepOne: isRimStep(ui) }))}</b>
       </div>
     </div>
     <DentalRimStep ui={ui} run={run} notices={gesture.notices} />

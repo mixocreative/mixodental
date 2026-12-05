@@ -13,7 +13,8 @@ import { runKey } from '@mixo-geocore/editing/keys';
 import { registerEditMode } from '@mixo-geocore/editing/modes';
 import type { EditSession } from '@mixo-geocore/editing/session';
 import './dentalCommands';
-import { area, editing, reviewing, rim } from './dentalPredicates';
+import { area, editing, isRimStep, reviewing, rim } from './dentalPredicates';
+import { wordKindOf } from '../denture/jobKind';
 import { isDentalEvent, reduceDental } from './dentalReducer';
 
 function areaGesture(session: EditSession): Gesture {
@@ -30,7 +31,7 @@ function areaGesture(session: EditSession): Gesture {
 function dentalGesture(session: EditSession): Gesture {
   switch (session.dentalStage) {
     case 'aligner': return { kind: 'dental-aligner', phase: session.dentalAligner, proposal: session.dentalProposal, notices: session.dentalNotices, profile: session.dentalProfile };
-    case 'rim': return { kind: 'dental-rim', selected: session.dentalRimSelected, notices: session.dentalNotices, rimCase: session.dentalRimCase, snap: session.dentalRimSnap };
+    case 'rim': return { kind: 'dental-rim', selected: session.dentalRimSelected, notices: session.dentalNotices, rimCase: session.dentalRimCase, snap: session.dentalRimSnap, stepOne: isRimStep({ mode: 'dental', dentalStage: 'rim', dentalEditing: session.dentalEditing, dentalKind: wordKindOf(session.dentalProfile) }) };
     case 'area': return areaGesture(session);
     case 'review': return { kind: 'dental-review', edit: editGesture(session), editing: session.dentalEditing };
   }
@@ -59,13 +60,24 @@ registerEditMode({
     'dental-aligner': (press) => (press.kind === 'dental-aligner' && press.phase === 'ready'
       ? 'Review the orientation. Turn the aligner with Free transform if needed.'
       : 'Drop an aligner STL, or choose one. It is oriented automatically; adjust it with Free transform, then press Next.'),
-    // Edit rim says what it is working on: the detected outline, a drawing being made, or a rim to adjust.
-    'dental-rim': (press) => (press.kind === 'dental-rim' && press.snap
-      ? 'Click an edge of the model to take its whole loop. Esc stops.'
-      : press.kind === 'dental-rim' && press.rimCase === 'detected'
-      ? 'This rim was detected: its edge is drawn on the model. Press Draw the rim by hand to replace it, or Cancel.'
-      : press.kind === 'dental-rim' && press.rimCase === 'edit'
-      ? 'Drag a point to move the rim; click the line to add one. Press Done when the rim fits.'
+    /*
+     * Edit rim says what it is working on: the detected outline, a drawing being made, or a rim to adjust. RIM AS STEP 1
+     * NAMES ITS OWN KEYS (cia 2026-12-05, MD-09): its forward key is Next and its way out the Back arrow, so a line that
+     * said "press Done" or "or Cancel" there named keys the screen does not draw.
+     */
+    'dental-rim': (press) => (press.kind !== 'dental-rim'
+      ? 'Click along the rim to place points; they land on the model. Close the loop, then press Done. Drag off the model to turn the view.'
+      : press.snap ? 'Click an edge of the model to take its whole loop. Esc stops.'
+      : press.rimCase === 'detected'
+      ? (press.stepOne
+        ? 'This rim was detected: its edge is drawn on the model. Press Next to use it, or Draw the rim by hand to replace it.'
+        : 'This rim was detected: its edge is drawn on the model. Press Draw the rim by hand to replace it, or Cancel.')
+      : press.rimCase === 'edit'
+      ? (press.stepOne
+        ? 'Drag a point to move the rim; click the line to add one. Press Next when the rim fits.'
+        : 'Drag a point to move the rim; click the line to add one. Press Done when the rim fits.')
+      : press.stepOne
+      ? 'Click along the rim to place points; they land on the model. Close the loop, then press Next. Drag off the model to turn the view.'
       : 'Click along the rim to place points; they land on the model. Close the loop, then press Done. Drag off the model to turn the view.'),
     'dental-area': 'Paint where dental supports may grow, anywhere on the aligner; Erase takes area away. Drag on the model.',
     /*

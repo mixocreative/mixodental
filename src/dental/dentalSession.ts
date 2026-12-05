@@ -173,7 +173,7 @@ export type DentalGesture =
   | { kind: 'dental-aligner'; phase: DentalAligner; proposal: Proposal | undefined; notices: readonly DentalNotice[]; profile: string | undefined }
   | { kind: 'dental-area'; brush: { radius: number; kind: 'allow' | 'erase' } | undefined; edit: EditGesture | undefined; notices: readonly DentalNotice[] }
   /** Rim define mode. The drawn path itself is scene state, so it reaches the panel as a prop, not through here. */
-  | { kind: 'dental-rim'; selected: number | undefined; notices: readonly DentalNotice[]; rimCase: EditSession['dentalRimCase']; snap: boolean }
+  | { kind: 'dental-rim'; selected: number | undefined; notices: readonly DentalNotice[]; rimCase: EditSession['dentalRimCase']; snap: boolean; /** Rim as Step 1 (`isRimStep`): its keys are Back and Next, not Cancel and Done. */ stepOne: boolean }
   /** Step 3 always has a tool in hand: it rests on Select, which changes nothing until asked. */
   | { kind: 'dental-review'; edit: EditGesture | undefined; editing: boolean };
 

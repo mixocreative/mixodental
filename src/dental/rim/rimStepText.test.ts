@@ -79,7 +79,8 @@ describe('rim define mode words', () => {
         setLanguage(lang);
         const keys = [
           rimProblemText('SELF_INTERSECTING'), rimProblemText('COLLINEAR'), rimProblemText('DEGENERATE_AREA'),
-          rimBadgeText(true), rimBadgeText(false), rimLoopText(true), rimLoopText(false),
+          rimBadgeText(true), rimBadgeText(false), rimBadgeText(true, true), rimLoopText(true), rimLoopText(false),
+          rimNowText({ dentalRimCase: 'detected' }), rimNowText({ dentalRimCase: 'detected', stepOne: true }),
           rimDoneReason({ dentalRimAnchors: 0 })!, rimDoneReason({ dentalRimAnchors: 3 })!,
         ];
         for (const key of keys) expect(t(key), `${lang}: ${key}`).not.toBe(key);
@@ -96,6 +97,20 @@ describe('the badge says what to do now, not just how the tool works', () => {
    * accept and done". Both facts were already computed and neither was on screen - the blocker lived
    * on a disabled button's hover tip, which is nowhere.
    */
+  /*
+   * RIM AS STEP 1 HAS NO DONE AND NO CANCEL (cia 2026-12-05, MD-09): its keys are the Back arrow and Next. The badge
+   * named both missing keys there, seen on screen at Rim 1/4.
+   */
+  it('names only the keys Rim as Step 1 draws', () => {
+    for (const line of [rimNowText({ dentalRimCase: 'detected', stepOne: true }), rimNowText({ dentalRimClosed: true, dentalRimAnchors: 5, stepOne: true })]) {
+      expect(line).toMatch(/Next/);
+      expect(line).not.toMatch(/Done|Cancel/);
+    }
+    // The Edit detour and a denture's rim keep Cancel and Done, which they draw.
+    expect(rimNowText({ dentalRimCase: 'detected' })).toMatch(/Cancel/);
+    expect(rimNowText({ dentalRimClosed: true, dentalRimAnchors: 5 })).toMatch(/Done/);
+  });
+
   it('an armed Snap rim says what the next click does, ahead of any blocker', () => {
     expect(rimNowText({ dentalRimAnchors: 2, dentalRimSnap: true })).toBe('Click an edge of the model to take its whole loop. Esc stops.');
   });

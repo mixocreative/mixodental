@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { gesture } from '@mixo-geocore/editing/gesture';
 import { COMMAND_IDS, resolve, type UiState } from '@mixo-geocore/editing/commands';
 import { keyAction } from '@mixo-geocore/editing/keys';
+import { editStatus } from '@mixo-geocore/editing/status';
 import { initialSession, reduceSession, type EditSession, type SessionEvent } from '@mixo-geocore/editing/session';
 import { READY } from './uiFixture';
 import '../editingMode';
@@ -83,6 +84,22 @@ describe('rim define mode: the stage', () => {
     expect(press).toMatchObject({ kind: 'dental-rim' });
     // `gizmoShown` only shows a gizmo for gesture kind 'none' or Free transform: this is neither.
     expect(press.kind).not.toBe('none');
+  });
+
+  /*
+   * RIM AS STEP 1 NAMES ITS OWN KEYS (cia 2026-12-05, MD-09): an aligner's rim in Prepare goes on with Next and out by
+   * the Back arrow, so its status line may name neither Done nor Cancel. The Edit detour draws Cancel and Done.
+   */
+  it('words the status line for the keys on screen', () => {
+    expect(gesture(drawing)).toMatchObject({ kind: 'dental-rim', stepOne: true });
+    for (const rimCase of ['detected', 'edit', 'none-found'] as const) {
+      const line = editStatus({ ...drawing, dentalRimCase: rimCase })?.key ?? '';
+      expect(line, rimCase).toMatch(/Next/);
+      expect(line, rimCase).not.toMatch(/Done|Cancel/);
+    }
+    const detour = { ...drawing, dentalEditing: true };
+    expect(gesture(detour)).toMatchObject({ kind: 'dental-rim', stepOne: false });
+    expect(editStatus({ ...detour, dentalRimCase: 'edit' })?.key).toMatch(/Done/);
   });
 });
 

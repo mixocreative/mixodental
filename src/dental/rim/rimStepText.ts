@@ -79,10 +79,12 @@ export function rimDeleteReason(state: {
  * what a press can do: whether the loop is joined. A closed loop cannot be extended, so it does not
  * offer; an open one is still being drawn, so it leads with that and names its own way to finish.
  */
-export function rimBadgeText(closed: boolean): string {
-  return closed
-    ? 'Drag a point to move it. Click the line to add a point. Press Done when the rim fits.'
-    : 'Click the model to add points, and the first point to close the loop. Click the line to add one between.';
+export function rimBadgeText(closed: boolean, stepOne = false): string {
+  if (!closed) return 'Click the model to add points, and the first point to close the loop. Click the line to add one between.';
+  // Rim as Step 1 goes on with Next, not Done (cia 2026-12-05, MD-09): the line names only keys this screen draws.
+  return stepOne
+    ? 'Drag a point to move it. Click the line to add a point. Press Next when the rim fits.'
+    : 'Drag a point to move it. Click the line to add a point. Press Done when the rim fits.';
 }
 
 /**
@@ -102,12 +104,18 @@ export function rimBadgeText(closed: boolean): string {
  */
 export function rimNowText(state: {
   dentalRimClosed?: boolean; dentalRimAnchors?: number; dentalRimProblem?: string; dentalRimCase?: string; dentalRimSnap?: boolean;
+  /** Rim as Step 1 (`isRimStep`): its keys are the Back arrow and Next, not Cancel and Done. */
+  stepOne?: boolean;
 }): string {
   // Armed, the next click does one thing, and the badge says which - ahead of any blocker, which the snap replaces.
   if (state.dentalRimSnap) return 'Click an edge of the model to take its whole loop. Esc stops.';
   // The detected rim is shown, not drawn on: nothing about points applies yet (docs/EDIT-WORKFLOW-PLAN.md R5).
-  if (state.dentalRimCase === 'detected') return 'Draw the rim by hand to replace the detected rim, or press Cancel.';
-  return rimDoneReason(state) ?? rimBadgeText(state.dentalRimClosed === true);
+  if (state.dentalRimCase === 'detected') {
+    return state.stepOne
+      ? 'Press Next to use the detected rim, or draw the rim by hand to replace it.'
+      : 'Draw the rim by hand to replace the detected rim, or press Cancel.';
+  }
+  return rimDoneReason(state) ?? rimBadgeText(state.dentalRimClosed === true, state.stepOne === true);
 }
 
 /**
