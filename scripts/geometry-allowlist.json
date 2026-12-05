@@ -263,5 +263,10 @@
   "src/dental/stages.ts": {
     "label": "host-adapter",
     "why": "the dental flow's stage decisions, shared by the step screens and the deck's auto-gen queue so the two cannot drift into making different supports for one model. It computes NO geometry (mathHits 0): it reads a unit and an engine result and returns settings, a policy or scene commands. The flag is one import - `arrangeCommands`, called to lay the plate out again after a turn changed an aligner's footprint, which is the same call the hook made before this moved."
+  },
+  "src/supports/heldEdits.ts": {
+    "label": "host-adapter",
+    "maxMath": 0,
+    "why": "which hand edits (an Add, a tip Move) still wait for the build that makes them (cia MD-07, MD-08). It compares a tip's stored position with the position an edit dispatched, EXACTLY and component by component, to tell the build that made a moved hand tip from an older one with the same id - no projection, no transform, no distance. Flagged only because it names the Vector and LeftOut types; maxMath 0 is the assertion that it does no maths."
   }
 }
