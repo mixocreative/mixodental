@@ -99,7 +99,7 @@ Row count: 126 (host-adapter 76, port 25, port-into-shared-safety 10, frozen-ref
 | `src/dental/diagnose.ts` | diagnose, ReviewLayer | review script | dental/review (`GeometrySession.diagnose`) | host-adapter | U8: the review GLB layers (role colours from the contour spec) come from Rust; the script only writes them |
 | `src/supports/exportGate.ts` | exportRefusal | useExport | host decision on engine results | host-adapter | U8: refuses stale, failed and inconclusive export results with a visible message; no geometry |
 | `src/supports/landing.ts` | landPlacements | useDentalPreview, useRegenerate | host command builder | host-adapter | Builds scene commands from results |
-| `src/supports/selection.ts` | deleteCommands | App | host | host-adapter | Command builder |
+| `src/supports/selection.ts` | intentCommands, deleteCommands | App, tipMove | host | host-adapter | Maps geocore `editing/editIntents` to scene commands (rules in geocore since 2026-12-05) |
 | `src/supports/supportFrame.ts` | supportMeshToUnitLocal | jobRunner | core/transform | port | U2/U8; U2 status: done (uses `state/transform` on Rust) |
 | `src/supports/unitSupports.ts` | resolveSettings, placementSignature, +15 | App, useExport, useRegenerate, ObjectList, +6 | host orchestration; applies transforms via core/transform | host-adapter | Placement signature stays host |
 | `src/components/viewport/dentalFaceOverlay.ts` | dentalFaceOverlay, dentalContourSegments | supportLayers | core/overlay (`face_mask_overlay`, `face_mask_contour_segments`) | port | U2: the overlay is Rust; the host file was replaced by `viewport/faceMaskOverlay.ts` (calls `face_mask_overlay`, renamed from `dental_face_overlay`) **Gone: this file no longer exists; the behavior is in Rust or was deleted.** |

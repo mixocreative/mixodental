@@ -158,7 +158,7 @@ then each overlay is a `draw*` unit like the rest of `viewport/babylon/`.
 
 Every cluster (tip drag, rim drag, brush stroke, selection colours, hover and click) shares `controls`, `dragEnd`,
 `commit` and `hover` with the others, so each would take nearly as much as it gives back. The tip-drag RULES are
-already shared with Babylon in `src/supports/tipMove.ts`; what both adapters still repeat is about four lines of
+already shared with Babylon (and with mixomesh) in geocore `editing/tipDrag.ts`, re-exported by `src/supports/tipMove.ts`; what both adapters still repeat is about four lines of
 travel tracking and release dispatch, and a shared function for it would add as many lines as it removes.
 
 ## In the debt band (~600–1000), named, no cut owed

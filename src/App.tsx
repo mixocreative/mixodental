@@ -97,7 +97,7 @@ import { reorients } from './state/rotation';
 import type { ModelTransform } from '@mixo-geocore/host/state/transform';
 import { useRimDrawing } from './dental/rim/useRimDrawing';
 import { useSupportEdits } from './supports/useSupportEdits';
-import { addOutcome, leftOutSentence, notBuiltByHand } from './supports/addOutcome';
+import { addOutcome, leftOutSentence, notBuiltByHand } from '@mixo-geocore/editing/addOutcome';
 import { pathProblems } from './core/surfacePath/validate';
 import type { ExportKind } from '@mixo-geocore/host/supports/export';
 import type { SupportContact } from '@mixo-geocore/host/core/supports/mesh';

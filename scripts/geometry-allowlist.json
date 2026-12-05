@@ -263,10 +263,5 @@
   "src/dental/stages.ts": {
     "label": "host-adapter",
     "why": "the dental flow's stage decisions, shared by the step screens and the deck's auto-gen queue so the two cannot drift into making different supports for one model. It computes NO geometry (mathHits 0): it reads a unit and an engine result and returns settings, a policy or scene commands. The flag is one import - `arrangeCommands`, called to lay the plate out again after a turn changed an aligner's footprint, which is the same call the hook made before this moved."
-  },
-  "src/supports/tipMove.ts": {
-    "label": "host-adapter",
-    "maxMath": 0,
-    "why": "what a drag on a support tip means: a press test, a release test and the commands one move makes. It carries a position and a normal through from the viewport to the reducer without touching either - no projection, no transform, no normalisation. Flagged only because it names the Vector and SupportPoint types; maxMath 0 is the assertion that it does no maths, and the day it does, this guard says so"
   }
 }

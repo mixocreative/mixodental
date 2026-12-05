@@ -1150,7 +1150,7 @@ async function walk(url, scratch, dentalFixture) {
 
       /*
        * a4m: A SELECTED SUPPORT TIP IS DRAGGED TO A NEW SPOT, which is build-order item 7 and the one
-       * gesture in this app no unit test can see. `src/supports/tipMove.ts` owns every rule and is
+       * gesture in this app no unit test can see. geocore `editing/tipDrag.ts` owns every rule and is
        * tested without a browser; what only a real pointer can prove is the PLUMBING - that a press
        * on a tip arms instead of orbiting, that the model under the pointer is what reports the new
        * position, and that the release is read once.

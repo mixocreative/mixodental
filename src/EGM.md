@@ -213,7 +213,7 @@ The work moves through these paths.
    rebuilds units, such as opening a project, makes every build stale.
 4. **Edits.** The viewports turn pointer input into meaning through shared rules (`supports/tipMove`,
    `components/viewport/clickOwner`, `dragSession`). `supports/useSupportEdits` dispatches the commands. The next build
-   answers each add (`supports/addOutcome`, reading the build's `leftOut`).
+   answers each add (geocore `editing/addOutcome`, reading the build's `leftOut`).
 5. **Auto-gen.** `autoGen/useAutoGen` runs the editor's stage functions (`dental/stages.ts`) on its own copy of the
    scene, because `sceneRef` lags a dispatch (`useAutoGen.ts:174-190`). Each stage commits as one `batch` dispatch, so
    each card adds up to five steps to the operator's Undo history (`autoGen/pipeline.ts:168,186,241,254,277`; G4). Two
