@@ -153,6 +153,9 @@ export interface UnresolvedPoint {
   neededMm: number;
 }
 
+/** A support the build was asked for and left out, and why (`generate/repair.rs`, `LeftOut::describe`). */
+export interface LeftOut { id: string; position: [number, number, number]; reason: string }
+
 export interface GeneratedSupportMesh extends TriangleMesh {
   /** Every part kind present, in first-seen order. */
   parts: SupportPart[];
@@ -162,7 +165,7 @@ export interface GeneratedSupportMesh extends TriangleMesh {
   /** Subset of dropped contacts rejected specifically by a no-support zone. */
   droppedByZones?: string[];
   /** Contacts the build could not support, where each tip stands (plate frame, mm) and why: `build-omission`, `leave-out:pillar`, `leave-out:neck`, `all-manual`, ... (`generate`). */
-  leftOut?: { id: string; position: [number, number, number]; reason: string }[];
+  leftOut?: LeftOut[];
   /** Denture builds: tips the last-resort tier placed (`lastResortPlaced` is the length): tier 1 relaxed the outline lean limit, tier 2 also stepped the pillar clearance down; `clearanceMm` is what each was judged and verified at. Absent on other builds. */
   lastResort?: { id: string; tier: 1 | 2; clearanceMm: number }[];
   /** Rule contactFit (engine 45): the built contact ends by fit state (fitted: measured and within tolerance; seat: an edge or ridge under the contact, analytic end; unconverged: analytic end); all zero with the rule off. */
