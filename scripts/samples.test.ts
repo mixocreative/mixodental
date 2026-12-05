@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { sampleByContent, sampleCategories, sampleFiles, sampleScans } from './samples.mjs';
+import { sampleByContent, sampleCategories, sampleFiles, sampleScans, samplesIndex } from './samples.mjs';
 
 // A fake samples/ tree shaped the way the owner keeps it: <category>/<type>/<file>, or no type folder.
 const root = mkdtempSync(join(tmpdir(), 'samples-test-'));
@@ -29,5 +29,17 @@ describe('samples/ is read by category at any depth', () => {
     const sha256 = createHash('sha256').update('bb').digest('hex');
     expect(names([sampleByContent({ bytes: 2, sha256 }, root)!])).toEqual(['aligner/g/b.stl']);
     expect(sampleByContent({ bytes: 2, sha256: '0'.repeat(64) }, root)).toBeUndefined();
+  });
+});
+
+describe('samplesIndex: what the lab intake knows about samples/', () => {
+  it('indexes every file by content, lists type folders, and names scans by id only', () => {
+    const { index, types, byType } = samplesIndex(root);
+    const sha = (text: string) => createHash('sha256').update(text).digest('hex');
+    expect(names([index.get(sha('bbsup'))!])).toEqual(['aligner/g/b-sup.stl']);
+    expect([...types]).toEqual(['aligner/g']);
+    expect(byType['aligner/g']).toEqual([{ id: `#${sha('bb').slice(0, 10)}`, hasTarget: true }]);
+    expect(byType['aligner/']).toEqual([{ id: `#${sha('aa').slice(0, 10)}`, hasTarget: false }]);
+    expect(JSON.stringify(byType)).not.toMatch(/\.stl|\.glb/i);
   });
 });

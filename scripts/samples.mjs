@@ -59,3 +59,44 @@ export function sampleByContent({ bytes, sha256 }, root = SAMPLES) {
   }
   return undefined;
 }
+
+/** sha256 of a file, kept while its size and time stay the same: samples/ is gigabytes and the lab asks often. */
+const hashed = new Map();
+function contentOf(path) {
+  const { size, mtimeMs } = statSync(path);
+  const known = hashed.get(path);
+  if (known && known.size === size && known.mtimeMs === mtimeMs) return known.sha256;
+  const sha256 = createHash('sha256').update(readFileSync(path)).digest('hex');
+  hashed.set(path, { size, mtimeMs, sha256 });
+  return sha256;
+}
+
+/**
+ * What the lab's intake and its AI tools need to know about samples/ (typelab/intake.mjs, typelab/compareRoutes.mjs):
+ * - index: sha256 -> path of every sample, so a file already filed under any name is recognised by its bytes;
+ * - types: the `<category>/<type>` folders that exist;
+ * - byType: per folder, each bare scan by content id (never its name - patient data) and whether its -sup target is
+ *   there. A file straight under a category, with no type folder, is listed under `<category>/`.
+ */
+export function samplesIndex(root = SAMPLES) {
+  const index = new Map();
+  const types = new Set();
+  const byType = {};
+  for (const category of sampleCategories(root)) {
+    for (const entry of readdirSync(join(root, category), { withFileTypes: true })) {
+      if (entry.isDirectory()) types.add(`${category}/${entry.name}`);
+    }
+  }
+  const all = filesUnder(root);
+  const present = new Set(all.map((path) => path.toLowerCase()));
+  for (const path of all) {
+    const sha256 = contentOf(path);
+    index.set(sha256, path);
+    if (SUPPORTED.test(path)) continue;
+    const [category, ...rest] = relative(root, path).split(/[\\/]/);
+    const folder = rest.length > 1 ? `${category}/${rest[0]}` : `${category}/`;
+    const target = path.replace(/(\.[^.\\/]+)$/, '-sup$1').toLowerCase();
+    (byType[folder] ??= []).push({ id: `#${sha256.slice(0, 10)}`, hasTarget: present.has(target) });
+  }
+  return { index, types, byType };
+}

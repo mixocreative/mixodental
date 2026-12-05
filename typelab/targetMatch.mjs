@@ -17,8 +17,8 @@
  * NOTHING DIES SILENTLY: a matcher that could not run is answered as status "failed" with the reason (and is not kept,
  * so the next ask retries); a pair the matcher refused is kept WITH its reason, which the review shows.
  */
-import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { spawn, spawnSync } from 'node:child_process';
+import { createHash, randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -46,13 +46,21 @@ export function matchTarget(scan, target, { dir = TARGETS_DIR, python = process.
   if (existsSync(path)) return { ...JSON.parse(readFileSync(path, 'utf8')), path, cached: true };
   mkdirSync(dir, { recursive: true });
   // Written under a private name, then renamed: two runs can ask for the same pair at once (the server runs two scans
-  // at a time, the fit runs beside it), and a reader must never see half a file.
-  const part = `${path}.${process.pid}.part`;
+  // at a time, the fit and the pairing job run beside it), and a reader must never see half a file. The name carries a
+  // random part too: one process now runs two matches at once (pairJob beside a review), so the pid alone collides.
+  const part = partName(path);
   const run = spawnSync(python, ['-I', MATCHER, scan, target, part], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
-  if (run.error || run.status !== 0 || !existsSync(part)) {
+  return keepResult(part, path, { error: run.error, status: run.status, output: run.stderr || run.stdout, python });
+}
+
+const partName = (path) => `${path}.${process.pid}.${randomBytes(4).toString('hex')}.part`;
+
+/** The kept result read back after a matcher wrote `part`, or a failed answer; shared by both forms so they cannot drift. */
+function keepResult(part, path, ran) {
+  if (ran.error || ran.status !== 0 || !existsSync(part)) {
     rmSync(part, { force: true });
-    const why = run.error ? run.error.message : (run.stderr || run.stdout || '').trim().split('\n').slice(-3).join(' ');
-    return { status: 'failed', reason: `the target matcher did not run (${python}): ${why}`, path: null, cached: false };
+    const why = ran.error ? ran.error.message : (ran.output || '').trim().split('\n').slice(-3).join(' ');
+    return { status: 'failed', reason: `the target matcher did not run (${ran.python}): ${why}`, path: null, cached: false };
   }
   renameSync(part, path);
   const result = JSON.parse(readFileSync(path, 'utf8'));
@@ -60,6 +68,30 @@ export function matchTarget(scan, target, { dir = TARGETS_DIR, python = process.
   return { ...result, path, cached: false };
 }
 
+/**
+ * matchTarget without blocking: the lab SERVER's form (typelab/pairJob.mjs). A match runs up to a minute, and the
+ * blocking form froze every page request for that long. Answers { promise, stop }: the promise settles with the same
+ * answer as matchTarget; stop ends the matcher, and the answer is then failed with reason "stopped".
+ */
+export function matchTargetAsync(scan, target, { dir = TARGETS_DIR, python = process.env.PYTHON ?? 'python' } = {}) {
+  const path = matchPath(scan, target, dir);
+  if (existsSync(path)) return { promise: Promise.resolve({ ...JSON.parse(readFileSync(path, 'utf8')), path, cached: true }), stop: () => undefined };
+  mkdirSync(dir, { recursive: true });
+  const part = partName(path);
+  let stopped = false;
+  const child = spawn(python, ['-I', MATCHER, scan, target, part], { stdio: ['ignore', 'pipe', 'pipe'] });
+  let output = '';
+  child.stdout.on('data', (chunk) => { output += chunk; output = output.slice(-16_000); });
+  child.stderr.on('data', (chunk) => { output += chunk; output = output.slice(-16_000); });
+  const promise = new Promise((done) => {
+    child.on('error', (error) => done(keepResult(part, path, { error, python })));
+    child.on('close', (status) => {
+      if (stopped) { rmSync(part, { force: true }); done({ status: 'failed', reason: 'stopped', path: null, cached: false }); return; }
+      done(keepResult(part, path, { status, output, python }));
+    });
+  });
+  return { promise, stop: () => { stopped = true; child.kill(); } };
+}
 /**
  * The target of ONE scan, found beside it by the -sup rule: null when it has none; status "unsupported" (with the
  * reason) when the pair cannot be matched, e.g. a GLB on either side.
