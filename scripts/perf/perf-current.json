@@ -2,7 +2,7 @@
   "tiltScanMs": 6453,
   "tiltScanMethod": "headless Chromium (swiftshader), vite dev server, reference aligner: the analysis worker's dental-tilt-scan job, post to reply (scripts/perf/live-bench.mjs)",
   "target": {
-    "why": "The last GOOD numbers. The rest of this file was re-baselined on 2026-12-03 at a build 4x slower than these, so the gate (npm run perf:check, 2x) stops it getting worse; these say what normal was. docs/design.md round 40.",
+    "why": "The last GOOD numbers. The rest of this file was re-baselined on 2026-12-03 at a build 4x slower than these, so the gate (npm run perf:check, 2x) stops it getting worse; these say what normal was. docs/design.md round 40. Re-baselined again on 2026-12-05 after mixo-geocore bbd04bf halved a cold build (round 44): the cold rows are about 2x off target now, the step4 rows kept from 2026-12-03 because that change does not reach a warm build.",
     "date": "2026-10-28",
     "dentalGenerateMs": 1433.5,
     "step3PillarDiameterMs": 1695,
@@ -16,21 +16,21 @@
   },
   "addOneSupportMs": 1216,
   "addOneSupportMethod": "headless Chromium (swiftshader), vite dev server, reference aligner at Supports 4 / 4: one Add supports click to the last worker reply with nothing in flight for 600 ms (scripts/perf/live-bench.mjs)",
-  "date": "2026-12-03T04:01:02.365Z",
+  "step4EditMethod": "median of 3, vite-node: one hand edit (add / move / remove) built on a WARM engine, the untouched job built first untimed (scripts/perf-baseline.mjs), recorded 2026-12-03 with mixo-geocore 8b20c7d",
+  "date": "2026-12-05T13:52:53.662Z",
   "machine": {
     "cpu": "AMD Ryzen 9 9950X 16-Core Processor            ",
     "cores": 32,
     "node": "v22.15.1"
   },
   "method": "median of 3 in-process runs (vite-node, Node); Step 2 = Area width step: region proposal + placement filter; Step 3 = runSupportJob after one control change, one-shot session",
-  "dentalGenerateMs": 7147.8,
-  "step2SliderMs": 186.2,
-  "step3PillarDiameterMs": 9226.8,
-  "step3TipSizeMs": 8140.3,
-  "step3LiftHeightMs": 8509.3,
-  "step3RaftToggleMs": 7977.5,
+  "dentalGenerateMs": 2467.1,
+  "step2SliderMs": 176.2,
+  "step3PillarDiameterMs": 3248.8,
+  "step3TipSizeMs": 2547.6,
+  "step3LiftHeightMs": 2838.6,
+  "step3RaftToggleMs": 2713.1,
   "step4AddOneMs": 938.1,
   "step4MoveOneMs": 926.5,
-  "step4RemoveOneMs": 926.1,
-  "step4EditMethod": "median of 3, vite-node: one hand edit (add / move / remove) built on a WARM engine, the untouched job built first untimed (scripts/perf-baseline.mjs), recorded 2026-12-03 with mixo-geocore 8b20c7d"
+  "step4RemoveOneMs": 926.1
 }

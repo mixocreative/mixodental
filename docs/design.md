@@ -8212,6 +8212,42 @@ and guard is in `docs/UX-SWEEP-2026-12-05.md` and `docs/audits/cia-audit-report-
   STL are both `primary`. A card that has not had its first press can still show a dark Auto-gen. It has no supports
   yet, so it never shows Export STL at the same time.
 
+**Round 44 (2026-12-05): a Step 3 setting rebuilds in about 3 s, not 8-9 s.** Asked what was next, I named Step 3 as the
+slowest thing an operator meets: one changed setting took 7.7-9.3 s (Pillar diameter 9.2 s, Tip size 8.1, Lift height
+8.5, Raft 8.0) against 1.3-1.7 s on 2026-10-28. The owner: *"Finish all in good order"*.
+- **Why Step 3 was still slow after round 41.** The routes and crossing answers kept between builds are keyed by the
+  settings, so a value the engine has not seen is a COLD build. Round 41 made an Add (warm) about 1 s. It did not
+  change a cold build, and every new Step 3 value is one.
+- **Where a cold build spent its time.** Laps inside the route search's `own whole` judge (mixo-geocore
+  `plan/mod.rs` `Accept::check`, probes not kept) put all of its 4.2 ms a call in `body_conflicts` on the pillar.
+  Building the column took 0.07 ms. Counted inside `body_conflicts` on the reference aligner (Export, cold), there were
+  19.7 million support-face pairs. **10.6 million of them paid `triangles_closest` for a face wholly inside the part's
+  own surroundings**, where neither clearance ramp asks a gap, so the answer was always "not too close".
+- **Fixed in mixo-geocore `bbd04bf`** (`safety/conflicts.rs`, two shortcuts, each exactly the rule it skips):
+  `inside_own` answers before the closest-point test. `TOUCH_SLACK_MM` skips the exact touch test for boxes more than
+  0.001 mm apart. The engine's table for a cold Export build of the reference: whole build 6291 -> 3014 ms; the
+  `own whole` judge 1582 -> 451 ms; the repair's crossing checks 1240 -> 362 ms; the final review 1191 -> 246 ms.
+- **Same output, three ways.** A probe hashed four reference builds bit for bit on the old and new engine: Preview,
+  Export, trees on, and every face painted. All four were equal. The `shortcut_tests` guards were each seen failing
+  with their shortcut broken. `npm run gate:real` passed all 26 local real scans with **no differences** from the
+  baseline, dentures and retainers included. The wasm changed but the ABI did not, so the engine stays version 71.
+- **Measured here** (`scripts/perf-baseline.mjs`, cold, median of 3), before -> after:
+
+  | Row | Before | After |
+  |---|---|---|
+  | Generate | 7.1 s | 2.5 s |
+  | Pillar diameter | 9.2 s | 3.2 s |
+  | Tip size | 8.1 s | 2.5 s |
+  | Lift height | 8.5 s | 2.8 s |
+  | Raft | 8.0 s | 2.7 s |
+
+  `perf-current.json` was re-baselined at these numbers. That means `perf:check` now fails a cold build that drifts back
+  past about 5-6 s. The warm Add/Move/Remove rows keep their 2026-12-03 values, because this change does not reach a
+  warm build. The cold rows are still about 2x the October target, and the `target` block keeps it.
+- **Not taken, written down:** `body_conflicts` still zeroes a face-sized `seen` array on each call (1.5 MB on the
+  reference, about 2,300 calls a cold build). It was not measured alone, and it is the next lap if a cold build
+  matters again (mixo-geocore `docs/requests/aligner-build-time.md`).
+
 **After this, "Generic" names the aligner type, so the "Any model" type of round 21 is named "Any model".**
 
 ### Round 21 — "Any model" as a Generic type (designed; build waits on the owner's go)
