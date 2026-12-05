@@ -618,6 +618,7 @@ export const ja: Dictionary = {
   'mixoDental project': 'mixoDental プロジェクト',
   'Open project': 'プロジェクトを開く',
   'Save project': 'プロジェクトを保存',
+  'Wait for the open to finish, then save.': '開く処理が完了するまで待ってから保存してください。',
   'Supported from the model surface, in an area this version cannot name.': 'モデル表面からサポートされています。このバージョンでは名前を識別できない領域です。',
   'Export refused: the build produced no support geometry for {name}, so there was nothing to check and nothing was written. Generate supports, then export.': '書き出しを中止しました：{name} のサポート形状が生成されなかったため、確認対象がなく何も書き出されていません。サポートを生成してから書き出してください。',
   'Unrecognised part': '未識別パーツ',

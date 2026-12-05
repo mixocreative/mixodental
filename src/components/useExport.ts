@@ -171,8 +171,10 @@ export function useExport(host: {
        */
       if (dentureExport && units.some(([unit]) => (unit as PrintUnit).denture)) {
         const outcome = await dentureExport(units as [PrintUnit, number][], files, label);
-        if (outcome.files.length === 0) return setStatus('Nothing to export for this mode.');
         refusal = exportRefusal(outcome, supportsIn(files), unchanged);
+        // EMPTY AND UNREFUSED IS STILL A REFUSAL, said twice like every other (cia MD-02). This returned early with
+        // "Nothing to export for this mode." on the status line only, before the gate could name `nothing-built`.
+        if (!refusal && outcome.files.length === 0) refusal = { reason: 'nothing-built', unitId: (units[0]![0] as PrintUnit).id };
         if (!refusal) {
           names.push(...outcome.files.map((file) => file.fileName));
           refused = deliver(outcome.files);

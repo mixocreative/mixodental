@@ -622,6 +622,7 @@ export const zhHant: Dictionary = {
   'mixoDental project': 'mixoDental 專案',
   'Open project': '開啟專案',
   'Save project': '儲存專案',
+  'Wait for the open to finish, then save.': '請等待開啟完成後再儲存。',
   'Supported from the model surface, in an area this version cannot name.': '從模型表面支撐，位於此版本無法辨識名稱的區域。',
   'Export refused: the build produced no support geometry for {name}, so there was nothing to check and nothing was written. Generate supports, then export.': '已取消匯出：未產生 {name} 的支撐幾何結構，因此無從檢查，也沒有寫入任何內容。請先產生支撐，再進行匯出。',
   'Unrecognised part': '未辨識部件',

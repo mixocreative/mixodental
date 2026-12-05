@@ -70,7 +70,9 @@ export function useProjectFile(host: {
 
   const saveProject = useCallback(async () => {
     const current = sceneRef.current;
-    if (current.units.length === 0 || busy.current) return;
+    if (current.units.length === 0) return;
+    // A press during an open is refused OUT LOUD (cia MD-03): a silent return looked exactly like a Save that worked.
+    if (busy.current) return setStatusMessage({ key: 'Wait for the open to finish, then save.' });
     busy.current = true;
     let name = projectFileName(current);
     const job = jobActivity.begin({ label: { key: 'Saving {name}', vars: { name } }, context: 'project' });
