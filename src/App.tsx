@@ -337,6 +337,12 @@ export default function App() {
   const [focus, setFocus] = useState<{ point: [number, number, number]; area: number; seq: number }>();
   /** The support just added (its object, tip and a counter): the viewport flashes a ring there. */
   const [added, setAdded] = useState<{ unitId: string; point: Vector; normal: Vector; seq: number; pending?: boolean; contactId?: string }>();
+  /*
+   * THE RING BELONGS TO THE VISIT IT WAS MADE IN (UX sweep C3/A8). `AddFlash` starts its flash when it MOUNTS, and the
+   * viewport remounts on the way back in, so a ring left here replayed over the old spot on re-entry - or, if its
+   * build never settled, pulsed there for good. A new mode or another item forgets it; the status line still speaks.
+   */
+  useEffect(() => setAdded(undefined), [session.mode, session.dentalUnitId]);
   /** Every Add and Move still waiting for the build that makes it, each said when it lands (`supports/heldEdits.ts`). */
   const [heldEdits, setHeldEdits] = useState<readonly HeldEdit[]>([]);
   const holdEdit = useCallback((edit: HeldEdit) => setHeldEdits((current) => [...current, edit]), []);
@@ -564,11 +570,16 @@ export default function App() {
     offerUndo(action);
     typeUndo.current = { toastId: toastSeq.current, unitIds };
   }, [offerUndo]);
+  /** `cancelAnyRun`, read by `applyPurpose` above its declaration (it needs the placement plumbing set up below). */
+  const cancelAnyRunRef = useRef<(unitId: string) => void>(() => undefined);
   const applyPurpose = useCallback((unitIds: readonly string[], profile: string) => {
     const changing = sceneRef.current.units.filter((unit) => unitIds.includes(unit.id) && holdsTypedWork(unit) && purposeOfUnit(unit, undefined) !== profile);
     // EVERY row whose type changes stops its auto-gen, worked or not: a card still in its first step holds no work yet,
     // kept running under the old type, and flipped the row back when it landed (Fable, 2026-11-23).
     for (const unitId of unitIds) if (resolvedPurposes.get(unitId) !== profile) autoGen.cancelIfRunning(unitId);
+    // An Any model's run is its own runner, not auto-gen's: left alone, its placement landed generic supports on the card
+    // now typed (UX sweep C4). Through a ref: `cancelAnyRun` is declared further down this component.
+    for (const unitId of unitIds) cancelAnyRunRef.current(unitId);
     for (const unit of changing) if (unit.denture) denture.supports.leave(unit.id);
     const commands: SceneCommand[] = changing.flatMap((unit) => exitCommands(unit));
     // Any model cards whose supports this removes: they count as lost work for the Undo, like a typed row's (review 2026-12-01).
@@ -790,7 +801,7 @@ export default function App() {
    */
   useEffect(() => {
     if (heldEdits.length === 0) return;
-    const { waiting, settled, line } = settleHeldEdits(heldEdits, (unitId) => {
+    const { waiting, settled, leftOutUnits, line } = settleHeldEdits(heldEdits, (unitId) => {
       const unit = scene.units.find((candidate) => candidate.id === unitId);
       const build = built.get(unitId);
       return {
@@ -805,9 +816,12 @@ export default function App() {
     setHeldEdits(waiting);
     setAdded((current) => (current?.pending && settled.some((edit) => edit.unitId === current.unitId && edit.contactId === current.contactId)
       ? { ...current, pending: false } : current));
-    // The mark is real: the check's "Supports left out" entry reads the build's `leftOut` (editing/omittedProblem.ts).
+    // The mark is the check's "Supports left out" entry, read from the build's `leftOut` (editing/omittedProblem.ts). It
+    // exists only once a check has run on the object, so one is run where none has (UX sweep A4: a freshly opened
+    // project said "the spot is marked" over no mark). After that the re-check effect keeps it current.
+    for (const unit of scene.units) if (leftOutUnits.includes(unit.id) && !problems.has(unit.id)) void runCheck([unit]).catch(() => undefined);
     if (line) setStatus(line.key);
-  }, [heldEdits, built, failedBuilds, scene.units, setStatus]);
+  }, [heldEdits, built, failedBuilds, scene.units, setStatus, problems, runCheck]);
 
 
   // ---- Dental Steps 1 and 2 (orient, detect the area): components/useDentalFlow ------------
@@ -1452,7 +1466,17 @@ export default function App() {
         detourStart.current = historyRef.current.present;
         return send({ type: 'editDentalArea' });
       case 'dental.edit.angle': return setAngleAsk(true);
-      case 'dental.editDone': return keepEdit();
+      case 'dental.editDone': {
+        /*
+         * DONE IS THE SIGN-OFF, so it takes the card off "review needed" as OK and Export do (UX sweep D1; Fable and
+         * Codex both A). HERE, NOT IN `keepEdit`: the x and a Discard with nothing changed reach `keepEdit` too, and
+         * neither says "I have been through it". Only with the review ready, as OK is gated; the reducer adds it only
+         * at stage `review`, so Done from an area or rim detour marks nothing - accepted, written in the register.
+         */
+        const unitId = sessionRef.current.dentalUnitId;
+        if (unitId && ui.dentalReviewReady) send({ type: 'exportedDental', unitId });
+        return keepEdit();
+      }
       // Asks only when there is something to lose; with nothing changed it is the same as Done.
       case 'dental.editDiscard': return editChanged() ? setDiscardAsk(true) : keepEdit();
       // Step 3's way out lives in Step 3's folder (`src/dental/supports/useSupportsStep.ts`).
@@ -1596,6 +1620,9 @@ export default function App() {
    *     is correct there, since nothing has been finished yet.
    */
   const startItem = (unit: PrintUnit, tool?: ToolId) => {
+    // An open forgets a stage door still waiting from an earlier one (UX sweep D5): left unpressed, it fired on the next
+    // ordinary open of that card. `openStage` sets its own door after calling this, so a stage open keeps it.
+    setStageAfter(undefined);
     /*
      * NO SYNCHRONOUS GUARD HERE, AND THE REASON IS WORTH MORE THAN THE GUARD WAS.
      *
@@ -1778,6 +1805,7 @@ export default function App() {
     const name = sceneRef.current.units.find((unit) => unit.id === unitId)?.name ?? '';
     setStatusMessage({ key: '{label}: cancelled. Supports unchanged.', vars: { label: name } });
   }, [analysis, invalidatePlacements, sceneRef, setAnyRun, setStatusMessage]);
+  cancelAnyRunRef.current = cancelAnyRun;
   const changeAngle = () => {
     setAngleAsk(false);
     const unit = sceneRef.current.units.find((candidate) => candidate.id === sessionRef.current.dentalUnitId);

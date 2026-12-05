@@ -128,3 +128,25 @@ describe('leaving Rim as Step 1', () => {
     expect(SOURCES['./App.tsx']).toContain("onClick={() => leaveDentalToFiles({ key: 'Drawing discarded. The rim in force stays as it was.' })}");
   });
 });
+
+/*
+ * Two runs that outlived the open they belonged to. Source-text guards, as above: App.tsx needs a whole app to render.
+ */
+describe('work left over from an earlier press', () => {
+  const app = () => SOURCES['./App.tsx']!;
+  const body = (start: string, end: string) => { const from = app().indexOf(start); return app().slice(from, app().indexOf(end, from)); };
+  it('an open forgets a stage door still waiting (UX sweep D5)', () => {
+    expect(body('const startItem = (unit: PrintUnit, tool?: ToolId) => {', 'autoGen.cancelIfRunning(unit.id)')).toContain('setStageAfter(undefined);');
+  });
+  it('a type change stops an Any model run as well as auto-gen (UX sweep C4)', () => {
+    expect(body('const applyPurpose = useCallback(', 'denture.supports.leave(unit.id)')).toContain('cancelAnyRunRef.current(unitId)');
+    expect(app()).toContain('cancelAnyRunRef.current = cancelAnyRun;');
+  });
+  it('the added ring is forgotten with its visit, so re-entry does not replay it (UX sweep C3/A8)', () => {
+    expect(app()).toContain('useEffect(() => setAdded(undefined), [session.mode, session.dentalUnitId]);');
+  });
+  it('Done in Edit takes the card off "review needed"; the x and an empty Discard do not (UX sweep D1)', () => {
+    expect(body("case 'dental.editDone': {", 'return keepEdit();')).toContain("send({ type: 'exportedDental', unitId })");
+    expect(body('const keepEdit = (', 'const discardEdit = ')).not.toContain('exportedDental');
+  });
+});

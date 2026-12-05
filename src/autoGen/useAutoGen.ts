@@ -315,6 +315,13 @@ export function useAutoGen({ analysis, dispatch, sceneRef, purposes, detected, a
    * the queued cards, so the other twenty-eight came back looking as though they had never been
    * pressed. The race that needed cancelling is narrow and specific: the operator editing the very
    * model a pipeline is mid-way through.
+   *
+   * IT STOPS WITHOUT A WORD, ON PURPOSE (UX sweep D7: Fable C, Codex A; on a split Fable decides). Opening the card is
+   * the visible act, nothing the operator made is lost - the run's area stays - and the card comes back offering
+   * Auto-gen again, so one press recovers it. A status line set here would be replaced at once by the step's own line,
+   * and a "stopped" mark would go stale the moment the file is worked by hand. The likely accidental path is the
+   * footer Start during Auto-gen all, which usually targets the card that is running: if the owner objects, ask on
+   * THAT key only, never a toast.
    */
   const cancelIfRunning = useCallback((unitId: string) => {
     /*
