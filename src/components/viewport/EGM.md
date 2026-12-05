@@ -71,7 +71,7 @@ the shared test `viewportPort.test.ts` holds both ports to identical answers. Th
 | Brushes bypass `beginDrag` because strokes cannot be discarded | IMPLEMENTED (as stated gap) | `dragSession.ts:19-21`; no `beginDrag` in `useScreenBrush.ts` / `paintStroke.ts` |
 | `UnitObject.tsx` is "still past 700 lines" | IMPLEMENTED | 759 lines |
 | three.js leaves "when the last layer is Babylon" | INTENDED | README; no date or gate |
-| Tip drag in Babylon shows no preview ring | INTENDED | README "owes"; not checked in `babylon/tipMove.ts` |
+| Both renderers draw the landing ring while a tip is dragged | DIVERGES | the Babylon README says it still "owes" the ring; three.js draws it (`UnitObject.tsx` `trackTip`). Not checked on screen in Babylon (UX register A1, `docs/UX-SWEEP-2026-12-05.md`) |
 | `PlateOutline` is retired from the live app but kept wired | IMPLEMENTED | `ObjectViewport.tsx:128` draws only `props.plate`; `App.tsx` passes no `plate=`; `usePlateArrange.ts` comment |
 
 ## Open Questions
