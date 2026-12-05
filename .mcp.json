@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "mixodental-type-lab": {
+      "command": "node",
+      "args": ["typelab/mcp/server.mjs"]
+    }
+  }
+}
