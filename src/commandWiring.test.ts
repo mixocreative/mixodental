@@ -120,6 +120,11 @@ describe('leaving Rim as Step 1', () => {
     const app = SOURCES['./App.tsx']!;
     const from = app.indexOf('const closeStep = () => {');
     const prepare = app.slice(from, app.indexOf('return leaveFor(', from));
-    expect(prepare).toContain('if (atRimStep && unit?.rimDraft && !unit.rimDraftSeeded) return setRimBackAsk(true);');
+    // The STAGE, not `isRimStep`: a denture's Edit rim (a mode of its Step 1) asks too (UX sweep D8b).
+    expect(prepare).toContain("if (dentalStage === 'rim' && unit?.rimDraft && !unit.rimDraftSeeded) return setRimBackAsk(true);");
+  });
+  it('says what the discard did (UX sweep N1)', () => {
+    // Without the line the deck showed its start hint, as though nothing had been thrown away.
+    expect(SOURCES['./App.tsx']).toContain("onClick={() => leaveDentalToFiles({ key: 'Drawing discarded. The rim in force stays as it was.' })}");
   });
 });

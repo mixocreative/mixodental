@@ -1260,4 +1260,5 @@ export const ja: Dictionary = {
   'Go back to your files? The rim you drew is discarded; the rim in force stays as it was.': '「追加したファイル」に戻りますか？描いた縁は破棄され、現在の縁がそのまま維持されます。',
   'Keep drawing': '描画を続ける',
   'Discard the drawing': '描画を破棄',
+  'Drawing discarded. The rim in force stays as it was.': '描画は破棄されました。現在の縁がそのまま維持されます。',
 };

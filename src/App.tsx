@@ -1295,10 +1295,12 @@ export default function App() {
    * BACK AT STEP 1 STEPS OUT TO THE CASE, not out of the session (E1b) - see `dental.back` below for why. Step 1 is the
    * print angle on a denture and Rim on an aligner (round 39), and an ask about a drawing ends here too, so it is one
    * function. A leftover rim drawing is cleared on the way out: the next visit opens on the rim in force, never on it.
+   * `line` is what the deck says first; the drawing ask gives one, so a discard is never silent (UX sweep N1).
    */
-  const leaveDentalToFiles = useCallback(() => {
+  const leaveDentalToFiles = useCallback((line?: Message) => {
     const unitId = sessionRef.current.dentalUnitId;
     if (unitId && sceneRef.current.units.find((candidate) => candidate.id === unitId)?.rimDraft) dispatch({ type: 'rim/clear', unitId });
+    if (line) leftStatus.current = line;
     dentalFlow.invalidate();
     denture.orient.invalidate();
     setBackAsk(false);
@@ -2116,10 +2118,12 @@ export default function App() {
     // Prepare's x says where the file will open again (Fable, D3): Step 2 work is kept and resumed; Step 1 starts over.
     if (!dentalEditing) {
       const unit = sceneRef.current.units.find((candidate) => candidate.id === sessionRef.current.dentalUnitId);
-      // Rim as Step 1: the x asks before a drawing goes, as Back does (`dental.back`). It used to drop the drawing and
-      // say "Progress kept in this session." (cia 2026-12-05, UX sweep D4).
-      const atRimStep = isRimStep({ mode: 'dental', dentalStage, dentalEditing, dentalKind: wordKindOf(sessionRef.current.dentalProfile) });
-      if (atRimStep && unit?.rimDraft && !unit.rimDraftSeeded) return setRimBackAsk(true);
+      /*
+       * ANY RIM OF PREPARE: the x asks before the operator's own drawing goes. It used to drop it and say "Progress kept
+       * in this session." (cia 2026-12-05, UX sweep D4). The stage, NOT `isRimStep`: a denture's Edit rim is a mode of
+       * its Step 1, not Rim as Step 1, and the x there dropped a hand-moved rim just the same (UX sweep D8b).
+       */
+      if (dentalStage === 'rim' && unit?.rimDraft && !unit.rimDraftSeeded) return setRimBackAsk(true);
       const name = editedName();
       return leaveFor(dentalStage === 'area' && unit && opensAtArea(unit, sessionRef.current.dentalProfile)
         ? { key: 'Kept {name} at Step 2. Open it to go on.', vars: { name } }
@@ -2286,7 +2290,7 @@ export default function App() {
       <p className="confirm-modal-question" data-ui="rim-back-ask-question">{t('Go back to your files? The rim you drew is discarded; the rim in force stays as it was.')}</p>
       <div className="confirm-modal-row">
         <button type="button" data-ui="rim-back-ask-cancel" title={t('Keep drawing')} onClick={() => setRimBackAsk(false)}>{t('Keep drawing')}</button>
-        <button type="button" className="danger" data-ui="rim-back-ask-confirm" title={t('Discard the drawing')} onClick={leaveDentalToFiles}>{t('Discard the drawing')}</button>
+        <button type="button" className="danger" data-ui="rim-back-ask-confirm" title={t('Discard the drawing')} onClick={() => leaveDentalToFiles({ key: 'Drawing discarded. The rim in force stays as it was.' })}>{t('Discard the drawing')}</button>
       </div>
     </ConfirmModal> : null}
     {discardAsk ? <ConfirmModal label={t('Discard changes')} onCancel={() => setDiscardAsk(false)}>

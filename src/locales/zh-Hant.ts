@@ -1265,4 +1265,5 @@ export const zhHant: Dictionary = {
   'Go back to your files? The rim you drew is discarded; the rim in force stays as it was.': '要返回「您的檔案」嗎？你繪製的邊緣會被丟棄；原本採用的邊緣保持不變。',
   'Keep drawing': '繼續繪製',
   'Discard the drawing': '丟棄繪製內容',
+  'Drawing discarded. The rim in force stays as it was.': '繪製內容已丟棄。原本採用的邊緣保持不變。',
 };
