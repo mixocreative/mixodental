@@ -1,8 +1,10 @@
 # Samples
 
 **These are the real scans. Keep them.** Everything under `typelab/output/` is a result made FROM them and can be
-made again; these cannot. Nothing in the tooling copies, moves or changes them: the Type Lab, the batch and the gates
-all read them where they are. Everything here but this README is git-ignored (patient data), whatever the folders
+made again; these cannot. The Type Lab, the batch and the gates read them where they are and never change them. ONE
+module ADDS to them: the lab's intake (`typelab/intake.mjs`, the Compare pane and the AI's `file_pairs`), which files
+a lined-up pair as `<stem>.stl` and `<stem>-sup.stl` and never overwrites, renames or deletes anything already here
+(owner, 2026-12-05). It moves the pair in - copies, checks the bytes, then removes the originals outside `samples/`. Everything here but this README is git-ignored (patient data), whatever the folders
 are called (`.gitignore`, guarded by `scripts/samples-ignored.test.mjs`).
 
 ## The layout: `<category>/<type>/<file>`
@@ -36,7 +38,9 @@ pieces look like "small parts of the denture" (this cost an afternoon of wrong r
 on the same name as its bare scan.
 
 To add a sample: put the bare scan and, when there is one, its supported version as `<same name>-sup.<ext>` in
-`<category>/<type>/`. Nothing else is needed.
+`<category>/<type>/`. Nothing else is needed. Or let the lab do it: `npm run review`, **Compare**, drop or choose the
+bare scans and the supported results, pair them, **Line up**, give each pair its category and type, **File into
+samples** - the pair is named by the rule above and checked to line up first (`docs/LAB-COMPARE-MCP-PLAN.md`).
 
 ## What is here (2026-11-26 - this changes; `scripts/samples.mjs` reads whatever is present)
 

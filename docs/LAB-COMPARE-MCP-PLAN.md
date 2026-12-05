@@ -1,8 +1,55 @@
 # Type Lab: compare intake and an AI connection (MCP)
 
-Status: PLAN, not built. Drafted and approved section by section with the owner, 2026-12-05 (EGM draft). Decisions
-on the twelve open gaps were made by Fable (the owner's delegated decider); Codex was not asked, by the owner's instruction to keep the consult economical. One decision was corrected against the
-code: Fable's "the detector suggests a category" assumed a detector the lab does not have (it takes `--kind`).
+Status: BUILT, revision 2 (2026-12-06). Revision 1 was drafted and approved section by section with the owner,
+2026-12-05 (EGM draft). Decisions on the twelve open gaps were made by Fable (the owner's delegated decider); Codex was
+not asked, by the owner's instruction to keep the consult economical. One decision was corrected against the code:
+Fable's "the detector suggests a category" assumed a detector the lab does not have (it takes `--kind`).
+
+## Revision 2: what was built, and where it differs from revision 1
+
+The owner's brainstorm answers (2026-12-05, `docs/egm/lab-compare-concepts-brief.md`) changed six decisions; then the
+owner said "decide for me and finish them all". **Where this list and the text below disagree, this list is what the
+code does.**
+
+1. **Filing MOVES, guarded** (owner: "move to the project's designated location"). Revision 1 said copy. Now intake
+   copies each file with "fail if it exists", hashes the copy, and only when both files of the pair are in place and
+   checked removes the originals - last, one by one; a delete that fails keeps the original and the row says so. A
+   DROPPED file was never the owner's original (a browser gives bytes, no path): the lab's holding copy is what moves,
+   and the original stays where it was. Files chosen with the pane's **Choose** (the system dialog, real paths) are
+   moved. `typelab/intake.mjs` is the only writer under `samples/`.
+2. **An AI may save a type, with the owner's yes** (owner: "AI or human can save"). Revision 1's Goal 8 and Non-Goal 5
+   said drafts only. Now `request_save` makes the lab page show a six-digit code; the AI saves only with that code read
+   back to it (`confirm_save`), or the owner presses Approve on the page. One wrong code drops the ask. The code is the
+   owner's yes for the tools, not a lock against the machine's own user (`typelab/compareRoutes.mjs` says why).
+3. **No geometry pairing.** Pairs are proposed by name only (`<stem>` with `<stem>` or `<stem>-sup`, case and folder
+   ignored); the owner pairs the rest in the pane's table. Revision 1's step 3 (size candidates confirmed by the
+   matcher) is not built: the owner said they tell which file pairs with which, so the table is the answer to unlike
+   names; geometry pairing waits for a batch that shows it is needed.
+4. **A print file can be exported** (owner: "give exported result back if needed"). `run_scan` with `print: true`
+   writes `<case>-print.stl` beside the run - the model and the supports the lab built, on the plate, through the
+   engine's own encoder (`typelab/printExport.ts`). A file whose lowest point is not on the plate is refused with the
+   reason, not written. It is a review result: the owner checks it before printing.
+5. **A new category is a code change, and the lab says so.** `category_steps` (GET `/category-steps`) lists the steps
+   and where the placeholder icon goes: copy `src/ui/assets/art/generic.svg` to `src/ui/assets/art/<category>.svg`
+   (`purposes.test.ts` fails without one), then replace it with the real icon.
+6. **The MCP server is hand-written, no SDK.** Tools only - four JSON-RPC methods - so no dependency
+   (`typelab/mcp/protocol.mjs` says when to take the SDK). It is a thin client of the lab server: the lab does every
+   write, under its own rules. No `npm run lab:mcp` either (Step 7 below): npm prints its banner to stdout, which is
+   the protocol, so clients start `node typelab/mcp/server.mjs` (`.mcp.json`). The scrub is `fileIds.mjs`, not
+   `scrub.mjs`.
+
+What was built, by file: `typelab/requestGuard.mjs` (Host, Origin, session token), `stagedFiles.mjs` (the holding
+folder for drops), `pairProposal.mjs`, `pairJob.mjs` (lines pairs up in the background with the non-blocking matcher),
+`intake.mjs`, `compareRoutes.mjs` (the new routes), `printExport.ts`, `compare/` (the pane, its rows, its CSS),
+`mcp/` (the MCP server; its README says how any client connects), and `scripts/samples.mjs` `samplesIndex`.
+
+Not built from revision 1, with the reason: the app's `data-ui` control list and its guard test (Goal 9) - the walk
+already fails when a name it uses disappears, which is the guard that exists; a list nobody reads would be a second
+copy of it. A static "only intake writes under samples/" test - a text scan cannot tell where a write lands; the three
+files that mention `samples/` and write were checked by hand on 2026-12-06 and write elsewhere (gate baselines, a
+measurement file, the walk's own test files).
+
+Retainer types still cannot run or fit in the lab (Open Question 1 stands): retainer pairs can be filed and lined up.
 
 ## Overview
 

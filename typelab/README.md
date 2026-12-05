@@ -11,6 +11,8 @@ type the app then loads. One folder, one name - it was `dentalwork/batch-review/
 | The command line | `node typelab/cli.mjs --list` | `cli.mjs` + `rules.mjs`: run a folder with rules turned or a type file, no page. Its manual is [CLI.md](CLI.md) |
 | The runners | (called by both) | `batch.ts` / `reviewCase.ts`: one scan through the app's pipeline into a review GLB and a summary row |
 | Results | `output/` (git-ignored) | every run, the page's cache (`output/review-cache/`) and unsaved drafts (`output/review-drafts/`) |
+| Compare | **Compare** in the page's header | `compare/`: drop or choose bare scans and supported results, pair them, Line up, File into samples - the one way the lab adds samples (`intake.mjs`) |
+| The AI connection | an AI client starts `node typelab/mcp/server.mjs` (`.mcp.json` at the root) | `mcp/`: the lab as MCP tools for any AI - pair, file, fit, run, export a print STL, save with the owner's code. How to connect: [mcp/README.md](mcp/README.md) |
 
 The scans it runs on are in [`samples/`](../samples/README.md) at the root. A `<scan>-sup` file there is that scan's
 supported **target**, never run as a case.
@@ -23,6 +25,18 @@ supports. When the button is greyed, its hover text and the Case panel's **Targe
 lined up (with the matcher's reason), or a scan that did not build. The line-up runs by itself (`targetMatch.mjs`). A target turned relative to
 its scan is mapped by its full transform. Hovering the model names the zone under the pointer; the see-through planes
 and the box let the pointer through.
+
+**Bringing pairs in (Compare, 2026-12-06, docs/LAB-COMPARE-MCP-PLAN.md).** Press **Compare** in the header. Drop bare
+scans on the left and supported results on the right - or **Choose** them in the system dialog. A dropped file is a
+COPY in `output/intake-staging/` (a browser gives bytes, not a path), so filing moves the copy and your original stays;
+a chosen file is the original and is moved. Pairs are proposed by name (`x` with `x` or `x-sup`); fix any in the table.
+**Line up** runs the matcher on each pair in the background (gap and tips per row, or why it was refused); **File into
+samples** files each lined-up pair with a category and type as `<stem>.stl` + `<stem>-sup.stl`, never over a file.
+**Open in lab** opens the lined-up scans as a session. The holding folder is emptied when the lab starts.
+
+**An AI at the lab (`mcp/`).** The page also listens for two things an AI does through the MCP tools: `show_in_lab`
+opens scans as a session here, and `request_save` shows a banner with a six-digit code - read it to the AI to save, or
+Approve / Decline on the page. Requests from other web pages are refused (`requestGuard.mjs`).
 
 **Review only.** Dental mode is not clinically validated. A result that looks right still needs a person to check it before printing.
 
@@ -134,7 +148,7 @@ For each file, write down whether the edges and the support area are right, wron
 | `targetPairs.mjs`, `targetMatch.mjs` (+ tests) | Which scans have a `-sup` target (pure; GLB pairs named as not matchable), and their line-up: run once per pair by `scripts/extract-sup-contacts.py`, kept in `typelab/output/targets` by the CONTENT of both files; a refusal is kept with its reason. `node typelab/targetMatch.mjs samples` = the pair ledger |
 | `runCache.mjs` | Where one run of one scan with one type is kept (`review-cache`) and when a kept one may be served - shared by the server and the fit. A kept run records the target it was compared with, so adding or changing a target runs the scan again |
 | `compareRuns.mjs` (+ test) | Compare: which result fields of one scan's run differ between two types (the run's own names, files and times left out; numbers to 3 decimals), and a value in one short line - the facts' "Compared with" list and the case list's "N differ" |
-| `scanSet.mjs` (+ test) | Which imported files are cases: every scan the app opens (`SCAN_FILE`: STL, GLB, glTF; the test holds it equal to the app's `acceptModelFile`) but an owner's `-sup` file (the supported target, never run) and anything under `typelab/output` (the reviewer's own result GLBs, never a scan); the rest counted as skipped, and one line saying so. Scans come in by **Import scans** (a folder) or the file icon (single files) (the system's own dialogs, `serve.mjs` `/pick-files` and `/pick-folder`, which answer with paths so a scan is read where it is) or a pasted path; a scan dropped on the page is not run - a dropped file has no path and would have to be copied - and the page says to use Import files. The engine steps read every format through `scripts/meshFile.ts` |
+| `scanSet.mjs` (+ test) | Which imported files are cases: every scan the app opens (`SCAN_FILE`: STL, GLB, glTF; the test holds it equal to the app's `acceptModelFile`) but an owner's `-sup` file (the supported target, never run) and anything under `typelab/output` (the reviewer's own result GLBs, never a scan); the rest counted as skipped, and one line saying so. Scans come in by **Import scans** (a folder) or the file icon (single files) (the system's own dialogs, `serve.mjs` `/pick-files` and `/pick-folder`, which answer with paths so a scan is read where it is) or a pasted path; a scan dropped on the page is not run - a dropped file has no path and would have to be copied - and the page says to use Import files (the Compare pane is the one place a drop is copied: its holding folder, `output/intake-staging/`, is the exception to "anything under `typelab/output` is not a scan"). The engine steps read every format through `scripts/meshFile.ts` |
 | `runQueue.mjs` (+ test) | The order runs happen in: at most N at once, one run per key (a second ask joins it), stop per key; `resultKey` = scan bytes + type run fingerprint + engine version |
 | `typeCatalog.ts` (+ test), `typeCatalogRun.ts` | Every type the workbench can open: each category's built-in and the save in force of each saved type (the app's own `discoverTypes`), each as its whole type file, plus what could not load and why. The script writes it for GET `/types` |
 | `typeDraft.mjs` (+ test) | A type file to the editors and back: `editsOfType` opens a type in the editors' form (the search and Rim numbers as edits against the built-in, rules and graphs whole - also the page's restore baseline, so Restore goes to the opened type's saved values), `typeOfEdits` makes the draft Apply runs and Save writes (keys no editor shows kept; a new id is a new type `basedOn` the opened one - a built-in's edit, Duplicate, an id rename), and `runPrint`, a run's fingerprint that ignores name and badge. A browser module: the server maps `/src/dentalTypes/` for its `typeText.mjs` import |
@@ -150,6 +164,15 @@ For each file, write down whether the edges and the support area are right, wron
 | `orientLayers.ts` (+ test) | What an EDITED Step 1's nodes made, as review layers: a flat region's faces and the pose's up line (drawn only when the Orient graph is not the default, so default reviews stay byte-identical). |
 | `nodeEditor/` | The React Flow canvases: `ZoneEditor.tsx` (the editable zone graph), `RimCanvas.tsx` (the rim tab: the denture's Rim and belt widths, the aligner's locked chain; reports its selected node for the 3D preview, stacks its cards by their measured heights, and wires each line of the Rim output card from the node that gives it), `main.tsx` (the entry the viewer imports). Built by `npm run review:editor` into `built/node-editor.js` (the only built file in the Type Lab, and committed); `bundle.test.ts` fails when the bundle is older than these sources |
 | `tokens.css`, `base.css` | Mixo app style, copied unchanged from the `mixo-app-style` skill |
+| `requestGuard.mjs` (+ test) | Who may call the server: this machine's names on its port, the lab page's own origin, or a program with the session token (`output/lab-session.json`, new each start). Pure; `serve.mjs` asks it first |
+| `compareRoutes.mjs` | The Compare pane's and the AI's routes: `/stage`, `/staged`, `/staged-ids`, `/stage-clear`, `/propose`, `/pairs`, `/pairs-stop`, `/intake`, `/samples`, `/focus`, `/save-request`, `/save-confirm`, `/save-decline`, `/category-steps`, `/health`. File routes refused under `--lan` |
+| `stagedFiles.mjs` (+ test) | The holding folder for dropped files: streamed in under a safe name, 300 MB a file, 5 GB in all, emptied at start |
+| `pairProposal.mjs` (+ test) | Pairs proposed by name only (`x` with `x` or `x-sup`, case and folder ignored); an ambiguous name pairs nothing |
+| `pairJob.mjs` (+ test) | Lines confirmed pairs up one at a time in the background (`targetMatch.mjs` `matchTargetAsync` - the blocking form froze the server); each row ends matched, refused (with advice), failed or stopped |
+| `intake.mjs` (+ test) | THE ONLY WRITER UNDER `samples/`: plans each row (file / skip / refuse, with the reason), then a guarded move - copy without overwrite, hash check, originals removed last; a row is filed whole or untouched |
+| `printExport.ts` (+ test) | The printable STL of a run (model + supports on the plate, the engine's `encodeStl`), written by `reviewCase.ts` only under `MIXO_EXPORT_STL` (a `/run` with `print`); refused when it would not sit on the plate |
+| `compare/` | `comparePane.js` (the pane and the page's two listeners, `/focus` and `/save-request`), `compareRows.mjs` (+ test, its rows as data), `compare.css` |
+| `mcp/` | The MCP server for any AI client - see [mcp/README.md](mcp/README.md) |
 
 ## Colours and rule numbers
 
