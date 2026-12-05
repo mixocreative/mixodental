@@ -1,7 +1,7 @@
 {
   "package.json": {
-    "mtime": 1796324464.2904823,
-    "seen": 1796324583.1707444,
+    "mtime": 1796488844.575943,
+    "seen": 1796493719.2819076,
     "ast_hash": "e698c6a6074fe6f44fe4a4c4e4f79393",
     "semantic_hash": ""
   },
@@ -5671,9 +5671,9 @@
     "semantic_hash": ""
   },
   "docs/README.md": {
-    "mtime": 1796164493.651939,
-    "seen": 1796169341.0356655,
-    "ast_hash": "ab60ad59634a8aa3ad651dbe41a85384",
+    "mtime": 1796488805.436826,
+    "seen": 1796493719.283481,
+    "ast_hash": "6025bd3fc6d4e5ec5bdd8acf535a79f4",
     "semantic_hash": ""
   },
   "docs/size-debt.md": {
@@ -6895,9 +6895,9 @@
     "semantic_hash": ""
   },
   "typelab/reviewCase.ts": {
-    "mtime": 1795756295.3510098,
-    "seen": 1795761745.9544454,
-    "ast_hash": "a0f08797691e15ad5cf99af96e0481ff",
+    "mtime": 1796488563.5113852,
+    "seen": 1796493719.283481,
+    "ast_hash": "ba164e5d060bfaf5947cecbfeb1a334b",
     "semantic_hash": ""
   },
   "typelab/reviewSession.mjs": {
@@ -6961,9 +6961,9 @@
     "semantic_hash": ""
   },
   "typelab/serve.mjs": {
-    "mtime": 1795875431.4081526,
-    "seen": 1795881136.6460564,
-    "ast_hash": "b2731d8183e90630c5651a934ddbdaf6",
+    "mtime": 1796488527.40195,
+    "seen": 1796493719.283481,
+    "ast_hash": "ac0ae7cd0064b004a54b8e46907e6812",
     "semantic_hash": ""
   },
   "typelab/sidePreview.mjs": {
@@ -7117,9 +7117,9 @@
     "semantic_hash": ""
   },
   "samples/README.md": {
-    "mtime": 1795780385.0459921,
-    "seen": 1795881136.6470559,
-    "ast_hash": "fa8243f898e1f910f4a391ec413261e9",
+    "mtime": 1796488810.1433198,
+    "seen": 1796493719.2840073,
+    "ast_hash": "67ba6c1925f24d219e954fb61ebe01ec",
     "semantic_hash": ""
   },
   "typelab/CLI.md": {
@@ -7129,15 +7129,15 @@
     "semantic_hash": ""
   },
   "typelab/README.md": {
-    "mtime": 1796409050.6911118,
-    "seen": 1796413499.4351602,
-    "ast_hash": "69d701d48efe375075b0c77967fe5302",
+    "mtime": 1796488914.1169944,
+    "seen": 1796493719.2840073,
+    "ast_hash": "7dd096c55195bf150485e5c958b051f9",
     "semantic_hash": ""
   },
   "typelab/viewer.html": {
-    "mtime": 1795800342.6791074,
-    "seen": 1795881136.6470559,
-    "ast_hash": "8b5ba3fb51ba35ce78c29af1aa2185e3",
+    "mtime": 1796488661.703987,
+    "seen": 1796493719.2840073,
+    "ast_hash": "4e823e9c80d33251169cdc0ad9816686",
     "semantic_hash": ""
   },
   "scripts/samplePins.mjs": {
@@ -7153,15 +7153,15 @@
     "semantic_hash": ""
   },
   "scripts/samples.mjs": {
-    "mtime": 1795702125.6799743,
-    "seen": 1795705120.1856272,
-    "ast_hash": "2b936843da66694404e544079bc7d160",
+    "mtime": 1796488456.8142645,
+    "seen": 1796493719.2824347,
+    "ast_hash": "85980e02f110ce40ae7c14ff91147cdc",
     "semantic_hash": ""
   },
   "scripts/samples.test.ts": {
-    "mtime": 1795702132.5604806,
-    "seen": 1795705120.1856272,
-    "ast_hash": "ec5388fb82853f596848191253517de3",
+    "mtime": 1796488456.9208775,
+    "seen": 1796493719.2824347,
+    "ast_hash": "29e0e7a60d3732efb3c300f06e12f792",
     "semantic_hash": ""
   },
   "typelab/built/node-editor.js": {
@@ -7225,9 +7225,9 @@
     "semantic_hash": ""
   },
   "typelab/targetMatch.mjs": {
-    "mtime": 1795725462.4596033,
-    "seen": 1795748290.9333184,
-    "ast_hash": "b13406a2b771962b059c665dae99c477",
+    "mtime": 1796488448.243295,
+    "seen": 1796493719.283481,
+    "ast_hash": "a9cc7df526c550f93c357539d72c5abb",
     "semantic_hash": ""
   },
   "typelab/targetMatch.test.ts": {
@@ -8196,10 +8196,166 @@
     "ast_hash": "a9e4c884079bf020c8b60673ed9800fe",
     "semantic_hash": ""
   },
-  "design_draft.md": {
-    "mtime": 1796480142.5730934,
-    "seen": 1796482760.963488,
-    "ast_hash": "d52e5160d42e18a938a482c123045e59",
+  ".mcp.json": {
+    "mtime": 1796488840.0047915,
+    "seen": 1796493719.2819076,
+    "ast_hash": "107600011812ce38fc0f6dc629c67f5e",
+    "semantic_hash": ""
+  },
+  "typelab/compareRoutes.mjs": {
+    "mtime": 1796488740.5970886,
+    "seen": 1796493719.283481,
+    "ast_hash": "3a55b29e32d7572fd1f754153cb99639",
+    "semantic_hash": ""
+  },
+  "typelab/compare/comparePane.js": {
+    "mtime": 1796488693.56856,
+    "seen": 1796493719.283481,
+    "ast_hash": "e148f891302fb871e7a7f1b910d86865",
+    "semantic_hash": ""
+  },
+  "typelab/compare/compareRows.mjs": {
+    "mtime": 1796488423.2932303,
+    "seen": 1796493719.283481,
+    "ast_hash": "fe009bb8b59689be2d28d70bfcc1c2a7",
+    "semantic_hash": ""
+  },
+  "typelab/compare/compareRows.test.ts": {
+    "mtime": 1796488423.3389575,
+    "seen": 1796493719.283481,
+    "ast_hash": "920c33b28ec9cbf6d7b364a3d349e195",
+    "semantic_hash": ""
+  },
+  "typelab/intake.mjs": {
+    "mtime": 1796488422.409799,
+    "seen": 1796493719.283481,
+    "ast_hash": "ec360d1ffaf8be0a2721cfb5f5a510a5",
+    "semantic_hash": ""
+  },
+  "typelab/intake.test.ts": {
+    "mtime": 1796488422.4560308,
+    "seen": 1796493719.283481,
+    "ast_hash": "45b1e369b38dc3e66051e1741fefe371",
+    "semantic_hash": ""
+  },
+  "typelab/mcp/fileIds.mjs": {
+    "mtime": 1796488422.9154184,
+    "seen": 1796493719.283481,
+    "ast_hash": "4dbe770a528fb619f4289d5df58974d3",
+    "semantic_hash": ""
+  },
+  "typelab/mcp/fileIds.test.ts": {
+    "mtime": 1796488422.955908,
+    "seen": 1796493719.283481,
+    "ast_hash": "d024867230f90c7ff8d1e938d4d85675",
+    "semantic_hash": ""
+  },
+  "typelab/mcp/labClient.mjs": {
+    "mtime": 1796488422.9952247,
+    "seen": 1796493719.283481,
+    "ast_hash": "81f43b0977d4d0ae2bb38842f36090d2",
+    "semantic_hash": ""
+  },
+  "typelab/mcp/protocol.mjs": {
+    "mtime": 1796488423.0333767,
+    "seen": 1796493719.283481,
+    "ast_hash": "0ee25307e68aafa8a6229d8ba8bc5157",
+    "semantic_hash": ""
+  },
+  "typelab/mcp/protocol.test.ts": {
+    "mtime": 1796488470.7445016,
+    "seen": 1796493719.283481,
+    "ast_hash": "69ed650d90c6a99324cc2bc2bac6a531",
+    "semantic_hash": ""
+  },
+  "typelab/mcp/server.mjs": {
+    "mtime": 1796488913.0244303,
+    "seen": 1796493719.283481,
+    "ast_hash": "d559b3ff6982a165aeb11401a5455ac6",
+    "semantic_hash": ""
+  },
+  "typelab/mcp/tools.mjs": {
+    "mtime": 1796488423.1587603,
+    "seen": 1796493719.283481,
+    "ast_hash": "3d40bc0b56342c79876d1f7f3805f5c3",
+    "semantic_hash": ""
+  },
+  "typelab/pairJob.mjs": {
+    "mtime": 1796488422.6564047,
+    "seen": 1796493719.283481,
+    "ast_hash": "3827917a3b0802c0b9f9ef01016a54e5",
+    "semantic_hash": ""
+  },
+  "typelab/pairJob.test.ts": {
+    "mtime": 1796488422.6922822,
+    "seen": 1796493719.283481,
+    "ast_hash": "15444542e22e32b998729a8326a38c22",
+    "semantic_hash": ""
+  },
+  "typelab/pairProposal.mjs": {
+    "mtime": 1796488422.581079,
+    "seen": 1796493719.283481,
+    "ast_hash": "f87fe0aeed5f5e02f82c2f9bb4d84d56",
+    "semantic_hash": ""
+  },
+  "typelab/pairProposal.test.ts": {
+    "mtime": 1796488422.6176918,
+    "seen": 1796493719.283481,
+    "ast_hash": "1e74e9dc138d3fc17c8956286463f9b0",
+    "semantic_hash": ""
+  },
+  "typelab/printExport.test.ts": {
+    "mtime": 1796488422.7813716,
+    "seen": 1796493719.283481,
+    "ast_hash": "3788db05ad213bf9ac11449abbd595ed",
+    "semantic_hash": ""
+  },
+  "typelab/printExport.ts": {
+    "mtime": 1796488567.515196,
+    "seen": 1796493719.283481,
+    "ast_hash": "a26e1efc356015e7190151d9c1590f6f",
+    "semantic_hash": ""
+  },
+  "typelab/requestGuard.mjs": {
+    "mtime": 1796488422.3220582,
+    "seen": 1796493719.283481,
+    "ast_hash": "e25e9f1599198702cc2b1f8d77d6bd45",
+    "semantic_hash": ""
+  },
+  "typelab/requestGuard.test.ts": {
+    "mtime": 1796488422.3665452,
+    "seen": 1796493719.283481,
+    "ast_hash": "bf160598db5eb3375aac01c74264fe62",
+    "semantic_hash": ""
+  },
+  "typelab/stagedFiles.mjs": {
+    "mtime": 1796488422.5014625,
+    "seen": 1796493719.283481,
+    "ast_hash": "849ff72a4f83d421139147a744478754",
+    "semantic_hash": ""
+  },
+  "typelab/stagedFiles.test.ts": {
+    "mtime": 1796488422.541957,
+    "seen": 1796493719.283481,
+    "ast_hash": "6a94cbd42f2fa70bd21ebbb30e608abd",
+    "semantic_hash": ""
+  },
+  "docs/LAB-COMPARE-MCP-PLAN.md": {
+    "mtime": 1796488919.6278584,
+    "seen": 1796493719.283481,
+    "ast_hash": "c07e9cb428cd0f55da32b2e56c9a2a4e",
+    "semantic_hash": ""
+  },
+  "docs/egm/lab-compare-concepts-brief.md": {
+    "mtime": 1796488793.5888672,
+    "seen": 1796493719.2840073,
+    "ast_hash": "d1e6dae128314752a66930fdd96868fa",
+    "semantic_hash": ""
+  },
+  "typelab/mcp/README.md": {
+    "mtime": 1796488920.9680693,
+    "seen": 1796493719.2840073,
+    "ast_hash": "242a8b78b20030c356f0903f7d6cebdc",
     "semantic_hash": ""
   }
 }
