@@ -6,6 +6,7 @@
 <title>Type Lab</title>
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="compare/compare.css">
 <style>
   /* The page never grows: body is exactly the window, and only the side panels scroll. */
   html, body { height: 100%; }
@@ -373,6 +374,7 @@ button[aria-pressed="true"]:hover:not(:disabled) { background: var(--ink); color
     <button id="import-folder" data-ui="import-folder" title="Import a folder of scans (STL, GLB or glTF) in the system's dialog; subfolders are included, and -sup target files beside a scan are paired with it. Scans are read where they are, never copied.">Import scans</button>
     <button id="import-files" data-ui="import-files" class="icon-button" aria-label="Import single scan files" title="Import single scan files (STL, GLB or glTF) in the system's dialog. Scans are read where they are, never copied."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M12 12v6"/><path d="m15 15-3-3-3 3"/></svg></button>
     <input id="import-path" data-ui="import-path" placeholder="or paste a folder or scan file path, Enter" spellcheck="false">
+    <button id="compare-open" data-ui="compare-open" title="Compare bare scans with their supported results: pair them, line them up, and file each pair into samples.">Compare</button>
     <span class="muted" id="cache-size" data-ui="cache-size" title="Every scan run with every type is kept, so switching back is instant. About 90 MB each."></span>
     <button id="cache-clear" data-ui="cache-clear" class="danger" hidden title="Delete every kept run. Scans and types are not touched.">Clear</button>
   </span>
@@ -500,9 +502,13 @@ button[aria-pressed="true"]:hover:not(:disabled) { background: var(--ink); color
     [/^\/types/, 'Reading the types'], [/^\/save-draft/, 'Saving the type'], [/^\/zone-preview/, 'Drawing the zones'],
     [/^\/tilt-preview/, 'Working out the print angle'], [/^\/pick-/, 'Waiting for the file dialog'], [/^\/fit-stop/, 'Stopping the fit'],
     [/^\/fit/, 'Starting the fit'], [/^\/cache-clear/, 'Clearing kept runs'], [/^\/drafts/, 'Reading kept edits'],
+    [/^\/stage$/, 'Copying the dropped file'], [/^\/intake/, 'Filing into samples'], [/^\/propose/, 'Pairing by name'],
+    [/^\/pairs$/, 'Starting the line-up'], [/^\/samples/, 'Reading the samples'], [/^\/save-confirm/, 'Saving the type'],
     [/\.glb$/i, 'Loading the 3D model'], [/summary\.json$/, 'Reading the results'], [/\.json$/i, 'Reading the case files'], [/\.bin$/i, 'Reading the zones'],
   ];
-  const QUIET = [{ method: 'GET', path: /^\/fit$/ }, { method: 'POST', path: /^\/draft$/ }, { method: 'GET', path: /^\/cache-size/ }, { method: 'GET', path: /^\/jobs/ }];
+  const QUIET = [{ method: 'GET', path: /^\/fit$/ }, { method: 'POST', path: /^\/draft$/ }, { method: 'GET', path: /^\/cache-size/ }, { method: 'GET', path: /^\/jobs/ },
+    // The compare pane's polls and its two listeners (compare/comparePane.js), every few seconds.
+    { method: 'GET', path: /^\/(pairs|focus|save-request|staged)$/ }];
   const open = new Map();
   let next = 0;
   let ticker = null;
@@ -4084,6 +4090,21 @@ try {
   // No server, or the rules module is not served: leave the panel hidden rather than showing a dead button.
   console.info('typelab panel not available:', error.message);
 }
+
+/*
+ * THE COMPARE PANE'S WAY IN (compare/comparePane.js): the pane's Open in lab and an AI's show_in_lab open scans through
+ * here, as the import controls do. Set last, so nothing calls in before the page is ready - the pane waits for it.
+ */
+window.labPage = {
+  importPaths(paths, kind) {
+    const pick = document.getElementById('category-pick');
+    if (kind === 'aligner' || kind === 'denture') pick.value = kind;
+    return importFrom(null, paths);
+  },
+  loadCatalog,
+  loadDrafts,
+};
 </script>
+<script type="module" src="compare/comparePane.js"></script>
 </body>
 </html>

@@ -1,0 +1,24 @@
+/* The Compare pane and the AI save banner (comparePane.js). Every colour and size is a token (tokens.css). */
+.compare-pane { width: min(1100px, 94vw); max-height: 88vh; padding: 0; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--ink); }
+.compare-pane[open] { display: flex; flex-direction: column; }
+.compare-pane::backdrop { background: rgb(0 0 0 / 0.35); }
+.compare-pane > header { display: flex; align-items: center; justify-content: space-between; padding: 8px var(--pad); border-bottom: 1px solid var(--line); }
+.compare-pane h2 { margin: 0; font-size: var(--fs-lg); font-weight: 500; }
+.compare-pane > p { margin: 8px var(--pad); line-height: 1.45; }
+.compare-drops { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 var(--pad); }
+.compare-drop { min-height: 96px; max-height: 160px; overflow: auto; padding: 8px; border: 1px dashed var(--line-strong); border-radius: var(--radius); }
+.compare-drop.compare-over { border-style: solid; background: var(--paper); }
+.compare-drop-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2px; }
+.compare-drop ul { margin: 6px 0 0; padding-left: 18px; font-size: var(--fs-sm); }
+.compare-table { flex: 1; min-height: 80px; overflow: auto; margin: 8px var(--pad); }
+.compare-table table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+.compare-table th { position: sticky; top: 0; text-align: left; font-weight: 500; background: var(--surface); border-bottom: 1px solid var(--line); padding: 4px; }
+.compare-table td { padding: 3px 4px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.compare-table select, .compare-table input:not([type="checkbox"]) { max-width: 220px; }
+.compare-table .compare-doubled { outline: 1px solid var(--danger); }
+.compare-table tr.compare-refused td:last-child, .compare-table tr.compare-failed td:last-child { color: var(--danger); }
+.compare-pane > footer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px var(--pad); border-top: 1px solid var(--line); }
+.save-ask { position: fixed; left: 50%; bottom: 16px; z-index: 20; transform: translateX(-50%); display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  max-width: min(720px, 94vw); padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); }
+.save-ask[hidden] { display: none; }
+.save-ask .save-code { font-size: var(--fs-xl); letter-spacing: 0.12em; font-variant-numeric: tabular-nums; }
