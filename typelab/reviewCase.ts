@@ -32,6 +32,7 @@ import { orientNodes } from '@mixo-geocore/host/dental/orientGraph';
 import { inverseTransformPoint, transformPoint } from '@mixo-geocore/host/state/transform';
 import { readoutLines, sideAnchors } from './orientReadout';
 import { setDentureDrawnRim, type DrawnDentureRim } from '@mixo-geocore/host/dental/dentureDrawnRim';
+import { printStl } from './printExport';
 
 /**
  * The target state of a scan before (or without) a build: 'not-compared' when a -sup target is beside it - a scan that
@@ -108,7 +109,21 @@ export type CaseRow = Omit<OrientationEvidence, 'rotation'> & {
   evidenceFile: string;
   /** Denture only, when MIXO_TIMERS is set: seconds per stage of the flow ('scan 3.1 / policy 0.4 / generate 20 / flow 24'); '' otherwise. */
   stageTimes: string;
+  /** Only with MIXO_EXPORT_STL (the lab's run with print): the printable STL beside the GLB, or why it was not written. */
+  printStl?: string; printReason?: string;
 };
+
+/**
+ * MIXO_EXPORT_STL: write `<case>-print.stl` - the model and the supports this review built, on the plate
+ * (printExport.ts) - or say in the row why not. Off for every ordinary run, so their folders and the gates are unchanged.
+ */
+function writePrint(out: string, name: string, model: TriangleMesh, supports: TriangleMesh, frame: { position: readonly number[]; rotation: readonly number[] }, row: CaseRow): void {
+  if (!process.env.MIXO_EXPORT_STL) return;
+  const made = printStl(model, supports, frame);
+  if ('error' in made) { row.printReason = made.error; return; }
+  writeFileSync(join(out, `${name}-print.stl`), Buffer.from(made.bytes));
+  row.printStl = `${name}-print.stl`;
+}
 
 /** Runs one STL through the pipeline; writes `<name>.glb` into `out` when it builds. Never throws: errors land in `row.reason`. */
 export async function reviewCase(file: string, name: string, out: string, kind: DentalKind = 'aligner'): Promise<CaseRow> {
@@ -190,6 +205,7 @@ export async function reviewCase(file: string, name: string, out: string, kind: 
           { name: 'MARK low point outside the area', color: LAYER_COLOURS.lowOutside, points: islands.filter((i) => i.status === 'outside-policy').flatMap((i) => vertex(i.vertex)) },
         ], target.layers);
       writeFileSync(join(out, `${name}.glb`), Buffer.from(glb));
+      writePrint(out, name, mesh, supports, review.frame, row);
       const rim = supports.dentalRimCoverage;
       Object.assign(row, {
         result: 'built', reason: supports.verdict?.reason ?? (supports.islands?.status === 'inconclusive' ? `islands: ${supports.islands.reason}` : ''),
@@ -241,6 +257,7 @@ async function reviewDenture(file: string, mesh: TriangleMesh, name: string, out
   const allLayers = [...dentureLayers(mesh, review), ...detail.layers];
   const glb = Buffer.from(await orientationGlb(allLayers, review.frame));
   writeFileSync(join(out, `${name}.glb`), glb);
+  writePrint(out, name, mesh, supports, review.frame, row);
   // The Orient tab's readouts and the six named sides of the FINAL orientation (WORKBENCH-TABS-PLAN B3), in the
   // GLB's display space (the frame applied, as orientationGlb applies it). A JSON beside the GLB, never a layer in it,
   // so the review files the real-scan gate compares are unchanged.

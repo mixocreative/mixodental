@@ -21,6 +21,9 @@ import { proofOf, typeFileText } from '../src/dentalTypes/typeText.mjs';
 import { HOST_GEOMETRY_VERSION } from '../vendor/mixo-geocore/host/geometryVersion.js';
 import { RIM_PLACEMENT } from './nodeGraph.mjs';
 import { viteNodeCli } from '../scripts/viteNodeCli.mjs';
+import { randomBytes } from 'node:crypto';
+import { refuseRequest } from './requestGuard.mjs';
+import { createCompareRoutes } from './compareRoutes.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 // The first argument that is not a --flag, nor the value of --port.
@@ -212,7 +215,9 @@ function typeList(response) {
 const MAX_FILES = 5000;
 // Everything the reviewer writes (results, cache, drafts) is under typelab/output: a GLB there is a drawing, not a scan.
 const OUTPUT = resolve(here, 'output').toLowerCase();
-const isReviewResult = (path) => resolve(path).toLowerCase().startsWith(OUTPUT + sep);
+// Except the compare pane's holding folder (compareRoutes.mjs): a file dropped there IS a scan, and Open in lab runs it.
+const STAGING = resolve(here, 'output', 'intake-staging').toLowerCase();
+const isReviewResult = (path) => resolve(path).toLowerCase().startsWith(OUTPUT + sep) && !resolve(path).toLowerCase().startsWith(STAGING + sep);
 /** Every file under `path` (a file, or a folder walked recursively), at most MAX_FILES. */
 function filesUnder(path, found = []) {
   if (found.length >= MAX_FILES) return found;
@@ -292,8 +297,10 @@ const queue = createQueue({
     }
     const args = [];
     if (job.type) { writeFileSync(join(part, 'type-in.json'), `${JSON.stringify(job.type, null, 2)}\n`); args.push('--type', join(part, 'type-in.json')); }
+    // A print run (POST /run with print) also writes the printable STL beside the review (printExport.ts).
+    const env = job.print ? { ...process.env, MIXO_EXPORT_STL: '1' } : process.env;
     const child = spawn(process.execPath, [join(here, 'cli.mjs'), '--kind', job.kind, '--out', part, ...args, job.source],
-      { cwd: join(here, '..'), stdio: ['ignore', 'pipe', 'pipe'] });
+      { cwd: join(here, '..'), stdio: ['ignore', 'pipe', 'pipe'], env });
     let log = '';
     child.stdout.on('data', (chunk) => { log += chunk; });
     child.stderr.on('data', (chunk) => { log += chunk; });
@@ -327,9 +334,12 @@ function runScan(request, response) {
       if (!builtIn || runPrint(builtIn.type) !== runPrint(type)) { sendJson(response, 400, { error: `${type.id} is a built-in type and is read-only - Duplicate it to edit` }); return; }
       runType = null;
     }
-    const key = runKey(source, type);
+    // A print run is kept under its own key: an ordinary run of the same pair has no print file, so it cannot stand in.
+    // The suffix also keeps it out of Save's proof, which counts keys ending in the type's print (saveType).
+    const print = ask.print === true;
+    const key = `${runKey(source, type)}${print ? '-print' : ''}`;
     if (isKept(key, source)) { sendJson(response, 200, { ok: true, key, url: `/cache/${key}/`, cached: true }); return; }
-    const result = await queue.submit(key, { key, kind, source, type: runType, label: ask?.label });
+    const result = await queue.submit(key, { key, kind, source, type: runType, label: ask?.label, print });
     sendJson(response, result.ok ? 200 : result.stopped ? 409 : 500, result);
   });
 }
@@ -375,24 +385,29 @@ function clearCache(response) {
  * The same contents as the newest save write nothing. Save does not commit or push: the answer names the file and the
  * commands, and pushing stays a person's act.
  */
-function saveDraft(request, response) {
-  readBody(request, async (ask) => {
+const saveDraft = (request, response) => readBody(request, async (ask) => { const { code, payload } = await saveType(ask); sendJson(response, code, payload); });
+/**
+ * The save itself, for the page's Save (above) and for an AI's save confirmed with the owner's code (compareRoutes.mjs).
+ * @param {{ draft: object, openedStamp?: string | null }} ask
+ * @returns {Promise<{ code: number, payload: object }>} the HTTP answer, never thrown
+ */
+async function saveType(ask) {
+  { // the body as it was inside the page's Save callback, kept at its indentation so the change reads as a move
     const draft = ask?.draft;
     if (!draft || typeof draft !== 'object' || !/^(denture|aligner|retainer)$/.test(draft.category ?? '') || !/^[a-z0-9][a-z0-9.-]*$/.test(draft.id ?? '') || idLooksDated(draft.id)) {
-      sendJson(response, 400, { error: 'the draft must be a whole type file with a category and an id (lower-case letters, digits, dots, dashes; not ending like a date stamp)' });
-      return;
+      return { code: 400, payload: { error: 'the draft must be a whole type file with a category and an id (lower-case letters, digits, dots, dashes; not ending like a date stamp)' } };
     }
     const print = runPrint(draft);
     const tail = `-${print}-e${HOST_GEOMETRY_VERSION}`;
     const scans = (existsSync(CACHE) ? readdirSync(CACHE) : []).filter((name) => name.endsWith(tail) && existsSync(join(CACHE, name, FINISHED))).map((name) => name.slice(0, -tail.length));
-    if (scans.length === 0) { sendJson(response, 400, { error: 'it has not run on any scan as it stands - Apply first, so a saved type is always one that was looked at' }); return; }
+    if (scans.length === 0) return { code: 400, payload: { error: 'it has not run on any scan as it stands - Apply first, so a saved type is always one that was looked at' } };
     const dir = join(here, '..', 'types', draft.category);
     const opened = typeof ask?.openedStamp === 'string' ? ask.openedStamp : null;
     // Read fresh for every Save (one short run): "would hide a newer save" must see a save that arrived by hand or by
     // git pull even if the types/ watcher has failed (Fable's sign-off note, 2026-11-26).
     catalog = null;
     const listed = await readCatalog();
-    if (listed.error) { sendJson(response, 500, { error: `the type list could not be read to check the name: ${listed.error}` }); return; }
+    if (listed.error) return { code: 500, payload: { error: `the type list could not be read to check the name: ${listed.error}` } };
     const others = (listed.types ?? []).map((t) => ({ category: t.category, id: t.id, builtIn: t.builtIn, names: t.type?.profile?.name ?? { en: t.name } }));
     // "Would hide a newer save" counts only the save the app has IN FORCE (the type list's own entry): a newer file it
     // refuses is not in force and cannot be opened from the list, so counting it made "fix it and Save again"
@@ -401,14 +416,14 @@ function saveDraft(request, response) {
     const inForce = (listed.types ?? []).find((t) => !t.builtIn && t.category === draft.category && t.id === draft.id);
     const refusal = clashRefusal({ category: draft.category, id: draft.id, names: draft.profile?.name ?? {}, others })
       ?? saveRefusal({ id: draft.id, newest: inForce ? inForce.stamp : null, opened });
-    if (refusal) { sendJson(response, 409, { error: refusal }); return; }
+    if (refusal) return { code: 409, payload: { error: refusal } };
     const { proved: _proved, ...clean } = draft;
     const type = { ...clean, validation: proofOf(clean, { engineVersion: HOST_GEOMETRY_VERSION, scans, at: new Date().toISOString() }) };
     // The same contents as the save in force write nothing. Compared with the type list's copy, never a file read here:
     // a newer file the app refuses may not even be JSON, and reading it threw inside this callback.
     if (inForce) {
       const same = (t) => typeFileText({ ...t, validation: null });
-      if (same(inForce.type) === same(type)) { sendJson(response, 200, { ok: true, same: true, path: inForce.path, stamp: inForce.stamp }); return; }
+      if (same(inForce.type) === same(type)) return { code: 200, payload: { ok: true, same: true, path: inForce.path, stamp: inForce.stamp } };
     }
     const stamp = stampNow();
     const path = `types/${draft.category}/${saveName(draft.id, stamp)}`;
@@ -416,15 +431,16 @@ function saveDraft(request, response) {
       mkdirSync(dir, { recursive: true });
       writeFileSync(join(here, '..', path), typeFileText(type), { flag: 'wx' }); // never over an existing file
     } catch (error) {
-      sendJson(response, 500, { error: `${path} could not be written: ${error.message}` });
-      return;
+      // Two saves in the same second (the page and an AI) get the same stamp: the second is refused, never a 500.
+      if (error.code === 'EEXIST') return { code: 409, payload: { error: `${path} was saved a moment ago by another save - wait a second and save again` } };
+      return { code: 500, payload: { error: `${path} could not be written: ${error.message}` } };
     }
     // Whether the APP will load it, by the app's own rule: the type list read again, its refusal for this file if any.
     catalog = null;
     const read = await readCatalog();
     const refused = read.refused?.find((r) => r.file === path);
-    sendJson(response, 200, { ok: true, path, stamp, scans: scans.length, typeLoad: refused ? { loads: false, reason: refused.reason } : { loads: true } });
-  });
+    return { code: 200, payload: { ok: true, path, stamp, scans: scans.length, typeLoad: refused ? { loads: false, reason: refused.reason } : { loads: true } } };
+  }
 }
 
 /*
@@ -497,8 +513,21 @@ function listDrafts(response) {
   sendJson(response, 200, { drafts });
 }
 
+/*
+ * WHO MAY CALL (requestGuard.mjs): this machine's names on this port, the lab's own page, or a program holding the
+ * session token written below at start. The token is new on every start and lives in the git-ignored output folder.
+ */
+const sessionToken = randomBytes(24).toString('hex');
+const compare = createCompareRoutes({ port: () => server.address()?.port ?? 0, lan, outputDir: join(here, 'output'), readBody, sendJson, saveType });
+
 const server = createServer((request, response) => {
-  const path = decodeURIComponent(new URL(request.url ?? '/', 'http://localhost').pathname);
+  const refused = refuseRequest({ method: request.method, host: request.headers.host, origin: request.headers.origin, token: request.headers['x-lab-token'] },
+    { port: server.address().port, lan, token: sessionToken });
+  if (refused) { sendJson(response, 403, { error: refused }); return; }
+  let path;
+  // A malformed escape (`/%E0%A4%A`) threw inside the request handler and took the whole server down.
+  try { path = decodeURIComponent(new URL(request.url ?? '/', 'http://localhost').pathname); } catch { sendJson(response, 400, { error: 'that address is not valid' }); return; }
+  if (compare.handle(request, response, path)) return;
   if (request.method === 'POST' && path === '/zone-preview') { zonePreview(request, response); return; }
   if (request.method === 'POST' && path === '/tilt-preview') { tiltPreview(request, response); return; }
   if (request.method === 'GET' && path === '/types') { typeList(response); return; }
@@ -540,6 +569,8 @@ function listen(port) {
   });
   server.listen(port, lan ? '0.0.0.0' : '127.0.0.1', () => {
     const url = `http://127.0.0.1:${server.address().port}/`;
+    // How the MCP server finds this lab and proves it may change things (typelab/mcp/labClient.mjs).
+    writeFileSync(join(here, 'output', 'lab-session.json'), JSON.stringify({ port: server.address().port, token: sessionToken, pid: process.pid }));
     console.log(`Review viewer: ${url}  (keep this window open while you look; Ctrl+C to stop)`);
     const open = process.platform === 'win32' ? `start "" "${url}"` : process.platform === 'darwin' ? `open "${url}"` : `xdg-open "${url}"`;
     if (!process.argv.includes('--no-open')) exec(open);
