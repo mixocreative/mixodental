@@ -42,6 +42,20 @@ export const holdsTypedWork = (unit: Pick<PrintUnit, 'dental' | 'denture' | 'den
  * reopened project, whose answers are not saved, opened a denture as an aligner. The session's profile is only the
  * fallback for a row nothing names (Fable's audit, 2026-11-23).
  */
+/**
+ * Which way a card opens, or undefined when it has no way in yet. The card's own keys draw the same answer
+ * (`ItemRow.tsx`: "Adjust this model" for an Any model, Open for a typed card, none for a card with no type), and the
+ * enlarged view (`CardEnlarge`) asks this, so the two cannot disagree.
+ *
+ * TRAP: `'start'` walks the aligner steps, which re-orient the model and drop its supports. An Any model must never
+ * get it (cia MD-05), and a card with no type must not either: `startItem` would open it under the default type and
+ * App's effect would then record that type as the operator's answer (Fable's review of MD-05, 2026-12-05).
+ */
+export function openDoorOf(unit: Pick<PrintUnit, 'anyModel'>, purpose: string | undefined): 'any' | 'start' | undefined {
+  if (unit.anyModel) return 'any';
+  return purpose === undefined ? undefined : 'start';
+}
+
 export function profileToOpen(unitId: string, purposes: ReadonlyMap<string, string>, sessionProfile: string | undefined, fallback: string): string {
   return purposes.get(unitId) ?? sessionProfile ?? fallback;
 }

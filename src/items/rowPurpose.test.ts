@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { holdsTypedWork, profileToOpen, purposeOfUnit, purposesOf } from './rowPurpose';
+import { holdsTypedWork, openDoorOf, profileToOpen, purposeOfUnit, purposesOf } from './rowPurpose';
 import type { PrintUnit } from '../state/project';
 
 const unit = (over: Partial<PrintUnit> = {}) => ({ id: 'u-a', ...over } as PrintUnit);
@@ -78,5 +78,15 @@ describe('work a type change would remove', () => {
     expect(holdsTypedWork(unit({ supports: {} as never }))).toBe(false);
     expect(holdsTypedWork(unit({ dental: { kind: 'legacy' } as never }))).toBe(true);
     expect(holdsTypedWork(unit({ denture: {} as never }))).toBe(true);
+  });
+});
+
+describe('the way a card opens', () => {
+  /* The enlarged view asks this; a card with no type has no way in, as its own row has no Open key (Fable, 2026-12-05). */
+  it('opens an Any model as one, a typed card through its steps, and an untyped card not at all', () => {
+    expect(openDoorOf(unit({ anyModel: true } as never), undefined)).toBe('any');
+    expect(openDoorOf(unit({ anyModel: true } as never), 'check-aligner')).toBe('any');
+    expect(openDoorOf(unit(), 'check-aligner')).toBe('start');
+    expect(openDoorOf(unit(), undefined)).toBeUndefined();
   });
 });
