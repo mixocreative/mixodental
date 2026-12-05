@@ -22,9 +22,10 @@ announce work before the build has decided it (MD-07, MD-08).
    from the last audit (save on Firefox/Safari, the outside-request detector) still hold.
 2. **Two ways of losing work without a question are closed today.** "Adjust this model" in the enlarged view sent an Any model
    into the aligner steps (MD-05). The x on Rim, Step 1, dropped a drawn rim while saying "Progress kept" (MD-06).
-3. **Still open:** dragging a tip says "Support moved." before the build has decided whether it can make it (MD-07). A second
-   quick Add replaces the first one's answer (MD-08). The Rim, Step 1 words name Done and Cancel keys that are not on that screen (MD-09).
-4. **Do next:** make Move wait for its build exactly as Add does since 2 December (MD-07). It is the same fix, half of it already written.
+3. **Fixed in the follow-up the same day:** a tip move now says "Moving the support…" and waits for its build (MD-07); every Add
+   keeps its own answer (MD-08); Rim, Step 1 names Next and Back, the keys it draws (MD-09). See "Follow-up" below.
+4. **Do next:** MD-10, found during the follow-up: after a denture's print-angle scan fails, Edit rim and both Flip keys say "Wait
+   until the print angles are checked" while nothing is running.
 5. 14 more UX candidates are listed in `docs/UX-SWEEP-2026-12-05.md` as leads. The strongest: Edit's Done may never mark an
    auto-generated card as reviewed.
 
@@ -236,6 +237,7 @@ the Rim drawing: anchors 0 → 2 → x → ask → Keep drawing → still 2 (scr
 - Fix (not applied): set `pending: true` with the moved id and position, and have `addOutcome` wait for a build whose manual point
   with that id sits at that position (an id alone is not enough: a moved manual tip keeps its id). One new string ("Moving the
   support…") in three languages.
+- **FIXED (follow-up, below).**
 
 ### MD-08 — LOW — a second Add during a pending build replaces the first add's answer
 - Confidence: CONFIRMED (code) · VSM 1 · Domain: UI/UX, concurrency · Class: single slot for many arrivals (S2, S23) · Layer L2.
@@ -244,6 +246,7 @@ the Rim drawing: anchors 0 → 2 → x → ask → Keep drawing → still 2 (scr
   judges only `added.contactId`.
 - Graded LOW: a left-out first add is still listed in Edit supports' "not built" row (`src/App.tsx:1905`, walk `x8c`).
 - Fix (not applied): keep the pending ids in the slot and say the left-out sentence for any of them.
+- **FIXED (follow-up, below).**
 
 ### MD-09 — LOW — Rim, Step 1 names keys that are not on that screen
 - Confidence: CONFIRMED on screen · S9, S22 vocabulary · Layer L1.
@@ -251,6 +254,31 @@ the Rim drawing: anchors 0 → 2 → x → ask → Keep drawing → still 2 (scr
 - Evidence: `src/dental/rim/rimStepText.ts:109` "…or press Cancel." and `src/dental/editingMode.ts:69` "…then press Done." On screen
   (Rim 1/4), the keys are ← and Next.
 - Fix (not applied, ten locale strings): Step 1 wording chosen by `isRimStep`. Written out in `docs/UX-SWEEP-2026-12-05.md`.
+- **FIXED (follow-up, below).**
+
+### Follow-up — 2026-12-05, the open items fixed (owner: "Review and fix all")
+
+| Item | Fix | Guard (seen failing without the fix) | Screen |
+|---|---|---|---|
+| MD-07 | `onMoveTip` holds the edit (`kind: 'move'`, id AND position) and says "Moving the support…"; the line is chosen once a build has the id at that exact position | `src/supports/heldEdits.test.ts` (forcing the position compare true failed the 3 move tests); walk `a4s` | walk `a4s`: a move the build left out read "Moving the support…", then the left-out sentence |
+| MD-08 | one `added` slot replaced by a list of held edits (`src/supports/heldEdits.ts`, pure); a left-out edit wins the line, else the newest made one | `heldEdits.test.ts` "a left-out first Add is said even after a second Add" | n/a (race; unit-tested) |
+| MD-09 | Rim as Step 1 words chosen by `isRimStep`: the `dental-rim` status (`stepOne` on the gesture), `rimBadgeText`, `rimNowText`, Draw by hand; 8 new strings, ja/zh-Hant through Gemini | `rimStepText.test.ts` "names only the keys Rim as Step 1 draws", `rimStage.test.ts` "words the status line for the keys on screen" | Rim · 1/4 on an aligner: badge and footer say Next; denture Edit rim still says Done, its own key |
+| D8b (UX) | `closeStep` asks on `dentalStage === 'rim'` rather than `isRimStep`, so a denture's Edit rim is covered | `commandWiring.test.ts` (the closeStep line) | denture, Edit rim, a hand point, x → "Go back to your files? The rim you drew is discarded…" |
+| N1 (UX) | the discard passes a line to `leaveDentalToFiles` | `commandWiring.test.ts` "says what the discard did" | footer after Discard: "Drawing discarded. The rim in force stays as it was." |
+
+Probe: with the production changes held back, exactly the 4 new guard tests outside `heldEdits.test.ts` failed; restored, all pass.
+Gate: vendor, `npm test` 316 files / 2361 passed + 1 skipped, screens 18, build clean, `perf:check` ok on re-run (the first run
+went 2.04x on `step4RemoveOneMs`, an engine-only timing this change does not touch, with every engine row 25-30% slow under
+machine load; re-run 1.25x), walk ALL PASS 234 + u8/u8b skipped by design = 236 = `EXPECTED_CHECKS`.
+
+### MD-10 — LOW — after a failed print-angle scan, a denture's Edit rim and Flip keys say to wait for a scan that is not running
+- Confidence: CONFIRMED on screen (follow-up run, `2025-10-17_01143-006-22-prostheticbase_cad.stl` as Generic denture: "The print
+  angles could not be scanned" and "could not be stood upright automatically") · S22 vocabulary, lens B · Layer L1.
+- Evidence: `src/dental/dentalPredicates.ts:49` and `src/dental/dentalCommands.ts:259` give 'Wait until the print angles are checked.'
+  for any of not-ready, not-proposed or busy. After a failed scan only `dentalProposed` is false and nothing is busy, so the line
+  promises a wait that never ends (`scanOutcome.ts` header names the same trap for Next).
+- Fix (not applied): a separate reason when `!dentalTiltBusy && !dentalProposed`, naming what the operator can do. Which action that
+  is (Free transform, a type change, or Edit rim allowed without a proposal) is a design call: Fable + Codex.
 
 Re-read and not re-filed: MD-02 (`src/components/useExport.ts:174`, still the early "Nothing to export for this mode.") and MD-03
 (`src/components/useProjectFile.ts:73`, Save during an open says nothing), both still open as recorded on 11-21. MD-01 and MD-04
@@ -329,12 +357,12 @@ I7. The status line claims a support only once a build has made it (new: MD-07, 
 |---|---|---|---|
 | Enlarge Open on an Any model | PASS | my screen walk before and after the fix (A3/A3) | OBSERVED: aligner steps before, plain editor after |
 | Rim, Step 1 x with a drawing | PASS | my screen walk after the fix (A3/A3) | OBSERVED: the Back question appears; Keep drawing keeps 2 anchors |
-| Rim, Step 1 words | FAIL (MD-09, open) | my screen walk (A3) | OBSERVED: "press Cancel" / "press Done" with ← and Next on screen |
+| Rim, Step 1 words | PASS after the follow-up (MD-09 fixed) | my screen walk before and after (A3/A3) | OBSERVED: before, "press Cancel" / "press Done" with ← and Next on screen; after, "Press Next…" |
 | Add said once its build lands | PASS | gate walk `x8b` | OBSERVED by the walk |
 | Left-out hand support listed | PASS | gate walk `x8c` | OBSERVED by the walk |
 | Plate quota race (S2 probe) | PASS | gate walk `q1` | OBSERVED: one of two drops admitted |
 | Save and reopen | PASS | gate walk `i1`–`i4` | OBSERVED: identical counts after reload |
-| Move said before its build | UNVERIFIED | `src/supports/useSupportEdits.ts:168` (A3 required / A0 reached) | the code path; no left-out move produced on the fixture |
+| Move said before its build | PASS after the follow-up (MD-07 fixed) | gate walk `a4s` (A3/A3) | OBSERVED: a move the build left out read "Moving the support…" then "No support was built there: its path would run inside the model." |
 | Second Add during a pending build | UNVERIFIED | `src/App.tsx:338` (A3 required / A0 reached) | the code path; not raced on screen |
 | Babylon renderer | UNVERIFIED | none | not walked at HEAD |
 
@@ -342,7 +370,7 @@ I7. The status line claims a support only once a build has made it (new: MD-07, 
 
 | Question | Authority | Next evidence | Who | Blocks |
 |---|---|---|---|---|
-| Does a moved tip the build leaves out leave a "Support moved." line on screen? | A3 | a walk step: move a tip onto a spot the fixture leaves out, read the status | agent | MD-07 to VERIFIED |
+| Does a moved tip the build leaves out leave a "Support moved." line on screen? | A3 | ANSWERED 2026-12-05 by walk `a4s`: no longer; it says what the build made of it | agent | closed (MD-07 fixed) |
 | Does a re-orient after the old enlarge door drop an Any model's supports? | A3 | the pre-fix tree, an Any model with supports, enlarge → Adjust → Next | agent | MD-05 grade (MEDIUM vs HIGH) |
 | Is "review needed" meant to clear on Edit's Done? | owner (Fable + Codex) | the design note for auto-gen review | Fable + Codex | UX lead D1 |
 
