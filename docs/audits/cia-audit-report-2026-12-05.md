@@ -207,6 +207,11 @@ the Rim drawing: anchors 0 → 2 → x → ask → Keep drawing → still 2 (scr
   step was read in the code, not walked: hence MEDIUM, not HIGH.
 - Fix (applied): the enlarge's Open routes an Any model to `onAnyOpen`, the card's own key. Verified on screen: it now opens the plain
   editor. Guard: `src/items/ItemsPage.test.tsx` "the enlarged card", seen failing without the fix.
+- Extended after the cold review (Fable, 2026-12-05): a card with **no type** took the same `onStart` path, opened under the
+  default type, and App's effect then recorded that type as the operator's answer. The enlarged view now asks `openDoorOf`
+  (`src/items/rowPurpose.ts`), the rule the card's own keys follow, and draws no Open key when there is no way in. Verified on
+  screen (untyped card: Close only). Guards: `src/items/rowPurpose.test.ts` "the way a card opens" and `ItemsPage.test.tsx`
+  "draws no way in when it is given none"; with both fixes removed, exactly those two failed.
 
 ### MD-06 — MEDIUM — the x on Rim, Step 1 dropped a drawn rim without asking, and said "Progress kept" (FIXED)
 - Confidence: CONFIRMED (code path; the fixed behaviour seen on screen) · VSM 1 → 5 · Domain: UI/UX · Class: an exit that keeps
@@ -217,6 +222,9 @@ the Rim drawing: anchors 0 → 2 → x → ask → Keep drawing → still 2 (scr
 - Fix (applied): the x asks the same question (`setRimBackAsk(true)`). Verified on screen: two anchors placed, x → "Go back to your
   files? The rim you drew is discarded… Keep drawing / Discard the drawing". Guard: `src/commandWiring.test.ts` "leaving Rim as
   Step 1", seen failing without the fix.
+- Cold review (Fable + Codex, 2026-12-05): the guard reads the source text, not the screen; it stays that way and is named here.
+  Two leads were written into the UX register rather than fixed: a denture's Prepare x may skip the question (D8b, CANDIDATE: a
+  denture has no `rim` stage, so the gate does not reach it), and the discard leaves no status line (N1, the same as Back's).
 
 ### MD-07 — MEDIUM — a tip move says "Support moved." before its build has decided
 - Confidence: CONFIRMED (code) · VSM 1 → operator · Domain: UI/UX · Class: a claim before the fact (S22, S18 sibling of the 12-02 fix)
