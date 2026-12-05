@@ -22,6 +22,16 @@ describe('the denture Flip buttons', () => {
     }
   });
 
+  it('say the scan did not happen, not "wait", once it failed or was cancelled (cia MD-10)', () => {
+    // Not busy and not proposed: nothing is running, so a "wait" line would promise a wait that never ends.
+    for (const id of ['dental.denture.flipFront', 'dental.denture.flipTeeth', 'dental.rim.enter'] as const) {
+      const failed = resolve(id, step1({ dentalProposed: false }));
+      expect(failed.enabled, id).toBe(false);
+      expect(failed.disabledReason?.key, id).toMatch(/^The print angles were not scanned/);
+    }
+    expect(resolve('dental.rim.enter', step1({ dentalTiltBusy: true })).disabledReason?.key).toBe('Wait until the print angles are checked.');
+  });
+
   it('are greyed with the reason on a type with no front or teeth side, never silently dead', () => {
     for (const id of ['dental.denture.flipFront', 'dental.denture.flipTeeth'] as const) {
       const flat = resolve(id, step1({ dentalNoSides: true }));

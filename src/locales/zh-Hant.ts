@@ -1061,6 +1061,7 @@ export const zhHant: Dictionary = {
   'Print angle checked': '已檢查列印角度',
   'Orientation cancelled. Turn the denture with Free transform, then press Next.': '已取消方向檢查。請用自由變換轉動假牙，再按「下一步」。',
   'Wait until the print angles are checked.': '請等待列印角度檢查完成。',
+  'The print angles were not scanned, so the rim and sides are not known. Turn the denture with Free transform, then press Next.': '未掃描列印角度，因此無法確定邊緣與各側。請使用「自由變換」旋轉假牙，然後按下「下一步」。',
   '{n}°': '{n}°',
   "Debug": "除錯",
   "Trim lines": "修邊線",

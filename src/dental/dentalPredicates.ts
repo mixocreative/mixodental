@@ -46,5 +46,17 @@ export const editing = (s: Pick<UiState, 'mode' | 'dentalStage' | 'dentalEditing
 export const flipBlocked = (s: UiState): { key: string } | undefined => {
   if (s.mode !== 'dental' || s.dentalStage !== 'aligner' || s.dentalKind !== 'denture') return undefined;
   if (s.dentalNoSides) return { key: 'This type stands on a flat base: it has no front or teeth side to turn round.' };
-  return s.dentalAlignerReady && s.dentalProposed && !s.dentalTiltBusy ? undefined : { key: 'Wait until the print angles are checked.' };
+  return scanBlocked(s);
+};
+
+/**
+ * Why a denture's Step 1 key that needs the print-angle scan (Edit rim, both Flips) is greyed, or undefined when the
+ * scan is in. TWO REASONS, NOT ONE (cia 2026-12-05, MD-10): "wait" is true only while the scan runs. A scan that failed
+ * or was cancelled is not busy and never will be, and the old single line promised a wait that never ended. "Were not
+ * scanned" holds for the cancelled case too, where no notice is on screen and this hint is the only explanation (Fable).
+ */
+export const scanBlocked = (s: Pick<UiState, 'dentalAlignerReady' | 'dentalProposed' | 'dentalTiltBusy'>): { key: string } | undefined => {
+  if (!s.dentalAlignerReady || s.dentalTiltBusy) return { key: 'Wait until the print angles are checked.' };
+  return s.dentalProposed ? undefined
+    : { key: 'The print angles were not scanned, so the rim and sides are not known. Turn the denture with Free transform, then press Next.' };
 };

@@ -1056,6 +1056,7 @@ export const ja: Dictionary = {
   'Print angle checked': '造形角度を確認しました',
   'Orientation cancelled. Turn the denture with Free transform, then press Next.': '向きの確認をキャンセルしました。自由変換で義歯を回してから「次へ」を押してください。',
   'Wait until the print angles are checked.': '造形角度の確認が終わるまでお待ちください。',
+  'The print angles were not scanned, so the rim and sides are not known. Turn the denture with Free transform, then press Next.': '造形角度がスキャンされていないため、縁や面が不明です。「自由変換」で義歯の向きを変え、「次へ」を押します。',
   '{n}°': '{n}°',
   "Debug": "デバッグ",
   "Trim lines": "トリムライン",

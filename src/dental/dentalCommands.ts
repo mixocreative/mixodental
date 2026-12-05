@@ -11,7 +11,7 @@ import type { EditTool } from '@mixo-geocore/editing/types';
 import { kindText } from '../denture/kindText';
 import { onBench } from '../bench/benchScene';
 import { flowEndsAtExport } from '../scenes/sceneMap';
-import { area, detour, drawingRim, editing, flipBlocked, isRimStep, reviewing, rim, rimStepKeeps } from './dentalPredicates';
+import { area, detour, drawingRim, editing, flipBlocked, isRimStep, reviewing, rim, rimStepKeeps, scanBlocked } from './dentalPredicates';
 
 const always = () => true;
 const never = () => undefined;
@@ -26,7 +26,7 @@ const never = () => undefined;
 function areaTool(tool: EditTool, label: string, hint: string, shortcut: string, alsoInStep3 = false): Command {
   const where = (s: Pick<UiState, 'mode' | 'dentalStage'>) => area(s) || (alsoInStep3 && reviewing(s));
   return {
-    role: 'secondary', shortcut, label: () => label, hint: () => hint,
+    role: 'secondary', shortcut, label: () => label, hint: (s) => kindText(hint, s.dentalKind),
     visible: area, enabled: (s) => where(s) && s.heavy === undefined,
     disabledReason: (s) => (where(s) && s.heavy === undefined ? undefined : s.heavy !== undefined ? heavyReason(s) : undefined),
     pressed: (s) => s.tool === tool,
@@ -256,8 +256,8 @@ registerCommands({
     disabledReason: (s) => {
       if (editing(s) && s.generating) return generatingReason;
       if (s.mode !== 'dental' || s.dentalStage !== 'aligner') return undefined;
-      if (s.dentalKind === 'denture') return s.dentalAlignerReady && s.dentalProposed && !s.dentalTiltBusy ? undefined : { key: 'Wait until the print angles are checked.' };
-      return s.dentalAlignerReady ? undefined : { key: 'Wait for the aligner to finish reading.' };
+      if (s.dentalKind === 'denture') return scanBlocked(s);
+      return s.dentalAlignerReady ? undefined : { key: kindText('Wait for the aligner to finish reading.', s.dentalKind) };
     },
   },
   /*
@@ -333,7 +333,7 @@ registerCommands({
      */
     hint: (s) => (rimStepKeeps(s) ? 'Keep this rim and go on to the print angle'
       : s.dentalKind === 'denture' ? 'Use this rim instead of the detected one; the print angles are checked again'
-      : s.dentalProposed ? 'Use this rim and keep the detected orientation' : 'Use this rim, then turn the aligner by hand'),
+      : s.dentalProposed ? 'Use this rim and keep the detected orientation' : kindText('Use this rim, then turn the aligner by hand', s.dentalKind)),
     visible: (s) => drawingRim(s) || isRimStep(s), enabled: (s) => rimStepKeeps(s) || (rim(s) && rimDoneReason(s) === undefined),
     disabledReason: (s) => {
       if (!rim(s) || rimStepKeeps(s)) return undefined;

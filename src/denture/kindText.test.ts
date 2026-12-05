@@ -64,6 +64,14 @@ describe('the retainer words', () => {
     expect(DICTIONARY.ja[retainerLine('Add another aligner')]).toMatch(/リテーナー/);
   });
 
+  /* UX sweep B3/B4 (2026-12-05): three command lines skipped `kindText`, so a retainer job read "aligner" there. */
+  it('the area tools, the rim key and the reading wait name the retainer in a retainer job', () => {
+    const retainer = { ...READY, mode: 'dental', dentalKind: 'retainer' } as typeof READY;
+    expect(resolve('dental.tool.paint', { ...retainer, dentalStage: 'area' }).hint).toBe('Paint dental support area anywhere on the retainer');
+    expect(resolve('dental.tool.erase', { ...retainer, dentalStage: 'area' }).hint).toBe('Erase dental support area and its tips anywhere on the retainer');
+    expect(resolve('dental.rim.enter', { ...retainer, dentalStage: 'aligner', dentalAlignerReady: false }).disabledReason).toEqual({ key: 'Wait for the retainer to finish reading.' });
+  });
+
   /*
    * 牙套 MEANS ALIGNER, so only a line that names the aligner may use it (UX sweep B9): 28 lines rendered "dental" -
    * aligners AND dentures - as 牙套, and a denture job in Chinese read "aligner support area".
