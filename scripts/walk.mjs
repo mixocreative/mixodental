@@ -2087,22 +2087,10 @@ async function walk(url, scratch, dentalFixture) {
         JSON.stringify({ cardBefore: cardBefore && { ...cardBefore, sig: undefined }, turned: cardBefore && cardAfter ? cardBefore.sig !== cardAfter.sig : null, cardAfter: cardAfter && { ...cardAfter, sig: undefined }, enlarged: enlarged && { ...enlarged, sig: undefined } }));
 
       /*
-       * START SAYS WHICH ROW IT WILL OPEN, and opens that one. It used to open the first UNFINISHED
-       * row whatever was highlighted, with a label that said "the first item" (now "file") either way - and with
-       * the rail's buttons inert, that made rows reachable only in list order: a flagged row in the
-       * middle of a case could not be opened until every row above it was finished or removed.
-       *
-       * The label is the cheap half of the check and it is the one that would have caught it: no
-       * navigation, no detection, just the press's own scope stated on the press.
+       * m4f RETIRED 2026-12-05 WITH THE START KEY IT MEASURED (owner: "redundant and unhelpful"). It
+       * checked that the deck's footer Start named the row it would open; every card now opens
+       * itself from its own key, so there is no second key whose scope could be misread.
        */
-      const startLabelFirst = await page.locator('[data-ui="items-start"]').innerText();
-      await page.locator('.items-row').nth(1).click();
-      await d.idle(300);
-      const startLabelPicked = await page.locator('[data-ui="items-start"]').innerText();
-      check('m4f Start names what it will open, and a chosen row is what it opens',
-        /first/i.test(startLabelFirst) && !/first/i.test(startLabelPicked) && startLabelPicked.trim().length > 0,
-        `label with nothing chosen ${JSON.stringify(startLabelFirst)}, with row 2 chosen ${JSON.stringify(startLabelPicked)}`);
-
       // Remove takes one row off and leaves the rest; the count follows the same rule the press does.
       await page.locator('.items-row .remove').first().click();
       await d.idle(500);
@@ -2119,7 +2107,7 @@ async function walk(url, scratch, dentalFixture) {
        * Asserting the ABSENCE of the prompt is the point: the badge said "Step 1" in both the broken
        * and the fixed app, so a check that read only the badge would have passed throughout.
        */
-      await page.locator('[data-ui="items-start"]').click();
+      await page.locator('[data-ui^="items-open-"]').first().click();
       /*
        * WAIT FOR EITHER ENDING, NEVER FOR THE TRANSIENT BADGE. These rows are cubes, so the batch
        * answered "No rim found" for every one of them (`m4b`), and Step 1 answers that state by
@@ -2155,7 +2143,7 @@ async function walk(url, scratch, dentalFixture) {
        */
       const startReachedRim = await page.waitForSelector('[data-ui="rim-why"]').then(() => true, () => false);
       const askedForFile = await page.getByText('Place the aligner file here').count();
-      check('m5b Start opens the row and reads it, rather than asking for a file already on the plate',
+      check('m5b the card open key opens the row and reads it, rather than asking for a file already on the plate',
         startReachedRim && askedForFile === 0,
         `rim panel ${startReachedRim}, "choose a file" prompts on screen ${askedForFile}, badge ${JSON.stringify((await page.locator('.edit-badge').textContent().catch(() => '')) ?? '')}`);
 
@@ -2260,11 +2248,11 @@ async function walk(url, scratch, dentalFixture) {
       /*
        * AND NOTHING RAN. The purpose is what `dentalOrient` is given, so a detector that started
        * before any file was named could only have started on a guess - which is the defect this
-       * screen was rebuilt to remove. An absent primary is that rule on the controls: nothing offers
+       * screen was rebuilt to remove. An absent open key is that rule on the controls: nothing offers
        * to start work nobody has described. Every row carries its own naming control.
        */
       const noGuess = (await page.locator('[data-ui="items-progress"]').count()) === 0
-        && (await page.locator('[data-ui="items-start"]').count()) === 0
+        && (await page.locator('[data-ui^="items-open-"]').count()) === 0
         && (await page.locator('[data-ui^="items-purpose-"]').count()) >= 3;
       check('m11 a drop of three lands on the deck unnamed, with a control on each row and nothing detected on a guess',
         onDeck && deckRows === 3 && noGuess,
@@ -2277,11 +2265,11 @@ async function walk(url, scratch, dentalFixture) {
        */
       await answerCase(page);
       const ranAfterAnswer = await page.waitForFunction(
-        () => document.querySelector('[data-ui="items-start"]') !== null, null, { timeout: 180000 },
+        () => document.querySelector('[data-ui^="items-open-"]') !== null, null, { timeout: 180000 },
       ).then(() => true, () => false);
       check('m11b naming the files is what lets the case start',
         ranAfterAnswer && (await page.locator('[data-ui="items-unanswered"]').count()) === 0,
-        `start key ${ranAfterAnswer}, still unnamed ${await page.locator('[data-ui="items-unanswered"]').count()}`);
+        `open key ${ranAfterAnswer}, still unnamed ${await page.locator('[data-ui="items-unanswered"]').count()}`);
 
       /*
        * m12: AUTO-GEN, END TO END, ON THE REAL ALIGNER AND THROUGH THE FRONT DOOR.
@@ -2794,7 +2782,7 @@ async function walk(url, scratch, dentalFixture) {
         fire();
         return 2;
       }, optionUi);
-      await page.waitForFunction(() => document.querySelector('[data-ui="items-start"]') !== null, null, { timeout: 180000 }).catch(() => {});
+      await page.waitForFunction(() => document.querySelector('[data-ui^="items-open-"]') !== null, null, { timeout: 180000 }).catch(() => {});
       await d.idle(3000);
       const replayRows = await page.locator('.items-row').count();
       const replayNames = await page.locator('.items-row .name').allInnerTexts();
@@ -2868,7 +2856,7 @@ async function walk(url, scratch, dentalFixture) {
 
       /*
        * G4.2 - TWO ACTORS ON ONE UNIT. The scarce resource on the deck is not a quota, it is the
-       * ROW: the list owns it and the flow is about to take it. Remove and Start are aimed at the
+       * ROW: the list owns it and the flow is about to take it. Remove and open are aimed at the
        * same unit in the same tick, which is the editor's form of two workers claiming one job
        * (`browser-walks.md` §12, "two writers edit one object in the same frame").
        *
@@ -2890,8 +2878,9 @@ async function walk(url, scratch, dentalFixture) {
       await d.idle(500);
       const contestedName = (await page.locator('.items-row .name').allInnerTexts())[1] ?? '';
       await page.evaluate(() => {
-        document.querySelectorAll('.items-row')[1]?.querySelector('.remove')?.click();
-        document.querySelector('[data-ui="items-start"]')?.click();
+        const row = document.querySelectorAll('.items-row')[1];
+        row?.querySelector('.remove')?.click();
+        row?.querySelector('[data-ui^="items-open-"]')?.click();
       });
       await d.idle(3000);
       /*
@@ -2935,7 +2924,7 @@ async function walk(url, scratch, dentalFixture) {
        * an empty plate. A number that means "the reader was not there" must not sit beside numbers
        * that mean what they say; the footer is where the plate's count belongs.
        */
-      check('q6 G4 Remove and Start on one unit in one tick leave the operator on the deck or in a step',
+      check('q6 G4 Remove and open on one unit in one tick leave the operator on the deck or in a step',
         (contested.rows > 0 || /· \d \/ \d/.test(contested.badge)) && !contested.asksForFile,
         `contested row ${JSON.stringify(contestedName)}, badge ${JSON.stringify(contested.badge)}, rows ${contested.rows}, deck pages ${contested.deck}, asked for a file ${contested.asksForFile}, session ${JSON.stringify(contested.session)}, status ${JSON.stringify(contested.status)}`);
       }
@@ -3097,8 +3086,7 @@ async function walk(url, scratch, dentalFixture) {
       await twoRowDeck({ files: pair });
       const settledClean = await allSettled();
       const baseline = await detectLines();
-      await page.locator('.items-row').nth(1).click();
-      await page.locator('[data-ui="items-start"]').click();
+      await page.locator('.items-row').nth(1).locator('[data-ui^="items-open-"]').click();
       await page.waitForFunction(() => /· \d \/ \d|could not|unusable/i.test(document.body.innerText), null, { timeout: 240000 }).catch(() => {});
       await d.idle(2000);
       const baselineScreen = await page.evaluate(() => ({
@@ -3112,8 +3100,7 @@ async function walk(url, scratch, dentalFixture) {
       // The batch's orient of row 1 has been produced and held; the row still says it is checking.
       await page.waitForFunction(() => (window.__faultHeld?.() ?? 0) >= 1, null, { timeout: 240000 }).catch(() => {});
       const heldWhileWaiting = await detectLines();
-      await page.locator('.items-row').nth(1).click();
-      await page.locator('[data-ui="items-start"]').click();
+      await page.locator('.items-row').nth(1).locator('[data-ui^="items-open-"]').click();
       // And now the flow's orient of row 2, produced second.
       const bothHeld = await page.waitForFunction(() => (window.__faultHeld?.() ?? 0) >= 2, null, { timeout: 240000 }).then(() => true, () => false);
       // The newer reply first, then the older: the flow is answered before the batch that asked first.
@@ -3250,7 +3237,7 @@ async function walk(url, scratch, dentalFixture) {
       const stalled = await page.evaluate(() => ({
         held: window.__faultHeld?.() ?? 0,
         lines: [...document.querySelectorAll('[data-ui^="items-detect-"]')].map((node) => (node.textContent ?? '').trim()),
-        startEnabled: !document.querySelector('[data-ui="items-start"]')?.disabled,
+        openEnabled: [...document.querySelectorAll('[data-ui^="items-open-"]')].some((key) => !key.disabled),
         removable: document.querySelectorAll('.items-row .remove:not([disabled])').length,
         activity: [...document.querySelectorAll('.job-activity .job-row')].map((row) => (row.textContent ?? '').trim()),
         cancels: document.querySelectorAll('.job-activity .job-row button').length,
@@ -3260,8 +3247,8 @@ async function walk(url, scratch, dentalFixture) {
       const stillPending = stalled.lines.every((line) => line.length === 0 || !verdicts.test(line));
       await page.evaluate(() => { window.__faultHold = ''; });
       check('r4 G7 a detector that has stopped reads as pending, not as a verdict, and the deck still works',
-        stalled.held >= 1 && stillPending && stalled.startEnabled && stalled.removable === 2,
-        `answers swallowed ${stalled.held}, rows ${JSON.stringify(stalled.lines)}, Start enabled ${stalled.startEnabled}, rows removable ${stalled.removable}, background work ${JSON.stringify(stalled.activity)}, cancels offered ${stalled.cancels}`);
+        stalled.held >= 1 && stillPending && stalled.openEnabled && stalled.removable === 2,
+        `answers swallowed ${stalled.held}, rows ${JSON.stringify(stalled.lines)}, open keys enabled ${stalled.openEnabled}, rows removable ${stalled.removable}, background work ${JSON.stringify(stalled.activity)}, cancels offered ${stalled.cancels}`);
       if (stalled.activity.some((row) => /100%/.test(row))) note('r4 known gap: the stalled job still reads 100% with no elapsed time - docs/handoff-records.md#geocore-stuck-job-elapsed');
       }
       /*
@@ -3993,7 +3980,7 @@ async function walk(url, scratch, dentalFixture) {
        * Exit at Step 1 leaves nothing behind - a key offering a case that does not exist is the other
        * half of this being right.
        */
-      await page.locator('[data-ui="items-start"]').click();
+      await page.locator('[data-ui^="items-open-"]').first().click();
       /*
        * WAIT FOR THE SETTLED STATE, NOT STEP 1. This row has a HAND-DRAWN rim and no detectable one,
        * so re-opening it runs orientation, finds no rim again, and hands over to rim define mode -
@@ -4017,7 +4004,7 @@ async function walk(url, scratch, dentalFixture) {
       check('u5t the step card close opens the files with the case still listed, and the header key is not doubled',
         !headerKeyInStep && (await page.locator('.items-list li').count()) > 0 && (await page.locator('.start-task').count()) === 0,
         `header key in step ${headerKeyInStep}, rows ${await page.locator('.items-list li').count()}, drop pages ${await page.locator('.start-task').count()}`);
-      await page.locator('[data-ui="items-start"]').click();
+      await page.locator('[data-ui^="items-open-"]').first().click();
       await page.waitForFunction(() => !!document.querySelector('.edit-badge'), null, { timeout: 60000 });
       await d.idle(400);
       await leaveToBench(page);
@@ -4420,7 +4407,7 @@ async function walk(url, scratch, dentalFixture) {
         `"${await angleText()}", verdict "${(await angleVerdict()).replace(/\s+/g, ' ').slice(0, 120)}", rotation ${JSON.stringify(pickRotation)} -> ${JSON.stringify(turnedRotation)}`);
       /*
        * f3b: A HAND-CHOSEN PRINT ANGLE SURVIVES LEAVING AND REOPENING IN THE SAME SITTING. The step's x keeps progress;
-       * the deck's Start opens the same file; the dial must read the hand row and the model must not have turned.
+       * the card's open key opens the same file; the dial must read the hand row and the model must not have turned.
        *
        * TRAP - WHAT THIS DOES NOT PROVE. It passed with the D6 fix switched off (probe, 2026-11-29): reopening the SAME
        * file reuses the session's scan cache (`useDentalFlow` startScan), which kept the hand row before D6 existed. The
@@ -4432,14 +4419,14 @@ async function walk(url, scratch, dentalFixture) {
       await page.waitForSelector('.items-page', { timeout: 20000 });
       /*
        * f3a: A FILE STARTED FROM THE BENCH KEEPS ITS TYPE ON THE DECK (UX sweep A12). Before the fix this deck showed the
-       * aligner it was preparing as "Choose..." with no Start, and f3b could only go on by naming it again.
+       * aligner it was preparing as "Choose..." with no way to open it, and f3b could only go on by naming it again.
        */
-      const startShown = await page.locator('[data-ui="items-start"]').isVisible().catch(() => false);
+      const startShown = await page.locator('[data-ui^="items-open-"]').first().isVisible().catch(() => false);
       const unnamed = await page.getByText('still needs a category').count();
-      check('f3a a file started from the bench is on the deck with its type, so Start is there', startShown && unnamed === 0,
+      check('f3a a file started from the bench is on the deck with its type, so its card opens', startShown && unnamed === 0,
         `start ${startShown}, "needs a category" lines ${unnamed}`);
       if (!startShown) await answerCase(page);
-      await page.locator('[data-ui="items-start"]').click();
+      await page.locator('[data-ui^="items-open-"]').first().click();
       await page.waitForFunction(() => (document.querySelector('.print-angle [data-ui="tilt-dial-value"]')?.textContent ?? '') !== '', null, { timeout: 120000 }).catch(() => {});
       await d.idle(800);
       const reopenedRotation = (await d.props()).activeRotation;
@@ -5567,10 +5554,10 @@ async function walk(url, scratch, dentalFixture) {
        * CHOOSING FIRST ONLY PRESELECTS (owner's ruling, 2026-11-18). This block waited for the Step 1
        * badge and hung the full 180 s on a page that was perfectly correct: the file screen is not a
        * second route into the editor any more, it is the SAME destination with the answer already
-       * filled in. So the file lands on the deck, and the deck's own Start is what opens the flow.
+       * filled in. So the file lands on the deck, and the card's own open key is what opens the flow.
        *
        * The preselect is asserted rather than assumed, because it is the whole of what that ruling
-       * buys: the row arrives named, so `items-start` is there with nobody having answered anything
+       * buys: the row arrives named, so `items-open-<id>` is there with nobody having answered anything
        * and the unanswered footer never appears. Drop the preselect and s9a fails while s9 still
        * passes - which is exactly the split that makes it worth two checks.
        */
@@ -5579,10 +5566,10 @@ async function walk(url, scratch, dentalFixture) {
       await page.setInputFiles('input[aria-label="Choose aligner file"]', reference);
       await onScreen('items');
       // The reference aligner is 374k triangles: detection is the long pole, not the render.
-      await page.waitForFunction(() => document.querySelector('[data-ui="items-start"]') !== null, null, { timeout: 180000 });
+      await page.waitForFunction(() => document.querySelector('[data-ui^="items-open-"]') !== null, null, { timeout: 180000 });
       check('s9a the aligner chosen on the file screen lands on the case already named, with nothing left to answer',
         (await page.locator('.items-list li').count()) === 1 && (await page.locator('[data-ui="items-unanswered"]').count()) === 0);
-      await page.locator('[data-ui="items-start"]').click();
+      await page.locator('[data-ui^="items-open-"]').first().click();
       await page.waitForFunction(() => (document.querySelector('.edit-badge')?.textContent ?? '').toLowerCase().includes('print angle · 2 / 4') && document.body.innerText.toLowerCase().includes('review the orientation'), null, { timeout: 180000 });
       check('s9 and starting it reaches Step 1 with its type, in the editor', (await page.locator('.start-screen').count()) === 0 && (await page.locator('.workspace').count()) === 1 && await unitsOnPlate() === 1);
       // Back on the print angle opens Rim, the aligner's Step 1 (round 39; walk u5l0); Rim's own Back leaves for the files.
@@ -5631,16 +5618,16 @@ async function walk(url, scratch, dentalFixture) {
        * answer - which is the defect the owner found by looking at the screen, because a denture
        * dropped here was quietly called an aligner. Now the drop asks on the deck, per file.
        *
-       * So the assertion is the opposite of what it was: the Start key must be ABSENT until someone
+       * So the assertion is the opposite of what it was: the open key must be ABSENT until someone
        * says what the file is. A guess restored anywhere upstream fails this line.
        */
       await dropOnStart('cube.stl', cubeStl());
       await onScreen('items');
       check('s15 an STL dropped on the Drop page lands on the case, with no type guessed for it',
-        (await page.locator('.items-list li').count()) === 1 && (await page.locator('[data-ui="items-start"]').count()) === 0);
+        (await page.locator('.items-list li').count()) === 1 && (await page.locator('[data-ui^="items-open-"]').count()) === 0);
       await answerCase(page);
-      await page.waitForFunction(() => document.querySelector('[data-ui="items-start"]') !== null, null, { timeout: 180000 });
-      await page.locator('[data-ui="items-start"]').click();
+      await page.waitForFunction(() => document.querySelector('[data-ui^="items-open-"]') !== null, null, { timeout: 180000 });
+      await page.locator('[data-ui^="items-open-"]').first().click();
       await atStep1();
       check('s16 and the answered aligner is on the plate, in Step 1', await plateHas(1));
       /*
@@ -5696,8 +5683,8 @@ async function walk(url, scratch, dentalFixture) {
       await onScreen('file');
       await dropOnStart('cube.stl', cubeStl());
       await onScreen('items');
-      await page.waitForFunction(() => document.querySelector('[data-ui="items-start"]') !== null, null, { timeout: 180000 });
-      await page.locator('[data-ui="items-start"]').click();
+      await page.waitForFunction(() => document.querySelector('[data-ui^="items-open-"]') !== null, null, { timeout: 180000 });
+      await page.locator('[data-ui^="items-open-"]').first().click();
       await atStep1();
       check('s18 an STL dropped on the file screen enters Step 1 on the type chosen there',
         (await page.locator('.start-screen').count()) === 0);
@@ -6107,7 +6094,7 @@ if (unknownProbes.length) {
  * It applies only to a COMPLETE run. `--only`, `--probes`, `--locales` and a crash resume each walk
  * less by design, and each already says so in the verdict line.
  */
-const EXPECTED_CHECKS = 237;   // 237 on 2026-12-05 with m12j, the four stage marks measured on a 176px card in three languages (UX sweep A6); 236 on 2026-12-05 with a4s, a moved support said only once its build lands (cia MD-07); 235 on 2026-12-03 with a4w, a tip drag that goes out and comes back not selecting it (Codex review, round 42); 234 on 2026-12-03 with e0 (the mode opens on Select), e1 (a right-click removes nothing), and a4k, a4c and a4o (a tip dragged without selecting it first: a click stays a click, off the model cancels, empty space still orbits) - round 42 steps 3 and 4; 229 on 2026-12-03 with x8c, a hand-added support the build left out listed in Edit supports and removed (round 42 step 2); 228 on 2026-12-03 with u5l0, Back on the print angle opening Rim as Step 1 (round 39); 227 on 2026-12-02 with m12i, a card's stages one group of four with Rim first (round 38); 226 with m12h, a card showing only its highlighted Auto-gen and the ID label typed on it, and x8b, a hand-added support said only once its build lands (owner's review); 224 on 2026-12-01 with a12p, the Lay flat face shown before the turn (round 33, A); 223 with m14, a refused aligner cleaned and read (round 33); 222 with m13c, a type picked on a supported Any model card asking first; 221 on 2026-11-30 with m13 (m13b, Set all -> Any model, came and went with Set all itself the same day), an Any model card laid flat and supported by its Auto-gen; 220 with a12 and a13, Lay flat on a slab and its refusal on the knot ("Any model", round 23); 218 on 2026-11-30 with m12b2, Detect again pressed inside the Edit rim detour (was registry-only); 217 on 2026-11-29 with u5c2, u5c3 and u9b3, Snap rim refused on a cube and taking the detected loop on a real aligner; 214 with u9b2, Detect again running on the detected rim; 188 until 2026-11-14, when g and g-pre retired to mixo-geocore editing/strokeQueue.test.ts; 187 on 2026-11-17 with u5m, the bench's way back to the case; 190 on 2026-11-18 with m11b, the deck's purpose question; 191 with s9a, the preselect; 188 when the deck's tool rail left and m4d became one measured check in place of m4d/m4e/m9/m10; 190 on 2026-11-18 with m12 and m12b, the deck's auto-gen queue end to end; 191 on 2026-11-19 with x0p, the editor-versus-auto-gen parity comparison; 195 on 2026-11-19 with u5p and u5q, an area made BY HAND carried through to Step 3 - the one dental path no walk had ever reached - plus the two-check hole in u8's own skip, which `note` printed and nothing counted; 197 with a4m and a4n, the support-tip drag (build-order item 7), which no unit test and no preview pane can see; 199 with u5r and u5s, Escape abandoning an anchor drag - the shared `viewport/dragSession.ts` rule, whose failure is that the key reaches App.tsx instead and steps the operator out of the mode mid-drag; 200 on 2026-11-21 with u5t, the step card's close - the only way to the files inside a dental step once the header key went; 201 on 2026-11-21 with h0, the outside-request detector shown to catch before its silence is believed (cia MD-04); 202 on 2026-11-28 with m4l (m4e is a retired id); 203 with m12c, Edit saying what Done and Discard changes did to the work, and doing it; 204 with m12d, the deck taking a drop after Done (UX sweep D1); 205 with f0, the Step 1 note above the canvas (A1); 206 with u10r, a file left at Step 2 reopening there (D3); 207 with m12e, Remove on a built card asking (P5a); 208 with m12f, the "Not saved" chip (P5b), the live card and the enlarge view actually on screen - a canvas clipped below its hidden still had hidden both for ten days; 209 on 2026-11-29 with f3b, a hand-chosen print angle kept through a reopen (D6); 210 with f3a, a file started from the bench keeping its type on the deck (A12); 211 with x18c, the deck's "STL exported" chip (P5b); 212 with f3c, a hand angle kept through a FRESH scan (D6's real path); 213 with m12g, a FAILED Auto-gen run giving its area back (D5 / R7), on the per-job lever `__faultJobKind`
+const EXPECTED_CHECKS = 236;   // 236 on 2026-12-05 when m4f retired with the deck's Start key (owner: "redundant and unhelpful"); 237 on 2026-12-05 with m12j, the four stage marks measured on a 176px card in three languages (UX sweep A6); 236 on 2026-12-05 with a4s, a moved support said only once its build lands (cia MD-07); 235 on 2026-12-03 with a4w, a tip drag that goes out and comes back not selecting it (Codex review, round 42); 234 on 2026-12-03 with e0 (the mode opens on Select), e1 (a right-click removes nothing), and a4k, a4c and a4o (a tip dragged without selecting it first: a click stays a click, off the model cancels, empty space still orbits) - round 42 steps 3 and 4; 229 on 2026-12-03 with x8c, a hand-added support the build left out listed in Edit supports and removed (round 42 step 2); 228 on 2026-12-03 with u5l0, Back on the print angle opening Rim as Step 1 (round 39); 227 on 2026-12-02 with m12i, a card's stages one group of four with Rim first (round 38); 226 with m12h, a card showing only its highlighted Auto-gen and the ID label typed on it, and x8b, a hand-added support said only once its build lands (owner's review); 224 on 2026-12-01 with a12p, the Lay flat face shown before the turn (round 33, A); 223 with m14, a refused aligner cleaned and read (round 33); 222 with m13c, a type picked on a supported Any model card asking first; 221 on 2026-11-30 with m13 (m13b, Set all -> Any model, came and went with Set all itself the same day), an Any model card laid flat and supported by its Auto-gen; 220 with a12 and a13, Lay flat on a slab and its refusal on the knot ("Any model", round 23); 218 on 2026-11-30 with m12b2, Detect again pressed inside the Edit rim detour (was registry-only); 217 on 2026-11-29 with u5c2, u5c3 and u9b3, Snap rim refused on a cube and taking the detected loop on a real aligner; 214 with u9b2, Detect again running on the detected rim; 188 until 2026-11-14, when g and g-pre retired to mixo-geocore editing/strokeQueue.test.ts; 187 on 2026-11-17 with u5m, the bench's way back to the case; 190 on 2026-11-18 with m11b, the deck's purpose question; 191 with s9a, the preselect; 188 when the deck's tool rail left and m4d became one measured check in place of m4d/m4e/m9/m10; 190 on 2026-11-18 with m12 and m12b, the deck's auto-gen queue end to end; 191 on 2026-11-19 with x0p, the editor-versus-auto-gen parity comparison; 195 on 2026-11-19 with u5p and u5q, an area made BY HAND carried through to Step 3 - the one dental path no walk had ever reached - plus the two-check hole in u8's own skip, which `note` printed and nothing counted; 197 with a4m and a4n, the support-tip drag (build-order item 7), which no unit test and no preview pane can see; 199 with u5r and u5s, Escape abandoning an anchor drag - the shared `viewport/dragSession.ts` rule, whose failure is that the key reaches App.tsx instead and steps the operator out of the mode mid-drag; 200 on 2026-11-21 with u5t, the step card's close - the only way to the files inside a dental step once the header key went; 201 on 2026-11-21 with h0, the outside-request detector shown to catch before its silence is believed (cia MD-04); 202 on 2026-11-28 with m4l (m4e is a retired id); 203 with m12c, Edit saying what Done and Discard changes did to the work, and doing it; 204 with m12d, the deck taking a drop after Done (UX sweep D1); 205 with f0, the Step 1 note above the canvas (A1); 206 with u10r, a file left at Step 2 reopening there (D3); 207 with m12e, Remove on a built card asking (P5a); 208 with m12f, the "Not saved" chip (P5b), the live card and the enlarge view actually on screen - a canvas clipped below its hidden still had hidden both for ten days; 209 on 2026-11-29 with f3b, a hand-chosen print angle kept through a reopen (D6); 210 with f3a, a file started from the bench keeping its type on the deck (A12); 211 with x18c, the deck's "STL exported" chip (P5b); 212 with f3c, a hand angle kept through a FRESH scan (D6's real path); 213 with m12g, a FAILED Auto-gen run giving its area back (D5 / R7), on the per-job lever `__faultJobKind`
 const complete = ONLY.size === 0 && PROBES.size === 0 && !LOCALES && resumed.length === 0;
 if (complete && results.length + skippedByDesign !== EXPECTED_CHECKS) {
   check('walk check count', false,

@@ -4,7 +4,7 @@ import { ScreenHeading } from '../ui/ScreenHeading';
 import { Icon } from '../ui/Icon';
 import type { PrintUnit } from '../state/project';
 import type { ImportRefusal } from './rowState';
-import { itemsLeft, nextItem } from './nextItem';
+import { itemsLeft } from './nextItem';
 import type { DetectState } from './detectState';
 import type { AutoGenCard } from '../autoGen/useAutoGen';
 import type { ThumbCache } from './thumbnail';
@@ -28,11 +28,11 @@ import { deckUsage, formatBytes } from './deckBudget';
  * underneath. The tool rail that stood down the left left on 2026-11-18 (`src/deck/README.md`).
  *
  * THIS FILE IS LAYOUT AND NOTHING ELSE. What a row says lives in `ItemRow` and `RefusedRow`, which
- * tool may be pressed lives in `src/deck/`, and which item is next lives in `nextItem`. Keeping the
+ * tool may be pressed lives in `src/deck/`, and how many items are left lives in `nextItem`. Keeping the
  * page thin is what lets each of those be read — and tested — on its own; it used to render both
  * kinds of row inline and was three times this length.
  *
- * It holds NO state. There is no second copy of "which item is next" to drift from `nextItem`, and
+ * It holds NO state. There is no second count of "files left" to drift from `itemsLeft`, and
  * no second opinion about a row's health to drift from the row's own verdict.
  *
  * Every row part is named for the UNIT, never for its position. `items-row-<index>` would re-point
@@ -40,7 +40,7 @@ import { deckUsage, formatBytes } from './deckBudget';
  * looked at the first of a set of identically-named elements and reported the rest as missing — a
  * false gap that cost a round of investigation.
  */
-export function ItemsPage({ saveState, exportedNow, units, refused, detected, thumbnails, finished, lang, selectedUnitId, purposes, onPurpose, activity, onSelect, onStart, onRemove, onFiles, onUnsupported, onBack, onExport, onRetry, autoGen, autoGenReady, supportMeshes, heldWords, onAutoGen, onCancelAutoGen, onStage, onExportCard, exporting, recipes, onAnyModelCard, onAnyAutoGen, onAnyOpen, anyRuns, onCancelAny, onAutoGenAll, autoGenBusy, onAutoGenStop, onLabel }: {
+export function ItemsPage({ saveState, exportedNow, units, refused, detected, thumbnails, finished, lang, purposes, onPurpose, activity, onSelect, onStart, onRemove, onFiles, onUnsupported, onBack, onExport, onRetry, autoGen, autoGenReady, supportMeshes, heldWords, onAutoGen, onCancelAutoGen, onStage, onExportCard, exporting, recipes, onAnyModelCard, onAnyAutoGen, onAnyOpen, anyRuns, onCancelAny, onAutoGenAll, autoGenBusy, onAutoGenStop, onLabel }: {
   units: readonly PrintUnit[];
   /**
    * Files that never became units. They are rows too (§3's first table): drop eight, one is broken,
@@ -58,8 +58,6 @@ export function ItemsPage({ saveState, exportedNow, units, refused, detected, th
   thumbnails: ThumbCache;
   /** `session.dentalFinished`: the units already through the flow. */
   finished: readonly string[];
-  /** The row the rail acts on. Absent falls back to the next unfinished one, which is where work resumes. */
-  selectedUnitId?: string;
   onSelect: (unit: PrintUnit) => void;
   lang: Lang;
   /** Begin the dental flow on this unit. The caller owns the three-call order (see `nextItem`). */
@@ -169,25 +167,7 @@ export function ItemsPage({ saveState, exportedNow, units, refused, detected, th
   /** Rows nobody has said anything about yet: what `Set all` is for, and what the hint counts. */
   // An Any model card HAS its answer - it just has no type - so it does not count as one still to name.
   const unanswered = units.filter((unit) => !purposes.has(unit.id) && !unit.anyModel).length;
-  const next = nextItem(units, finished, undefined);
   const left = itemsLeft(units, finished);
-  /*
-   * WHAT START WILL OPEN — and it has to SAY which, which is the half that was missing.
-   *
-   * It used to be `next` unconditionally: the first unfinished row in list order. So selecting row 3
-   * and pressing Start opened row 1, and the label read "the first item" whatever was highlighted.
-   * With the rail's own buttons inert (see `src/deck/README.md`), that made rows reachable ONLY in
-   * order — a flagged row in the middle of a case could not be opened at all until every row above it
-   * was finished or destroyed with Remove. For a drop where three of eight come back with no rim,
-   * that is the ordinary case rather than an edge.
-   *
-   * A SELECTED ROW ALWAYS WINS, finished or not (owner's ruling, 2026-11-18: a done mark informs, it
-   * never blocks a redo). This used to drop a finished selection, so picking a done row and pressing
-   * Start silently opened a DIFFERENT one - and once every row was finished the key disappeared
-   * altogether, which is the state a case ends in. "Finish that one again" is exactly what an
-   * operator means when the print failed, the file was replaced, or the supports were wrong.
-   */
-  const target = units.find((unit) => unit.id === selectedUnitId) ?? next ?? units[units.length - 1];
   /*
    * HOW THE DROP IS DOING, from the SAME verdicts the rows show, so the two cannot disagree. Silent
    * when every row is sound: a line reading "0 problems" on every drop trains the operator to stop
@@ -365,7 +345,6 @@ export function ItemsPage({ saveState, exportedNow, units, refused, detected, th
           // row with nothing on it must not look done (Fable's audit, 2026-11-23).
           done={(finished.includes(unit.id) && (unit.supports !== undefined || unit.dental !== undefined || unit.denture !== undefined)) || unit.supports !== undefined}
           reviewed={finished.includes(unit.id)}
-          willOpen={target?.id === unit.id}
           detected={detected.get(unit.id)}
           thumbnails={thumbnails}
           purpose={purposes.get(unit.id)}
@@ -450,7 +429,8 @@ export function ItemsPage({ saveState, exportedNow, units, refused, detected, th
             onClick={() => onAutoGenAll(readyToGen)}
             {...hint('Generate supports on every ready card, one at a time')}
           >{plural(readyToGen.length, 'Auto-gen 1 card', 'Auto-gen {n} cards')}</button> : null}
-        <button type="button" className="items-case-key" data-ui="items-export" disabled={!anySupports}
+        {/* Dark, as every Export STL is (owner, 2026-12-05): the key that finishes the work, not one more option. */}
+        <button type="button" className="items-case-key primary" data-ui="items-export" disabled={!anySupports}
           onClick={onExport}
           {...(anySupports ? hint('One STL file per object, each with its supports')
             : { title: t('Nothing to export: no object in this export has supports left.') })}
@@ -495,15 +475,12 @@ export function ItemsPage({ saveState, exportedNow, units, refused, detected, th
         {usage.overBudget ? <span className="items-attention" data-ui="items-overbudget">
           {t('Auto-gen is off: this case is over its memory allowance. Remove a model, or open them one at a time.')}
         </span> : null}
-        {/* While Auto-gen runs, Stop is the action of the moment: Start stays ENABLED but steps down from the one red
-            primary (Fable + Codex review, 2026-11-27). Never disabled or renamed - the walk reads it. */}
-        {target && purposeOf(target) ? <button type="button" className={autoGenBusy ? 'key-art' : 'primary key-art'} data-ui="items-start"
-          /* The name goes in the title rather than the label: a long file name in the primary would
-             either clip or wrap the row, and the label has to read the same in three languages. */
-          title={target.name}
-          onClick={() => onStart(target)}>
-          <Icon name="next" />{t(target === next ? 'Start with the first file' : 'Start this file')}
-        </button> : null}
+        {/*
+          NO START KEY HERE (owner, 2026-12-05: "redundant and unhelpful"). It opened the selected card, or else the
+          first unfinished one - exactly what that card's own Adjust this model / Edit supports key does, one hop away
+          from the card it acted on. Every card opens from its own key now, and the dark fill is kept for the work
+          that finishes a case: the Export STL keys.
+        */}
       </div>
     </div>
   </div>;

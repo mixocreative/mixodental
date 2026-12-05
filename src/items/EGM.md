@@ -9,10 +9,10 @@ Pure decision modules (no React):
 - `rowText.ts`: `rowSentence(row): Message | undefined` (:36), `rowIsReachable` (:72) — text only for the five reachable states; a `never` makes a new state a compile error.
 - `detectState.ts`: `OrientDoubt` (:27), `DetectState` (:39: waiting | running | oriented{turned,cleaned?} | check{doubts} | no-rim | failed{because?:'timeout'}), `refusedAsUnsound` (:104), `detectStateOf(result)` (:108), `detectSentence(state, kind)` (:153).
 - `stageMarks.ts`: `STAGES` (:33, = `ALIGNER_STEPS` from `src/dental/stepCount`), `CardFacts` (:45), `stageMarks(card)` (:69), `awaitsFirstPress` (:141).
-- `stageDoor.ts`: `stageDoor(stage, {built, areaHeld, noRim}): StageDoor` (:36) — where a mark opens; on a built card the Angle/Area/Rim marks go through Edit's own confirm commands (`dental.edit.angle|area`, `dental.rim.enter`).
+- `stageDoor.ts`: `stageDoor(stage, {built, areaHeld, noRim}): StageDoor` — where a mark opens; on a built card the Angle/Area/Rim marks go through Edit's own confirm commands (`dental.edit.angle|area`, `dental.rim.enter`). A door's `then` is a `DoorPress` (`command`, `at`, optional `next`), so one door can chain two presses: the Rim mark on a card with Step 2 work is Step 2, its Back, then Edit rim (UX sweep D6). App clears a waiting door on every open (`startItem`, D5).
 - `rowPurpose.ts`: `purposeOfUnit` (:23), `holdsTypedWork` (:36), `profileToOpen` (:45), `purposesOf` (:50) — a unit's own built type beats the operator's pending answer.
 - `deckBudget.ts`: `RESIDENT_BYTES_PER_TRIANGLE = 18` (:39), `CASE_BUDGET_BYTES = 2 GiB` (:52, "chosen, not measured"), `PRACTICAL_MAX_MODELS = 200` (:65), `deckUsage(triangles, allowance)` (:88), `formatBytes` (:124).
-- `nextItem.ts`: `nextItem` (:36), `itemsLeft` (:49). `dropGrain.ts`: `dropKeepsOneFile` (:23), `filesToImport` (:26). `refusalOf.ts`: `refusalOf(error): ImportRefusal` (:21). `itemSummary.ts`: `sizeSummary` (:21), `triangleSummary` (:31).
+- `nextItem.ts`: `itemsLeft` (:34); `nextItem` left with the Start key, 2026-12-05. `dropGrain.ts`: `dropKeepsOneFile` (:23), `filesToImport` (:26). `refusalOf.ts`: `refusalOf(error): ImportRefusal` (:21). `itemSummary.ts`: `sizeSummary` (:21), `triangleSummary` (:31).
 - `thumbnail.ts`: `Thumbnail`, `ThumbCache` (:49), `THUMB_SIZE = 208` (:71), `THUMB_FOV = 40` (:79), `nextThumbnailToDraw` (:112), `prunedThumbnails` (:125), `thumbFraming` (:147). `orbit.ts`: `NO_TURN`, `turnedBy` (:51), `orbitPosition` (:62), `RADIANS_PER_PIXEL` (:40).
 
 React:

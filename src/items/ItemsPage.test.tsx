@@ -41,17 +41,6 @@ const render = (units: PrintUnit[], finished: string[] = [], refused: { name: st
 const unasked = (units: PrintUnit[]) =>
   renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={new Map()} onPurpose={() => {}} units={units} refused={[]} detected={new Map()} thumbnails={new Map()} finished={[]} lang="en" onSelect={() => {}} onStart={() => {}} onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onExport={() => {}} onRetry={() => {}} />);
 
-/*
- * The <li> tag for one row, so a class can be checked against the RIGHT row. It is a helper because
- * the obvious regex - `data-ui` followed by the class - silently never matches: React renders
- * `class` BEFORE `data-ui`, so the assertion passed whatever the code did. Caught by mutating the
- * code and watching the test stay green.
- */
-function rowTag(html: string, unitId: string): string {
-  const tags = [...html.matchAll(/<li\b[^>]*>/g)].map((match) => match[0]);
-  return tags.find((tag) => tag.includes(`data-ui="items-row-${unitId}"`)) ?? '';
-}
-
 describe('the Items page', () => {
   /*
    * THE FILES ARRIVE FIRST AND NOTHING IS ASKED ABOUT "ALL FILES" (owner, 2026-11-18: *"each file
@@ -73,8 +62,8 @@ describe('the Items page', () => {
     expect(html).toContain('data-ui="items-purpose-u-a"');
     expect(html).toContain('data-ui="items-purpose-u-b"');
     expect(html).toContain('data-ui="items-unanswered"');
-    // Nothing that needs a name is offered.
-    expect(html).not.toContain('data-ui="items-start"');
+    // Nothing that needs a name is offered: a card's own open key waits for its row's answer.
+    expect(html).not.toContain('data-ui="items-open-u-a"');
   });
 
   /* NO "SET ALL TO" (owner, 2026-11-30: "pick one by one"): a case of several files has no case-wide picker. */
@@ -122,10 +111,10 @@ describe('the Items page', () => {
     expect(none).not.toContain('data-ui="items-purpose-u-a-type"');
   });
 
-  it('lights the primary once the row it acts on has been named', () => {
+  it('offers a card its own open key once its row has been named', () => {
     const html = render([unit('u-a', 'upper.stl', verdict())]);
 
-    expect(html).toContain('data-ui="items-start"');
+    expect(html).toContain('data-ui="items-open-u-a"');
   });
 
   /*
@@ -176,17 +165,15 @@ describe('the Items page', () => {
   });
 
   /*
-   * IT USED TO DROP THE PRIMARY once every row was through, and that is the assertion this replaces.
-   * A case ENDS in that state, so the page's main key disappeared exactly when the operator might
-   * want to open a model again - a failed print, a replaced file, supports that were wrong. On the
-   * owner's ruling of 2026-11-18 a done mark informs and never blocks a redo, so the key stays and
-   * offers the last row. The count still tells the truth: nothing is left to do for the first time.
+   * FINISHED IS NOT A LOCK (owner's ruling, 2026-11-18): a done mark informs and never blocks a
+   * redo - a failed print, a replaced file, supports that were wrong. Since the footer's Start key
+   * left (2026-12-05) the way back in is the card's own open key, so that is the key that must stay.
+   * The count still tells the truth: nothing is left to do for the first time.
    */
-  it('keeps the primary when every item is through, because finished is not a lock', () => {
+  it("keeps a finished card's open key, because finished is not a lock", () => {
     const done = render([unit('a', 'a.stl')], ['a']);
-    expect(done).toContain('data-ui="items-start"');
+    expect(done).toContain('data-ui="items-open-a"');
     expect(done).toContain('0 files left');
-    expect(render([unit('a', 'a.stl')])).toContain('data-ui="items-start"');
   });
 
   /*
@@ -292,33 +279,21 @@ describe('the Items page', () => {
    * out unlike rows 1-8 is the thing a list can do that eight sequential wizards cannot.
    */
   /*
-   * START SAYS WHICH ROW IT WILL OPEN. It used to open the first UNFINISHED row whatever was
-   * highlighted, with the same label either way - and with the rail's buttons inert, that made rows
-   * reachable only in list order: a flagged row in the middle could not be opened until every row
-   * above it was finished or destroyed with Remove.
+   * NO START KEY, AND THE FINAL KEYS ARE DARK (owner, 2026-12-05). The footer's "Start with the
+   * first file" was "redundant and unhelpful": every card already opens itself, so a second key that
+   * opened one card picked by list order only added a guess. And the dark fill marks final,
+   * important work, so the card's Export STL and the footer's Export all STL both carry it. The
+   * guard is on both halves, because either one coming back would pass every other test here.
    */
-  it('names the chosen row on the Start button, not "the first file"', () => {
-    const units = [unit('u-a', 'first.stl', verdict()), unit('u-b', 'second.stl', verdict())];
-    const asList = renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={named(units)} onPurpose={() => {}} units={units} refused={[]} detected={new Map()}
-      thumbnails={new Map()} finished={[]} lang="en" onSelect={() => {}} onStart={() => {}}
-      onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onExport={() => {}} onRetry={() => {}} />);
+  it('draws no Start key, and draws both Export keys as the dark final key', () => {
+    const built = { ...unit('u-a', 'a.stl', verdict()), supports: { kind: 'live', data: {} }, dental: { kind: 'legacy' } } as unknown as PrintUnit;
+    const html = render([built, unit('u-b', 'b.stl', verdict())]);
 
-    expect(asList).toContain('Start with the first file');
-    const chosen = renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={named(units)} onPurpose={() => {}} units={units} refused={[]} detected={new Map()}
-      thumbnails={new Map()} finished={[]} lang="en" selectedUnitId="u-b" onSelect={() => {}} onStart={() => {}}
-      onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onExport={() => {}} onRetry={() => {}} />);
-
-    expect(chosen).toContain('Start this file');
-    expect(chosen).not.toContain('Start with the first file');
-    // A FINISHED row IS what the press means when it is the one picked out (owner's ruling,
-    // 2026-11-18). This used to fall back to the next unfinished row, so choosing a done model and
-    // pressing Start quietly opened someone else's.
-    const finishedPick = renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={named(units)} onPurpose={() => {}} units={units} refused={[]} detected={new Map()}
-      thumbnails={new Map()} finished={['u-b']} lang="en" selectedUnitId="u-b" onSelect={() => {}} onStart={() => {}}
-      onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onExport={() => {}} onRetry={() => {}} />);
-
-    expect(finishedPick).toContain('Start this file');
-    expect(finishedPick).not.toContain('Start with the first file');
+    expect(html).not.toContain('data-ui="items-start"');
+    expect(html).not.toContain('Start with the first file');
+    // `class` before `data-ui`: React renders them in that order, and the reverse regex never matches.
+    expect(html).toMatch(/class="items-case-key primary"[^>]*data-ui="items-export"/);
+    expect(html).toMatch(/class="row-export primary"[^>]*data-ui="items-export-u-a"/);
   });
 
   /*
@@ -419,11 +394,6 @@ describe('the Items page', () => {
     expect(html).toContain('alt=""');
   });
 
-  /*
-   * THE RAIL IS ABOUT ONE ROW, and which row matters. The fallback is `nextItem` - where work
-   * RESUMES - not the first row, so a returning operator sees the state of the model they are about
-   * to pick up rather than one they already finished.
-   */
   it('says what the case costs and what is left, before anyone presses anything', () => {
     /*
      * THE SURFACE, not the arithmetic - `deckBudget.test.ts` owns the numbers. What this pins is
@@ -435,32 +405,6 @@ describe('the Items page', () => {
     expect(html).toContain('data-ui="items-budget"');
     expect(html).toContain('data-ui="items-memory"');
     expect(html).toMatch(/1 of \d+ models/);
-  });
-
-  it('marks the row Start will open as the selected one', () => {
-    const html = renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={namedIds('u-a', 'u-b')} onPurpose={() => {}}
-      units={[unit('u-a', 'a.stl', verdict()), unit('u-b', 'b.stl', verdict())]}
-     
-      refused={[]} detected={new Map()} thumbnails={new Map()} finished={[]} lang="en"
-      selectedUnitId="u-b"
-      onSelect={() => {}} onStart={() => {}} onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onExport={() => {}} onRetry={() => {}} />);
-
-
-    expect(rowTag(html, 'u-b')).toContain('items-row--next');
-    expect(rowTag(html, 'u-a')).not.toContain('items-row--next');
-  });
-
-  it('falls back to where work resumes, not to the first row', () => {
-    // u-a is finished, so the next item is u-b: that is the row the rail should be about.
-    const html = renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={namedIds('u-a', 'u-b')} onPurpose={() => {}}
-      units={[unit('u-a', 'a.stl', verdict()), unit('u-b', 'b.stl', verdict())]}
-     
-      refused={[]} detected={new Map()} thumbnails={new Map()} finished={['u-a']} lang="en"
-      onSelect={() => {}} onStart={() => {}} onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onExport={() => {}} onRetry={() => {}} />);
-
-
-    expect(rowTag(html, 'u-b')).toContain('items-row--next');
-    expect(rowTag(html, 'u-a')).not.toContain('items-row--next');
   });
 
   it('draws no rail when there is no row to be about', () => {
@@ -505,18 +449,10 @@ describe('the Items page', () => {
    * It asserted `tool--busy` on the rail's Orient button, and the deck has no rail any more. What a
    * row says while it is being checked is still covered, in its own words rather than a tool's:
    * `detectState.test.ts` on the chip, and the aggregate line's "Checking 3 of 24" above.
+   *
+   * The three tests of the `items-row--next` highlight LEFT WITH THE START KEY (2026-12-05): the
+   * highlight marked the card Start would open, and with no Start there is no such card to mark.
    */
-  it('still marks a row on a page whose every row is finished, rather than marking none', () => {
-    // `nextItem` is undefined once nothing is left, and a page of rows with none of them marked
-    // reads as a fault rather than as "nothing left to do" - so it falls back to the last row.
-    const html = renderToStaticMarkup(<ItemsPage {...noAutoGen} purposes={namedIds('u-a', 'u-b')} onPurpose={() => {}}
-      units={[unit('u-a', 'a.stl', verdict()), unit('u-b', 'b.stl', verdict())]} refused={[]}
-      detected={new Map()} thumbnails={new Map()} finished={['u-a', 'u-b']} lang="en"
-      onSelect={() => {}} onStart={() => {}} onRemove={() => {}} onFiles={() => {}} onBack={() => {}} onExport={() => {}} onRetry={() => {}} />);
-
-
-    expect(rowTag(html, 'u-b')).toContain('items-row--next');
-  });
 });
 
 /**

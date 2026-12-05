@@ -778,8 +778,6 @@ export const zhHant: Dictionary = {
   'Moved {n} objects so they do not overlap.': '已移動 {n} 個物件以避免重疊。',
   'Move the objects so none overlaps another. Only positions change; supports stay editable': '移動物件以避免重疊。僅變更位置，支撐仍可編輯。',
   'Work through the files one at a time.': '逐一處理檔案。',
-  'Start with the first file': '從第一個檔案開始',
-  'Start this file': '從此檔案開始',
   '1 file left': '剩餘 1 個',
   '{n} files left': '剩餘 {n} 個',
   '{n} of {cap} models': '{n} / {cap} 個模型',

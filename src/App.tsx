@@ -2360,7 +2360,6 @@ export default function App() {
       */}
     {startScreen === 'items' ? <><PanelBoundary name="deck"><ItemsPage activity={<JobActivityPanel stagedBar={stagedJobBar} />} units={scene.units} finished={session.dentalFinished} lang={lang}
       refused={refusedFiles} detected={batchDetected} thumbnails={thumbnails} onRetry={retryDetect}
-      selectedUnitId={scene.activeUnitId}
       onSelect={(unit) => dispatch({ type: 'selection/set', unitIds: [unit.id], activeUnitId: unit.id })}
       /*
        * WHAT EACH FILE IS. Per unit, because a category and a type belong to a MODEL (owner,

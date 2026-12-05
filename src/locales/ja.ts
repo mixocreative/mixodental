@@ -773,8 +773,6 @@ export const ja: Dictionary = {
   'Moved {n} objects so they do not overlap.': '重なりを防ぐため {n} 個のオブジェクトを移動しました。',
   'Move the objects so none overlaps another. Only positions change; supports stay editable': 'オブジェクトが重ならないように移動します。位置のみが変更され、サポートは編集可能です。',
   'Work through the files one at a time.': 'ファイルを1つずつ処理してください。',
-  'Start with the first file': '最初のファイルから開始',
-  'Start this file': 'このファイルから開始',
   '1 file left': '残り 1 件',
   '{n} files left': '残り {n} 件',
   '{n} of {cap} models': '{n} / {cap} モデル',

@@ -2125,7 +2125,7 @@ One row per dropped file, in drop order, in the same single column. The column h
 | Verdict | `items-verdict-<importId>` | `.items-row .verdict` | One of the five sentences. |
 | Progress | `items-progress-<importId>` | `.items-row .progress` | The borrowed `ledger` indicator, named here because `ProgressIndicator` has none. |
 | Remove | `items-remove-<importId>` | `.items-row .remove` | `--danger` **outline**, never a fill. Calls `reservation.release()` when the unit does not exist yet. |
-| Foot | `items-start` | `.items-foot` | The one primary: **"Start with the first item"**. |
+| Foot | `items-export` | `.items-foot` | **Export all STL**, dark (`primary`). The Start key ("Start with the first item") left on 2026-12-05: every card opens itself. |
 
 Keyed to `importId`, never to an index, for the reason this section already gives.
 

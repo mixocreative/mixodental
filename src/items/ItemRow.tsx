@@ -42,7 +42,7 @@ import { kindText } from '../denture/kindText';
  * Every part is named for the UNIT, never for the row's position: `items-row-3` would re-point every
  * later row the moment one is removed.
  */
-export function ItemRow({ unit, supports, done, reviewed = false, willOpen, detected, thumbnails, purpose, onPurpose, lang, live, onLive, onRelease, onSelect, onOpen, onRemove, onRetry, autoGen, autoGenReady, heldWords, onAutoGen, onCancelAutoGen, onStage, onExport, exporting, onSettings, onAnyModel, onAnyAutoGen, onAnyOpen, anyRun, onCancelAny, onLabel, onEnlarge, saveState, exported = false }: {
+export function ItemRow({ unit, supports, done, reviewed = false, detected, thumbnails, purpose, onPurpose, lang, live, onLive, onRelease, onSelect, onOpen, onRemove, onRetry, autoGen, autoGenReady, heldWords, onAutoGen, onCancelAutoGen, onStage, onExport, exporting, onSettings, onAnyModel, onAnyAutoGen, onAnyOpen, anyRun, onCancelAny, onLabel, onEnlarge, saveState, exported = false }: {
   unit: PrintUnit;
   /** Its held support build, drawn on its picture once generated (owner, 2026-11-30). */
   supports?: TriangleMesh;
@@ -66,13 +66,6 @@ export function ItemRow({ unit, supports, done, reviewed = false, willOpen, dete
   reviewed?: boolean;
   /** Try this row's detection again; shown only on a row whose detection failed. */
   onRetry: () => void;
-  /**
-   * This is the row the footer's Start will open. It was `onRail` - the row the tool rail acted on -
-   * until the rail was removed from the deck (owner, 2026-11-18). The highlight outlived it because
-   * what it marks was never really about the rail: on a case of thirty, the one row a press is about
-   * has to be visible from across the room.
-   */
-  willOpen: boolean;
   detected: DetectState | undefined;
   thumbnails: ThumbCache;
   /**
@@ -263,7 +256,7 @@ export function ItemRow({ unit, supports, done, reviewed = false, willOpen, dete
       moment its line said "review needed" - the one card that needed the operator looked switched off.
     */
     /* An Any model card has no dental "finished" step to mark it done, so it is never faded either (round 23). */
-    className={`items-row${done && !awaitingReview && !unit.anyModel ? ' items-row--done' : ''}${willOpen ? ' items-row--next' : ''}`}
+    className={`items-row${done && !awaitingReview && !unit.anyModel ? ' items-row--done' : ''}`}
     data-ui={`items-row-${unit.id}`}
     onClick={onSelect}
   >
@@ -514,9 +507,10 @@ export function ItemRow({ unit, supports, done, reviewed = false, willOpen, dete
       onClick={(event) => { event.stopPropagation(); onOpen(); }}>{built ? t('Edit supports') : t('Adjust this model')}</button> : null}
     {/*
       EXPORT ON THE CARD ITSELF, once it has supports (owner, 2026-11-30), on the same row as Edit supports: the two
-      things to do with a built model. "Export all STL" at the foot stays for the whole case.
+      things to do with a built model. "Export all STL" at the foot stays for the whole case. DARK (owner, 2026-12-05: "the
+      dark color button indicates some final important work"): exporting is what the card's work ends in.
     */}
-    {built && !generating ? <button type="button" className="row-export" data-ui={`items-export-${unit.id}`}
+    {built && !generating ? <button type="button" className="row-export primary" data-ui={`items-export-${unit.id}`}
       disabled={exporting} title={t('Write this model and its supports to one STL file.')}
       onClick={(event) => { event.stopPropagation(); onExport(); }}>{t('Export STL')}</button> : null}
     {detected?.kind === 'failed' ? <button type="button" className="retry" data-ui={`items-retry-${unit.id}`}

@@ -393,10 +393,6 @@ fieldset.row-purpose { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
 .items-row .detect--bad { color: var(--danger); }
 /* Files waiting for a purpose press on the Drop page: the question, not a status. */
 .items-row--done { opacity: .55; }
-/* The row the rail is about. Sunken, no colour - the house rule for a selected row. */
-/* The row Start will open, marked so a press on a case of thirty is never a surprise. It was
-   `--on-rail` while a tool rail stood beside the list; the rail went, the mark stayed. */
-.items-row--next { background: var(--sunken); }
 /* How the drop is doing. The danger colour as TEXT, never a fill - the house rule for anything
    refused or wrong - and it appears only when a row needs attention. */
 .items-tally { margin: 8px 0 4px; color: var(--danger); font-size: var(--small-size, 11.5px); }

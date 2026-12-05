@@ -116,7 +116,7 @@ is what will make repair safe to write.
 |---|---|
 | `rowState.ts` | the nine states, as three partitions |
 | `rowText.ts` | what a row SAYS, as a `Message` so it re-translates |
-| `nextItem.ts` | which item the loop goes to next, and how many are left |
+| `nextItem.ts` | how many items are left, and the order opening one must follow (`nextItem` itself left with the Start key, 2026-12-05) |
 | `itemSummary.ts` | the row's text preview: triangle count and size in mm |
 | `dropGrain.ts` | whether a drop is one file or many, and which of its files are importable |
 | `refusalOf.ts` | which refusal an import error is, so a refused file can be a row |
@@ -294,10 +294,10 @@ Never all at once. Since the owner's review (2026-11-30, `docs/design.md`, round
 | **Remove** (bin) | the name's line, top right | not while generating | takes the file off the list (asks on a built card) |
 | **Support settings** (gear) | beside the type | named, not a denture | this model's recipe and its numbers (`src/recipes/SupportSettingsWindow.tsx`) |
 | **ID label** | its own line under the type | named, not Any model | the label embossed on the raft - the same `labelText` the Supports step's ID label row writes; typed before Auto-gen, Auto-gen keeps it |
-| **Rim / Angle / Area / Supports** marks | under the type, one joined button group | once a stage has run, **not** while the card awaits its first press | where the card stands; each a door into its step (`stageMarks.ts`, `stageDoor.ts`). Rim only on the aligner pipeline (round 38): "No rim found" is the Rim mark's, no longer the Angle's |
+| **Rim / Angle / Area / Supports** marks | under the type, one joined button group | once a stage has run, **not** while the card awaits its first press | where the card stands; each a door into its step (`stageMarks.ts`, `stageDoor.ts`). Rim only on the aligner pipeline (round 38): "No rim found" is the Rim mark's, no longer the Angle's. Each mark's icon sits ABOVE its word, and the marks share the group in equal widths, never narrower than their word (UX sweep A6 and the owner's "spacing", 2026-12-05). Side by side, four marks did not fit any card in English. Walk `m12j` measures them at 176px in en/ja/zh-Hant |
 | **Auto-gen** | the keys row | the card may be generated unattended | Steps 1–3 without opening it (`src/autoGen/`). Filled as the primary key while the card awaits its first press |
 | **Adjust this model** / **Edit supports** | the keys row | named | opens the flow - Step 1, Step 2 or Edit by what the card holds. *Open this model* until 2026-11-30 |
-| **Export STL** | the keys row | built | this model and its supports, one STL file |
+| **Export STL** | the keys row | built | this model and its supports, one STL file. Dark (`primary`): the owner keeps the dark fill for final, important work (2026-12-05). The footer's **Export all STL** is dark for the same reason, and the footer has no Start key: every card opens itself ("redundant and unhelpful", owner, 2026-12-05) |
 | **Retry** | the keys row | the check failed | queues its detection again |
 | **Cancel** | over the picture | while generating | stops this card's run and takes back what it wrote; the card is locked otherwise |
 | **Auto-gen** / **Adjust this model** (Any model) | the keys row | an "Any model" card | lay flat then supports anywhere / the plain editor on it (`src/anyModel/README.md`) |
