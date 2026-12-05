@@ -1,14 +1,14 @@
 {
   "repo": "mixocreative/mixo-geocore",
-  "commit": "895dca650fd796d8288ad849e18726c5212f4a8a",
-  "committed": "2026-12-05T12:31:25+08:00",
+  "commit": "62bbc7edce35248ea2adda1c65354e8eff4fbc46",
+  "committed": "2026-12-05T21:41:53+08:00",
   "engineVersion": 71,
   "sha256": {
     "pkg-browser/mixo_geometry_wasm.js": "90fb641e955f61c8eabda51db8028b923b5a54a20e246d2967be30cdda63c075",
-    "pkg-browser/mixo_geometry_wasm_bg.wasm": "c33f502523b4729a6790e56795794cb88eef433569efcd3643e033fbfce11bc2",
+    "pkg-browser/mixo_geometry_wasm_bg.wasm": "5445c96a1d565a70d7acfa8431b12061af9bdc2f127ea2c68327937e5fc8a279",
     "pkg-browser/mixo_geometry_wasm.d.ts": "c2efec5b7961c0e08ed3906e3a66c23496493284f8a339d2ce06acae246d8f51",
     "pkg-node/mixo_geometry_wasm.js": "76962acf3c5a4eefc0e96d4d4fca01b49436b6a7b1e0b2cfe2df8bc1ac56371d",
-    "pkg-node/mixo_geometry_wasm_bg.wasm": "0de8b771ae1a36b2444d990e52ecf4a5d087f49646d75afd63bb1d6d80469a39",
+    "pkg-node/mixo_geometry_wasm_bg.wasm": "e48d8c42baa9761d7b2f3d38da631d8ebb5b92d6cd89aca8b2717d45ac56885e",
     "pkg-node/mixo_geometry_wasm.d.ts": "8b4acd03f388492d6ba7ff51fa75685f4b22557fbc70ca790571fea2e0bdcaba",
     "pkg-node/mixo_geometry_wasm_bg.wasm.d.ts": "4203083c1565542939e82bd6fbaf486e4868a735bac07ab097eb2c2b4db8cc8e",
     "pkg-node/package.json": "bf090533cb91e07d74db97cf7ffa55cc33ce5e1caa161a98871341c5d07dc646",
