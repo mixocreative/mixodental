@@ -41,8 +41,11 @@ export function CardEnlarge({ unit, supports, shot, onClose, onOpen }: {
    * Owner, 2026-11-19: *"The overlay canvas needs a button to go to the edit mode so user can
    * orient or edit support."* It is the card's own Open: the same handler, so where it lands - Step
    * 1, or Step 3 for a model that already has supports - is decided in one place.
+   *
+   * ABSENT FOR A CARD THAT HAS NO WAY IN YET (no type, not an Any model): the key is not drawn, as the card's own row
+   * draws no Open for it (`rowPurpose.ts` `openDoorOf`). It used to open such a card under the default type.
    */
-  readonly onOpen: () => void;
+  readonly onOpen?: () => void;
 }) {
   /* A MODEL WITH SUPPORTS SAYS SO, because it is going somewhere else: Step 3, not Step 1. */
   /*
@@ -83,9 +86,9 @@ export function CardEnlarge({ unit, supports, shot, onClose, onOpen }: {
           THE WAY ON IS THE PRIMARY KEY HERE, and Close steps back to being the way out. A reader who
           has looked and is satisfied wants the editor; one who is not just presses Escape.
         */}
-        <button type="button" className="primary card-enlarge-open" data-ui="card-enlarge-open"
+        {onOpen ? <button type="button" className="primary card-enlarge-open" data-ui="card-enlarge-open"
           title={built ? t('Open the Supports step to add, move or remove its supports.') : t('Orient it and place its supports by hand.')}
-          onClick={onOpen}>{built ? t('Edit supports') : t('Adjust this model')}</button>
+          onClick={onOpen}>{built ? t('Edit supports') : t('Adjust this model')}</button> : null}
         <button type="button" className="card-enlarge-close" data-ui="card-enlarge-close"
           onClick={onClose}>{t('Close')}</button>
       </div>

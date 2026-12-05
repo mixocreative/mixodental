@@ -15,6 +15,7 @@ import type { ComponentProps } from 'react';
 import type { TriangleMesh } from '@mixo-geocore/host/core/analysis/types';
 import { ItemRow } from './ItemRow';
 import { CardEnlarge } from './CardEnlarge';
+import { openDoorOf } from './rowPurpose';
 import { RefusedRow } from './RefusedRow';
 import { jobSentence, jobTally } from '../deck/jobSummary';
 import { isModelFile } from '../components/startDrop';
@@ -260,6 +261,8 @@ export function ItemsPage({ saveState, exportedNow, units, refused, detected, th
   const [enlargedId, setEnlargedId] = useState<string | undefined>(undefined);
   const enlarge = useCallback((id: string) => { setLiveId(undefined); setEnlargedId(id); }, []);
   const enlarged = units.find((unit) => unit.id === enlargedId);
+  /** The enlarged card's way in: the same rule its row's keys draw (`openDoorOf`), so the two cannot disagree. */
+  const enlargedDoor = enlarged ? openDoorOf(enlarged, purposeOf(enlarged)) : undefined;
   /** The card whose Support settings window is open: one at a time, owned here like the enlarged card. */
   const [settingsId, setSettingsId] = useState<string | undefined>(undefined);
   const settingsUnit = units.find((unit) => unit.id === settingsId);
@@ -407,8 +410,11 @@ export function ItemsPage({ saveState, exportedNow, units, refused, detected, th
       onClose={() => setEnlargedId(undefined)}
       /* The card's own Open, so the overlay cannot land somewhere the card would not. TRAP: an Any model card's Open
          is `onAnyOpen`, not `onStart` - `onStart` walks the aligner steps, which re-orient the model and drop its
-         supports (cia 2026-12-05, verified on screen: "Print angle · 2/4" on an Any model). */
-      onOpen={() => { setEnlargedId(undefined); if (enlarged.anyModel) onAnyOpen(enlarged.id); else onStart(enlarged); }} /> : null}
+         supports (cia 2026-12-05, verified on screen: "Print angle · 2/4" on an Any model). A card with no type gets
+         no key at all, as its row has none (Fable's review, 2026-12-05). */
+      {...(enlargedDoor === undefined ? {} : {
+        onOpen: () => { setEnlargedId(undefined); if (enlargedDoor === 'any') onAnyOpen(enlarged.id); else onStart(enlarged); },
+      })} /> : null}
 
     <div className="items-footer">
       {/*
