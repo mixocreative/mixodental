@@ -132,9 +132,9 @@
     "semantic_hash": ""
   },
   "src/components/BrandLogo.tsx": {
-    "mtime": 1793783841.6084626,
-    "seen": 1793902315.4000866,
-    "ast_hash": "dc263cf3ff3102ea901a655a912168f7",
+    "mtime": 1796436736.4794471,
+    "seen": 1796441371.548386,
+    "ast_hash": "46d00dd87fa93c246f88782b65257779",
     "semantic_hash": ""
   },
   "src/components/CommandButton.tsx": {
@@ -5029,15 +5029,15 @@
     "semantic_hash": ""
   },
   "src/items/ItemsPage.test.tsx": {
-    "mtime": 1796408881.9992642,
-    "seen": 1796413499.4346566,
-    "ast_hash": "5ca025b49b6fccc98d2fcb0dc1d29240",
+    "mtime": 1796435900.5462031,
+    "seen": 1796441371.548386,
+    "ast_hash": "29e30903c05d0de48e58980224870b94",
     "semantic_hash": ""
   },
   "src/items/ItemsPage.tsx": {
-    "mtime": 1796408894.3043034,
-    "seen": 1796413499.4346566,
-    "ast_hash": "cad64234c11f61bbe546cc7380d1b587",
+    "mtime": 1796435889.3459961,
+    "seen": 1796441371.548386,
+    "ast_hash": "9bb407d4a8786aa47cf5c9ec23e06492",
     "semantic_hash": ""
   },
   "src/items/dropGrain.test.ts": {
@@ -6049,15 +6049,15 @@
     "semantic_hash": ""
   },
   "src/items/rowPurpose.test.ts": {
-    "mtime": 1796046173.3398435,
-    "seen": 1796049088.1260316,
-    "ast_hash": "2802c110ca0ca9487f53dd5f846f4b71",
+    "mtime": 1796435870.1672323,
+    "seen": 1796441371.548386,
+    "ast_hash": "f8d57ff44074072e3d619d7537fc4179",
     "semantic_hash": ""
   },
   "src/items/rowPurpose.ts": {
-    "mtime": 1796046173.338844,
-    "seen": 1796049088.1260316,
-    "ast_hash": "59b02d240c5f4317b299079529e54855",
+    "mtime": 1796435926.4167514,
+    "seen": 1796441371.548386,
+    "ast_hash": "b03916ee83e33429aa383fe9dc1b4c06",
     "semantic_hash": ""
   },
   "src/ui/cssSelectorLists.test.ts": {
@@ -6187,9 +6187,9 @@
     "semantic_hash": ""
   },
   "src/items/CardEnlarge.tsx": {
-    "mtime": 1796003079.5166817,
-    "seen": 1796005981.3089902,
-    "ast_hash": "7b30337a30e3bf82a7b54411fe4104b7",
+    "mtime": 1796435926.4521682,
+    "seen": 1796441371.548386,
+    "ast_hash": "884ec0d202add769683055e9fa18dacc",
     "semantic_hash": ""
   },
   "src/state/rotation.test.ts": {
@@ -7867,15 +7867,15 @@
     "semantic_hash": ""
   },
   "docs/UX-SWEEP-2026-12-05.md": {
-    "mtime": 1796409163.3262045,
-    "seen": 1796413499.4351602,
-    "ast_hash": "7384e43536253b05150c12e650731428",
+    "mtime": 1796436316.6188908,
+    "seen": 1796441371.5492702,
+    "ast_hash": "0564c5ecdf6da473dd41ab72304d5f1f",
     "semantic_hash": ""
   },
   "docs/audits/cia-audit-report-2026-12-05.md": {
-    "mtime": 1796413278.736236,
-    "seen": 1796413499.4351602,
-    "ast_hash": "edfcebd0c471ed8df7b8a60c42947e24",
+    "mtime": 1796436322.0617623,
+    "seen": 1796441371.5492702,
+    "ast_hash": "1a33edc37df9d3e9c6f45ec1387f7388",
     "semantic_hash": ""
   },
   "docs/egm/consolidated_review_report.md": {
@@ -7891,9 +7891,9 @@
     "semantic_hash": ""
   },
   "docs/egm/goldfish_review_report.md": {
-    "mtime": 1796413373.5529275,
-    "seen": 1796413499.4351602,
-    "ast_hash": "51cad5b35addcd25a7251bf969b98327",
+    "mtime": 1796433789.6059208,
+    "seen": 1796441371.5492702,
+    "ast_hash": "e7161fb33ed31a8497b8feebd60170c2",
     "semantic_hash": ""
   },
   "docs/egm/zoom_out_report.md": {
@@ -7903,9 +7903,9 @@
     "semantic_hash": ""
   },
   "src/EGM.md": {
-    "mtime": 1796413372.3921933,
-    "seen": 1796413499.4351602,
-    "ast_hash": "edbd194758a5d220dd18f30b0aec32da",
+    "mtime": 1796436189.749326,
+    "seen": 1796441371.5492702,
+    "ast_hash": "b7317711e5d35590922b67927b7783f8",
     "semantic_hash": ""
   },
   "src/anyModel/EGM.md": {
@@ -7933,9 +7933,9 @@
     "semantic_hash": ""
   },
   "src/components/viewport/EGM.md": {
-    "mtime": 1796413370.7620585,
-    "seen": 1796413499.4351602,
-    "ast_hash": "a5ed1a7db12d2ab7c8b9407924e48809",
+    "mtime": 1796436061.8120224,
+    "seen": 1796441371.5492702,
+    "ast_hash": "45e73969fe137f3eadaa36bd97011245",
     "semantic_hash": ""
   },
   "src/components/viewport/babylon/EGM.md": {
@@ -8155,9 +8155,15 @@
     "semantic_hash": ""
   },
   "src/workers/EGM.md": {
-    "mtime": 1796413373.4393723,
-    "seen": 1796413499.4351602,
-    "ast_hash": "9a6b0ec2cec6078e4182746ed9e74a2f",
+    "mtime": 1796433778.97528,
+    "seen": 1796441371.5492702,
+    "ast_hash": "1c31836868680e5b3d3bcb5d10f0667e",
+    "semantic_hash": ""
+  },
+  "docs/egm/reaudit_report.md": {
+    "mtime": 1796436327.352201,
+    "seen": 1796441371.5492702,
+    "ast_hash": "7c6889b42a59e104bdb68530cb1a826e",
     "semantic_hash": ""
   }
 }
