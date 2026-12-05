@@ -227,8 +227,9 @@ export function ItemRow({ unit, supports, done, reviewed = false, willOpen, dete
    * Step 3 now has a panel for such a card: `reviewStructure` in `App.tsx` was widened in the same
    * breath, because until it was, this door opened onto a step with a badge and no tools.
    */
-  // An Any model card is built by its supports alone: it has no dental area to need (round 23).
-  const built = unit.supports !== undefined && (unit.dental !== undefined || unit.anyModel !== undefined);
+  // An Any model card is built by its supports alone: it has no dental area to need (round 23). A denture keeps its
+  // Step 1 result in `denture`, never `dental`, and read as unbuilt without it (UX sweep D3).
+  const built = unit.supports !== undefined && (unit.dental !== undefined || unit.denture !== undefined || unit.anyModel !== undefined);
   // Remove asks on a file with dental work (App.tsx `hasDentalWork`), and its tooltip says so (Fable, P5a).
   const worked = Boolean(unit.supports || unit.dental || unit.denture || unit.dentureRim);
   /*

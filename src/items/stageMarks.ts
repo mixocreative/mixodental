@@ -145,8 +145,9 @@ export function awaitsFirstPress(card: { autoGenReady: boolean; ran: boolean; wo
 function angleFromDetect(card: CardFacts): StageMark {
   const { detected } = card;
   if (detected === undefined || card.superseded) {
-    // A denture is oriented by its own step and never batch-checked, so a named one is honestly "to do".
-    return card.named && card.kind === 'denture' && detected === undefined
+    // A denture is oriented by its own step and never batch-checked, so a named one is honestly "to do" - until it is
+    // built, which needs that step done (UX sweep D3: a finished denture still said "Needs orienting").
+    return card.named && card.kind === 'denture' && detected === undefined && !card.built
       ? { state: 'warn', reason: { key: 'Needs orienting' } } : NONE;
   }
   const reason = detectSentence(detected, card.kind);

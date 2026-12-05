@@ -56,7 +56,8 @@ export function CardEnlarge({ unit, supports, shot, onClose, onOpen }: {
    * Step 3 now has a panel for such a card: `reviewStructure` in `App.tsx` was widened in the same
    * breath, because until it was, this door opened onto a step with a badge and no tools.
    */
-  const built = unit.supports !== undefined && unit.dental !== undefined;
+  // A denture's Step 1 result is `denture`, not `dental` (UX sweep D3).
+  const built = unit.supports !== undefined && (unit.dental !== undefined || unit.denture !== undefined);
   const root = useRef<HTMLDivElement>(null);
 
   /*

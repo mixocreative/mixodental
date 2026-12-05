@@ -172,6 +172,17 @@ fieldset.row-purpose { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
 .items-row .preview { grid-area: meta; }
 .items-row .detect { grid-area: detect; }
 .items-row .row-purpose { grid-area: purpose; justify-self: start; }
+/*
+ * NEVER WIDER THAN THE CARD (found 2026-12-05 with the stage-mark sweep): `justify-self: start` sizes the row to its
+ * content, so on a 176px card "G Generic denture" made a 180px box in a 158px body and ran past the card's edge. Capped
+ * here, the type's name WRAPS onto a second line rather than losing letters (mixo-app-style: wrap, never clip), and the
+ * ID label keeps its line. Only the narrowest English card needs it; every other case stays one line.
+ */
+.items-row .row-purpose { max-width: 100%; min-width: 0; }
+.items-row .row-purpose .purpose-select { min-width: 0; max-width: 100%; }
+.items-row .row-purpose .purpose-menu { min-width: 0; }
+.items-row .row-purpose .purpose-menu-key { max-width: 100%; }
+.items-row .row-purpose .purpose-menu-name { max-width: none; white-space: normal; overflow-wrap: anywhere; text-align: left; line-height: 1.2; }
 /* The card's foot: the action that opens it at one end, the one that destroys it at the other, so
    a press at speed cannot land on the wrong one. */
 .items-row .row-actions { grid-area: actions; justify-self: stretch; justify-content: flex-end; }
@@ -344,10 +355,23 @@ fieldset.row-purpose { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
  */
 .items-row .stages { display: flex; min-width: 0; width: 100%; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
 .items-row .stage {
-  flex: 1 1 auto; justify-content: center; display: inline-flex; align-items: center; gap: 2px; min-width: 0; min-height: 24px;
-  margin: 0; padding: 0 3px; border: 0; border-radius: 0; background: transparent; color: var(--muted);
-  font-size: var(--small-size, 11.5px); white-space: nowrap; cursor: pointer;
+  flex: 1 1 0; justify-content: center; display: inline-flex; flex-direction: column; align-items: center; gap: 1px;
+  min-width: max-content; min-height: 24px; margin: 0; padding: 2px 2px; border: 0; border-radius: 0; background: transparent;
+  color: var(--muted); font-size: var(--small-size, 11.5px); line-height: 1.2; white-space: nowrap; cursor: pointer;
 }
+/*
+ * THE ICON SITS ABOVE ITS WORD (UX sweep A6, measured 2026-12-05; Fable and Codex both A). Side by side, an aligner's
+ * four marks needed 196px in English and 167px in ja/zh-Hant, and the group is 156px on the narrowest card (176px, the
+ * grid's minimum) and 188px on the widest - so English overflowed on EVERY card: "Supports" lost its "s", the words ran
+ * over the dividers, and on a 208px card the 13px icons quietly shrank to 10px to hide it. `nowrap` plus `min-width: 0`
+ * lets a box shrink under its text without a sign, which is why nothing caught it. Stacked, the four need 136px in
+ * English, so they fit every card in one row in all three languages, for 10px of card height.
+ * EQUAL WIDTHS, NEVER UNDER THE WORD (owner, 2026-12-05: "spacing" - with `flex: 1 1 auto` each mark grew from its
+ * own word, so Rim was narrow, Supports wide, and the ticks above them sat at uneven steps). `flex: 1 1 0` shares the
+ * group out evenly; `min-width: max-content` stops a mark shrinking under its word, so a mark that cannot have an
+ * equal share takes what its word needs and the others share the rest. A group that cannot fit at all now scrolls
+ * instead of hiding it inside a mark, which is what walk `m12j` reads at 176px.
+ */
 .items-row .stage + .stage { border-left: 1px solid var(--line); }
 .items-row .stage:hover:not(:disabled) { background: var(--sunken); }
 .items-row .stage:disabled { opacity: 1; cursor: default; color: var(--muted); }

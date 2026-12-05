@@ -99,6 +99,10 @@ describe('the three stage marks on a card', () => {
   it('call a named denture "needs orienting": it is never batch-checked, so the honest mark is to do', () => {
     expect(states({ kind: 'denture' })).toEqual(['warn', 'none', 'none']);
   });
+
+  it('never call a BUILT denture "needs orienting": its supports need that step done (UX sweep D3)', () => {
+    expect(states({ kind: 'denture', built: true })?.[0]).not.toBe('warn');
+  });
 });
 
 describe('a card waiting for its first press', () => {

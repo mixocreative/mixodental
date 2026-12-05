@@ -46,9 +46,9 @@ describe('where a stage mark opens', () => {
       expect(stageDoor('rim', { built: true, areaHeld: true, noRim: false }))
         .toEqual({ open: 'card', then: { command: 'dental.rim.enter', at: 'review' } });
     });
-    it('takes a card holding Step 2 work back by Step 2’s own Back, as the Angle does', () => {
+    it('takes a card holding Step 2 work back by Step 2’s own Back, as the Angle does, then on to Edit rim (UX sweep D6)', () => {
       expect(stageDoor('rim', { built: false, areaHeld: true, noRim: false }))
-        .toEqual({ open: 'card', then: { command: 'dental.back', at: 'area' } });
+        .toEqual({ open: 'card', then: { command: 'dental.back', at: 'area', next: { command: 'dental.rim.enter', at: 'aligner' } } });
     });
   });
 });

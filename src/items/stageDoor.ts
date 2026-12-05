@@ -13,7 +13,7 @@ import type { Stage } from './stageMarks';
  *
  * | stage    | built card                                   | Step 2 work, no supports        | nothing yet                    |
  * |----------|----------------------------------------------|---------------------------------|--------------------------------|
- * | rim      | Edit, then its Edit rim detour               | Step 2, then its Back           | draw the rim / Step 1's Edit rim |
+ * | rim      | Edit, then its Edit rim detour               | Step 2, its Back, then Edit rim | draw the rim / Step 1's Edit rim |
  * | angle    | Edit, then its Change print angle (it asks)  | Step 2, then its Back           | Step 1                         |
  * | area     | Edit, then its support-area detour           | Step 2                          | Step 1                         |
  * | supports | Edit                                         | Step 2                          | Step 1                         |
@@ -31,7 +31,14 @@ export type StageDoor =
   /** Straight to drawing the rim: the batch found none, which is the angle stage's own "to do". */
   | { readonly open: 'rim' }
   /** Open the card, then press this command once the flow is standing on `at`. */
-  | { readonly open: 'card'; readonly then: { readonly command: 'dental.edit.angle' | 'dental.edit.area' | 'dental.back' | 'dental.rim.enter'; readonly at: 'review' | 'area' | 'aligner' } };
+  | { readonly open: 'card'; readonly then: DoorPress };
+
+/** One key the door presses once the flow stands on `at`, and the press after it when the door needs two. */
+export interface DoorPress {
+  readonly command: 'dental.edit.angle' | 'dental.edit.area' | 'dental.back' | 'dental.rim.enter';
+  readonly at: 'review' | 'area' | 'aligner';
+  readonly next?: DoorPress;
+}
 
 export function stageDoor(stage: Stage, card: { readonly built: boolean; readonly areaHeld: boolean; readonly noRim: boolean }): StageDoor {
   if (card.built) {
@@ -41,7 +48,9 @@ export function stageDoor(stage: Stage, card: { readonly built: boolean; readonl
     return { open: 'card' };
   }
   if (card.areaHeld) {
-    return stage === 'angle' || stage === 'rim' ? { open: 'card', then: { command: 'dental.back', at: 'area' } } : { open: 'card' };
+    // Rim goes on past the angle to Edit rim: Back alone left the Rim press standing on the print angle (UX sweep D6).
+    if (stage === 'rim') return { open: 'card', then: { command: 'dental.back', at: 'area', next: { command: 'dental.rim.enter', at: 'aligner' } } };
+    return stage === 'angle' ? { open: 'card', then: { command: 'dental.back', at: 'area' } } : { open: 'card' };
   }
   if (stage === 'rim') return card.noRim ? { open: 'rim' } : { open: 'card', then: { command: 'dental.rim.enter', at: 'aligner' } };
   // A card from before round 38 has no Rim mark to press, but its Angle door still draws the missing rim.

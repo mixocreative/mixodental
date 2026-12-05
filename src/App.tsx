@@ -129,7 +129,7 @@ import { useRecipes } from './recipes/useRecipes';
 import { isTypeDefault } from './recipes/supportRecipe';
 import { deckUsage } from './items/deckBudget';
 import { holdsTypedWork, profileToOpen, purposeOfUnit, purposesOf } from './items/rowPurpose';
-import { stageDoor } from './items/stageDoor';
+import { stageDoor, type DoorPress } from './items/stageDoor';
 import { useLayFlat } from './anyModel/useLayFlat';
 import { ANY_MODEL } from './components/purposes';
 import { tokenCss } from './ui/tokenColour';
@@ -1704,7 +1704,7 @@ export default function App() {
    * remembered and pressed by the effect below once the flow is standing where that key lives, because the open is a
    * reducer event and the key's command reads the session the next render brings.
    */
-  const [stageAfter, setStageAfter] = useState<{ readonly unitId: string; readonly command: CommandId; readonly at: 'review' | 'area' | 'aligner' }>();
+  const [stageAfter, setStageAfter] = useState<{ readonly unitId: string; readonly command: CommandId; readonly at: 'review' | 'area' | 'aligner'; readonly next?: DoorPress }>();
   const openStage = (unit: PrintUnit, stage: Stage) => {
     // An Any model card has no dental steps: every mark opens the plain editor on it (round 23).
     if (unit.anyModel) { dispatch({ type: 'selection/set', unitIds: [unit.id], activeUnitId: unit.id }); return closeStart(); }
@@ -1722,7 +1722,8 @@ export default function App() {
     if (!stageAfter || session.dentalUnitId !== stageAfter.unitId || session.dentalStage !== stageAfter.at) return;
     // Step 1 (`aligner`) is entered loading; its Edit rim key acts only once the aligner is read and oriented.
     if (stageAfter.at === 'aligner' && session.dentalAligner !== 'ready') return;
-    setStageAfter(undefined);
+    // A two-press door (Rim from Step 2: Back, then Edit rim) waits again for the place its second key lives.
+    setStageAfter(stageAfter.next && { unitId: stageAfter.unitId, ...stageAfter.next });
     runCommand(stageAfter.command);
   }, [stageAfter, session.dentalUnitId, session.dentalStage, session.dentalAligner, runCommand]);
   /*
