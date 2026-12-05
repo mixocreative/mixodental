@@ -171,6 +171,7 @@ export const ja: Dictionary = {
   'No support was built there: the surface gives the tip nothing to push on. The spot is marked on the model.': '表面に先端を押し当てる位置がないため、この位置にはサポートが作成されませんでした。モデル上に印があります。',
   'No support was built there: no safe way down to the plate was found. The spot is marked on the model.': 'プレートまでの安全な経路が見つからなかったため、この位置にはサポートが作成されませんでした。モデル上に印があります。',
   'drag over supports to select them, then press Delete.': 'サポートをなぞって選び、Delete キーで削除します。',
+  'drag over supports to unselect them.': 'サポートをなぞって選択解除します。',
   'Removed 1 support; removals persist through regeneration.': 'サポートを 1 本削除しました。再生成しても削除されたままです。',
   'Removed {n} supports; removals persist through regeneration.': 'サポートを {n} 本削除しました。再生成しても削除されたままです。',
   'No support here: click a support to select it.': 'ここにサポートはありません：サポートをクリックすると選択できます。',

@@ -59,21 +59,26 @@ export function heldOutcome(edit: HeldEdit, view: HeldEditView): AddOutcome {
  * says nothing here: the first was the operator's own act, and the second has its own line already.
  */
 export function settleHeldEdits(held: readonly HeldEdit[], viewOf: (unitId: string) => HeldEditView): {
-  waiting: HeldEdit[]; settled: HeldEdit[]; line?: HeldEditLine;
+  /** `leftOutUnits`: the objects with a left-out edit, once each. The line says "the spot is marked", and only a check
+   *  draws that mark, so the caller checks any of them no check has run on yet (UX sweep A4). */
+  waiting: HeldEdit[]; settled: HeldEdit[]; leftOutUnits: string[]; line?: HeldEditLine;
 } {
   const waiting: HeldEdit[] = [];
   const settled: HeldEdit[] = [];
+  const leftOutUnits: string[] = [];
   let leftOut: string | undefined;
   let made: HeldEdit | undefined;
   for (const edit of held) {
     const outcome = heldOutcome(edit, viewOf(edit.unitId));
     if (outcome.kind === 'waiting') { waiting.push(edit); continue; }
     settled.push(edit);
-    if (outcome.kind === 'left-out') leftOut ??= outcome.reason;
-    else if (outcome.kind === 'built') made = edit;
+    if (outcome.kind === 'left-out') {
+      leftOut ??= outcome.reason;
+      if (!leftOutUnits.includes(edit.unitId)) leftOutUnits.push(edit.unitId);
+    } else if (outcome.kind === 'built') made = edit;
   }
   const line = leftOut !== undefined ? { key: leftOutSentence(leftOut) }
     : made ? { key: made.kind === 'move' ? 'Support moved.' : 'Support added.' }
     : undefined;
-  return { waiting, settled, ...(line ? { line } : {}) };
+  return { waiting, settled, leftOutUnits, ...(line ? { line } : {}) };
 }

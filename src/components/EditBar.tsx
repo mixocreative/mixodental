@@ -36,12 +36,13 @@ export function toolChoiceOf(gesture: EditGesture | undefined): EditToolChoice |
 }
 
 /** What a click does with each tool, in the panel's one line (completed by the strong label before it). */
-function toolLine(choice: EditToolChoice, kind: WordKind | undefined): string {
+export function toolLine(choice: EditToolChoice, kind: WordKind | undefined, unselect = false): string {
   switch (choice) {
     case 'add': return kindText('click the aligner to add a support.', kind);
     case 'remove': return 'click a support to remove it.';
     case 'select': return 'click a support to select it, or drag its tip to move it.';
-    case 'drag': return 'drag over supports to select them, then press Delete.';
+    // Drag over in Unselect takes supports OUT of the selection, as the badge already says (UX sweep B7).
+    case 'drag': return unselect ? 'drag over supports to unselect them.' : 'drag over supports to select them, then press Delete.';
   }
 }
 
@@ -183,7 +184,7 @@ function PanelEditTools({ gesture, ui, clickReach, send, run, onPickTool, childr
     <ToolSwitch gesture={gesture} send={send} run={run} onPickTool={onPickTool} className="segmented edit-tool-switch" />
     {choice !== undefined && <div className="edit-options">
       <ToolOptions gesture={gesture} ui={ui} clickReach={clickReach} send={send} run={run} />
-      <p className="tool-engaged" role="status"><strong>{t(TOOL_LABEL[choice])}</strong> {t(toolLine(choice, ui.dentalKind))}</p>
+      <p className="tool-engaged" role="status"><strong>{t(TOOL_LABEL[choice])}</strong> {t(toolLine(choice, ui.dentalKind, gesture?.kind === 'drag' && gesture.brush.mode === 'unselect'))}</p>
     </div>}
     {ui.selection > 0 && selectionActions.length > 0 && <div className="edit-selection">
       <span className="edit-count">{t('{n} selected', { n: ui.selection })}</span>

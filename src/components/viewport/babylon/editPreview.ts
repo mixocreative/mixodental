@@ -3,6 +3,7 @@ import { linearColour3 } from './linearColour';
 import type { LiveSupportSettings } from '@mixo-geocore/host/core/supports/settings';
 import type { Gesture } from '@mixo-geocore/editing/gesture';
 import { contactToRemove } from '@mixo-geocore/editing/removal';
+import type { TipDrop } from '../../../supports/tipMove';
 import type { PreviewColours } from '../sceneColours';
 import type { SurfacePointer } from './surfacePointer';
 
@@ -69,8 +70,19 @@ function flat(name: string, scene: Scene, opacity: number, depthTest: boolean): 
   return material;
 }
 
-/** Attaches the edit preview and returns its detacher. */
-export function attachEditPreview(scene: Scene, input: EditPreviewInput): () => void {
+/** The attached preview: its detacher, and the tip drag's landing spot drawn on demand. */
+export interface EditPreviewHandle {
+  detach: () => void;
+  /**
+   * Where a dragged tip would land (world space), or undefined once it is off its model or the drag ended. The drag
+   * says it, not this layer's own pointer: a drag listens on the window, and this canvas listener runs before it, so it
+   * would draw where the tip was one move ago (UX sweep A1: three.js drew a ring here, Babylon drew nothing).
+   */
+  showDrop: (unitId: string, drop: TipDrop | undefined) => void;
+}
+
+/** Attaches the edit preview and returns its handle. */
+export function attachEditPreview(scene: Scene, input: EditPreviewInput): EditPreviewHandle {
   const { canvas, pointer } = input;
 
   const ringMaterial = flat('edit-ring-material', scene, RING_OPACITY, false);
@@ -116,19 +128,33 @@ export function attachEditPreview(scene: Scene, input: EditPreviewInput): () => 
     doomed.isVisible = false;
   };
 
+  /** While a tip is dragged, its landing spot owns the preview; the hover is ignored until the drag ends. */
+  let dragging = false;
   const onMove = (event: PointerEvent) => {
+    if (dragging) return;
     const gesture = input.gesture();
     if (gesture.kind !== 'add') return hide();
     const hit = pointer.hitAt(event.offsetX, event.offsetY);
     if (!hit) return hide();
-    const settings = input.settingsFor(hit.unitId);
+    drawAt(hit.unitId, hit.world.point, hit.world.normal, gesture.remove, hit.point);
+  };
+
+  const showDrop = (unitId: string, drop: TipDrop | undefined) => {
+    dragging = drop !== undefined;
+    if (!drop) return hide();
+    // The add look, as three.js draws it under a dragged tip: ring and cone where the support would stand.
+    drawAt(unitId, drop.position, drop.normal, false);
+  };
+
+  /** Ring, and the cone (add) or the doomed marker (remove), at a world point on a unit's surface. */
+  function drawAt(unitId: string, worldPoint: TipDrop['position'], worldNormal: TipDrop['normal'], removing: boolean, localPoint?: Parameters<typeof contactToRemove>[1]) {
+    const settings = input.settingsFor(unitId);
     if (!settings) return hide();
 
     const colours = input.colours();
-    const removing = gesture.remove;
     const radius = settings.eraseRadius;
-    const normal = new Vector3(...hit.world.normal).normalize();
-    const point = new Vector3(...hit.world.point);
+    const normal = new Vector3(...worldNormal).normalize();
+    const point = new Vector3(...worldPoint);
 
     const drawn = ringFor(radius);
     ringMaterial.emissiveColor = linearColour3(removing ? colours.remove : colours.ring);
@@ -137,11 +163,11 @@ export function attachEditPreview(scene: Scene, input: EditPreviewInput): () => 
     drawn.position.copyFrom(point);
     drawn.isVisible = true;
 
-    if (removing) {
+    if (removing && localPoint) {
       cone.isVisible = false;
       // Which support would go. The reach is the ring's radius, so the mark and the ring agree.
-      const target = contactToRemove(input.contactsFor(hit.unitId), hit.point, radius);
-      const at = target && pointer.toWorld(hit.unitId, [target.position[0]!, target.position[1]!, target.position[2]!]);
+      const target = contactToRemove(input.contactsFor(unitId), localPoint, radius);
+      const at = target && pointer.toWorld(unitId, [target.position[0]!, target.position[1]!, target.position[2]!]);
       if (at) {
         doomedMaterial.emissiveColor = linearColour3(colours.remove);
         const size = Math.max(0.25, settings.pillarDiameter * 0.45);
@@ -161,18 +187,22 @@ export function attachEditPreview(scene: Scene, input: EditPreviewInput): () => 
     cone.position.copyFrom(point.add(normal.scale(length / 2)));
     Quaternion.FromUnitVectorsToRef(Vector3.Up(), normal.scale(-1), cone.rotationQuaternion!);
     cone.isVisible = true;
-  };
+  }
 
+  const onLeave = () => { if (!dragging) hide(); };
   canvas.addEventListener('pointermove', onMove);
-  canvas.addEventListener('pointerleave', hide);
-  return () => {
-    canvas.removeEventListener('pointermove', onMove);
-    canvas.removeEventListener('pointerleave', hide);
-    ringMaterial.dispose();
-    coneMaterial.dispose();
-    doomedMaterial.dispose();
-    doomed.dispose();
-    ring?.dispose();
-    cone.dispose();
+  canvas.addEventListener('pointerleave', onLeave);
+  return {
+    showDrop,
+    detach: () => {
+      canvas.removeEventListener('pointermove', onMove);
+      canvas.removeEventListener('pointerleave', onLeave);
+      ringMaterial.dispose();
+      coneMaterial.dispose();
+      doomedMaterial.dispose();
+      doomed.dispose();
+      ring?.dispose();
+      cone.dispose();
+    },
   };
 }

@@ -174,6 +174,7 @@ export const zhHant: Dictionary = {
   'No support was built there: the surface gives the tip nothing to push on. The spot is marked on the model.': '由於表面無法供支撐頭著力，該位置未建立支撐。模型上已標示該處。',
   'No support was built there: no safe way down to the plate was found. The spot is marked on the model.': '由於找不到通往底板的安全路徑，該位置未建立支撐。模型上已標示該處。',
   'drag over supports to select them, then press Delete.': '拖曳經過支撐以選取，然後按下 Delete 鍵刪除。',
+  'drag over supports to unselect them.': '拖曳經過支撐以取消選取。',
   'Removed 1 support; removals persist through regeneration.': '已移除 1 個支撐；重新產生後仍會保持移除。',
   'Removed {n} supports; removals persist through regeneration.': '已移除 {n} 個支撐；重新產生後仍會保持移除。',
   'No support here: click a support to select it.': '這裡沒有支撐：點擊支撐即可選取。',

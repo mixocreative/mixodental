@@ -1,5 +1,5 @@
 import type { ArcRotateCamera } from '@babylonjs/core';
-import { clickTool } from '@mixo-geocore/editing/pick';
+import { CLICK_TOLERANCE, clickTool } from '@mixo-geocore/editing/pick';
 import type { Gesture } from '@mixo-geocore/editing/gesture';
 import type { GeneratedSupportMesh } from '@mixo-geocore/host/core/supports/mesh';
 import { contactAtTriangle } from '@mixo-geocore/host/core/supports/meshQuery';
@@ -52,6 +52,8 @@ export interface TipMoveInput {
   unitFor: (unitId: string) => TipMoveUnit | undefined;
   onMoveTip: (unitId: string, pointId: string, position: Vector, normal: Vector) => void;
   onMoveTipCancelled: () => void;
+  /** Where the dragged tip would land (world), or undefined off its model and when the drag ends: the preview draws it. */
+  onTarget?: (unitId: string, drop: TipDrop | undefined) => void;
 }
 
 /** Attaches tip dragging and returns its detacher. */
@@ -83,6 +85,8 @@ export function attachTipMove(input: TipMoveInput): () => void {
     press.travel = Math.max(press.travel, Math.hypot(event.clientX - press.x, event.clientY - press.y));
     const hit = modelHit(event, drag.unitId);
     target = hit ? { position: hit.world.point, normal: hit.world.normal } : undefined;
+    // Only a real drag shows a landing spot: a press still inside the click tolerance may be a click.
+    if (press.travel > CLICK_TOLERANCE) input.onTarget?.(drag.unitId, target);
   };
 
   const finish = (cancelled: boolean) => () => {
@@ -94,6 +98,7 @@ export function attachTipMove(input: TipMoveInput): () => void {
     endDrag = undefined;
     const landed = target;
     target = undefined;
+    input.onTarget?.(unitId, undefined);
     // `click` is deliberately nothing: `editClicks` acts on the same release and toggles the
     // selection, which is what a press and release on a tip has always meant.
     if (release === 'move' && landed) input.onMoveTip(unitId, pointId, landed.position, landed.normal);

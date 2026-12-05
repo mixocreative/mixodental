@@ -40,10 +40,12 @@ describe('every held edit gets its own answer', () => {
     const first: HeldEdit = { unitId: 'u', contactId: 'a1', position: OLD, kind: 'add' };
     const second: HeldEdit = { unitId: 'u', contactId: 'a2', position: NEW, kind: 'add' };
     const both = view([tip('a1', OLD), tip('a2', NEW)], [tip('a1', OLD), tip('a2', NEW)], [{ id: 'a1', reason: 'leave-out:neck - x' }]);
-    const { waiting, settled, line } = settleHeldEdits([first, second], () => both);
+    const { waiting, settled, leftOutUnits, line } = settleHeldEdits([first, second], () => both);
     expect(waiting).toEqual([]);
     expect(settled).toEqual([first, second]);
     expect(line?.key).toMatch(/^No support was built there: its neck/);
+    // The object whose edit was left out, once: its mark needs a check (UX sweep A4).
+    expect(leftOutUnits).toEqual(['u']);
   });
 
   it('keeps waiting the edits a build has not made yet, and says the ones it has', () => {

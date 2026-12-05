@@ -223,6 +223,21 @@ export default function BabylonObjectViewport(props: ObjectViewportProps) {
     });
     pointerRef.current = pointer;
     const gesture = () => propsRef.current.gesture;
+    // Made first: the tip drag below draws its landing spot through it (UX sweep A1).
+    const preview = attachEditPreview(scene, {
+      canvas,
+      pointer,
+      gesture,
+      colours: () => coloursRef.current.preview,
+      settingsFor: (unitId) => {
+        const unit = propsRef.current.scene.units.find((u) => u.id === unitId);
+        return unit ? resolveSettings(unit.settings) : undefined;
+      },
+      contactsFor: (unitId) => {
+        const unit = propsRef.current.scene.units.find((u) => u.id === unitId);
+        return unit ? unitContacts(unit, propsRef.current.supportMeshes.get(unitId)) : [];
+      },
+    });
     const detach = [
       attachSurfaceBrush({
         canvas,
@@ -363,21 +378,9 @@ export default function BabylonObjectViewport(props: ObjectViewportProps) {
         },
         onMoveTip: (unitId, pointId, point, normal) => propsRef.current.onMoveTip(unitId, pointId, point, normal),
         onMoveTipCancelled: () => propsRef.current.onMoveTipCancelled(),
+        onTarget: preview.showDrop,
       }),
-      attachEditPreview(scene, {
-        canvas,
-        pointer,
-        gesture,
-        colours: () => coloursRef.current.preview,
-        settingsFor: (unitId) => {
-          const unit = propsRef.current.scene.units.find((u) => u.id === unitId);
-          return unit ? resolveSettings(unit.settings) : undefined;
-        },
-        contactsFor: (unitId) => {
-          const unit = propsRef.current.scene.units.find((u) => u.id === unitId);
-          return unit ? unitContacts(unit, propsRef.current.supportMeshes.get(unitId)) : [];
-        },
-      }),
+      preview.detach,
     ];
     return () => { for (const off of detach) off(); };
   }, []);
