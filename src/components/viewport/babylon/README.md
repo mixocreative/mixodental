@@ -47,7 +47,7 @@ two share a file because the colours find the sky light and the floor material b
 | `supportBodies.ts` | whole support bodies over the supports: the doomed one, the hovered one, Drag over's ghost |
 | `tipMarkers.ts` | Step 2's reviewed contacts as cone markers, by thin instances, building no support body |
 | `selectionColours.ts` | the selection highlight as per-vertex colour, recoloured rather than rebuilt per click |
-| `editPreview.ts` | the ring under the pointer, and the cone when a click would add |
+| `editPreview.ts` | the ring under the pointer, and the cone when a click would add; its handle's `showDrop` draws the ring where a dragged tip will land (fed by `tipMove.ts` `onTarget`, UX sweep A1) |
 | `sceneMarks.ts` | the build plate's outline, and the ring that opens at a newly added support |
 | `surfaceStamps.ts` | brush stamps on the model: zones, and the dental area and its paint |
 | `dentalArea.ts` · `dentalMarks.ts` | the approved face tint and the region's exact edges; the risks outside it and the rim loop |

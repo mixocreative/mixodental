@@ -17,7 +17,7 @@ Reference: Resin UV `SLA Supports` panel in `S:/ai/mixo3dtool/mixo3d` (`properti
 | Auto placement | SLASG scatter: Poisson on the Spacing/4 remesh, remesh minima, Resin UV edge anchors | Same three streams: Poisson and minima on a port of the same remesh, edge anchors ported exactly | `blenderParity.test.ts`: edge anchors and Poisson point for point with Blender on the mushroom, minima within one remesh step |
 | Preview / low poly / resolution | Only Tip preview; low poly; resolution; export always Full | `buildSupportMesh` `mode: 'export'` ignores preview and low poly | `mesh.test.ts` |
 | Manual add | Click adds a contact | Support edit mode **Add**: click the model | Browser: 0 → 1 manual |
-| Manual remove | Ctrl+Click / right-click removes; erase radius | Right-click or Ctrl+click a support; Ctrl+click the model (or **Remove** mode) erases within Erase Radius | Browser: right-click 178 → 177 automatic, 1 removed |
+| Manual remove | Ctrl+Click / right-click removes; erase radius | **Remove** tool: click a support, or the model to erase within Erase Radius. Right-click and Ctrl+click remove nothing since round 42 (geocore `editing/pick.ts`) | Browser (before round 42): right-click 178 → 177 automatic, 1 removed |
 | Removed points persist | Hidden markers list of removed auto points | Automatic IDs are quantised positions, so suppressions follow the spot through any regeneration | `placement.test.ts`; browser: suppression kept after move and regenerate |
 | Clear manual edits | Restores automatic points, drops manual ones | `supports/clear-manual` | `project.test.ts`; browser |
 | Remove supports | Deletes supports, model untouched | `supports/remove` keeps manual edits and suppressions for regeneration | `project.test.ts`; browser |

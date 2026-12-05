@@ -21,7 +21,7 @@ whose code lives elsewhere (`rustSupports`, `safetyParity`, `exportBytes`, `expo
 - `deleteCommands(unit, ids)` -> `SceneCommand[]` (`selection.ts:32`): geocore `removalIntents` (`editIntents.ts:24`) mapped; manual ids -> `manual/remove`; the rest -> one `deletion/add`.
 - `useSupportEdits(deps: SupportEditDeps)` -> `{ onAddContact, onRemoveContact, onEditMiss, onPickTip, onErase, onToggleContact, onMoveTip, onMoveTipCancelled }` (`useSupportEdits.ts:52,191`). `addTip` is intentionally not returned (`:189-190`).
 - Not here any more: `addOutcome(added, scene, build, failed?)`, `notBuiltByHand`, `leftOutSentence` are geocore `editing/addOutcome.ts:34,47,59`, imported by `App.tsx:100`.
-- `heldOutcome(edit: HeldEdit, view)` -> `AddOutcome` (`heldEdits.ts:47`) and `settleHeldEdits(held, viewOf)` -> `{ waiting, settled, line? }` (`heldEdits.ts:61`): geocore `addOutcome` per held edit, with the manual ids counted only AT the edit's position; a left-out edit wins the line, else the newest made one ('Support added.' / 'Support moved.'); a gone or failed edit says nothing.
+- `heldOutcome(edit: HeldEdit, view)` -> `AddOutcome` (`heldEdits.ts:47`) and `settleHeldEdits(held, viewOf)` -> `{ waiting, settled, line?, leftOutUnits }` (`heldEdits.ts`; `leftOutUnits` = the units with a left-out edit, which App checks when no check has run on them yet, so "the spot is marked" is true - UX sweep A4): geocore `addOutcome` per held edit, with the manual ids counted only AT the edit's position; a left-out edit wins the line, else the newest made one ('Support added.' / 'Support moved.'); a gone or failed edit says nothing.
 - `rememberBuried(unitId, positions)`, `buriedOf(unitId)`, `forgetBuried(unitId?)` (`buriedCache.ts:19,24,29`).
 
 ## Invariants

@@ -24,10 +24,10 @@ announce work before the build has decided it (MD-07, MD-08).
    into the aligner steps (MD-05). The x on Rim, Step 1, dropped a drawn rim while saying "Progress kept" (MD-06).
 3. **Fixed in the follow-up the same day:** a tip move now says "Moving the support…" and waits for its build (MD-07); every Add
    keeps its own answer (MD-08); Rim, Step 1 names Next and Back, the keys it draws (MD-09). See "Follow-up" below.
-4. **Do next:** MD-10, found during the follow-up: after a denture's print-angle scan fails, Edit rim and both Flip keys say "Wait
-   until the print angles are checked" while nothing is running.
-5. 14 more UX candidates are listed in `docs/UX-SWEEP-2026-12-05.md` as leads. The strongest: Edit's Done may never mark an
-   auto-generated card as reviewed.
+4. **Fixed in the second follow-up ("Fix everything possible"):** MD-10 (a failed denture scan no longer promises a wait), and the
+   two left from 21 November: MD-02 (an empty denture export is refused through the export gate) and MD-03 (Save during an open
+   says to wait). All 16 UX candidates in `docs/UX-SWEEP-2026-12-05.md` now have an outcome: 14 fixed, A2 refuted, and D7 accepted with a reason.
+   Done in Edit now marks a card as reviewed (D1). Nothing from this audit is open.
 
 ---
 
@@ -277,11 +277,18 @@ machine load; re-run 1.25x), walk ALL PASS 234 + u8/u8b skipped by design = 236 
 - Evidence: `src/dental/dentalPredicates.ts:49` and `src/dental/dentalCommands.ts:259` give 'Wait until the print angles are checked.'
   for any of not-ready, not-proposed or busy. After a failed scan only `dentalProposed` is false and nothing is busy, so the line
   promises a wait that never ends (`scanOutcome.ts` header names the same trap for Next).
-- Fix (not applied): a separate reason when `!dentalTiltBusy && !dentalProposed`, naming what the operator can do. Which action that
-  is (Free transform, a type change, or Edit rim allowed without a proposal) is a design call: Fable + Codex.
+- **FIXED** 2026-12-05 (second follow-up). Fable and Codex both voted A, and Fable's wording was used. `scanBlocked`
+  (`src/dental/dentalPredicates.ts`) keeps "Wait…" only for not-ready or busy. After a scan that failed or was cancelled it says
+  "The print angles were not scanned, so the rim and sides are not known. Turn the denture with Free transform, then press Next."
+  `flipBlocked` and the denture branch of Edit rim both use it. ja and zh-Hant come from Gemini. Guard `caseFlip.test.ts`
+  (MD-10), seen failing with the fix removed. Verified on screen on the same sample: Edit rim, Flip front and Flip teeth side each
+  carry the new line, and Free transform and Next, which it names, are both on that screen.
 
-Re-read and not re-filed: MD-02 (`src/components/useExport.ts:174`, still the early "Nothing to export for this mode.") and MD-03
-(`src/components/useProjectFile.ts:73`, Save during an open says nothing), both still open as recorded on 11-21. MD-01 and MD-04
+**MD-02 and MD-03, open since 11-21, FIXED in the second follow-up.** MD-02: the denture branch of `src/components/useExport.ts`
+no longer returns early. An outcome with no files becomes the gate's `nothing-built` refusal, which is shown and kept like every
+other refusal. MD-03: `saveProject` (`src/components/useProjectFile.ts`) says "Wait for the open to finish, then save." while an
+open is running, instead of returning silently. Guards: `src/components/refusalLines.test.ts` (source text of the denture branch
+and of `saveProject`), both seen failing without the fix. Neither was walked on screen; an empty denture export has no fixture. MD-01 and MD-04
 fixed on 11-21 and still in place (`useProjectFile.ts` `saveOutcome`, walk `h0`). The size debt in `docs/size-debt.md` is a recorded
 decision, not re-flagged.
 

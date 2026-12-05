@@ -8195,6 +8195,23 @@ last before a push (CLAUDE.md). Run on 9cc194c3..311d9c05 it fails exactly these
 DECIDED 2026-12-04, Fable B + Codex B: history stays as it is. A force-push of the shared `main` would break every
 other local session's checkout to spare a bisect three skips. This is closed, not deferred.
 
+**Round 43 (2026-12-05): "Fix everything possible" after the cia audit - the three decisions it needed.** Every row
+and guard is in `docs/UX-SWEEP-2026-12-05.md` and `docs/audits/cia-audit-report-2026-12-05.md`. These are the votes:
+- **MD-10** (a failed denture scan said "Wait…"): Fable A, Codex A. A second reason names Free transform and Next.
+- **D1** (Done never marked a card reviewed): Fable A, Codex A. Done, and only Done, sends `exportedDental`. Codex's
+  placement wins, because the x and an empty Discard also reach `keepEdit`.
+- **D7** (opening a card stops its Auto-gen without a word): Fable C (leave it), Codex A (an activity line). On a split
+  Fable decides, so it stays, written at `useAutoGen.ts` `cancelIfRunning`.
+- **A6** (stage marks overflowing a card): Fable A, Codex A. The icon goes above the word. Measured side by side, four
+  marks need 196 px in English, and no card's group is wider than 188 px. After the owner's review ("spacing") the
+  marks were also given equal widths, and the type row was capped to the card's width.
+- **The deck's Start key left** (owner, same day: *"redundant and unhelpful"*). "Start with the first file" opened one
+  card picked by list order, while every card already opens itself from its own key. With it went the
+  `items-row--next` highlight that marked its target, `nextItem` and walk `m4f` (236 checks). **Dark means final:**
+  the owner keeps the dark fill for "some final important work", so the card's Export STL and the footer's Export all
+  STL are both `primary`. A card that has not had its first press can still show a dark Auto-gen. It has no supports
+  yet, so it never shows Export STL at the same time.
+
 **After this, "Generic" names the aligner type, so the "Any model" type of round 21 is named "Any model".**
 
 ### Round 21 — "Any model" as a Generic type (designed; build waits on the owner's go)

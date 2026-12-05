@@ -30,7 +30,7 @@ Verification are a child's Side Effects and Verification.
 | type | what a unit is: a saved type file (an aligner, retainer or denture type) or **Any model** (no type: any other object). In code a unit's type is its *purpose* (`unitPurposes`) or its *profile* (`dentalProfile`); "printer profile" is unrelated |
 | door | any control that opens a card (the card's key, the enlarged view, Start, a stage mark). `items/stageDoor.ts` is the rule for stage marks only |
 | stage mark | the per-step marker on a card; pressing one opens that step |
-| Prepare, Edit | the guided steps of a card without supports (Prepare), and the one screen for a card that has them (Edit: no step number, no Back or Next, ends in Done or Discard changes; `dental/dentalSession.ts:216-221`) |
+| Prepare, Edit | the guided steps of a card without supports (Prepare), and the one screen for a card that has them (Edit: no step number, no Back or Next, ends in Done or Discard changes; `dental/dentalSession.ts:216-221`. Done, and only Done, takes the card off "review needed" once its review is ready - UX sweep D1) |
 | detour | a side trip from Edit (Edit rim, the support area) that ends in Cancel or Done and returns to Edit |
 | realm | one JavaScript context with its own wasm engine: the main thread, or one worker |
 | engine slot | an engine input held in a module-level variable of one realm and set by a setter rather than passed per call: the zone graph, the orient graph, the denture drawn rim and flip |
