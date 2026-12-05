@@ -1252,6 +1252,7 @@ export const zhHant: Dictionary = {
   'That could not be saved on this device, so nothing was changed.': '無法在此裝置上儲存，因此未變更任何內容。',
   'Recipe': '配方',
   'Support moved.': '支撐已移動。',
+  'Moving the support…': '正在移動支撐…',
   'Support left where it was: a tip moves only onto the model.': '支撐留在原位：支撐頭只能移動到模型上。',
   // App UX review (Fable + Codex, 2026-11-27).
   'Supports built, not checked yet. Press Check for unsupported spots.': '支撐已建立，尚未檢查。請按「檢查缺少支撐的地方」。',

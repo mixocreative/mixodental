@@ -12,6 +12,7 @@ import type { SupportContact } from '@mixo-geocore/host/core/supports/mesh';
 import type { DentalTipPreview } from '../components/useDentalPreview';
 import type { Message } from '../i18n';
 import type { PrintScene, PrintUnit, SceneCommand } from '../state/project';
+import type { HeldEdit } from './heldEdits';
 import { deleteCommands } from './selection';
 import { moveCommands } from './tipMove';
 
@@ -47,10 +48,12 @@ export interface SupportEditDeps {
   setAdded: (next: (current: { seq: number } | undefined) => { unitId: string; point: Vector; normal: Vector; seq: number; pending?: boolean; contactId?: string }) => void;
   /** True when the add answered an outstanding "fix this spot", which says its own thing. */
   noteAdded: (unitId: string, position: Vector) => boolean;
+  /** Holds an Add or a Move until the build that makes it lands; App says the outcome then (`heldEdits.ts`). */
+  holdEdit: (edit: HeldEdit) => void;
 }
 
 export function useSupportEdits(deps: SupportEditDeps) {
-  const { session, scene, area, dispatch, send, setStatus, setStatusMessage, contactsOf, setAdded, noteAdded } = deps;
+  const { session, scene, area, dispatch, send, setStatus, setStatusMessage, contactsOf, setAdded, noteAdded, holdEdit } = deps;
   const unitOf = (unitId: string) => scene.current.units.find((candidate) => candidate.id === unitId);
 
   /**
@@ -96,8 +99,9 @@ export function useSupportEdits(deps: SupportEditDeps) {
      * that came to nothing read as a slow one, and the operator clicked again (owner's review, 2026-12-02).
      */
     setAdded((current) => ({ unitId, point: contact.position, normal: contact.normal, seq: (current?.seq ?? 0) + 1, pending: true, contactId: contact.id }));
+    holdEdit({ unitId, contactId: contact.id, position: contact.position, kind: 'add' });
     if (!noteAdded(unitId, contact.position)) setStatus(normal[1] > 0 ? 'Adding a support on a top face: it grows from below…' : 'Adding a support…');
-  }, [addTip, dispatch, noteAdded, scene, session, setAdded, setStatus]);
+  }, [addTip, dispatch, holdEdit, noteAdded, scene, session, setAdded, setStatus]);
 
   // A removal is exact: the manual support itself, or the automatic contact's id. Click reach only decides which support a click on the model hits.
   const removeOne = useCallback((unit: PrintUnit, contactId: string) => {
@@ -156,17 +160,21 @@ export function useSupportEdits(deps: SupportEditDeps) {
     const unit = unitOf(unitId);
     // The tip can have gone between the press and the drop: a rebuild, or the other hand.
     if (!unit || !contactsOf(unit).some((contact) => contact.id === pointId)) return;
-    const { commands, selectId } = moveCommands(unit, pointId, {
-      position: inverseTransformPoint(unit.transform, point),
-      normal: inverseTransformDirection(unit.transform, normal),
-    }, () => `manual-${crypto.randomUUID()}`);
+    const to = { position: inverseTransformPoint(unit.transform, point), normal: inverseTransformDirection(unit.transform, normal) };
+    const { commands, selectId } = moveCommands(unit, pointId, to, () => `manual-${crypto.randomUUID()}`);
     dispatch({ type: 'batch', commands });
     if (selectId !== pointId) {
       send({ type: 'restoreSelection', ids: [...session.current.selection].map((id) => (id === pointId ? selectId : id)) });
     }
-    setAdded((current) => ({ unitId, point: inverseTransformPoint(unit.transform, point), normal: inverseTransformDirection(unit.transform, normal), seq: (current?.seq ?? 0) + 1 }));
-    setStatus('Support moved.');
-  }, [contactsOf, dispatch, scene, send, session, setAdded, setStatus]);
+    /*
+     * NOT "Support moved." YET (cia 2026-12-05, MD-07), for the reason Add waits: the build may leave the tip out at its
+     * new spot, and the old one is already gone. The edit is held at `to.position`, the very value dispatched, because a
+     * moved hand tip keeps its id and only its position tells the build that made it from an older one.
+     */
+    setAdded((current) => ({ unitId, point: to.position, normal: to.normal, seq: (current?.seq ?? 0) + 1, pending: true, contactId: selectId }));
+    holdEdit({ unitId, contactId: selectId, position: to.position, kind: 'move' });
+    setStatus('Moving the support…');
+  }, [contactsOf, dispatch, holdEdit, scene, send, session, setAdded, setStatus]);
 
   /**
    * A DRAG THAT CHANGED NOTHING STILL SAYS SOMETHING. Releasing off the model cancels by design - the

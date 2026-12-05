@@ -1,6 +1,6 @@
 # `src/supports/` — what a support edit MEANS
 
-Nineteen files, and fourteen of them are tests. That ratio is the point of the folder: **this is where
+Twenty files, and fifteen of them are tests. That ratio is the point of the folder: **this is where
 the rules that need no renderer live, so they can be proved without one.** The engine builds supports
 in Rust and the viewports draw them; what is decided here is what an operator's edit does to the
 scene.
@@ -11,6 +11,7 @@ scene.
 | `selection.ts` | geocore's neutral edit intents into this app's scene commands, one for one (`intentCommands`); `deleteCommands` = geocore `removalIntents` mapped |
 | `useSupportEdits.ts` | the pointer's effect on supports (add, remove, pick, move), lifted out of `App.tsx` as one hook |
 | `buriedCache.ts` | a runtime-only record, per unit, of the contacts the overlap rule dropped, kept in the unit frame |
+| `heldEdits.ts` | which hand edits (Add or Move) still wait for a build, and the one status line the settled ones earn; a move is matched by id AND position, because a moved tip keeps its id (cia MD-07/MD-08) |
 
 **The rules moved to geocore on 2026-12-05** (batch A of the shared support-editing plan,
 `mixo-geocore/docs/plans/2026-12-05-support-editing-shared.md`; owner: support editing is "same and shared" with

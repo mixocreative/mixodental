@@ -97,7 +97,8 @@ import { reorients } from './state/rotation';
 import type { ModelTransform } from '@mixo-geocore/host/state/transform';
 import { useRimDrawing } from './dental/rim/useRimDrawing';
 import { useSupportEdits } from './supports/useSupportEdits';
-import { addOutcome, leftOutSentence, notBuiltByHand } from '@mixo-geocore/editing/addOutcome';
+import { notBuiltByHand } from '@mixo-geocore/editing/addOutcome';
+import { settleHeldEdits, type HeldEdit } from './supports/heldEdits';
 import { pathProblems } from './core/surfacePath/validate';
 import type { ExportKind } from '@mixo-geocore/host/supports/export';
 import type { SupportContact } from '@mixo-geocore/host/core/supports/mesh';
@@ -336,6 +337,9 @@ export default function App() {
   const [focus, setFocus] = useState<{ point: [number, number, number]; area: number; seq: number }>();
   /** The support just added (its object, tip and a counter): the viewport flashes a ring there. */
   const [added, setAdded] = useState<{ unitId: string; point: Vector; normal: Vector; seq: number; pending?: boolean; contactId?: string }>();
+  /** Every Add and Move still waiting for the build that makes it, each said when it lands (`supports/heldEdits.ts`). */
+  const [heldEdits, setHeldEdits] = useState<readonly HeldEdit[]>([]);
+  const holdEdit = useCallback((edit: HeldEdit) => setHeldEdits((current) => [...current, edit]), []);
   const [viewRequest, setViewRequest] = useState<ViewRequest>();
   /*
    * A FIT FRAMES THE MODEL IN WHAT THE DOCKS LEAVE (UX sweep A10). The caller's inset is a floor; the dock actually on
@@ -778,26 +782,32 @@ export default function App() {
   });
 
   /*
-   * A CLICKED SUPPORT IS SAID ONCE ITS BUILD HAS LANDED (`supports/addOutcome.ts`): until then its ring stays open, and
-   * then the status says "Support added." or that the build could not make it there. Left out, nothing new is drawn -
-   * the click must not look as though it was ignored, so the sentence names the mark the problem list puts on it.
+   * A CLICKED OR MOVED SUPPORT IS SAID ONCE ITS BUILD HAS LANDED (`supports/heldEdits.ts`): until then its ring stays
+   * open, and then the status says "Support added." / "Support moved." or that the build could not make it there. Left
+   * out, nothing new is drawn - the edit must not look as though it was ignored, so the sentence names the mark the
+   * problem list puts on it. EVERY held edit is judged, not only the ring's: a second Add used to take the first one's
+   * answer with it (cia MD-08).
    */
   useEffect(() => {
-    if (!added?.pending || !added.contactId) return;
-    const contactId = added.contactId;
-    const unit = scene.units.find((candidate) => candidate.id === added.unitId);
-    const build = built.get(added.unitId);
-    const outcome = addOutcome({ contactId }, unit ? { manualIds: unit.manual.map((point) => point.id) } : undefined,
-      // A released (kept) build keeps its left-out list (`plate/releasedBuild.ts`), so it answers a click the same way.
-      build ? { manualIds: build.unit.manual.map((point) => point.id), leftOut: build.mesh.leftOut ?? [] } : undefined,
-      // Identity, as `dentalBuildFailed` reads it: only a failure of the unit as it stands answers this click.
-      Boolean(unit && failedBuilds.get(unit.id) === unit));
-    if (outcome.kind === 'waiting') return;
-    setAdded((current) => (current?.seq === added.seq ? { ...current, pending: false } : current));
-    if (outcome.kind === 'built') setStatus('Support added.');
+    if (heldEdits.length === 0) return;
+    const { waiting, settled, line } = settleHeldEdits(heldEdits, (unitId) => {
+      const unit = scene.units.find((candidate) => candidate.id === unitId);
+      const build = built.get(unitId);
+      return {
+        ...(unit ? { scene: { manual: unit.manual } } : {}),
+        // A released (kept) build keeps its left-out list (`plate/releasedBuild.ts`), so it answers an edit the same way.
+        ...(build ? { build: { manual: build.unit.manual, leftOut: build.mesh.leftOut ?? [] } } : {}),
+        // Identity, as `dentalBuildFailed` reads it: only a failure of the unit as it stands answers this edit.
+        failed: Boolean(unit && failedBuilds.get(unit.id) === unit),
+      };
+    });
+    if (settled.length === 0) return;
+    setHeldEdits(waiting);
+    setAdded((current) => (current?.pending && settled.some((edit) => edit.unitId === current.unitId && edit.contactId === current.contactId)
+      ? { ...current, pending: false } : current));
     // The mark is real: the check's "Supports left out" entry reads the build's `leftOut` (editing/omittedProblem.ts).
-    else if (outcome.kind === 'left-out') setStatus(leftOutSentence(outcome.reason));
-  }, [added, built, failedBuilds, scene.units, setStatus]);
+    if (line) setStatus(line.key);
+  }, [heldEdits, built, failedBuilds, scene.units, setStatus]);
 
 
   // ---- Dental Steps 1 and 2 (orient, detect the area): components/useDentalFlow ------------
@@ -1142,7 +1152,7 @@ export default function App() {
    * was invisible while these nine callbacks sat loose among everything else in this file.
    */
   const { onAddContact, onRemoveContact, onEditMiss, onPickTip, onErase, onToggleContact, onMoveTip, onMoveTipCancelled } = useSupportEdits({
-    session: sessionRef, scene: sceneRef, area: areaRef, dispatch, send, setStatus, setStatusMessage, contactsOf, setAdded, noteAdded,
+    session: sessionRef, scene: sceneRef, area: areaRef, dispatch, send, setStatus, setStatusMessage, contactsOf, setAdded, noteAdded, holdEdit,
   });
 
   /** A Drag over press with no support bodies to hit: while the object's supports are being built, say so. */

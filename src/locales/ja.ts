@@ -1247,6 +1247,7 @@ export const ja: Dictionary = {
   'That could not be saved on this device, so nothing was changed.': 'このデバイスに保存できなかったため、変更されませんでした。',
   'Recipe': 'レシピ',
   'Support moved.': 'サポートが移動しました。',
+  'Moving the support…': 'サポートを移動しています…',
   'Support left where it was: a tip moves only onto the model.': 'サポートは元の位置に保持されました：先端はモデルの上にのみ移動できます。',
   // App UX review (Fable + Codex, 2026-11-27).
   'Supports built, not checked yet. Press Check for unsupported spots.': 'サポートを作成しました（未確認）。「サポートのない箇所を確認」を押してください。',

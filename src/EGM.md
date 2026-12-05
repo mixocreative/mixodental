@@ -213,7 +213,7 @@ The work moves through these paths.
    rebuilds units, such as opening a project, makes every build stale.
 4. **Edits.** The viewports turn pointer input into meaning through shared rules (`supports/tipMove`,
    `components/viewport/clickOwner`, `dragSession`). `supports/useSupportEdits` dispatches the commands. The next build
-   answers each add (geocore `editing/addOutcome`, reading the build's `leftOut`).
+   answers each add and each move (`supports/heldEdits` over geocore `editing/addOutcome`, reading the build's `leftOut`).
 5. **Auto-gen.** `autoGen/useAutoGen` runs the editor's stage functions (`dental/stages.ts`) on its own copy of the
    scene, because `sceneRef` lags a dispatch (`useAutoGen.ts:174-190`). Each stage commits as one `batch` dispatch, so
    each card adds up to five steps to the operator's Undo history (`autoGen/pipeline.ts:168,186,241,254,277`; G4). Two
@@ -270,8 +270,8 @@ nine engine instances at once. No measurement of that peak is recorded.
 | G8 | three.js is used only in the view layer, with one import exception | IMPLEMENTED | `threeBoundary.test.ts:14-16` |
 | G9 | One renderer: the app moves to Babylon, then three.js goes | INTENDED | the decision and its port order, thumbnails included (`docs/design.md:3706-3767`); the exit criterion "until the Babylon drawing layers are complete" (`ui/renderer.ts:14`); note 4 |
 | G10 | Both renderers make the same decisions, through shared renderer-free rules | DIVERGES | `components/viewport/babylon/README.md`; the Babylon tip drag draws no landing ring, which three.js does (UX register A1) |
-| G11 | A support is said to exist only once a build has made it | DIVERGES | Add waits (`supports/addOutcome.ts`); a tip move says "Support moved." at once (`supports/useSupportEdits.ts:168`, cia MD-07) |
-| G12 | Every add gets its own answer | DIVERGES | the add outcome is one value (`App.tsx:338`), so a second add replaces the first's ring and line (cia MD-08, scheduled) |
+| G11 | A support is said to exist only once a build has made it | IMPLEMENTED (2026-12-05, cia MD-07) | Add and Move are both held until a build has the id at the edit's position (`supports/heldEdits.ts`); a move says "Moving the support…" meanwhile; walk `a4s` |
+| G12 | Every add gets its own answer | IMPLEMENTED (2026-12-05, cia MD-08) | a list of held edits in `App.tsx`, settled by `settleHeldEdits`; a left-out one wins the line (`heldEdits.test.ts`) |
 | G13 | Every door into a card opens the screen its row would | ASSUMED | the rule is `openDoorOf` (`items/rowPurpose.ts`, tested: "the way a card opens"), applied at each door: the row (`items/ItemRow.tsx:505-513`), the enlarged view and Start (`items/ItemsPage.tsx`), `openStage` (`App.tsx:1695`). `startItem` (`:1583`) does not apply it, and `changeAngle` calls `startItem` directly (`:1776`) |
 | G14 | Denture jobs set every engine slot before reading it | IMPLEMENTED | `setCaseSlots` (`denture/engine/dentureCore.ts:75-79`), the only caller of `applyTypeGraphs`; tested by `dentalTypes/typesReady.test.ts:157-169` and `:172-181` |
 | G15 | Analysis-worker jobs read the engine slots at their defaults | ASSUMED | these jobs never set them (`workers/analysisWorker.ts:41-90`). It holds because aligner types carry only the locked default zone graph (`dentalTypes/typesReady.ts:70-75`), slots are per realm, and `flatBase` resets its orient graph in `finally` (`anyModel/flatBaseJob.ts:15,27-28`). Nothing tests the analysis side |
